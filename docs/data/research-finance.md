@@ -153,7 +153,7 @@ this acknowledgement here, in `NOTICE`, and in relevant advertising materials:
 
 This product includes software developed by David Giffin <david@giffin.org>.
 
-The yfinance extra's reviewed metadata exceptions cover peewee (MIT), multitasking
-(Apache-2.0) and protobuf (BSD-3-Clause). The existing reviewed certifi, cffi and
+The yfinance extra's reviewed metadata exceptions cover peewee (MIT) and protobuf
+(BSD-3-Clause). The existing reviewed certifi, cffi and
 defusedxml conditions continue to apply. All runtime dependencies and extras
 remain subject to the licence gate and vulnerability audit.

@@ -337,10 +337,15 @@ def test_the_installed_registry_holds_the_catalog_and_validates() -> None:
 
 
 def test_importing_pyeconomics_does_not_discover() -> None:
+    # Only pyeconomics' own groups count: pydantic reads its `pydantic` plugin
+    # group when the first model class is built (2.14.4 onwards), at import.
     code = (
         "import importlib.metadata as m\n"
+        "real = m.entry_points\n"
         "def boom(**selection):\n"
-        "    raise SystemExit('discovery ran at import')\n"
+        "    if str(selection.get('group', '')).startswith('pyeconomics'):\n"
+        "        raise SystemExit('discovery ran at import')\n"
+        "    return real(**selection)\n"
         "m.entry_points = boom\n"
         "import pyeconomics\n"
         "import pyeconomics.registry\n"

@@ -88,11 +88,6 @@ licence = "<missing>"
 reason = "peewee 4.5.3 wheel LICENSE is MIT; its installed distribution omits licence metadata. Checked by GPT-6.1 Sol, 2026-10-17; maintainer approved in this session."
 
 [[exception]]
-package = "multitasking"
-licence = "Apache"
-reason = "multitasking 0.0.13 wheel LICENSE.txt is Apache License Version 2.0; its License field abbreviates it to Apache. Checked by GPT-6.1 Sol, 2026-10-17; maintainer approved in this session."
-
-[[exception]]
 package = "protobuf"
 licence = "<missing>"
 reason = "protobuf 7.36.2 Windows, macOS and Linux wheel LICENSE is BSD-3-Clause; the cp315/pure-Python wheel omits metadata, while older ABI wheels label it 3-Clause BSD License. Checked by GPT-6.1 Sol, 2026-10-17; maintainer approved in this session."
