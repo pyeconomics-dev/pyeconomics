@@ -58,7 +58,8 @@ _ALLOWED: Final = {licence.casefold() for licence in ALLOWED}
 #: holds licences the allowlist refuses.
 BUILD_OUTPUT: Final = {
     "astro": "the island runtime Astro inlines into pages",
-    "@astrojs/react": "the React client renderer in the client bundle",
+    "@astrojs/react": "the React client renderer's entry in the client bundle",
+    "@astrojs/react-renderer": "the React client renderer in the client bundle",
     "plotly.js": "its prebuilt dist/plotly-basic.min.js and dist/plotly.css",
 }
 

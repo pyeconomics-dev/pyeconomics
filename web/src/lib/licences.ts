@@ -19,12 +19,13 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 /** Build tools whose own code reaches pages, and what of it does (web_licences.py BUILD_OUTPUT). */
-export const BUILD_OUTPUT = ["astro", "@astrojs/react", "plotly.js"] as const;
+export const BUILD_OUTPUT = ["astro", "@astrojs/react", "@astrojs/react-renderer", "plotly.js"] as const;
 
 /** What each build tool contributes to pages. */
 const BUILD_OUTPUT_NOTES: ReadonlyMap<string, string> = new Map([
   ["astro", "the island runtime Astro inlines into pages"],
-  ["@astrojs/react", "the React client renderer in the client bundle"],
+  ["@astrojs/react", "the React client renderer's entry in the client bundle"],
+  ["@astrojs/react-renderer", "the React client renderer in the client bundle"],
   ["plotly.js", "its prebuilt dist/plotly-basic.min.js and dist/plotly.css"],
 ]);
 
