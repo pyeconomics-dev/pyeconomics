@@ -303,7 +303,6 @@ def test_exceptions_file_validation(tmp_path: Path) -> None:
 REVIEWED_EXCEPTIONS = {
     "xlrd",
     "peewee",
-    "multitasking",
     "protobuf",
     "defusedxml",  # Maintainer approved 2026-10-16, carried from Step 7.
     "certifi",
