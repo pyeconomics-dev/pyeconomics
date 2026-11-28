@@ -28,9 +28,6 @@ here prompts or pipes, and every secret is recorded by name and expiry only.
 Browser / API or MCP client
   │  HTTPS to pyeconomics.dev
   ▼
-Cloudflare Access (application pyeconomics-production-site), until the cutover
-  │  Refuses every path without the maintainer's session or the service token
-  ▼
 Cloudflare Free Managed Ruleset and the zone's one rate rule (the API's paths)
   ▼
 Worker pyeconomics-web (web/wrangler.jsonc, env production)
@@ -59,13 +56,15 @@ Wrangler configuration has no origin and no secret, so no deploy without `--env`
 can reach this Worker. `workers_dev` and `preview_urls` are off: version URLs on
 `workers.dev` are public and would bypass Access.
 
-### 1.1 Until the cutover, nothing is reachable without Access
+### 1.1 The site is public; the origin is not
 
-The Access application covers the whole host, so the site, the API's paths and
-`/mcp` all answer Access's login without the token. The origin's own gate is
-independent of Access, and it stays after the cutover: a direct request to the
-`*.run.app` URL without the edge credential answers `403` (`edge-required`). Only
-`/version` and `/healthz` are open on the origin, for probes.
+Until the cutover on 2026-11-28 (section 5), the Access application
+`pyeconomics-production-site` covered the whole host, so the site, the API's paths
+and `/mcp` answered Access's login without a token. The cutover deleted it, and
+every path now answers anyone. The origin's own gate is independent of Access and
+stays: a direct request to the `*.run.app` URL without the edge credential answers
+`403` (`edge-required`). Only `/version` and `/healthz` are open on the origin, for
+probes.
 
 As on staging, the service grants `roles/run.invoker` to `allUsers`, because the
 Worker has no Google identity and no fixed address: the edge credential is the
@@ -97,7 +96,8 @@ how it behaves:
   `cf-cache-status: DYNAMIC` and each repeat `HIT` with an `age`, while a `POST`
   run and a problem stayed `no-store`. Because that is undocumented, a failure of
   the cache is only ever a miss, the run still reaches the origin, and no deploy
-  check fails on a miss. Section 5 checks it again after the cutover.
+  check fails on a miss. Without Access, on 2026-11-28, a repeated `GET` run
+  answered with an `age` again (`scripts/verify_launch.py`'s `edge-cache` check).
 
 ### 1.3 Identities and their exact roles
 
@@ -149,19 +149,21 @@ maintainer. It admits the branch `main` and tags matching `v*`, and nothing else
   `SENTRY_SECRET_VERSION`, `OTLP_SECRET_VERSION`, `OTLP_ENDPOINT` (Grafana Cloud's
   OTLP gateway, not a secret) and `PUBLIC_SENTRY_DSN` (the browser project's DSN,
   public by design: every production page that reports an error sends it), and the
-  cutover adds `PRODUCTION_PUBLIC`. A version variable left unset leaves its secret
-  out of the deploy, so the service runs without that signal.
+  cutover added `PRODUCTION_PUBLIC` (`true` since 2026-11-28). A version variable
+  left unset leaves its secret out of the deploy, so the service runs without that
+  signal. The two `CF_ACCESS_*` secrets are kept after the cutover, so Access can be
+  restored in minutes (section 5, "Rollback").
 
 ### 1.5 The `production-health` GitHub environment
 
 The hourly check (`production-health.yml`, section 11) cannot run in `production`:
 every job there waits for the maintainer. This environment admits the branch `main`
-alone, has no reviewer, and holds two secrets, `CF_ACCESS_CLIENT_ID` and
-`CF_ACCESS_CLIENT_SECRET`, of the Access service token
-`pyeconomics-production-health`, which is in the policy `production-site-ci` and
-nothing else. The cutover deletes both (section 5); the check then sends no Access
-header. Phase 3 check 78 and Phase 4 check 64 admit those two names for that one
-workflow, in this environment alone.
+alone, has no reviewer, and holds no secret. Until the cutover it held two,
+`CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`, of the Access service token
+`pyeconomics-production-health`; both were deleted on 2026-11-28 (section 5), and
+the check now sends no Access header. Phase 3 check 78 and Phase 4 check 64 still
+admit those two names for that one workflow, in this environment alone, so a
+rollback to Access can give the check its token again.
 
 ---
 
@@ -337,6 +339,9 @@ Left alone, the cap lifts by itself on the first of the next month.
 
 ## 5. The Cutover (Phase 5 Step 21)
 
+Done on 2026-11-28; `docs/releases/1.0.0-launch.md` records each step. The steps
+stay here for a rollback and for reopening after one.
+
 Opening the site removes Access and nothing else. The origin still refuses requests
 without the edge credential, and the rate rule and the managed WAF stay on.
 
@@ -378,8 +383,12 @@ without the edge credential, and the rate rule and the managed WAF stay on.
      gh secret delete CF_ACCESS_CLIENT_SECRET --env production-health -R pyeconomics-dev/pyeconomics
      ```
 
-   - In Zero Trust, **Access** → **Service Auth** → **Service Tokens**, delete
-     `pyeconomics-production-uptime` and `pyeconomics-production-health`, and remove
+   - In Zero Trust, **Access controls** → **Policies**, open `production-site-ci` and
+     remove `pyeconomics-production-uptime` and `pyeconomics-production-health` from
+     its Include rule, keeping `pyeconomics-production-ci`: deleting the application
+     keeps its reusable policies, and Cloudflare refuses to delete a token a policy
+     still names. Then, in **Service credentials** (formerly **Service Auth**) →
+     **Service Tokens**, delete those two tokens, and remove
      the keyring entries `UPTIME_CF_ACCESS_CLIENT_ID` and
      `UPTIME_CF_ACCESS_CLIENT_SECRET` (service `pyeconomics-production`).
    - Dispatch `production-health.yml` and check every monitor stays up.
@@ -421,8 +430,8 @@ Each row is production's alone: nothing here is shared with staging. Rotate at l
 | Sentry DSN (`pyeconomics-api`) | Secret Manager `sentry-dsn` | never; rotate if leaked (6.6) |
 | Grafana Cloud token `pyeconomics-api-production` | Secret Manager `otlp-headers` | `2027-11-10` |
 | Heartbeat URLs | Secret Manager `snapshot-heartbeat`, here and in staging | never; rotate if leaked (6.6) |
-| Access service token `pyeconomics-production-uptime` | Better Stack's monitors, keyring | one year from its creation; deleted at the cutover |
-| Access service token `pyeconomics-production-health` | `production-health` environment | one year from its creation; deleted at the cutover |
+| Access service token `pyeconomics-production-uptime` | Better Stack's monitors, keyring | deleted at the cutover, 2026-11-28 |
+| Access service token `pyeconomics-production-health` | `production-health` environment | deleted at the cutover, 2026-11-28 |
 | Better Stack API token | keyring `BETTERSTACK_API_TOKEN` | never; for setup and the alarm proofs |
 
 ### 6.1 The edge credential
@@ -739,6 +748,22 @@ Added in Phase 5 Step 14 (2026-11-10 onwards):
 - **GitHub:** the environment `production-health` (section 1.5), the label
   `production-health`, and the `production` variables section 1.4 lists.
 
+Changed at the cutover (Phase 5 Step 21, 2026-11-28; section 5):
+
+- **Cloudflare:** the Access application `pyeconomics-production-site` deleted; the
+  redirect rule `Canonical redirect, enabled at the cutover` on in each of the four
+  zones. The service tokens `pyeconomics-production-uptime` and
+  `pyeconomics-production-health` removed from the policy `production-site-ci` and
+  deleted; the policy and the token `pyeconomics-production-ci` stay, for a rollback.
+- **GitHub:** `PRODUCTION_PUBLIC=true` in `production`; the `production-health`
+  environment's two secrets deleted; the repository's homepage
+  https://pyeconomics.dev; `legacy/0.2.x` locked.
+- **Better Stack:** the five production monitors send no Access header.
+- **Read the Docs:** `v0.2.6` active and visible; default branch `main`, default
+  version `stable`, which serves 1.0.0.
+- **The keyring:** `UPTIME_CF_ACCESS_CLIENT_ID` and `UPTIME_CF_ACCESS_CLIENT_SECRET`
+  removed; `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` (the CI token) kept.
+
 ---
 
 ## 11. Observability, Alarms and Incidents
@@ -815,8 +840,8 @@ services are online", 16:33Z); and `production-health` run 43057821091 passed.
 Two setup fixes came out of the first deploy: Sentry's 16-digit organisation ids
 (#293) and the heartbeat URL's host (section 6.6).
 
-The monitors send the Access headers of `pyeconomics-production-uptime` until the
-cutover (section 5). Staging has no monitor of its own: `staging-health.yml` checks it
+The monitors sent the Access headers of `pyeconomics-production-uptime` until the
+cutover (section 5) and send none since 2026-11-28. Staging has no monitor of its own: `staging-health.yml` checks it
 hourly, and giving Better Stack staging's CI token would share CI's credential with a
 vendor.
 

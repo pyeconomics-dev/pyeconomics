@@ -43,7 +43,8 @@ updates:
       prefix: chore(ci)
 
   # The Node tooling (Phase 4 Step 7): @hey-api/openapi-ts and typescript,
-  # which generate and type-check the CI-only TypeScript client.
+  # which generate and type-check the CI-only TypeScript client. TypeScript
+  # stays on 6 here as in /web (AGENTS.md "Web rules").
   - package-ecosystem: npm
     directory: "/tools/node"
     schedule:
@@ -51,12 +52,19 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore(deps)
 
   # The web app (Phase 5 Step 3): Astro, React, Tailwind, the test tools and
   # wrangler, in web/'s own lockfile. TypeScript stays on 6 while astro check
-  # refuses 7 (@astrojs/check peers on ^5 or ^6).
+  # refuses 7 (@astrojs/check peers on ^5 or ^6). plotly.js follows the
+  # Plotly.js that Python's plotly bundles (mcp/apps.py PLOTLY_JS_VERSION), so
+  # it moves by hand with that constant. @types/node follows web/.nvmrc's Node
+  # major, and ajv-formats the major @rjsf/validator-ajv8 compiles the
+  # validators with (scripts/web/compile_validators.mjs RUNTIME).
   - package-ecosystem: npm
     directory: "/web"
     schedule:
@@ -67,11 +75,19 @@ updates:
     ignore:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      - dependency-name: plotly.js
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: ajv-formats
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore(deps)
 
   # The service container's base images (Phase 4 Step 12): python:3.14-slim
-  # and ghcr.io/astral-sh/uv pinned by digest in Dockerfile.
+  # and ghcr.io/astral-sh/uv pinned by digest in Dockerfile. The uv image's
+  # version equals ci.yml's setup-uv `version:` (tests/server/test_container.py),
+  # so a uv bump moves the workflows' pins in the same pull request. Python
+  # 3.15 waits for arch's cp315 wheels (#154).
   - package-ecosystem: docker
     directory: "/"
     schedule:
