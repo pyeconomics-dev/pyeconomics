@@ -71,7 +71,7 @@
     "globals": "17.14.0",
     "katex": "0.19.1",
     "lighthouse": "13.6.0",
-    "plotly.js": "4.3.0",
+    "plotly.js": "4.1.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
     "vite": "8.3.8",
