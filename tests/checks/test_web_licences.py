@@ -39,7 +39,12 @@ def lock(**packages: dict[str, Any]) -> dict[str, Any]:
         "": {"name": "pyeconomics-web"},
         "node_modules/astro": {"version": "7.4.4", "license": "MIT", "dev": True},
         "node_modules/@astrojs/react": {
-            "version": "7.1.2",
+            "version": "7.1.9",
+            "license": "MIT",
+            "dev": True,
+        },
+        "node_modules/@astrojs/react-renderer": {
+            "version": "0.1.3",
             "license": "MIT",
             "dev": True,
         },
@@ -149,8 +154,8 @@ def test_build_output_tools_need_a_permissive_licence_of_their_own() -> None:
             "outside the allowlist"
         ),
         (
-            "@astrojs/react: not in the lockfile, though the React client renderer "
-            "in the client bundle ships"
+            "@astrojs/react: not in the lockfile, though the React client "
+            "renderer's entry in the client bundle ships"
         ),
     ]
 
@@ -161,10 +166,13 @@ def test_the_shipped_bundle_holds_only_production_packages() -> None:
         katex={"version": "0.19.1", "license": "MIT", "dev": True},
     )
     report, failures = web_licences.check(
-        entries, ["react", "@astrojs/react", "plotly.js"]
+        entries, ["react", "@astrojs/react", "@astrojs/react-renderer", "plotly.js"]
     )
     assert failures == []
     assert "  shipped @astrojs/react: build output, its licence checked" in report
+    assert (
+        "  shipped @astrojs/react-renderer: build output, its licence checked" in report
+    )
     # plotly.js's prebuilt dist files ship; its source tree is not checked.
     assert "  shipped plotly.js: build output, its licence checked" in report
     _, failures = web_licences.check(entries, ["react", "katex"])
