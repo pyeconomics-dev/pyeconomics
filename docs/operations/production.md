@@ -383,8 +383,12 @@ without the edge credential, and the rate rule and the managed WAF stay on.
      gh secret delete CF_ACCESS_CLIENT_SECRET --env production-health -R pyeconomics-dev/pyeconomics
      ```
 
-   - In Zero Trust, **Access** → **Service Auth** → **Service Tokens**, delete
-     `pyeconomics-production-uptime` and `pyeconomics-production-health`, and remove
+   - In Zero Trust, **Access controls** → **Policies**, open `production-site-ci` and
+     remove `pyeconomics-production-uptime` and `pyeconomics-production-health` from
+     its Include rule, keeping `pyeconomics-production-ci`: deleting the application
+     keeps its reusable policies, and Cloudflare refuses to delete a token a policy
+     still names. Then, in **Service credentials** (formerly **Service Auth**) →
+     **Service Tokens**, delete those two tokens, and remove
      the keyring entries `UPTIME_CF_ACCESS_CLIENT_ID` and
      `UPTIME_CF_ACCESS_CLIENT_SECRET` (service `pyeconomics-production`).
    - Dispatch `production-health.yml` and check every monitor stays up.
@@ -426,8 +430,8 @@ Each row is production's alone: nothing here is shared with staging. Rotate at l
 | Sentry DSN (`pyeconomics-api`) | Secret Manager `sentry-dsn` | never; rotate if leaked (6.6) |
 | Grafana Cloud token `pyeconomics-api-production` | Secret Manager `otlp-headers` | `2027-11-10` |
 | Heartbeat URLs | Secret Manager `snapshot-heartbeat`, here and in staging | never; rotate if leaked (6.6) |
-| Access service token `pyeconomics-production-uptime` | Better Stack's monitors, keyring | one year from its creation; deleted at the cutover |
-| Access service token `pyeconomics-production-health` | `production-health` environment | one year from its creation; deleted at the cutover |
+| Access service token `pyeconomics-production-uptime` | Better Stack's monitors, keyring | deleted at the cutover, 2026-11-28 |
+| Access service token `pyeconomics-production-health` | `production-health` environment | deleted at the cutover, 2026-11-28 |
 | Better Stack API token | keyring `BETTERSTACK_API_TOKEN` | never; for setup and the alarm proofs |
 
 ### 6.1 The edge credential
@@ -748,7 +752,9 @@ Changed at the cutover (Phase 5 Step 21, 2026-11-28; section 5):
 
 - **Cloudflare:** the Access application `pyeconomics-production-site` deleted; the
   redirect rule `Canonical redirect, enabled at the cutover` on in each of the four
-  zones. The service token `pyeconomics-production-ci` stays, for a rollback.
+  zones. The service tokens `pyeconomics-production-uptime` and
+  `pyeconomics-production-health` removed from the policy `production-site-ci` and
+  deleted; the policy and the token `pyeconomics-production-ci` stay, for a rollback.
 - **GitHub:** `PRODUCTION_PUBLIC=true` in `production`; the `production-health`
   environment's two secrets deleted; the repository's homepage
   https://pyeconomics.dev; `legacy/0.2.x` locked.
