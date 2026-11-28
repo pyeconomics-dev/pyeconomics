@@ -663,14 +663,14 @@ def check_app(context: Context) -> str:
     return f"/ and a model page served; library-only {LIBRARY_ONLY_CONCEPT} live"
 
 
-def _inspector(*target: str) -> None:
+def _inspector(*target: str, python: str = sys.executable) -> None:
     node = ROOT / "tools" / "node"
     need(
         (node / "node_modules").is_dir(),
         "tools/node has no node_modules: run npm ci --ignore-scripts there",
     )
     run(
-        sys.executable,
+        python,
         "-I",
         str(ROOT / "scripts" / "mcp" / "inspector_checks.py"),
         str(node),
@@ -699,11 +699,25 @@ def check_mcp_local(context: Context) -> str:
             "--python",
             "3.14",
             "--from",
-            f"pyeconomics[mcp]=={context.version}",
+            package,
             "pyeconomics",
             "--version",
         )
-        _inspector(str(wrapper))
+        # A result's manifest records its dependencies' versions, and uvx takes
+        # the newest from PyPI, not uv.lock: compare with the same release
+        # installed from PyPI on the same Python, as Phase 4's V15.3 does.
+        interpreter = _venv(temp / "venv", "3.14")
+        run(
+            str(interpreter),
+            "-m",
+            "pip",
+            "--isolated",
+            "install",
+            "--index-url",
+            "https://pypi.org/simple/",
+            package,
+        )
+        _inspector(str(wrapper), python=str(interpreter))
     return f"uvx pyeconomics[mcp]=={context.version} passes the Inspector"
 
 
