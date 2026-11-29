@@ -887,10 +887,15 @@ for name in ("providers-live", "providers-heartbeat"):
     else:
         expected = "test_live_the_alarm_fails_only_when_a_failure_is_simulated"
         assert expected in evidence["body"]
-        target = Path(sys.argv[3]) / "alarm-junit"
-        subprocess.run(["gh", "run", "download", match[1], "-R", sys.argv[2], "-n", "live-junit", "-D", str(target)], check=True)
-        failures = [c.get("name") for c in ET.parse(target / "live-junit.xml").iter("testcase") if c.find("failure") is not None or c.find("error") is not None]
-        assert expected in failures, "the intended alarm test did not fail"
+        # The run's JUnit artifact outlives GitHub's retention only so long;
+        # once it has expired, the issue body's failing test id, which the
+        # report job wrote from that file, is the record (Phase 5 Step 22).
+        artifacts = json.loads(subprocess.check_output(["gh", "api", f"repos/{sys.argv[2]}/actions/runs/{match[1]}/artifacts"]))
+        if any(a["name"] == "live-junit" and not a["expired"] for a in artifacts["artifacts"]):
+            target = Path(sys.argv[3]) / "alarm-junit"
+            subprocess.run(["gh", "run", "download", match[1], "-R", sys.argv[2], "-n", "live-junit", "-D", str(target)], check=True)
+            failures = [c.get("name") for c in ET.parse(target / "live-junit.xml").iter("testcase") if c.find("failure") is not None or c.find("error") is not None]
+            assert expected in failures, "the intended alarm test did not fail"
 PY
 }
 earlier_phases() {

@@ -33,6 +33,8 @@ import pyeconomics
 MODEL: Final = "foundations.time_value"
 TOOL: Final = "foundations_time_value"
 TIMEOUT: Final = 300
+#: How long the Inspector waits for a server to connect, in milliseconds.
+CONNECT_TIMEOUT_MS: Final = 60_000
 
 
 def _inputs() -> dict[str, Any]:
@@ -61,7 +63,19 @@ def inspect(node_dir: str, target: list[str], *method: str) -> dict[str, Any]:
     if npx is None:
         msg = "npx is not on PATH"
         raise RuntimeError(msg)
-    command = [npx, "--no-install", "mcp-inspector", "--cli", *target, *method]
+    # The Inspector waits 15 s for a server by default; a server started by uvx
+    # on a loaded machine took longer (#393). One that never connects still
+    # fails within TIMEOUT.
+    command = [
+        npx,
+        "--no-install",
+        "mcp-inspector",
+        "--cli",
+        "--connect-timeout",
+        str(CONNECT_TIMEOUT_MS),
+        *target,
+        *method,
+    ]
     done = subprocess.run(  # noqa: S603 # nosec B603 - fixed arguments, no shell
         command,
         cwd=node_dir,
