@@ -40,6 +40,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess  # nosec B404 # runs uv, git, gh, gcloud and the Inspector with fixed arguments
 import sys
@@ -588,6 +589,20 @@ def _free_port() -> int:
         return int(probe.getsockname()[1])
 
 
+def _stop(server: subprocess.Popen[bytes]) -> None:
+    """Stop a server started in its own process group, its workers with it."""
+    if server.poll() is None:
+        # Ctrl+Break on Windows and Ctrl+C elsewhere, as uvicorn handles both.
+        server.send_signal(
+            signal.CTRL_BREAK_EVENT if os.name == "nt" else signal.SIGINT
+        )
+    try:
+        server.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        server.kill()
+        server.wait(timeout=30)
+
+
 def check_app(context: Context) -> str:
     """Check pyeconomics[app] serves the pages locally, a library-only source live."""
     with scratch() as temp:
@@ -627,6 +642,12 @@ def check_app(context: Context) -> str:
             env=env,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            # Its own process group, so the stop below reaches the server's
+            # workers too: on Windows, terminate() ends only the launcher, and
+            # a worker still holding the venv's files stopped the scratch
+            # directory's removal (Phase 5 Step 22).
+            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
+            start_new_session=os.name != "nt",
         )
         try:
             for _ in range(120):
@@ -654,12 +675,7 @@ def check_app(context: Context) -> str:
                 f"library-only {LIBRARY_ONLY_CONCEPT} answered {series.status} locally",
             )
         finally:
-            server.terminate()
-            try:
-                server.wait(timeout=30)
-            except subprocess.TimeoutExpired:
-                server.kill()
-                server.wait(timeout=30)
+            _stop(server)
     return f"/ and a model page served; library-only {LIBRARY_ONLY_CONCEPT} live"
 
 

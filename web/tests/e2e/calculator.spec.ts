@@ -26,7 +26,10 @@ async function openCalculator(page: Page, path: string): Promise<void> {
 
 async function run(page: Page): Promise<void> {
   await page.locator("#calculator").getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeFocused();
+  // A model's first run in the test API's worker imports its libraries (OLS's
+  // statsmodels), which took over 5 s on a loaded Windows machine during
+  // verify-phase05.sh --post (Phase 5 Step 22): wait for the answer, not a guess.
+  await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeFocused({ timeout: 20_000 });
 }
 
 test("a calculator posts its first example's JSON to its run route and shows the result", async ({ page, api, watch }) => {

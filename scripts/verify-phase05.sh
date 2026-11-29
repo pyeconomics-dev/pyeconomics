@@ -1277,10 +1277,15 @@ production_snapshots() { live_helper production && launch snapshot; }
 monitors() {
   local workflow event run
   for workflow in deploy-staging.yml:push staging-health.yml:schedule production-health.yml:schedule \
-    providers-heartbeat.yml: providers-live.yml: growth-metrics.yml: zap-baseline.yml: release.yml: mcp-registry.yml:; do
+    providers-heartbeat.yml: providers-live.yml: growth-metrics.yml: zap-baseline.yml:; do
     event=${workflow#*:}
     run=$(newest_run "${workflow%%:*}" "$event") || return 1
     [ "${run%% *}" = success ] || fail "newest ${workflow%%:*} run: ${run%% *}"
+  done
+  # The release and the registry publish run on a tag and a release, not on main.
+  for workflow in release.yml mcp-registry.yml; do
+    run=$(api "/actions/workflows/$workflow/runs?per_page=1" --jq '.workflow_runs[0].conclusion') || return 1
+    [ "$run" = success ] || fail "newest $workflow run: $run"
   done
   gcloud run jobs executions list --job=pyeconomics-snapshots --project=pyeconomics-production --region=us-central1 \
     --limit=1 --format='value(status.succeededCount)' 2> /dev/null | grep -qx 1 || fail "production snapshot job's newest execution"
@@ -1297,7 +1302,7 @@ assert "All services are online" in page, "the status page reports an incident"
   budgets
 }
 # Read-only; the billing account and budgets are never printed. Each project's
-# own budget is found by its scope rather than its name.
+# alerting budget is found by its scope and its topic rather than its name.
 budgets() {
   local billing
   billing=$(gcloud billing projects describe pyeconomics-production --format='value(billingAccountName)' 2> /dev/null) || fail "gcloud cannot read the project's billing"
@@ -1307,17 +1312,19 @@ budgets() {
 import json
 import sys
 budgets = json.load(open(sys.argv[1]))
-def scoped(number):
-    found = [b for b in budgets if b.get("budgetFilter", {}).get("projects") == [f"projects/{number}"]]
-    assert len(found) == 1, f"no single budget scoped to project {number}"
+# A project may hold more than one budget (production's spend cap has no
+# topic); its alerting budget is the one that publishes to <env>-budget-alerts.
+def scoped(number, env):
+    found = [b for b in budgets if b.get("budgetFilter", {}).get("projects") == [f"projects/{number}"]
+             and b.get("notificationsRule", {}).get("pubsubTopic", "").endswith(f"/topics/{env}-budget-alerts")]
+    assert len(found) == 1, f"no single {env} budget publishing its alerts"
     return found[0]
-for number, units in (("129496897969", None), (sys.argv[2], 10)):
-    budget = scoped(number)
+for number, env, units in (("129496897969", "staging", None), (sys.argv[2], "production", 10)):
+    budget = scoped(number, env)
     amount = budget["amount"]["specifiedAmount"]
     assert amount.get("currencyCode") == "USD" and int(amount.get("units", 0)) >= 1, "budget amount"
     assert units is None or int(amount["units"]) == units, "production's budget is not $10"
     assert {0.5, 0.9, 1.0} <= {t["thresholdPercent"] for t in budget["thresholdRules"]}, "thresholds"
-    assert budget.get("notificationsRule", {}).get("pubsubTopic", "").endswith("-budget-alerts"), "topic"
 PY
 }
 ledger() {
