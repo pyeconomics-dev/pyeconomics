@@ -1225,6 +1225,25 @@ newest_run() { # newest_run <workflow file> [event]: "<conclusion> <head sha>" o
 }
 live_helper() { uv run --locked --all-extras python scripts/verify_phase05_live.py "$@"; }
 launch() { live_helper launch "$TAG" "$1"; }
+# A check that compares production's answers with the Python API's runs in the
+# release's own locked environment: a result's manifest records its
+# dependencies' versions, and main's lock moves after the tag (Phase 5 Step 21's
+# verify_launch.py docstring). The tag's tree comes from git archive; the
+# scripts and the Inspector are this checkout's.
+at_tag() {
+  if [ ! -d "$TMP/at-tag" ]; then
+    git archive --format=zip -o "$TMP/at-tag.zip" "$TAG" || return 1
+    "$PY" -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$TMP/at-tag.zip" "$TMP/at-tag" || return 1
+  fi
+  [ -d tools/node/node_modules ] || (cd tools/node && npm ci --ignore-scripts --no-fund --no-audit) || return 1
+  # The container's Python and extras (Dockerfile; check_deployed.py's docstring).
+  UV_PROJECT_ENVIRONMENT="$TMP/at-tag-venv" uv run --no-config --project "$TMP/at-tag" --locked --python 3.14 \
+    --extra server --extra mcp --extra econometrics --extra plot --extra sdmx \
+    python -I scripts/verify_phase05_live.py launch "$TAG" "$1"
+}
+production_runs() {
+  launch version,headers,observatory,indexing,redirects,models,edge-cache,origin && at_tag mcp-hosted
+}
 baseline_fixed() {
   local issue
   for issue in 210 211 212 213 217; do
@@ -1382,12 +1401,12 @@ run_live() {
   local staging=PASS snapshots=PASS
   staging_site > "$TMP/staging.log" 2>&1 || staging=FAIL
   vlog "$staging" "$TMP/staging.log" V4.3 "Staging site: SHA, headers, API; Access refuses; edge 429"
-  vcheck V6.4 "check_deployed.py passes on production" "launch parity"
+  vcheck V6.4 "check_deployed.py passes on production, against the release's lock" "at_tag parity"
   production_snapshots > "$TMP/snapshots.log" 2>&1 || snapshots=FAIL
   [ "$staging" = PASS ] || snapshots=FAIL
   vlog "$snapshots" "$TMP/snapshots.log" V8.3 "Staging and production series from the snapshot"
   vcheck V13.2 "Newest production deploy green in every job" production_deploy
-  vcheck V13.3 "Production: SHA, headers, runs, edge cache, origin refusal, MCP" "launch version,headers,observatory,indexing,redirects,models,edge-cache,origin,mcp-hosted"
+  vcheck V13.3 "Production: SHA, headers, runs, edge cache, origin refusal, MCP" production_runs
   vcheck V14.3 "Probes, deploys and ledgers green; snapshot jobs; status page; budgets" monitors
   vcheck V15.3 "The newest ledger comment holds every count" ledger
   vcheck V16.3 "The legal pages answer on production" legal_pages
