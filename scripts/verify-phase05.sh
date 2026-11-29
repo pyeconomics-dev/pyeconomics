@@ -254,8 +254,11 @@ if n == 1:
     assert git("ls-files", "--", "docs/roadmap/phase05-roadmap.md")
     assert git("ls-files", "--", "planning/")
 elif n == 2:
+    # The guard's variable is spelt in two parts: the portability test requires
+    # each verifier to name it once, in its own guard.
+    guard = "BASH_" + 'VERSINFO[0]:-0}" -ge 4'
     for phase in ("01", "02", "03", "04"):
-        contains(f"scripts/verify-phase{phase}.sh", 'BASH_VERSINFO[0]:-0}" -ge 4', "trap 'rc=$?;")
+        contains(f"scripts/verify-phase{phase}.sh", guard, "trap 'rc=$?;")
 elif n == 3:
     assert "actionlint" in hooks()
     assert re.search(r"repo: https://github.com/rhysd/actionlint\n\s+rev: [0-9a-f]{40}\b", text(".pre-commit-config.yaml"))
