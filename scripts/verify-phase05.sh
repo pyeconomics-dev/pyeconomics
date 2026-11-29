@@ -1287,10 +1287,24 @@ monitors() {
     run=$(api "/actions/workflows/$workflow/runs?per_page=1" --jq '.workflow_runs[0].conclusion') || return 1
     [ "$run" = success ] || fail "newest $workflow run: $run"
   done
-  gcloud run jobs executions list --job=pyeconomics-snapshots --project=pyeconomics-production --region=us-central1 \
-    --limit=1 --format='value(status.succeededCount)' 2> /dev/null | grep -qx 1 || fail "production snapshot job's newest execution"
-  gcloud run jobs executions list --job=pyeconomics-snapshots-staging --project=pyeconomics-staging --region=us-central1 \
-    --limit=1 --format='value(status.succeededCount)' 2> /dev/null | grep -qx 1 || fail "staging snapshot job's newest execution"
+  # Each job's newest finished execution succeeded within the last 26 hours
+  # (it runs nightly at 23:30 UTC); one still running is not judged.
+  local job project
+  for job in pyeconomics-snapshots:pyeconomics-production pyeconomics-snapshots-staging:pyeconomics-staging; do
+    project=${job#*:}
+    gcloud run jobs executions list --job="${job%%:*}" --project="$project" --region=us-central1 \
+      --limit=5 --format=json 2> /dev/null > "$TMP/executions.json" || fail "gcloud cannot list ${job%%:*}'s executions"
+    "$PY" - "$TMP/executions.json" << 'PY' || fail "${job%%:*}'s newest finished execution"
+import datetime as dt
+import json
+import sys
+done = [e["status"] for e in json.load(open(sys.argv[1])) if e.get("status", {}).get("completionTime")]
+newest = max(done, key=lambda s: s["completionTime"])
+finished = dt.datetime.fromisoformat(newest["completionTime"].replace("Z", "+00:00"))
+assert newest.get("succeededCount") == 1, "it did not succeed"
+assert dt.datetime.now(dt.UTC) - finished < dt.timedelta(hours=26), "it is older than a night"
+PY
+  done
   # The status page shows every monitor up.
   "$PY" -c '
 import urllib.request
