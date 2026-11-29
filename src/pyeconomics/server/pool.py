@@ -40,6 +40,7 @@ import queue
 import signal
 import sys
 import threading
+import time
 import warnings
 from concurrent.futures import Future
 from typing import TYPE_CHECKING, Any, Final, Protocol
@@ -142,11 +143,13 @@ class _Worker:
         config: Mapping[str, object],
         setup: Callable[[], object] | None,
         start_timeout: float,
+        stopping: threading.Event,
     ) -> None:
         self.index = index
         self.config = dict(config)
         self.setup = setup
         self.start_timeout = start_timeout
+        self.stopping = stopping
         self.process: BaseProcess | None = None
         self._tasks: _Pipe | None = None
         self._results: _Pipe | None = None
@@ -176,12 +179,20 @@ class _Worker:
                 # Keep only the parent's ends, so a dead worker reads as end of file.
                 task_reader.close()
                 result_writer.close()
-            if result_reader.poll(self.start_timeout):
-                ready = json.loads(result_reader.recv_bytes()) == _READY
+            # Wait in short steps, so a pool that closes while a worker is still
+            # starting stops it at once: on a loaded machine a spawn can outlast
+            # close()'s grace, and the worker then lived on after it (Phase 5
+            # Step 22, test_a_closed_pool_takes_no_task).
+            deadline = time.monotonic() + self.start_timeout
+            while not self.stopping.is_set() and time.monotonic() < deadline:
+                if result_reader.poll(_POLL):
+                    ready = json.loads(result_reader.recv_bytes()) == _READY
+                    break
         except Exception:  # noqa: BLE001 - a worker that cannot start is replaced later
             ready = False
         if not ready:
-            _LOGGER.error("worker %d did not start", self.index)
+            if not self.stopping.is_set():
+                _LOGGER.error("worker %d did not start", self.index)
             self.stop()
         return ready
 
@@ -274,11 +285,12 @@ class ProcessPool:
             maxsize=queue_limit
         )
         self._limit = queue_limit
+        self._stopping = threading.Event()
         self._workers = tuple(
-            _Worker(index, config, setup, start_timeout) for index in range(workers)
+            _Worker(index, config, setup, start_timeout, self._stopping)
+            for index in range(workers)
         )
         self._threads: list[threading.Thread] = []
-        self._stopping = threading.Event()
 
     @property
     def pids(self) -> tuple[int | None, ...]:

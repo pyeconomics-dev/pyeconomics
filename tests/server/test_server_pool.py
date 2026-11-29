@@ -18,6 +18,7 @@ import asyncio
 import json
 import logging
 import os
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any
@@ -30,10 +31,12 @@ from server_support import (
     install_toys,
     problem,
     service_of,
+    slow_setup,
     use_toys,
 )
 
 from pyeconomics.core.canonical import canonical_json
+from pyeconomics.server import pool as pool_module
 from pyeconomics.server.pool import (
     InlinePool,
     ProcessPool,
@@ -160,6 +163,20 @@ def test_a_closed_pool_takes_no_task() -> None:
     with pytest.raises(WorkerFailedError):
         _run(pool.submit(_nap(0)))
     assert pool.pids == (None,)
+
+
+def test_a_worker_whose_pool_is_stopping_does_not_wait_out_its_start() -> None:
+    # close() interrupts only a live process; a spawn still under way on a
+    # loaded machine used to wait out its whole start timeout and live on after
+    # close() returned (Phase 5 Step 22). A worker now gives up once its pool
+    # is stopping, however its spawn is timed.
+    stopping = threading.Event()
+    stopping.set()
+    worker = pool_module._Worker(0, CONFIG, slow_setup, 120.0, stopping)  # noqa: SLF001
+    began = time.monotonic()
+    assert worker.start() is False
+    assert time.monotonic() - began < 60  # a spawn, never the 120 s timeout
+    assert worker.process is None
 
 
 def test_a_worker_that_cannot_start_answers_internal_error() -> None:

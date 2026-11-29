@@ -293,6 +293,11 @@ def broken_setup() -> None:
     raise RuntimeError(msg)
 
 
+def slow_setup() -> None:
+    """A worker setup that outlasts any close, as a spawn on a loaded machine can."""
+    time.sleep(600)
+
+
 def use_toys(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make the toy registry the installed one for one test."""
     monkeypatch.setattr(core_registry._CACHE, "registry", toy_registry())  # noqa: SLF001
