@@ -384,4 +384,41 @@ No credential, token or billing account appears in this record.
 
 ## Final verification evidence
 
-FINAL-EVIDENCE-PENDING
+The canonical run is `HYPOTHESIS_PROFILE=ci ./scripts/verify-phase05.sh
+--post`, on the frozen branch head `006a484` (Windows 11, the maintainer's
+machine), from 2026-11-29 23:42 UTC for 9,583 s. Its result: `RESULT: PASS`,
+exit 0, with 168 checks passed and none failed.
+
+| Mode | Passed | Failed |
+|---|---|---|
+| fast (static checks 1-87, V*.1, V2.2, V22.1-V22.3) | 112 | 0 |
+| python | 15 | 0 |
+| node | 17 | 0 |
+| container | 2 | 0 |
+| security | 3 | 0 |
+| live | 15 | 0 |
+| post | 4 | 0 |
+
+- **V22.6**: `verify-phase04.sh --post` passed with its V16.6, which runs Phase
+  3's `--post`, which runs Phase 2's and Phase 1's.
+- **Live data before the run**: `providers-live` had no green run on `main` since
+  2026-11-16. Runs 46207703771 (Hou-Xue-Zhang, #428) and 46209724076 (Penn
+  World Table, #429) failed on sources that sent GitHub's runners no file; run
+  46210935932 passed with every provider, and `providers-heartbeat` passed at
+  01:41 UTC on 2026-11-29. #430 owns the cause.
+- **The five earlier canonical runs** each found what the Step 22 table records,
+  and each was stopped or ended before this one:
+
+  | Run | Head | Found | Fixed in |
+  |---|---|---|---|
+  | 1 | `67bb3f2` | The bash guard's variable named twice (every CI test cell too) | `0c55468` |
+  | 2 | `0c55468` | A cold first run's 5 s wait; V14.3's release and budget reads; `verify_launch`'s `app` stop on Windows | `6c6b211` |
+  | 3 | `6c6b211` | The worker pool's `close()` race | `ae60620` |
+  | 4 | `ae60620` | The Inspector's connect timeout (#393); in the nested runs, the fuzz client's timeout, Phase 4's V16.7 count and Phase 3's expired artifact. Phases 2 and 1 passed | `e1bb367` |
+  | 5 | `e1bb367` | V14.3 read a snapshot execution still running | `006a484` |
+
+- **Pull request #432**: every check passed on the head the run verified.
+- **Required checks on `main`**: 26, strict, including both `phase-verify (05)`
+  contexts (V22.7).
+- **Alarm**: run 46207706490, issue #427 and notification thread 27654647200
+  passed V22.5.
