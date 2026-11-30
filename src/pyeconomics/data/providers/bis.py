@@ -28,11 +28,14 @@ __all__ = ["Bis"]
 TERMS = Terms(
     licence=LicenceClass("hosted-safe"),
     terms_url="https://data.bis.org/help/legal",
-    checked=dt.date(2026, 10, 16),
+    checked=dt.date(2026, 11, 30),
     attribution="Source: Bank for International Settlements.",
+    # Verbatim from a list of conditions (reread 2026-11-30); the clause alone
+    # starts mid-sentence, so the notice says whose condition it is.
     notice=(
-        "their inclusion in the publication or product will not result in "
-        "any additional charge to subscribers or other users;"
+        "The BIS's terms ask that, where the statistics are used in a commercial "
+        'publication or product, "their inclusion in the publication or product '
+        'will not result in any additional charge to subscribers or other users".'
     ),
     llm_use=LlmUse("allowed"),
     cache=CachePolicy.ALLOWED,

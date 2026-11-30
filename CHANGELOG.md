@@ -20,6 +20,10 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 - Damodaran Online's notice reads as a whole sentence: it quoted "The second is
   that you acknowledge the parentage ..." from his terms, which out of context
   reads as broken. It now says whose request it is, with the quote verbatim.
+- The BIS, ECB, Federal Reserve Bank of Cleveland and yfinance notices read as
+  whole sentences around their verbatim quotes, and a Eurostat series carries
+  its filled citation ("Source: doi:10.2908/<dataset>, <access date>") in place
+  of the citation template its terms quote.
 
 ## [1.0.0] - 2026-11-28
 

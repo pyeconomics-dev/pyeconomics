@@ -210,10 +210,25 @@ def validate_key(dsd: Any, key: str, provider: str) -> dict[str, str]:  # noqa: 
 
 
 def restricted_terms(
-    info: ProviderInfo, dimensions: dict[str, str], annotations: str, accessed: dt.date
+    info: ProviderInfo,
+    dimensions: dict[str, str],
+    annotations: str,
+    accessed: dt.date,
+    *,
+    dataset: str = "",
 ) -> Terms:
-    """Apply Eurostat exceptions and explicit third-party/restriction markers."""
+    """Apply Eurostat exceptions and explicit third-party/restriction markers.
+
+    A Eurostat series also carries the citation Eurostat's terms ask for,
+    "Source: [DOI of the dataset], [access date]", filled from its dataset's
+    DOI (10.2908/<dataset code>, which resolves to the dataset's page) and the
+    day it was read, in place of the template the provider's terms quote. The
+    DOI is written ``doi:...``: a value holds no URL but the terms page.
+    """
     terms = info.terms
+    if info.id == "eurostat" and dataset:
+        doi = f"doi:10.2908/{dataset.upper()}"
+        terms = replace(terms, notice=f"Source: {doi}, {accessed.isoformat()}")
     markers = annotations.casefold()
     restricted = any(
         marker in markers
@@ -487,7 +502,11 @@ class SdmxProvider(DataProvider):
                 for key in ("COPYRIGHT", "LICENSE", "LICENCE", "RESTRICTIONS")
             )
             terms = restricted_terms(
-                self.info, dimensions, annotations, response.retrieved_at.date()
+                self.info,
+                dimensions,
+                annotations,
+                response.retrieved_at.date(),
+                dataset=flow_id,
             )
             adjustment = (
                 SeasonalAdjustment.SEASONALLY_ADJUSTED

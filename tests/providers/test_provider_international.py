@@ -129,6 +129,18 @@ def test_eurostat_country_and_trade_exceptions(
     assert terms.licence is expected
 
 
+def test_a_eurostat_series_carries_its_filled_citation() -> None:
+    # Eurostat's terms quote a template ("Source: [DOI ...], [access date]");
+    # a series fills it from its dataset's DOI and the day it was read (#434).
+    terms = restricted_terms(
+        Eurostat.info, {"geo": "DE"}, "", dt.date(2026, 11, 30), dataset="prc_hicp_midx"
+    )
+    assert terms.notice == "Source: doi:10.2908/PRC_HICP_MIDX, 2026-11-30"
+    assert "[" not in terms.notice
+    other = restricted_terms(registry.get("oecd").info, {}, "", dt.date(2026, 11, 30))
+    assert other.notice == registry.get("oecd").info.terms.notice
+
+
 def test_explicit_third_party_restrictions_override_oecd() -> None:
     info = registry.get("oecd").info
     terms = restricted_terms(
