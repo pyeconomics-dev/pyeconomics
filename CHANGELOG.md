@@ -17,6 +17,9 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 - Documentation: a model card shown in a tutorial's executed cell renders its
   formulas; they appeared as raw LaTeX in "Your first model".
+- Damodaran Online's notice reads as a whole sentence: it quoted "The second is
+  that you acknowledge the parentage ..." from his terms, which out of context
+  reads as broken. It now says whose request it is, with the quote verbatim.
 
 ## [1.0.0] - 2026-11-28
 

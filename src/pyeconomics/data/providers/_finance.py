@@ -59,8 +59,13 @@ def info(  # noqa: PLR0913, PLR0917 - complete source metadata
     hosts: tuple[str, ...],
     *,
     hosted: bool = False,
+    checked: dt.date = dt.date(2026, 10, 17),
 ) -> ProviderInfo:
-    """Declare conservative research-only terms unless expressly permitted."""
+    """Declare conservative research-only terms unless expressly permitted.
+
+    ``checked`` is the day the terms page was last read, by default the day
+    these sources were added.
+    """
     return ProviderInfo(
         id=provider,
         name=name,
@@ -69,7 +74,7 @@ def info(  # noqa: PLR0913, PLR0917 - complete source metadata
         terms=Terms(
             licence=LicenceClass.HOSTED_SAFE if hosted else LicenceClass.LIBRARY_ONLY,
             terms_url=terms_url,
-            checked=dt.date(2026, 10, 17),
+            checked=checked,
             attribution=attribution,
             notice=notice,
             llm_use=LlmUse.UNCLEAR,
