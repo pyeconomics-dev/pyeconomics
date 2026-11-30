@@ -9814,3 +9814,8 @@ alert with a proven alarm; and `verify-phase04.sh` as the template for
   `pip install pyeconomics` on Python 3.12 resolves the newest final release,
   never a pre-release; the beta's pinned installs and the Inspector check are
   unchanged.
+- Check V16.7 (Phase 5 Step 22): `main` now requires 26 strict checks, the
+  two `phase-verify (05)` jobs added to the 24. The check now holds at least
+  24, strict, with both `phase-verify (04)` jobs among them, as Phase 3's
+  check holds its own jobs without a count; `verify-phase05.sh`'s V22.7 holds
+  the exact count.

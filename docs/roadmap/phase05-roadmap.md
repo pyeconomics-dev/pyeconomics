@@ -1,6 +1,6 @@
-# Phase 5 Roadmap — Web App, Docs & Public Launch (1.0.0)
+# Phase 5 Roadmap — Web App, Docs & Public Launch (1.0.0) ✅
 
-**Status:** In progress
+**Status:** Complete — 2026-11-28
 
 > Amended 2026-11-13 (the maintainer's request; its open choices delegated
 > to best practice): Steps 17 (design direction and design system) and 18
@@ -12357,9 +12357,9 @@ Quality Pick is Opus 5.5 on Claude Code at XHigh.
 
 ---
 
-## Step 22 — QA and Verification Script
+## Step 22 — QA and Verification Script ✅
 
-**Status:** Not started
+**Status:** Complete — PR #432 (2026-11-28)
 
 > **Goal:** Package the phase's verification matrix into
 > `scripts/verify-phase05.sh` — Phase 4's `--fast`, `--python`, `--node`,
@@ -12410,6 +12410,8 @@ out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
+
+> Ran 2026-11-28: Quality Pick at High or Balanced Runner-up at Medium — Opus 5.5.
 
 > Settings updated 2026-11-19 (refresh): Balanced Pick was GPT-6.1 Sol · High, Quality Pick was
 > Gemini 4 Argon · High, Cost Runner-up was GPT-6.1 Sol · Low, Balanced Runner-up was Sonnet 5.5 ·
@@ -13301,7 +13303,7 @@ workflow above maps directly to the corresponding row below.
 | 19   | API freeze, rc1 + soak         | Sonnet 5.5     | Complete — PR #382 |
 | 20   | Launch readiness gate          | Sonnet 5.5     | Complete — PR #412 |
 | 21   | Cutover + 1.0.0                | Sonnet 5.5     | Complete — PR #415 |
-| 22   | QA + verify-phase05.sh         | Gemini 4 Hydrogen | Not started        |
+| 22   | QA + verify-phase05.sh         | Gemini 4 Hydrogen | Complete — PR #432 |
 | V1   | Baseline + carried fixes       | CI             | --                 |
 | V2   | ADR-0013                       | CI             | --                 |
 | V3   | Web foundation                 | CI             | --                 |

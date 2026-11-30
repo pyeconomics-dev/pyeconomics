@@ -1,6 +1,6 @@
 # pyeconomics 1.0 — Rebuild as an Open Economics & Finance Model Platform
 
-> **Status:** Phases 1, 2, 3 and 4 Complete — Phase 4 shipped 2026-10-28 (`v1.0.0b1` on PyPI); Phase 5 in progress
+> **Status:** Phases 1, 2, 3, 4 and 5 Complete — Phase 5 shipped 2026-11-28 (`v1.0.0` on PyPI, pyeconomics.dev public); Phases 6 and 7 next, in parallel
 > **Owner:** Nathan Ramos, CFA — founder and sole maintainer
 > **Audience:** The maintainer and the AI coding agents that execute phase
 > steps; public with the repository
@@ -1013,9 +1013,9 @@ backup.
 
 ---
 
-### Phase 5 — Web App, Docs & Public Launch (1.0.0)
+### Phase 5 — Web App, Docs & Public Launch (1.0.0) ✅
 
-**Status:** In progress — phase05-roadmap.md
+**Status:** Complete — 2026-11-28; PR #432; v1.0.0; phase05-roadmap.md
 
 **Goal:** Ship the web app — static, prerendered model pages with live
 calculators, hosted and local — and the documentation site, then launch
@@ -2796,7 +2796,7 @@ The following are deliberately deferred to a future version, or excluded:
 | 2     | Model Engine & Core Catalog                            | High       | Complete    |
 | 3     | Data Platform & Free Sources                           | High       | Complete    |
 | 4     | Programmatic Surfaces: CLI, REST API, MCP & Exports    | High       | Complete    |
-| 5     | Web App, Docs & Public Launch (1.0.0)                  | High       | In progress |
+| 5     | Web App, Docs & Public Launch (1.0.0)                  | High       | Complete    |
 | 6     | Premium Data: Bloomberg & BYOK Providers               | Medium     | Not started |
 | 7     | Catalog Completion: CFA Program & Beyond               | High       | Not started |
 | 8     | Accounts, API Plans & Monetization (Gated)             | High       | Not started |

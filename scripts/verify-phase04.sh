@@ -1080,7 +1080,7 @@ PY
 }
 required_checks() {
   api /branches/main/protection/required_status_checks --jq \
-    '.strict == true and (.contexts | length == 24 and index("phase-verify-fast (04)") != null and index("phase-verify-security (04)") != null)' | grep -qx true
+    '.strict == true and (.contexts | length >= 24 and index("phase-verify-fast (04)") != null and index("phase-verify-security (04)") != null)' | grep -qx true
 }
 environment_policy() {
   api /environments/staging --jq '.deployment_branch_policy.custom_branch_policies == true' | grep -qx true || fail "staging lacks a custom branch policy"
@@ -1107,7 +1107,7 @@ run_live() {
   vcheck V13.4 "Newest staging-health on main green; budget at 50/90/100%" health_budget
   vcheck V14.2 "TestPyPI rehearsal wheel/sdist provenances" rehearsal
   vcheck V15.2 "PyPI beta provenances, pre-release, MCP Registry, RTD guides and stable" production
-  vcheck V16.7 "Both phase 04 jobs required, strict, 24 checks" required_checks
+  vcheck V16.7 "Both phase 04 jobs required, strict, at least 24 checks" required_checks
   vcheck V16.8 "Staging environment main-only; named secrets; no repo secrets" environment_policy
 }
 

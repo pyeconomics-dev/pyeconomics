@@ -58,6 +58,8 @@ CHECKS = [
 ]
 #: The most cases Hypothesis draws for one operation.
 MAX_EXAMPLES = 12
+#: The client waits past the longest hosted budget, so the budget answers first.
+RESPONSE_TIMEOUT = max(HOSTED_BUDGETS.values()) + 30.0
 
 
 @pytest.fixture(scope="module", params=["local", "hosted"])
@@ -105,4 +107,7 @@ schema = schemathesis.pytest.from_fixture("api_schema")
     suppress_health_check=list(HealthCheck),
 )
 def test_every_operation_honours_the_document(case: Case[Any]) -> None:
-    case.call_and_validate(base_url=LOCAL, checks=CHECKS)
+    # The app may take its longest budget to answer; Schemathesis' own read
+    # timeout (10 s) is shorter than a heavy model's 30 s, and a GARCH run
+    # passed it on a loaded machine (Phase 5 Step 22).
+    case.call_and_validate(base_url=LOCAL, checks=CHECKS, timeout=RESPONSE_TIMEOUT)

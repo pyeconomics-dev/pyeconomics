@@ -12797,3 +12797,11 @@ as the template for `verify-phase04.sh`._
   gone. V19.3's last part now holds that a plain `pip install pyeconomics` on
   Python 3.12 resolves the newest final release, never a pre-release (0.2.6
   until 1.0.0); the alpha's pinned installs and the live recipe are unchanged.
+
+- Check V20.5 (Phase 5 Step 22): the synthetic providers-live alarm run's
+  `live-junit` artifact (run 39879057448, 2026-10-23) has passed GitHub's
+  retention and no longer exists. The check now reads the artifact only while
+  the run still has it; once it has expired, the alarm issue's body, which the
+  report job wrote from that file and which the check already requires to name
+  `test_live_the_alarm_fails_only_when_a_failure_is_simulated`, is the record.
+  Every other part of the check is unchanged.
