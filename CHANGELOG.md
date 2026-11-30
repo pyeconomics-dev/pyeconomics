@@ -13,6 +13,11 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ## [Unreleased]
 
+### Fixed
+
+- Documentation: a model card shown in a tutorial's executed cell renders its
+  formulas; they appeared as raw LaTeX in "Your first model".
+
 ## [1.0.0] - 2026-11-28
 
 The first stable release of pyeconomics 1.0 (Phase 5 Step 21; ADR-0013

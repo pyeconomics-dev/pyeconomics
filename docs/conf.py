@@ -49,6 +49,10 @@ extensions = [
     "problem_pages",
 ]
 myst_enable_extensions = ["dollarmath", "amsmath"]
+# A notebook cell's Markdown output (a model card shown with IPython's Markdown)
+# is parsed as MyST too, so its $...$ formulas render; CommonMark, the default,
+# left them as raw LaTeX in the first-model tutorial.
+nb_render_markdown_format = "myst"
 nb_execution_mode = "force"
 nb_execution_raise_on_error = True
 nb_execution_timeout = 120
