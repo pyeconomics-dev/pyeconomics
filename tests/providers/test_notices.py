@@ -257,10 +257,12 @@ NOTICES: dict[str, Row] = {
     "oecd": Row(
         attribution="Source: OECD.",
         notice=(
-            "OECD (year), (dataset name),(data source) DOI or URL (accessed on (date))."
+            "The OECD's terms ask that data without its own citation be cited as "
+            '"OECD (year), (dataset name),(data source) DOI or URL (accessed on '
+            '(date))."; each series carries its own citation.'
         ),
         terms_url="https://www.oecd.org/en/about/terms-conditions.html",
-        checked=dt.date(2026, 10, 16),
+        checked=dt.date(2026, 11, 30),
     ),
     "world_bank": Row(
         attribution="The World Bank: Dataset name: Data source (if known).",

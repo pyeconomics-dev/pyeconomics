@@ -28,9 +28,16 @@ __all__ = ["Oecd"]
 TERMS = Terms(
     licence=LicenceClass("hosted-safe"),
     terms_url="https://www.oecd.org/en/about/terms-conditions.html",
-    checked=dt.date(2026, 10, 16),
+    checked=dt.date(2026, 11, 30),
     attribution="Source: OECD.",
-    notice="OECD (year), (dataset name),(data source) DOI or URL (accessed on (date)).",
+    # The format the OECD's terms ask for, verbatim (reread 2026-11-30 from a
+    # copy the maintainer saved: the site refuses automated reads); each series
+    # fills it (_sdmx.restricted_terms, #405).
+    notice=(
+        "The OECD's terms ask that data without its own citation be cited as "
+        '"OECD (year), (dataset name),(data source) DOI or URL (accessed on '
+        '(date))."; each series carries its own citation.'
+    ),
     llm_use=LlmUse("allowed"),
     cache=CachePolicy.ALLOWED,
 )
