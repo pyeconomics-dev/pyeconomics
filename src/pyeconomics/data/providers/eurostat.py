@@ -28,11 +28,14 @@ __all__ = ["Eurostat"]
 TERMS = Terms(
     licence=LicenceClass("hosted-safe"),
     terms_url="https://ec.europa.eu/eurostat/help/copyright-notice",
-    checked=dt.date(2026, 10, 16),
+    checked=dt.date(2026, 11, 30),
     attribution="Source: Eurostat.",
+    # The citation Eurostat's terms ask for, verbatim (reread 2026-11-30); each
+    # series fills it with its dataset's DOI and access date (_sdmx).
     notice=(
-        "Source: [digital object identifier (DOI) number of the "
-        "Eurostat dataset], [access date]"
+        "Eurostat's terms ask that a dataset be cited as \"Source: [digital "
+        'object identifier (DOI) number of the Eurostat dataset], [access date]"; '
+        "each series carries its own citation."
     ),
     llm_use=LlmUse("allowed"),
     cache=CachePolicy.ALLOWED,

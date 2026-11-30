@@ -107,9 +107,12 @@ NOTICES: dict[str, Row] = {
     ),
     "yfinance": Row(
         attribution="Source: Yahoo Finance, through yfinance.",
-        notice="the Yahoo! finance API is intended for personal use only.",
+        notice=(
+            'The yfinance project reminds users that "the Yahoo! finance API '
+            'is intended for personal use only."'
+        ),
         terms_url="https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
-        checked=dt.date(2026, 10, 17),
+        checked=dt.date(2026, 11, 30),
     ),
     "treasury": Row(
         attribution="Source: U.S. Department of the Treasury.",
@@ -168,11 +171,12 @@ NOTICES: dict[str, Row] = {
     "cleveland_fed": Row(
         attribution="Source: Federal Reserve Bank of Cleveland.",
         notice=(
-            "The information is used for noncommercial, personal, or educ"
-            "ational purposes only (i.e., not for private gain)"
+            "The Federal Reserve Bank of Cleveland's terms allow reproduction on "
+            'this condition: "The information is used for noncommercial, personal, '
+            'or educational purposes only (i.e., not for private gain)."'
         ),
         terms_url="https://www.clevelandfed.org/privacy",
-        checked=dt.date(2026, 10, 17),
+        checked=dt.date(2026, 11, 30),
     ),
     "cbo": Row(
         attribution="Source: Congressional Budget Office.",
@@ -200,12 +204,13 @@ NOTICES: dict[str, Row] = {
     "bis": Row(
         attribution="Source: Bank for International Settlements.",
         notice=(
-            "their inclusion in the publication or product will not "
-            "result in any additional charge to subscribers or other"
-            " users;"
+            "The BIS's terms ask that, where the statistics are used in a "
+            'commercial publication or product, "their inclusion in the '
+            "publication or product will not result in any additional charge to "
+            'subscribers or other users".'
         ),
         terms_url="https://data.bis.org/help/legal",
-        checked=dt.date(2026, 10, 16),
+        checked=dt.date(2026, 11, 30),
     ),
     "dbnomics": Row(
         attribution="Source: DBnomics and the original data provider.",
@@ -219,21 +224,26 @@ NOTICES: dict[str, Row] = {
     ),
     "ecb": Row(
         attribution="Source: European Central Bank.",
-        notice="the information may be obtained free of charge through this website.",
+        notice=(
+            "The ECB's terms require that buyers of a document selling this "
+            'information be told "the information may be obtained free of '
+            'charge through this website."'
+        ),
         terms_url=(
             "https://www.ecb.europa.eu/services/using-our-site/disclaimer"
             "/html/index.en.html"
         ),
-        checked=dt.date(2026, 10, 16),
+        checked=dt.date(2026, 11, 30),
     ),
     "eurostat": Row(
         attribution="Source: Eurostat.",
         notice=(
-            "Source: [digital object identifier (DOI) number of the "
-            "Eurostat dataset], [access date]"
+            "Eurostat's terms ask that a dataset be cited as \"Source: [digital "
+            "object identifier (DOI) number of the Eurostat dataset], [access "
+            'date]"; each series carries its own citation.'
         ),
         terms_url="https://ec.europa.eu/eurostat/help/copyright-notice",
-        checked=dt.date(2026, 10, 16),
+        checked=dt.date(2026, 11, 30),
     ),
     "imf": Row(
         attribution="Source: International Monetary Fund.",
@@ -247,10 +257,12 @@ NOTICES: dict[str, Row] = {
     "oecd": Row(
         attribution="Source: OECD.",
         notice=(
-            "OECD (year), (dataset name),(data source) DOI or URL (accessed on (date))."
+            "The OECD's terms ask that data without its own citation be cited as "
+            '"OECD (year), (dataset name),(data source) DOI or URL (accessed on '
+            '(date))."; each series carries its own citation.'
         ),
         terms_url="https://www.oecd.org/en/about/terms-conditions.html",
-        checked=dt.date(2026, 10, 16),
+        checked=dt.date(2026, 11, 30),
     ),
     "world_bank": Row(
         attribution="The World Bank: Dataset name: Data source (if known).",

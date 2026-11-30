@@ -28,9 +28,15 @@ __all__ = ["Ecb"]
 TERMS = Terms(
     licence=LicenceClass("hosted-safe"),
     terms_url="https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html",
-    checked=dt.date(2026, 10, 16),
+    checked=dt.date(2026, 11, 30),
     attribution="Source: European Central Bank.",
-    notice="the information may be obtained free of charge through this website.",
+    # Verbatim (reread 2026-11-30): what a seller of the information must tell
+    # its buyers; the clause alone starts mid-sentence.
+    notice=(
+        "The ECB's terms require that buyers of a document selling this "
+        'information be told "the information may be obtained free of charge '
+        'through this website."'
+    ),
     llm_use=LlmUse("allowed"),
     cache=CachePolicy.ALLOWED,
 )

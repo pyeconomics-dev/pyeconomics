@@ -45,14 +45,17 @@ HOST: Final = "www.clevelandfed.org"
 PATH: Final = (
     "/-/media/files/webcharts/inflationexpectations/inflation-expectations.xlsx"
 )
+#: Verbatim, one of two conditions on reproduction (reread 2026-11-30); the
+#: notice says whose condition it is and ends the sentence.
 NOTICE: Final = (
-    "The information is used for noncommercial, personal, or "
-    "educational purposes only (i.e., not for private gain)"
+    "The Federal Reserve Bank of Cleveland's terms allow reproduction on this "
+    'condition: "The information is used for noncommercial, personal, or '
+    'educational purposes only (i.e., not for private gain)."'
 )
 TERMS: Final = Terms(
     licence=LicenceClass.LIBRARY_ONLY,
     terms_url="https://www.clevelandfed.org/privacy",
-    checked=dt.date(2026, 10, 17),
+    checked=dt.date(2026, 11, 30),
     attribution="Source: Federal Reserve Bank of Cleveland.",
     notice=NOTICE,
     llm_use=LlmUse.UNCLEAR,

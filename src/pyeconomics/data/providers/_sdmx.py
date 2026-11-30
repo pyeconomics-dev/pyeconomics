@@ -209,11 +209,43 @@ def validate_key(dsd: Any, key: str, provider: str) -> dict[str, str]:  # noqa: 
     return selected
 
 
-def restricted_terms(
-    info: ProviderInfo, dimensions: dict[str, str], annotations: str, accessed: dt.date
+def restricted_terms(  # noqa: PLR0913 - a series' terms and its citation's parts
+    info: ProviderInfo,
+    dimensions: dict[str, str],
+    annotations: str,
+    accessed: dt.date,
+    *,
+    dataset: str = "",
+    agency: str = "",
+    title: str = "",
 ) -> Terms:
-    """Apply Eurostat exceptions and explicit third-party/restriction markers."""
+    """Apply Eurostat exceptions and explicit third-party/restriction markers.
+
+    A Eurostat series also carries the citation Eurostat's terms ask for,
+    "Source: [DOI of the dataset], [access date]", filled from its dataset's
+    DOI (10.2908/<dataset code>, which resolves to the dataset's page) and the
+    day it was read, in place of the template the provider's terms quote. The
+    DOI is written ``doi:...``: a value holds no URL but the terms page.
+
+    An OECD series carries the citation the OECD's terms ask for where a
+    dataset has none of its own, "OECD (year), (dataset name),(data source)
+    DOI or URL (accessed on (date))", filled with the year and day it was read,
+    the dataflow's name, the OECD Data Explorer and the dataflow's id, which
+    stands for the URL a value may not hold (#405).
+    """
     terms = info.terms
+    if info.id == "eurostat" and dataset:
+        doi = f"doi:10.2908/{dataset.upper()}"
+        terms = replace(terms, notice=f"Source: {doi}, {accessed.isoformat()}")
+    if info.id == "oecd" and dataset and title:
+        identifier = f"{agency}/{dataset}" if agency else dataset
+        terms = replace(
+            terms,
+            notice=(
+                f"OECD ({accessed.year}), {title}, OECD Data Explorer, "
+                f"{identifier} (accessed on {accessed.isoformat()})."
+            ),
+        )
     markers = annotations.casefold()
     restricted = any(
         marker in markers
@@ -385,7 +417,7 @@ class SdmxProvider(DataProvider):
         """Convert SDMX observations into typed, period-end, decimal frames."""
         frames = []
         for index, series_id in enumerate(query.series):
-            _, flow_id, key = selection(series_id)
+            agency, flow_id, key = selection(series_id)
             flow, dsd = structure(responses[index * 2], flow_id, self.info.id)
             dimensions = validate_key(dsd, key, self.info.id)
             response = responses[index * 2 + 1]
@@ -487,7 +519,13 @@ class SdmxProvider(DataProvider):
                 for key in ("COPYRIGHT", "LICENSE", "LICENCE", "RESTRICTIONS")
             )
             terms = restricted_terms(
-                self.info, dimensions, annotations, response.retrieved_at.date()
+                self.info,
+                dimensions,
+                annotations,
+                response.retrieved_at.date(),
+                dataset=flow_id,
+                agency=agency,
+                title=str(flow.name)[:300],
             )
             adjustment = (
                 SeasonalAdjustment.SEASONALLY_ADJUSTED

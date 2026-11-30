@@ -129,6 +129,40 @@ def test_eurostat_country_and_trade_exceptions(
     assert terms.licence is expected
 
 
+def test_a_eurostat_series_carries_its_filled_citation() -> None:
+    # Eurostat's terms quote a template ("Source: [DOI ...], [access date]");
+    # a series fills it from its dataset's DOI and the day it was read (#434).
+    terms = restricted_terms(
+        Eurostat.info, {"geo": "DE"}, "", dt.date(2026, 11, 30), dataset="prc_hicp_midx"
+    )
+    assert terms.notice == "Source: doi:10.2908/PRC_HICP_MIDX, 2026-11-30"
+    assert "[" not in terms.notice
+    imf = registry.get("imf").info
+    assert (
+        restricted_terms(imf, {}, "", dt.date(2026, 11, 30)).notice == imf.terms.notice
+    )
+
+
+def test_an_oecd_series_carries_its_filled_citation() -> None:
+    # The OECD's terms quote a format with placeholders; a series fills it with
+    # the year and day read, the dataflow's name and its id, never a URL (#405).
+    terms = restricted_terms(
+        registry.get("oecd").info,
+        {},
+        "",
+        dt.date(2026, 11, 30),
+        dataset="DSD_STES@DF_FINMARK",
+        agency="OECD.SDD.STES",
+        title="Financial market",
+    )
+    assert terms.notice == (
+        "OECD (2026), Financial market, OECD Data Explorer, "
+        "OECD.SDD.STES/DSD_STES@DF_FINMARK (accessed on 2026-11-30)."
+    )
+    assert "(year)" not in terms.notice
+    assert "://" not in terms.notice
+
+
 def test_explicit_third_party_restrictions_override_oecd() -> None:
     info = registry.get("oecd").info
     terms = restricted_terms(

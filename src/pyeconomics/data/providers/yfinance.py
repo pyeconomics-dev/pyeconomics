@@ -13,6 +13,7 @@ The network client is imported only inside the transport's fetch function.
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 from dataclasses import replace
 from typing import TYPE_CHECKING
@@ -47,8 +48,12 @@ class YFinance(DataProvider):
             "https://finance.yahoo.com",
             "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
             "Source: Yahoo Finance, through yfinance.",
-            "the Yahoo! finance API is intended for personal use only.",
+            # Verbatim from yfinance's legal note (1.8.0's README, reread
+            # 2026-11-30); the clause alone starts mid-sentence.
+            'The yfinance project reminds users that "the Yahoo! finance API '
+            'is intended for personal use only."',
             (),
+            checked=dt.date(2026, 11, 30),
         ),
         access=Access.SESSION,
         extra="yfinance",
