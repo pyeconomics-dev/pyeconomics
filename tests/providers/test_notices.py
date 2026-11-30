@@ -56,11 +56,14 @@ NOTICES: dict[str, Row] = {
     "damodaran": Row(
         attribution="Source: Aswath Damodaran, Damodaran Online.",
         notice=(
-            "The second is that you acknowledge the "
-            "parentage when you used the data from this site."
+            "Damodaran Online's terms ask that \"you acknowledge the "
+            'parentage when you used the data from this site."'
         ),
         terms_url="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/guide.html",
-        checked=dt.date(2026, 10, 17),
+        # The quote is verbatim; it opens "The second is that ..." on the page,
+        # a fragment out of context, so the notice names whose request it is
+        # (reread 2026-11-30, the maintainer's dogfooding).
+        checked=dt.date(2026, 11, 30),
     ),
     "aqr": Row(
         attribution="Source: AQR Capital Management, LLC.",

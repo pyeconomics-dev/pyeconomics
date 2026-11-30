@@ -74,11 +74,14 @@ class Damodaran(DataProvider):
         "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/guide.html",
         "Source: Aswath Damodaran, Damodaran Online.",
         (
-            "The second is that you acknowledge the "
-            "parentage when you used the data from this site."
+            "Damodaran Online's terms ask that \"you acknowledge the "
+            'parentage when you used the data from this site."'
         ),
         ("pages.stern.nyu.edu",),
         hosted=True,
+        # Reread 2026-11-30: the quote, verbatim, opens "The second is that"
+        # on the page, so the notice names whose request it is.
+        checked=dt.date(2026, 11, 30),
     )
     cases = f.cases(
         "implied_erp",
