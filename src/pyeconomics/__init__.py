@@ -18,7 +18,7 @@ Examples
 >>> isinstance(pyeconomics.__version__, str)
 True
 >>> pyeconomics.__version__
-'1.0.0...'
+'1...'
 
 """
 

@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 from cli_support import FakeTerminal, cli
 from leakcheck import LeakCheck, canary
 
+import pyeconomics
 from pyeconomics.cli import app as cli_app
 from pyeconomics.cli import build_app
 from pyeconomics.cli.output import Grid, Streams, Utf8Text, cell, render_plain, show
@@ -146,7 +147,8 @@ def test_main_runs_the_process_arguments(
 
     monkeypatch.setattr(sys, "argv", ["pyeconomics", "--version"])
     assert main() == 0
-    assert capsysbinary.readouterr().out.startswith(b"pyeconomics 1.0.0")
+    expected = f"pyeconomics {pyeconomics.__version__}\n".encode()
+    assert capsysbinary.readouterr().out == expected
 
 
 # --- --debug, warnings and the log --------------------------------------------

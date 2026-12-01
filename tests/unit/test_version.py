@@ -12,5 +12,6 @@ def test_version_equals_distribution_metadata() -> None:
     assert pyeconomics.__version__ == version("pyeconomics")
 
 
-def test_version_is_a_1_0_0_release() -> None:
-    assert pyeconomics.__version__.startswith("1.0.0")
+def test_version_is_a_1_x_release() -> None:
+    # 1.0 and its minors keep the public API until 2.0 (ADR-0003).
+    assert pyeconomics.__version__.startswith("1.")
