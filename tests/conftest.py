@@ -39,9 +39,8 @@ settings.register_profile("dev")
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "dev"))
 
 # The API fuzz imports Schemathesis, from the fuzz dependency group that only
-# ci.yml's api-fuzz job installs (the Wheel rule keeps it off CPython 3.15, as
-# tests/server/test_fuzz_gap.py asserts); with the group installed, the fuzz
-# marker still deselects it unless -m fuzz asks for it.
+# ci.yml's api-fuzz job installs; with the group installed, the fuzz marker
+# still deselects it unless -m fuzz asks for it.
 collect_ignore = [] if find_spec("schemathesis") else ["server/test_api_fuzz.py"]
 
 

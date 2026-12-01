@@ -1,17 +1,13 @@
 # tests/models/econometrics/test_garch.py
 # Copyright 2026 Nathan Ramos, CFA
 # SPDX-License-Identifier: Apache-2.0
-"""``econometrics.garch``: invariants, SciPy oracles and the arch gap.
+"""``econometrics.garch``: invariants, SciPy oracles and the extra.
 
 The oracles are independent of arch's code: the variance recursions are written
 out here from Bollerslev (1986), Glosten, Jagannathan and Runkle (1993) and
 Nelson (1991), started from the backcast arch documents, and the likelihood is
 SciPy's normal or standardized Student's t density at the model's reported
 (decimal) parameters.
-
-arch publishes no wheel for CPython 3.15 yet, so the econometrics extra and the
-test group leave it out there (issue #154). On those cells every test that needs
-arch asserts instead that the model names the gap: never a skip.
 
 statsmodels and arch reset their own warning filters, so pytest's
 warnings-as-errors cannot see a library warning raised inside the model;
@@ -27,7 +23,6 @@ import math
 import subprocess  # nosec B404: runs this interpreter with fixed arguments
 import sys
 import warnings
-from collections.abc import Callable
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
@@ -56,38 +51,16 @@ if TYPE_CHECKING:
 
     from numpy.typing import NDArray
 
-#: The cells the econometrics extra cannot install arch on (the Wheel rule).
-GAP = sys.version_info >= (3, 15)
 SQRT_2_OVER_PI = math.sqrt(2 / math.pi)
 
 
-def assert_the_gap() -> None:
-    """The model raises naming the extra, arch and the CPython 3.15 gap."""
+def assert_the_extra_is_named() -> None:
+    """The model raises naming the extra and arch."""
     with pytest.raises(MissingOptionalDependencyError) as caught:
         run_model(garch, garch.spec.examples[0].inputs)
     assert caught.value.package == "arch"
     assert caught.value.extra == "econometrics"
-    assert "CPython 3.15" in str(caught.value)
-    assert "#154" in str(caught.value)
-
-
-def needs_arch[Test: Callable[..., None]](test: Test) -> Test:
-    """Run the test where arch installs; where it cannot, assert the gap instead."""
-    if not GAP:
-        return test
-
-    def gap() -> None:
-        assert_the_gap()
-
-    gap.__name__ = test.__name__
-    gap.__qualname__ = test.__qualname__
-    gap.__doc__ = test.__doc__
-    gap.pytestmark = [  # type: ignore[attr-defined]
-        mark
-        for mark in getattr(test, "pytestmark", [])
-        if mark.name in {"invariant", "oracle"}
-    ]
-    return gap  # type: ignore[return-value]
+    assert "pyeconomics[econometrics]" in str(caught.value)
 
 
 def result(**inputs: Any) -> Any:  # noqa: ANN401 - a Result
@@ -338,7 +311,6 @@ def fixed_order_one(draw: st.DrawFn) -> dict[str, Any]:
 # --- invariants -------------------------------------------------------------------
 
 
-@needs_arch
 @pytest.mark.invariant(
     "econometrics.garch", "forecast_converges_to_unconditional_variance"
 )
@@ -360,7 +332,6 @@ def test_forecasts_close_the_gap_by_the_persistence_each_period(
     )
 
 
-@needs_arch
 @pytest.mark.invariant(
     "econometrics.garch", "forecast_converges_to_unconditional_variance"
 )
@@ -383,7 +354,6 @@ def test_estimated_forecasts_approach_the_long_run_variance(
     )
 
 
-@needs_arch
 @pytest.mark.invariant("econometrics.garch", "conditional_variance_is_positive")
 @settings(max_examples=15, deadline=None)
 @given(inputs=fits())
@@ -397,7 +367,6 @@ def test_every_variance_is_positive(inputs: dict[str, Any]) -> None:
     assert all(v > 0 for v in out.volatility_forecasts_annualized)
 
 
-@needs_arch
 @pytest.mark.invariant("econometrics.garch", "rescaling_returns_rescales_the_variance")
 @settings(max_examples=30, deadline=None)
 @given(
@@ -446,7 +415,6 @@ def test_rescaling_the_returns_rescales_mu_and_the_variances(
     )
 
 
-@needs_arch
 def test_a_power_of_ten_leaves_the_estimates_unchanged() -> None:
     returns = simulate(500, 3, mu=0.0004)
     for calculation in ("garch", "egarch"):
@@ -460,7 +428,6 @@ def test_a_power_of_ten_leaves_the_estimates_unchanged() -> None:
         assert np.allclose(two.parameters[2:], one.parameters[2:], rtol=1e-6, atol=0)
 
 
-@needs_arch
 def test_persistence_a_hair_below_one_has_no_unconditional_volatility() -> None:
     found = result(
         calculation="garch",
@@ -477,7 +444,6 @@ def test_persistence_a_hair_below_one_has_no_unconditional_volatility() -> None:
 # --- oracles ----------------------------------------------------------------------
 
 
-@needs_arch
 @pytest.mark.oracle("econometrics.garch")
 @settings(max_examples=25, deadline=None)
 @given(inputs=fits())
@@ -505,7 +471,6 @@ def test_the_log_likelihood_matches_scipy_at_the_estimates(
     assert math.isclose(out.last_volatility, math.sqrt(sigma2[-1]), rel_tol=1e-8)
 
 
-@needs_arch
 @pytest.mark.oracle("econometrics.garch")
 @settings(max_examples=25, deadline=None)
 @given(inputs=fits())
@@ -546,7 +511,6 @@ def test_the_forecasts_match_the_recursion(inputs: dict[str, Any]) -> None:
     )
 
 
-@needs_arch
 @pytest.mark.oracle("econometrics.garch")
 @settings(max_examples=10, deadline=None)
 @given(
@@ -586,7 +550,6 @@ def test_the_egarch_omega_error_follows_the_delta_method(
 # --- no stray warnings ------------------------------------------------------------
 
 
-@needs_arch
 @settings(max_examples=30, deadline=None)
 @given(raw=strategies.inputs(garch))
 def test_no_library_warning_escapes_the_model(raw: dict[str, Any]) -> None:
@@ -596,7 +559,6 @@ def test_no_library_warning_escapes_the_model(raw: dict[str, Any]) -> None:
 # --- inputs, edge cases and documented errors ---------------------------------------
 
 
-@needs_arch
 def test_returns_that_do_not_vary_are_a_domain_error() -> None:
     with pytest.raises(DomainError, match="barely vary"):
         run(calculation="garch", returns=[0.01] * 120, periods_per_year=252)
@@ -608,7 +570,6 @@ def test_returns_that_do_not_vary_are_a_domain_error() -> None:
         )
 
 
-@needs_arch
 def test_fixed_parameters_have_no_standard_errors() -> None:
     found = result(
         calculation="garch",
@@ -621,7 +582,6 @@ def test_fixed_parameters_have_no_standard_errors() -> None:
     assert "fixed_parameters" in {w.code for w in found.warnings}
 
 
-@needs_arch
 def test_egarch_simulated_forecasts_repeat_with_their_seed() -> None:
     inputs = {
         "calculation": "egarch",
@@ -639,7 +599,6 @@ def test_egarch_simulated_forecasts_repeat_with_their_seed() -> None:
     assert first.variance_forecasts[0] == other.variance_forecasts[0]
 
 
-@needs_arch
 def test_egarch_reports_no_unconditional_volatility() -> None:
     found = result(
         calculation="egarch",
@@ -651,7 +610,6 @@ def test_egarch_reports_no_unconditional_volatility() -> None:
     assert "no_unconditional_variance" in {w.code for w in found.warnings}
 
 
-@needs_arch
 def test_an_integrated_process_has_no_unconditional_volatility() -> None:
     found = result(
         calculation="garch",
@@ -669,7 +627,6 @@ def test_an_integrated_process_has_no_unconditional_volatility() -> None:
     assert np.allclose(steps, 1e-6, rtol=1e-6)
 
 
-@needs_arch
 def test_a_student_t_fit_reports_nu_last() -> None:
     out = run(
         calculation="gjr",
@@ -757,7 +714,7 @@ def test_every_input_is_bounded() -> None:
         )
 
 
-# --- the extra and the CPython 3.15 gap -------------------------------------------
+# --- the extra ---------------------------------------------------------------------
 
 
 @pytest.fixture
@@ -769,31 +726,28 @@ def without_arch(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.usefixtures("without_arch")
-def test_without_arch_the_model_names_the_extra_and_the_gap() -> None:
-    assert_the_gap()
+def test_without_arch_the_model_names_the_extra() -> None:
+    assert_the_extra_is_named()
 
 
-def test_on_a_cell_without_an_arch_wheel_the_model_names_the_gap() -> None:
-    """Where the marker leaves arch out (CPython 3.15), the model says so."""
-    installed = importlib.util.find_spec("arch") is not None
-    assert installed is not GAP
-    if GAP:
-        assert_the_gap()
-    else:
-        assert run_model(garch, garch.spec.examples[0].inputs).outputs is not None
+def test_every_cell_installs_arch_and_runs_the_model() -> None:
+    """arch has a wheel for every CPython the matrix runs, 3.15 too (issue #154)."""
+    assert importlib.util.find_spec("arch") is not None
+    assert run_model(garch, garch.spec.examples[0].inputs).outputs is not None
 
 
-def test_the_extra_leaves_arch_out_only_where_the_marker_says() -> None:
+def test_the_extra_installs_arch_on_every_interpreter() -> None:
     provider = Provider.from_distribution(
         importlib.metadata.distribution("pyeconomics")
     )
     assert provider.installed("econometrics")
-    assert provider.excludes("econometrics", "arch") is GAP
-    assert ("arch" in provider.extras["econometrics"]) is not GAP
+    assert not provider.excludes("econometrics", "arch")
+    assert provider.excluded == {}
+    assert "arch" in provider.extras["econometrics"]
     assert "statsmodels" in provider.extras["econometrics"]
 
 
-def test_the_registry_validates_with_or_without_the_gap() -> None:
+def test_the_registry_validates_the_extra() -> None:
     registration = next(
         r for r in core_registry.installed().registrations if r.model.id == garch.id
     )
@@ -813,17 +767,3 @@ def test_importing_the_package_does_not_import_arch(tmp_path: Path) -> None:
         cwd=tmp_path,
     )
     assert found.stdout.strip() == "False"
-
-
-def test_the_gap_decorator_keeps_only_the_markers() -> None:
-    def sample(x: int) -> None:
-        raise AssertionError(x)
-
-    # Built by name, so the invariant scan does not take it for a real marker.
-    marked = getattr(pytest.mark, "oracle")("econometrics.garch")  # noqa: B009
-    sample = pytest.mark.parametrize("x", [1])(marked(sample))
-    kept = needs_arch(sample)
-    if GAP:
-        assert [m.name for m in kept.pytestmark] == ["oracle"]  # type: ignore[attr-defined]
-    else:
-        assert kept is sample

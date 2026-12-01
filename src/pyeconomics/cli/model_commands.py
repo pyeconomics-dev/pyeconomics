@@ -768,7 +768,7 @@ def model_command(model: Any, typed_id: str) -> Callable[..., None]:  # noqa: AN
 
     spec = model.spec
     signature = inspect.Signature([*fields, *_fixed_parameters()])
-    command.__signature__ = signature  # type: ignore[attr-defined] # ty: ignore[unresolved-attribute]
+    command.__signature__ = signature  # type: ignore[attr-defined] # ty: ignore[missing-attribute]
     command.__annotations__ = {
         name: parameter.annotation for name, parameter in signature.parameters.items()
     }

@@ -130,7 +130,7 @@ def test_setup_hook(generator: ModuleType, tmp_path: Path) -> None:
     # Importing Sphinx is deliberately confined to setup(); ordinary test jobs
     # substitute its error type and still exercise the callback.
     fake = types.ModuleType("sphinx.errors")
-    fake.ExtensionError = ValueError  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+    fake.ExtensionError = ValueError  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
     class App:
         srcdir = tmp_path

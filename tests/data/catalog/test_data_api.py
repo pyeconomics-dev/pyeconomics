@@ -34,6 +34,8 @@ from pyeconomics.data import (
     ProviderNotFoundError,
     SearchHit,
     SeasonalAdjustment,
+    SeriesMeta,
+    SourceInfo,
     Table,
     catalog,
 )
@@ -215,7 +217,9 @@ def test_describe_a_concept_lists_its_candidates() -> None:
 
 
 def test_describe_a_provider_gives_its_terms_and_a_series_asks_the_provider() -> None:
-    assert data.describe("fred").licence is LicenceClass.LIBRARY_ONLY  # type: ignore[union-attr]
+    fred = data.describe("fred")
+    assert isinstance(fred, SourceInfo)
+    assert fred.licence is LicenceClass.LIBRARY_ONLY
     alpha = scripted(
         "alpha",
         {"A": SERIES},
@@ -223,8 +227,9 @@ def test_describe_a_provider_gives_its_terms_and_a_series_asks_the_provider() ->
         described=SERIES.meta,
     )
     described = data.describe("alpha:A", registry=registry_of(alpha))
-    assert described.series_id == "A"  # type: ignore[union-attr]
-    assert described.provider == "alpha"  # type: ignore[union-attr]
+    assert isinstance(described, SeriesMeta)
+    assert described.series_id == "A"
+    assert described.provider == "alpha"
     with pytest.raises(ConceptNotFoundError):
         data.describe("us.nothing.here")
     with pytest.raises(InputError):

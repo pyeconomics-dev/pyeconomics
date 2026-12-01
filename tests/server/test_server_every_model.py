@@ -7,7 +7,7 @@ Each run must answer exactly the bytes of ``pyeconomics.run(...).to_json()``,
 through the POST form (the inputs as the body) and the GET form (``?inputs=``,
 base64url), and the body must validate against the model's own result schema in
 the OpenAPI document. A model whose extra leaves its package out of this Python
-(arch on CPython 3.15) must answer the ``missing-extra`` problem naming the extra
+(the Wheel rule) must answer the ``missing-extra`` problem naming the extra
 (tests/extra_gaps.py), never pass silently.
 """
 

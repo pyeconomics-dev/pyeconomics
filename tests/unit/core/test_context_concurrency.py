@@ -16,7 +16,6 @@ result's warnings or a log record.
 
 from __future__ import annotations
 
-import sys
 import threading
 import warnings
 from concurrent.futures import ThreadPoolExecutor
@@ -94,18 +93,15 @@ class Planted:
         return tuple(n for c in self.canaries for n in c.needles())
 
 
-def test_garch_runs_or_names_its_gap() -> None:
-    """arch is missing exactly where its marker leaves it out (#154): CPython 3.15."""
-    gap = excluded_gap(garch)
-    assert (gap is not None) == (sys.version_info >= (3, 15))
-    if gap is not None:
-        assert gap.package == "arch"
+def test_garch_runs_on_every_interpreter() -> None:
+    """arch installs everywhere since arch 9.0's CPython 3.15 wheels (#154)."""
+    assert excluded_gap(garch) is None
 
 
 def test_concurrent_runs_keep_their_own_library_warnings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    cases = TIME_SERIES_CASES + (GARCH_CASES if excluded_gap(garch) is None else ())
+    cases = TIME_SERIES_CASES + GARCH_CASES
     alone = [warned(case) for case in cases]
     assert any(alone), "no case raised a library warning"
     assert not all(alone), "every case raised a library warning"

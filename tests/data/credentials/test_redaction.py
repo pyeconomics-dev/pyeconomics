@@ -178,7 +178,7 @@ def test_install_chains_the_default_factory_once() -> None:
     install()
     factory = logging.getLogRecordFactory()
     assert installed()
-    assert factory.previous is logging.LogRecord  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+    assert factory.previous is logging.LogRecord  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
     held = canary()
     built = record("key %s and %r", held.value, held.held)
     assert (built.getMessage(), built.args) == (
@@ -197,7 +197,7 @@ def test_install_keeps_a_factory_installed_before() -> None:
     built = record("%s", held.value)
     assert isinstance(built, Tagged)
     assert built.getMessage() == MASK
-    assert logging.getLogRecordFactory().previous is Tagged  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+    assert logging.getLogRecordFactory().previous is Tagged  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
 
 def test_a_record_whose_arguments_do_not_fit_its_message_is_kept_without_them() -> None:

@@ -4,8 +4,9 @@
 """The gap a model names where its extra's environment marker leaves a package out.
 
 An optional extra may gate a library with an environment marker when the
-library has no wheel for some interpreter yet (the Wheel rule: arch has none
-for CPython 3.15). The extra is then installed without it, and a model that
+library has no wheel for some interpreter yet (the Wheel rule; arch had none for
+CPython 3.15 until arch 9.0, issue #154, and no extra has such a gap now). The
+extra is then installed without it, and a model that
 needs it raises :class:`~pyeconomics.core.MissingOptionalDependencyError`
 naming the extra and the package. A suite that runs every model (the golden
 harness, the contract) asserts that gap there instead of failing or skipping.

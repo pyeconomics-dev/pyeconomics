@@ -107,11 +107,15 @@ repos:
         pass_filenames: false
 
   # Dependency audit: known vulnerabilities in every package pylock.toml pins.
+  # --timeout 60 waits out a slow PyPI (its default of 15 seconds failed the
+  # gate on 2026-11-18, issue #364); a request that never answers still fails
+  # the hook after that wait, so an audit that could not run is never a pass.
+  # security.yml's gate-deps runs this hook by id, so CI waits the same.
   - repo: https://github.com/pypa/pip-audit
     rev: 8894eb8cee033531a1fbd9f2fb160892531c14e3 # frozen: v2.10.1
     hooks:
       - id: pip-audit
-        args: [--locked, --progress-spinner, "off", "."]
+        args: [--locked, --progress-spinner, "off", --timeout, "60", "."]
         always_run: true
 
   # Dependency audit of the Node workspace (tools/node, Phase 4 Step 7):
@@ -157,6 +161,15 @@ repos:
         language: python
         entry: python scripts/checks/lock_index.py
         files: ^(uv\.lock|pylock\.toml|scripts/checks/lock_index\.py)$
+        pass_filenames: false
+      # No release uv.lock pins is yanked on PyPI (issues #110 and #184:
+      # Dependabot never moves a transitive pin). It asks PyPI, so it runs when
+      # the lock changes here and on every pull request in gate-deps.
+      - id: lock-yanked
+        name: uv.lock pins no yanked release
+        language: python
+        entry: python scripts/checks/lock_yanked.py
+        files: ^(uv\.lock|scripts/checks/lock_yanked\.py)$
         pass_filenames: false
       - id: licences
         name: runtime licence allowlist (ADR-0004)

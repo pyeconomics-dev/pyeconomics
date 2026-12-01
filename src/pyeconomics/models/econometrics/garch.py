@@ -6,8 +6,7 @@ r"""GARCH, GJR-GARCH and EGARCH volatility models: ``econometrics.garch``.
 An adapter over arch (ROADMAP section 4 7.3, "wrap, don't rewrite"), behind the
 ``econometrics`` extra: arch is imported inside ``compute``, and without it the
 model raises :class:`~pyeconomics.core.MissingOptionalDependencyError` naming
-``pyeconomics[econometrics]``. arch publishes no wheel for CPython 3.15 yet, so
-the extra leaves it out there and the error says so (issue #154).
+``pyeconomics[econometrics]``.
 
 Returns :math:`r_t = \mu + \varepsilon_t` (or :math:`\mu = 0`), with
 :math:`\varepsilon_t = \sigma_t z_t` and :math:`z_t` standard normal or a
@@ -78,11 +77,6 @@ __all__ = ["garch"]
 
 #: The extra that installs arch.
 EXTRA: Final = "econometrics"
-#: What the error says where the extra cannot install arch (the Wheel rule).
-GAP_NOTE: Final = (
-    "On Python 3.15 and later the extra cannot install it yet: arch publishes no "
-    "wheel for CPython 3.15 (pyeconomics issue #154)"
-)
 #: The fewest and most returns a fit takes. A 10,000-period GJR(2, 2, 2) fit
 #: with Student's t errors takes about a second.
 OBSERVATIONS_MIN: Final = 100
@@ -939,10 +933,8 @@ _KEN_FRENCH = Reference(
             "shrinks with the number of simulations; the seed makes them repeat."
         ),
         (
-            "Needs the econometrics extra: pip install 'pyeconomics[econometrics]'. "
-            "On Python 3.15 and later the extra cannot install arch yet (no "
-            "CPython 3.15 wheel; issue #154), and the model raises "
-            "MissingOptionalDependencyError saying so."
+            "Needs the econometrics extra: pip install 'pyeconomics[econometrics]'; "
+            "without it the model raises MissingOptionalDependencyError naming it."
         ),
     ),
     references=(
@@ -1043,7 +1035,5 @@ def garch(inputs: GarchFamilyInputs) -> GarchFamilyOutputs:
         from arch import univariate  # noqa: PLC0415 - the extra, imported on use
     except ImportError as error:
         package = "arch"
-        raise MissingOptionalDependencyError(
-            package, extra=EXTRA, note=GAP_NOTE
-        ) from error
+        raise MissingOptionalDependencyError(package, extra=EXTRA) from error
     return _estimate(inputs, univariate)

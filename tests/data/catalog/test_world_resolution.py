@@ -89,9 +89,9 @@ def test_every_concept_resolves_in_library_mode_to_its_originator(
     if _first_provider(concept) != "derived":
         assert record.provider == _first_provider(concept)
         assert record.fallback_chain == (record.provider,)
-        assert list(record.transforms) == list(
-            concept.candidates[0].transforms  # type: ignore[union-attr]
-        )
+        first = concept.candidates[0]
+        assert isinstance(first, Candidate)
+        assert list(record.transforms) == list(first.transforms)
         # A derived concept's records keep each operand's own window.
         assert record.observation_start == result.frame.index[0]
         assert record.observation_end == result.frame.index[-1]

@@ -257,9 +257,9 @@ def test_a_providers_module_that_uses_the_registry_while_loading_is_refused(
 
     # An entry point whose import calls back into the registry.
     class Reentrant(types.ModuleType):
-        def __getattr__(self, attribute: str) -> Any:
+        def __getattr__(self, name: str) -> Any:
             reenter()
-            raise AttributeError(attribute)
+            raise AttributeError(name)
 
     monkeypatch.setitem(sys.modules, name, Reentrant(name))
     point = FakeEntryPoint("a", name, dist=FakeDistribution("pack"))

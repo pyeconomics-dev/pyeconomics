@@ -5,7 +5,7 @@
 
 Each example's inputs go in as a file, and the command line must print the bytes
 ``pyeconomics.run`` gives for them, plus one newline. A model whose extra leaves
-its package out of this Python (arch on CPython 3.15) must exit 8 naming that
+its package out of this Python (the Wheel rule) must exit 8 naming that
 extra, never pass silently (tests/extra_gaps.py).
 """
 

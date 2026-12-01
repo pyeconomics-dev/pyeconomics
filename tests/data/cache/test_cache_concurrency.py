@@ -7,6 +7,14 @@ Every operation opens its own connection, so threads here stand in for processes
 each has its own connections to the same file, WAL mode and a busy timeout
 arbitrate between them, and the result is checked with SQLite's own integrity
 check and by reading every entry back with its hash.
+
+SQLite's busy handler is not first come, first served, so on a slow runner one
+of eight writers can wait out the store's ten-second timeout while the others
+take turns: `BEGIN IMMEDIATE` then fails as `StoreBusyError`, which is the
+store's contract, not corruption (issue #229, three times on Windows runners).
+These tests are about soundness under contention, not about how long a writer
+waits, so their connections wait `RACE_BUSY_SECONDS`; the store's own timeout
+is unchanged.
 """
 
 from __future__ import annotations
@@ -18,10 +26,12 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from typing import TYPE_CHECKING
 
+import pytest
 from cache_support import Storable, latest, rows
 from stubs import Scripted, answer
 
 from pyeconomics.data import Series, cache
+from pyeconomics.data.cache import store as store_module
 from pyeconomics.data.cache.policy import CacheKey
 from pyeconomics.data.cache.store import Store
 
@@ -31,6 +41,13 @@ if TYPE_CHECKING:
 WHEN = dt.datetime(2026, 10, 15, 12, 0, tzinfo=dt.UTC)
 WORKERS = 8
 WRITES = 15
+RACE_BUSY_SECONDS = 300.0
+
+
+@pytest.fixture(autouse=True)
+def patient_connections(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert RACE_BUSY_SECONDS > store_module.BUSY_SECONDS
+    monkeypatch.setattr(store_module, "BUSY_SECONDS", RACE_BUSY_SECONDS)
 
 
 def key(series: str) -> CacheKey:
