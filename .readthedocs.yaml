@@ -8,7 +8,7 @@ build:
     python: "3.14"
   jobs:
     post_create_environment:
-      - pip install uv==0.12.15
+      - pip install uv==0.13.10
     post_install:
       - UV_PROJECT_ENVIRONMENT=$READTHEDOCS_VIRTUALENV_PATH uv sync --locked --group docs --all-extras
 
