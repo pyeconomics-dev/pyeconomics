@@ -1087,5 +1087,5 @@ def create_app(
             app.openapi_schema = openapi.document(app, models)
         return app.openapi_schema
 
-    app.openapi = build_openapi  # type: ignore[method-assign] # ty: ignore[invalid-assignment]
+    app.openapi = build_openapi  # type: ignore[method-assign]
     return app

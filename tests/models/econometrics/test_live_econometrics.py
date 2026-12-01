@@ -15,12 +15,11 @@ from __future__ import annotations
 
 import datetime as dt
 import math
-import sys
 from typing import Any
 
 import pytest
 
-from pyeconomics.core import MissingOptionalDependencyError, run_model
+from pyeconomics.core import run_model
 from pyeconomics.core.binding import REVISED_DATA
 from pyeconomics.data import cache
 from pyeconomics.data.bindings import bind_model
@@ -28,8 +27,6 @@ from pyeconomics.models.econometrics import garch, time_series
 
 pytestmark = pytest.mark.live
 
-#: The cells the econometrics extra cannot install arch on (issue #154).
-GAP = sys.version_info >= (3, 15)
 DAILY_AS_OF = dt.date(2025, 12, 31)
 MONTHLY_AS_OF = dt.date(2025, 9, 30)
 
@@ -49,10 +46,6 @@ def test_garch_binds_the_daily_market_factor(calculation: str) -> None:
     assert record.concept == "factors.ff3_market.us.daily"
     assert record.observation_end <= DAILY_AS_OF
     assert REVISED_DATA in record.warnings  # the library keeps no vintages
-    if GAP:
-        with pytest.raises(MissingOptionalDependencyError, match=r"CPython 3.15"):
-            run_model(garch, bound)
-        return
     outputs = run_model(garch, bound).outputs
     assert 0.0 < outputs.last_volatility_annualized < 2.0
     assert outputs.persistence < 1.05

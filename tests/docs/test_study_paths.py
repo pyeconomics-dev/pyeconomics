@@ -168,7 +168,7 @@ def test_an_id_that_is_not_a_slug_cannot_write(
 
 def test_setup_hook(generator: ModuleType, tmp_path: Path) -> None:
     fake = types.ModuleType("sphinx.errors")
-    fake.ExtensionError = ValueError  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+    fake.ExtensionError = ValueError  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
     class App:
         srcdir = tmp_path

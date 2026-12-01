@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.12.15"
+          version: "0.13.10"
           enable-cache: false
       # The gitleaks hook scans staged changes. An orphan branch stages every
       # tracked file, so the same hook scans the whole tree here.
@@ -41,6 +41,24 @@ jobs:
         run: git checkout --orphan gate-secrets-scan
       - name: gitleaks
         run: uv run --locked prek run gitleaks --all-files --verbose
+      # The credential-url rule (issue #109) on a finding written at run time,
+      # never a literal: gitleaks must report exactly that one finding.
+      - name: gitleaks finds a planted credential URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          plant="$(mktemp -d)"
+          mkdir "$plant/scan" "$plant/out"
+          chmod 777 "$plant/out"
+          printf 'url = "postgres://someone:%s@db.example.invalid/x"\n' "$(openssl rand -hex 8)" > "$plant/scan/planted.py"
+          gitleaks_image="ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          status=0
+          docker run --rm -v "$PWD/.gitleaks.toml:/config/gitleaks.toml:ro" \
+            -v "$plant/scan:/scan:ro" -v "$plant/out:/out" "$gitleaks_image" \
+            dir /scan --config /config/gitleaks.toml --redact --no-banner \
+            --report-format json --report-path /out/report.json --exit-code 1 || status=$?
+          test "$status" -eq 1
+          jq -e 'length == 1 and .[0].RuleID == "credential-url"' "$plant/out/report.json"
 
   gate-sast:
     name: gate-sast
@@ -56,7 +74,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.12.15"
+          version: "0.13.10"
           enable-cache: false
       - name: bandit
         run: uv run --locked prek run bandit --all-files --verbose
@@ -79,12 +97,14 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.12.15"
+          version: "0.13.10"
           enable-cache: false
       - name: pip-audit
         run: uv run --locked prek run pip-audit --all-files --verbose
       - name: lock files name only PyPI
         run: uv run --locked prek run lock-index --all-files --verbose
+      - name: uv.lock pins no yanked release
+        run: uv run --locked prek run lock-yanked --all-files --verbose
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22.23.3"
@@ -109,7 +129,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.12.15"
+          version: "0.13.10"
           enable-cache: false
       - name: runtime licence allowlist
         run: uv run --locked prek run licences --all-files --verbose
@@ -152,7 +172,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: "0.12.15"
+          version: "0.13.10"
           enable-cache: false
       # The token lets zizmor run its online audits (impostor commits,
       # known-vulnerable actions); it fails on any finding above Low.

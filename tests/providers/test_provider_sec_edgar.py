@@ -250,7 +250,9 @@ def test_filings_in_a_window_keep_their_report_dates() -> None:
         _query("submissions:320193", end=dt.date(2025, 4, 30)),
         transport=Canned(lambda _: ok({"filings": {"recent": RECENT}})),
     )
-    assert [(r.form, r.report_date) for r in result.rows] == [  # type: ignore[union-attr]
+    filings = [r for r in result.rows if isinstance(r, Filing)]
+    assert len(filings) == len(result.rows)
+    assert [(r.form, r.report_date) for r in filings] == [
         ("10-Q", dt.date(2025, 3, 29)),
         ("10-K", dt.date(2024, 12, 28)),
     ]

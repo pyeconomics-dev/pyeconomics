@@ -19,7 +19,7 @@ import { buttonVariants } from "@/components/ui/button";
 import Base from "@/layouts/Base.astro";
 import { calculatorProps, formRoom } from "@/lib/calculator";
 import { DOCUMENTATION, REPOSITORY } from "@/lib/links";
-import { mcpCommand } from "@/lib/mcp";
+import { mcpCommand, prerelease as isPrerelease, releaseLine } from "@/lib/mcp";
 import { DOMAINS, domainPath, modelPath } from "@/lib/models";
 import { FEATURED_MODEL, HOME } from "@/lib/pages";
 import { cliSnippet, pythonSnippet } from "@/lib/snippets";
@@ -37,7 +37,9 @@ import {
 const models = registryData.models.length;
 const counts = new Map(domains());
 const sections = DOMAINS.map((domain) => ({ domain, count: counts.get(domain.id) ?? 0 }));
-const prerelease = /(a|b|rc|dev)\d/.test(version);
+const prerelease = isPrerelease(version);
+// A preview names the release it leads to: 1.0 before the launch, 1.1 after it.
+const line = releaseLine(version);
 const install = prerelease ? "pip install --pre pyeconomics" : "pip install pyeconomics";
 // The command the documentation's MCP page gives (src/lib/mcp.ts).
 const mcpStart = mcpCommand(version);
@@ -85,8 +87,8 @@ const featuredTool = surface.mcp_tool ?? ownTools[0]?.mcp_tool ?? null;
       {
         prerelease && (
           <p class="note" data-preview-note>
-            This is a preview of version 1.0 (<code class="whitespace-nowrap">{version}</code>).{" "}
-            <a href="/newsletter/">Get an email when 1.0 ships</a>.
+            This is a preview of version {line} (<code class="whitespace-nowrap">{version}</code>).{" "}
+            <a href="/newsletter/">Get an email when {line} ships</a>.
           </p>
         )
       }

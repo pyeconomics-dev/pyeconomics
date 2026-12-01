@@ -13,6 +13,14 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ## [Unreleased]
 
+### Changed
+
+- The `econometrics` extra (and `all`) installs arch on every supported Python,
+  3.15 included: it requires `arch>=9.0`, the first release with CPython 3.15
+  wheels, in place of `arch>=8.0` behind a `python_full_version < '3.15'`
+  marker (issue #154). `econometrics.garch` runs on Python 3.15 and no longer
+  names a gap there; its outputs are unchanged within its golden tolerances.
+
 ### Fixed
 
 - Documentation: a model card shown in a tutorial's executed cell renders its
@@ -845,7 +853,7 @@ launch gate. It was rehearsed as `1.0.0rc1.dev1` on TestPyPI. Release notes:
 - Documentation: the "Data sources and keys" guide, a generated sources summary
   and one generated page per concept, built offline from metadata.
 - Research-finance providers: Ken French, Shiller, Damodaran aggregates, AQR,
-  Hou?Xue?Zhang, JKP, Open Source Asset Pricing, Cboe VIX and Coin Metrics;
+  Hou–Xue–Zhang, JKP, Open Source Asset Pricing, Cboe VIX and Coin Metrics;
   personal-use yfinance behind its extra and explicit opt-in.
 - Treasury, Federal Reserve Board, New York Fed and OpenFIGI, with typed
   identifier mappings, bounded legacy XLS and selected-sheet XLSX readers.

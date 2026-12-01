@@ -4,10 +4,9 @@
 """Schemathesis against openapi.json, in local and hosted modes (Phase 4 Step 7).
 
 ci.yml's ``api-fuzz`` job runs this module alone (``-m fuzz``) on Python 3.14
-from the ``fuzz`` dependency group, which the Wheel rule keeps off CPython 3.15
-(PyYAML has no wheel there; ``test_fuzz_gap.py`` asserts the gap). Elsewhere the
-module is not collected (tests/conftest.py) or, with the group installed, is
-deselected by the ``fuzz`` marker.
+from the ``fuzz`` dependency group. Elsewhere the module is not collected
+(tests/conftest.py) or, with the group installed, is deselected by the ``fuzz``
+marker.
 
 Each mode's app runs with two spawned workers held to the hosted budgets, the
 rate limits off, its own configuration and cache directories, a random key for
@@ -44,13 +43,14 @@ from pyeconomics.surfaces.budgets import HOSTED_BUDGETS
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from schemathesis import CheckFunction
     from schemathesis.generation.case import Case
     from schemathesis.specs.openapi.schemas import OpenApiSchema
 
 pytestmark = [LOOPBACK_ONLY, pytest.mark.fuzz]
 
 #: The checks the job holds the API to.
-CHECKS = [
+CHECKS: list[CheckFunction] = [
     not_a_server_error,
     status_code_conformance,
     content_type_conformance,

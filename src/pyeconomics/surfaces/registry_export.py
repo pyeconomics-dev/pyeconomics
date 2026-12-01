@@ -19,7 +19,8 @@ the one the Phase 5 web app builds its pages from, and it validates against
 ``example_result`` is the result of the model's first example, run through
 :func:`~pyeconomics.surfaces.invoke.invoke` on the example's explicit inputs: it
 never binds data, so the export reads no source and no key. It is ``null`` only
-where the model's own extra is not installed (arch on CPython 3.15, say); a
+where the model's own extra is not installed (or, under the Wheel rule, leaves
+its package out of this interpreter); a
 model whose first example raises anything else fails the export, naming the
 model. ``example_figure`` is the Plotly figure of that result's first applicable
 chart, as JSON values, with ``layout.template`` removed (a default template is

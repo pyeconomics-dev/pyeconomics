@@ -144,9 +144,10 @@ From Phase 2, which builds the registry (ROADMAP §3; ADR-0001):
   rule (no wheel for a CI cell yet, the maintainer's approval, a tracking
   issue). The registry then lists it in `Provider.excluded`; the model raises
   `MissingOptionalDependencyError(..., note=...)` naming the gap; and its tests
-  assert that gap on those cells, never a skip (`needs_arch` in
-  `tests/models/econometrics/test_garch.py`; `tests/extra_gaps.py` does it for
-  the golden harness and the contract suite).
+  assert that gap on those cells, never a skip (`tests/extra_gaps.py` does it
+  for the golden harness and the contract suite; a model's own tests wrap each
+  test that needs the package, as `needs_arch` did for arch on CPython 3.15
+  until #154 closed). No extra has such a gap now.
 - `pyeconomics.core` exports the decorator as `model`, which hides the module
   of that name. Import by path (`from pyeconomics.core.model import Model`);
   `import pyeconomics.core.model as m` binds the decorator. Likewise
@@ -1553,6 +1554,29 @@ worktree-isolated subagents inside a step (ROADMAP §5 "Worktree strategy").
 - One conversation touches one worktree. Merge from the primary tree.
 - Remove the worktree (`git worktree remove`, then `git worktree prune`)
   before deleting its branch.
+
+Phases 6 and 7 run in parallel from the same `main` (ROADMAP §5 "Sequencing &
+dependencies"; each phase roadmap's "Parallel-phase rule"):
+
+- Each phase's steps run in their own worktrees and conversations. While a
+  step of the other phase is in flight, a step runs in its own worktree.
+- Files both phases change are rebased, never merged from `main`, keeping both
+  sides: `pyproject.toml` and the files that move with its version;
+  `CHANGELOG.md`'s `[Unreleased]` section; `docs/public-api.md` and its
+  fingerprint (recomputed after the rebase); `AGENTS.md` (each phase adds its
+  own rule sections); `docs/roadmap/ROADMAP.md` (each phase marks only its own
+  section); `.github/workflows/phase-verify.yml` (each appends its own matrix
+  entry) and `main`'s required checks; the OpenAPI, MCP and schema snapshots
+  (regenerated with `--snapshot-update` and reviewed after the rebase);
+  `docs/mcp-evaluations.md`; and the visual baselines (redrawn only by CI).
+- The web suites bind fixed loopback ports: `wrangler dev` on 8788, the local
+  app's API on 8798 and the e2e API on 8799 (or `E2E_API_PORT`). Check they are
+  free before starting them, stop what you started, and never run them from
+  two sessions at once.
+- Every release tags `main`'s head with the next minor version no release has
+  used (`1.Y.0`), whichever phase releases first, so every step leaves `main`
+  releasable: its changelog entry under `[Unreleased]`, `docs/public-api.md`
+  and its fingerprint current, nothing half-wired.
 
 ## Windows notes
 

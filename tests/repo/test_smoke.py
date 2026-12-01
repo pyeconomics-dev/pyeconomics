@@ -309,10 +309,7 @@ def test_with_the_extra_the_smoke_runs_every_econometrics_model(
     out = capsys.readouterr().out
     assert "econometrics.ols: 1 example(s) reproduce" in out
     assert "econometrics.time_series: 1 example(s) reproduce" in out
-    if sys.version_info >= (3, 15):  # no arch wheel yet (issue #154)
-        assert "econometrics.garch: raises, naming arch, which" in out
-    else:
-        assert "econometrics.garch: 1 example(s) reproduce" in out
+    assert "econometrics.garch: 1 example(s) reproduce" in out
 
 
 def test_extras_runs_every_model_that_names_an_extra(

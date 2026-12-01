@@ -54,7 +54,9 @@ def test_a_plain_concept_is_valid_and_exposes_its_originators() -> None:
         Candidate(provider="alpha", series="A"),
         Candidate(provider="beta", series="B", tier=Tier.AGGREGATOR),
     )
-    assert [c.provider for c in plain.originators] == ["alpha"]  # type: ignore[union-attr]
+    originators = [c for c in plain.originators if isinstance(c, Candidate)]
+    assert len(originators) == len(plain.originators)
+    assert [c.provider for c in originators] == ["alpha"]
 
 
 @pytest.mark.parametrize(

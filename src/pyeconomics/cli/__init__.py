@@ -35,7 +35,7 @@ Examples
 >>> streams = Streams(stdin=io.BytesIO(), stdout=out, stderr=io.BytesIO())
 >>> main(["--version"], streams=streams)
 0
->>> out.getvalue().decode().startswith("pyeconomics 1.0.0")
+>>> out.getvalue().decode().startswith("pyeconomics 1.")
 True
 """
 

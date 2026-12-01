@@ -491,7 +491,6 @@ def test_the_econometrics_extra_installs_statsmodels() -> None:
 
 
 def test_the_econometrics_extra_installs_arch() -> None:
-    # Behind a marker (no CPython 3.15 wheel yet, issue #154), but declared.
     assert "arch" in extras_from_pyproject()["econometrics"]
 
 

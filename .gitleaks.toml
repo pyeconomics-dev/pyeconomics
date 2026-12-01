@@ -1,7 +1,11 @@
 # .gitleaks.toml
 # gitleaks configuration for the per-step security gate (ROADMAP §5
-# "Per-step security gate"): gitleaks' default rules, plus a project rule for
-# FRED API keys, the credential 0.2.x leaked into its logs.
+# "Per-step security gate"): gitleaks' default rules, plus project rules for
+# FRED API keys, the credential 0.2.x leaked into its logs, and for URLs whose
+# user information carries a password, which trufflehog's URI detector reports
+# in CI (issue #109). tests/checks/test_gitleaks_rules.py holds both to planted
+# findings, and security.yml's gate-secrets job proves the URL rule with the
+# gitleaks binary on a credential written at run time.
 title = "pyeconomics"
 
 [extend]
@@ -14,6 +18,18 @@ regex = '''(?i)fred[\w.-]{0,24}?(?:key|token)[^\n]{0,40}?(?:=|:|=>|,)\s*['"]?([a
 secretGroup = 1
 entropy = 3.0
 keywords = ["fred"]
+
+# scheme://user:password@host. Like trufflehog's detector, the user and the
+# password are at least three characters each. A password holding a brace or
+# a parenthesis is a template or an f-string that builds one at run time
+# (f"someone:{secrets.token_hex(8)}", the Credential rule's canary), which is
+# the remedy, not a finding.
+[[rules]]
+id = "credential-url"
+description = "URL whose user information carries a password"
+regex = '''\b[a-zA-Z][a-zA-Z0-9+.\-]{1,30}://[^\s:/?#@'"`<>(){}\\]{3,128}:([^\s:/?#@'"`<>(){}\\]{3,256})@[a-zA-Z0-9.\-\[\]]+'''
+secretGroup = 1
+keywords = ["://"]
 
 # Allowlists: none. An allowlist entry may only name a path that holds nothing
 # but documented fake patterns, with a comment here saying why.
