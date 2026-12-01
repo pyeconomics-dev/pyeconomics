@@ -520,6 +520,7 @@ def test_the_egarch_omega_error_follows_the_delta_method(
     seed: int, distribution: str
 ) -> None:
     from arch import univariate  # noqa: PLC0415 - the extra, as the model does
+    from arch.utility.exceptions import ConvergenceWarning  # noqa: PLC0415
 
     returns = simulate(400, seed)
     out = run(
@@ -532,12 +533,19 @@ def test_the_egarch_omega_error_follows_the_delta_method(
     )
     scale = 100.0
     errors = univariate.Normal() if distribution == "normal" else univariate.StudentsT()
-    direct = univariate.ZeroMean(
-        np.asarray(returns) * scale,
-        volatility=univariate.EGARCH(1, 1, 1),
-        distribution=errors,
-        rescale=False,
-    ).fit(disp="off")
+    # The delta method relates the two optima. arch 9.0's SLSQP stops at its
+    # iteration limit on some samples on some CPUs (seed 99650 on CI's runners,
+    # not on a Windows desktop), and a fit that stopped short is no optimum.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        direct = univariate.ZeroMean(
+            np.asarray(returns) * scale,
+            volatility=univariate.EGARCH(1, 1, 1),
+            distribution=errors,
+            rescale=False,
+        ).fit(disp="off")
+    if direct.convergence_flag != 0:
+        reject()
     cov = np.asarray(direct.param_cov)
     log_scale = 2 * math.log(scale)
     omega_variance = cov[0, 0] + log_scale**2 * cov[3, 3] + 2 * log_scale * cov[0, 3]
