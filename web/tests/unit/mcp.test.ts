@@ -5,7 +5,7 @@
 // tests/web/test_mcp_tools_listed.py holds the tools' names to the server's.
 import { describe, expect, it } from "vitest";
 
-import { MCP_ENDPOINT, MCP_TOOLS, MCP_TOOL_WORDS, mcpArguments, mcpClientConfig, mcpCommand, prerelease } from "@/lib/mcp";
+import { MCP_ENDPOINT, MCP_TOOLS, MCP_TOOL_WORDS, mcpArguments, mcpClientConfig, mcpCommand, prerelease, releaseLine } from "@/lib/mcp";
 
 describe("the MCP server as the site describes it", () => {
   it("gives every discovery tool its words, in the server's order", () => {
@@ -22,6 +22,13 @@ describe("the MCP server as the site describes it", () => {
     expect(prerelease("1.0.0")).toBe(false);
     expect(mcpCommand("1.0.0rc1.dev1")).toBe('uvx --prerelease allow --from "pyeconomics[mcp]" pyeconomics mcp');
     expect(mcpCommand("1.0.0")).toBe('uvx --from "pyeconomics[mcp]" pyeconomics mcp');
+  });
+
+  it("names the release a preview leads to, which the home page's note gives", () => {
+    expect(releaseLine("1.0.0rc2.dev1")).toBe("1.0");
+    expect(releaseLine("1.1.0.dev1")).toBe("1.1");
+    expect(releaseLine("1.12.0")).toBe("1.12");
+    expect(() => releaseLine("next")).toThrow("not a version");
   });
 
   it("writes a configuration a client can read, with the same command", () => {

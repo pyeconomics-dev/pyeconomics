@@ -31,6 +31,13 @@ export function prerelease(version: string): boolean {
   return /(a|b|rc|dev)\d/.test(version);
 }
 
+/** The release a version leads to, major and minor: "1.1" for 1.1.0.dev1. */
+export function releaseLine(version: string): string {
+  const match = /^(\d+)\.(\d+)/.exec(version);
+  if (!match) throw new Error(`not a version: ${version}`);
+  return `${match[1]}.${match[2]}`;
+}
+
 /** The words `uvx` takes to start the server: the documentation's command. */
 export function mcpArguments(version: string): string[] {
   return [...(prerelease(version) ? ["--prerelease", "allow"] : []), "--from", "pyeconomics[mcp]", "pyeconomics", "mcp"];
