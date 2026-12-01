@@ -1,6 +1,6 @@
 # Phase 6 Roadmap — Premium Data: Bloomberg & BYOK Providers
 
-**Status:** Not started
+**Status:** In progress
 
 ## Overview
 
@@ -1219,9 +1219,9 @@ permits concurrency only between Phases 6 and 7 and among Phase 7's batches, so
 the one concurrency here is Phase 7 beside this whole phase, each in its own
 worktrees and conversations.
 
-## Step 1 — Baseline and Carried Process Fixes
+## Step 1 — Baseline and Carried Process Fixes ✅
 
-**Status:** Not started
+**Status:** Complete — PR #439 (2026-12-01)
 
 > **Goal:** Land this roadmap and the refreshed planning kit, mark Phase 6 in
 > progress here and in `docs/roadmap/ROADMAP.md`, move `main` from `1.0.0` to
@@ -1269,6 +1269,9 @@ next release (Step 17, or a Phase 7 batch release that tags first).
 Ranked for coding, medium complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-01: Balanced Runner-up or Quality Runner-up — Opus 5.5 · Medium
+> or High.
 
 **Conversation:** New
 
@@ -10447,7 +10450,7 @@ workflow above maps directly to the corresponding row below.
 
 | Step | Scope                          | Model          | Status             |
 | ---- | ------------------------------ | -------------- | ------------------ |
-| 1    | Baseline + process fixes       | Gemini 4 Carbon | Not started        |
+| 1    | Baseline + process fixes       | Gemini 4 Carbon | Complete — PR #439 |
 | 2    | ADR-0014                       | Opus 5.5       | Not started        |
 | 3    | Operations + legal follow-ups  | Sonnet 5.5     | Not started        |
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Not started        |

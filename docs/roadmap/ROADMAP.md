@@ -1,6 +1,6 @@
 # pyeconomics 1.0 — Rebuild as an Open Economics & Finance Model Platform
 
-> **Status:** Phases 1, 2, 3, 4 and 5 Complete — Phase 5 shipped 2026-11-28 (`v1.0.0` on PyPI, pyeconomics.dev public); Phases 6 and 7 next, in parallel
+> **Status:** Phases 1, 2, 3, 4 and 5 Complete — Phase 5 shipped 2026-11-28 (`v1.0.0` on PyPI, pyeconomics.dev public); Phase 6 in progress (`docs/roadmap/phase06-roadmap.md`), Phase 7 next, in parallel
 > **Owner:** Nathan Ramos, CFA — founder and sole maintainer
 > **Audience:** The maintainer and the AI coding agents that execute phase
 > steps; public with the repository
@@ -1252,7 +1252,7 @@ subscription, GPT-6.1 Sol on ChatGPT Pro 5x as backup.
 
 ### Phase 6 — Premium Data: Bloomberg & BYOK Providers
 
-**Status:** Not started
+**Status:** In progress — `docs/roadmap/phase06-roadmap.md`
 
 **Goal:** Let users who pay for data use it everywhere on their own
 machine — a Bloomberg Terminal, commercial APIs on their own keys,
@@ -2797,6 +2797,6 @@ The following are deliberately deferred to a future version, or excluded:
 | 3     | Data Platform & Free Sources                           | High       | Complete    |
 | 4     | Programmatic Surfaces: CLI, REST API, MCP & Exports    | High       | Complete    |
 | 5     | Web App, Docs & Public Launch (1.0.0)                  | High       | Complete    |
-| 6     | Premium Data: Bloomberg & BYOK Providers               | Medium     | Not started |
+| 6     | Premium Data: Bloomberg & BYOK Providers               | Medium     | In progress |
 | 7     | Catalog Completion: CFA Program & Beyond               | High       | Not started |
 | 8     | Accounts, API Plans & Monetization (Gated)             | High       | Not started |
