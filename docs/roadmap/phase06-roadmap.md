@@ -10001,8 +10001,12 @@ conversation per phase-boundary hygiene.
 
     Step 1 (baseline) — this roadmap and the kit tracked; one
     `setup-uv` version and its test; the gitleaks credential-URL
-    rule and its planted test; no yanked pin in `uv.lock`; the
-    parallel-phase rule in `AGENTS.md`. Step 2 (ADR-0014) —
+    rule and its planted test; no yanked pin in `uv.lock` and the
+    `lock-yanked` hook; pip-audit's `--timeout`; no Wheel-rule
+    marker left (`arch>=9.0`, the `fuzz` group unmarked); the
+    parallel-phase rule in `AGENTS.md`. The QA findings give #438
+    (the OpenSSF Best Practices badge, which the maintainer
+    recorded for later at Step 1) its disposition. Step 2 (ADR-0014) —
     Accepted, indexed, linked from the parent roadmap where it
     amends it. Step 3 (operations) — every rollback step names
     `cancelled()` and its test; the writer's per-provider deadline
