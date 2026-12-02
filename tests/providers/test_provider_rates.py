@@ -30,14 +30,15 @@ from pyeconomics.data.providers.nyfed import NyFed
 from pyeconomics.data.providers.openfigi import OpenFigi
 from pyeconomics.data.providers.treasury import Treasury
 from pyeconomics.data.records import FigiMapping
-from pyeconomics.data.transport import files
+from pyeconomics.data.transport import files, recording
+from pyeconomics.data.transport.base import Request
 from pyeconomics.data.types import Series, Table
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from pyeconomics.data import DataProvider
-    from pyeconomics.data.transport.base import Request, Response, Transport
+    from pyeconomics.data.transport.base import Response, Transport
 
 
 def _query(series: str, **kwargs: object) -> Query:
@@ -103,15 +104,48 @@ def test_record_text_uses_the_frame_security_rule(value: str) -> None:
         FigiMapping(identifier_type="TICKER", identifier="DEMO", figi=value)
 
 
-def test_treasury_months_and_fiscal_pagination_never_follow_a_link() -> None:
-    provider = Treasury()
-    requests = provider.build_requests(
-        _query("par_real", start=dt.date(2024, 12, 1), end=dt.date(2025, 1, 31))
+def _archives(name: str, start: dt.date, end: dt.date) -> list[str]:
+    requests = Treasury().build_requests(_query(name, start=start, end=end))
+    assert all(r.host == "home.treasury.gov" and not r.params for r in requests)
+    prefix = "/resource-center/data-chart-center/interest-rates/"
+    assert all(
+        r.path.startswith(prefix + "daily-treasury-rate-archives/") for r in requests
     )
-    assert [dict(r.params)["field_tdr_date_value_month"] for r in requests] == [
-        "202412",
-        "202501",
+    return [r.path.rsplit("/", 1)[1] for r in requests]
+
+
+def test_treasury_curves_read_the_archive_file_of_each_year() -> None:
+    # Treasury's monthly feed answers 404 since 2026-12-01 (issue #446): the
+    # curves are the decade files, the 2020-2023 file and a file a year.
+    assert _archives("par_real", dt.date(2024, 12, 1), dt.date(2025, 1, 31)) == [
+        "par-real-yield-curve-rates-2024.xml",
+        "par-real-yield-curve-rates-2025.xml",
     ]
+    assert _archives("par_nominal", dt.date(1990, 1, 2), dt.date(2026, 12, 1)) == [
+        "par-yield-curve-rates-1990-1999.xml",
+        "par-yield-curve-rates-2000-2009.xml",
+        "par-yield-curve-rates-2010-2019.xml",
+        "par-yield-curve-rates-2020-2023.xml",
+        "par-yield-curve-rates-2024.xml",
+        "par-yield-curve-rates-2025.xml",
+        "par-yield-curve-rates-2026.xml",
+    ]
+    assert _archives("par_nominal", dt.date(2021, 6, 1), dt.date(2022, 2, 1)) == [
+        "par-yield-curve-rates-2020-2023.xml"
+    ]
+    # A window before the curve's first year asks for its first file.
+    assert _archives("par_real", dt.date(1999, 1, 1), dt.date(2003, 3, 1)) == [
+        "par-real-yield-curve-rates-2003-2009.xml"
+    ]
+    assert _archives("par_real", dt.date(1995, 1, 1), dt.date(1996, 1, 1)) == [
+        "par-real-yield-curve-rates-2003-2009.xml"
+    ]
+    with pytest.raises(DataError, match="require start and end"):
+        Treasury().build_requests(_query("par_nominal"))
+
+
+def test_treasury_fiscal_pagination_never_follows_a_link() -> None:
+    provider = Treasury()
     first = provider.build_requests(_query("debt"))[0]
     second = provider.next_page(
         first,
@@ -271,6 +305,42 @@ def test_trimming_preserves_values_and_source_format(
                 case, transport=Canned(make_route(original, query))
             )
         assert before == after
+
+
+def test_a_treasury_archive_recording_keeps_its_window_and_its_last_entries() -> None:
+    def entry(day: str) -> bytes:
+        return (
+            b'<entry><content><m:properties><d:NEW_DATE m:type="Edm.DateTime">'
+            + day.encode()
+            + b"T00:00:00</d:NEW_DATE><d:BC_10YEAR>4.5</d:BC_10YEAR>"
+            b"</m:properties></content></entry>\n"
+        )
+
+    head = b'<?xml version="1.0"?>\n<feed><title>T</title>\n'
+    days = [f"2025-01-{d:02d}" for d in range(1, 31)]
+    undated = b"<entry><content><m:properties/></content></entry>\n"
+    body = (
+        head + entry("2024-12-31") + undated + b"".join(map(entry, days)) + b"</feed>"
+    )
+    query = Query(
+        series=("par_nominal",),
+        start=dt.date(2025, 1, 1),
+        end=dt.date(2025, 1, 31),
+        max_observations=24,
+    )
+    request = Request(host="home.treasury.gov", path="/a")
+    text = recording.trim_response("treasury", request, ok(body), query).body
+    assert text.startswith(head)
+    assert text.endswith(b"</feed>")
+    # Outside the window, or with no date, an entry is left out; the last 24 stay.
+    assert b"2024-12-31" not in text
+    assert b"<m:properties/>" not in text
+    assert text.count(b"<entry>") == 24
+    assert b"2025-01-06T" not in text
+    assert b"2025-01-07T" in text
+    assert b"2025-01-30T" in text
+    empty = head + b"</feed>"
+    assert recording.trim_response("treasury", request, ok(empty), query).body == empty
 
 
 def test_file_reader_limits_precede_value_parsing(

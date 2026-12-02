@@ -30,6 +30,31 @@ def _keep(day: str, query: Query) -> bool:
     )
 
 
+_ATOM_ENTRY = re.compile(rb"<entry>[\s\S]*?</entry>\s*")
+_ATOM_DAY = re.compile(rb"<d:NEW_DATE[^>]*>([0-9]{4}-[0-9]{2}-[0-9]{2})")
+
+
+def _atom(body: bytes, query: Query) -> bytes:
+    """Keep a Treasury archive's feed header and its last entries in the window.
+
+    A year's archive (issue #446) is far over a cassette's size, so its
+    ``<entry>`` elements outside the query's window are left out, and of the
+    rest the last 24 are kept, as they stand in the file.
+    """
+    entries = list(_ATOM_ENTRY.finditer(body))
+    if not entries:
+        return body
+    kept = [
+        match.group(0)
+        for match in entries
+        if (day := _ATOM_DAY.search(match.group(0))) is not None
+        and _keep(day.group(1).decode("ascii"), query)
+    ]
+    head = body[: entries[0].start()]
+    tail = body[entries[-1].end() :]
+    return head + b"".join(kept[-min(query.max_observations, 24) :]) + tail
+
+
 def _json(provider: str, body: bytes, query: Query) -> bytes:
     from pyeconomics.core import _fields  # noqa: PLC0415
 
@@ -157,17 +182,12 @@ def _xls(body: bytes, query: Query) -> bytes:
         source.release_resources()
 
 
-def trim_response(
-    provider: str, request: Request, response: Response, query: Query
-) -> Response:
-    """Keep the real format and observations, bounded by the recording query."""
-    del request  # the query selects the trimmed dataset, not the request path
-    if not response.ok:
-        return replace(response, body=response.body[:1024])
-    body = response.body
-    if provider == "fed_board" and query.series[0].startswith("h15:"):
-        body = _h15(body, query)
-    elif provider == "fed_board" and query.series[0] == "gsw":
+def _fed_board(body: bytes, query: Query) -> bytes:
+    """Trim one of the Board's own formats: H.15, GSW, the target range or a SEP."""
+    series = query.series[0]
+    if series.startswith("h15:"):
+        return _h15(body, query)
+    if series == "gsw":
         lines = body.decode("utf-8-sig").splitlines()
         start = next(
             i for i, line in enumerate(lines) if line.startswith("Date,BETA0,")
@@ -177,26 +197,46 @@ def trim_response(
             for line in lines[start + 1 :]
             if line and _keep(line.split(",", 1)[0], query)
         ]
-        body = (
+        return (
             "\n".join(lines[: start + 1] + rows[-min(24, query.max_observations) :])
             + "\n"
         ).encode()
-    elif provider == "fed_board" and query.series[0] == "target_range":
+    if series == "target_range":
         text = body.decode("utf-8")
         chunks = re.findall(r"(<h4>([0-9]{4})</h4>[\s\S]*?</table>)", text)
-        body = "".join(
+        return "".join(
             chunk
             for chunk, year in chunks
             if (query.start is None or int(year) >= query.start.year)
             and (query.end is None or int(year) <= query.end.year)
         ).encode()
-    elif provider == "fed_board" and query.series[0].startswith("sep:"):
+    if series.startswith("sep:"):
         text = body.decode("utf-8")
         match = re.search(
             r'<table\b[^>]*(?:aria-labelledby="xt1\s|id="table1")[\s\S]+?</table>', text
         )
         if match:
-            body = match.group(0).encode()
+            return match.group(0).encode()
+        return body
+    return (
+        _json("fed_board", body, query)
+        if body.lstrip().startswith((b"{", b"["))
+        else body
+    )
+
+
+def trim_response(
+    provider: str, request: Request, response: Response, query: Query
+) -> Response:
+    """Keep the real format and observations, bounded by the recording query."""
+    del request  # the query selects the trimmed dataset, not the request path
+    if not response.ok:
+        return replace(response, body=response.body[:1024])
+    body = response.body
+    if provider == "fed_board":
+        body = _fed_board(body, query)
+    elif provider == "treasury" and body.lstrip().startswith(b"<?xml"):
+        body = _atom(body, query)
     elif provider == "nyfed" and body.startswith(b"PK"):
         body = _xlsx(body, query)
     elif provider == "nyfed" and query.series[0] == "acm":

@@ -23,6 +23,12 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- `treasury:par_nominal` and `treasury:par_real` read again. Treasury retired
+  the monthly XML feed the provider read on 2026-12-01 (every month answered
+  404, so both curves raised `SeriesNotFoundError`); the provider now reads the
+  same feed from Treasury's static archives, one file per decade to 2019, one
+  for 2020 to 2023 and one a year from 2024, the current year's kept up to date.
+  The values and columns are those the old feed gave (issue #446).
 - Documentation: a model card shown in a tutorial's executed cell renders its
   formulas; they appeared as raw LaTeX in "Your first model".
 - Damodaran Online's notice reads as a whole sentence: it quoted "The second is
