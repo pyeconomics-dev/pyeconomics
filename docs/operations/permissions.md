@@ -45,6 +45,14 @@ nathan.ramos.github@gmail.com, sent at the maintainer's request through the Gmai
 with a send-only grant revoked after sending, and the Atlanta Fed's through its web
 form. Follow-ups are due on 2026-12-12.
 
+**Checked 2026-12-02 (Phase 6 Step 3):** the maintainer's mail, read through the
+helper since 2026-11-12 (Spam and Trash included), holds no new answer: the IMF's
+automatic reply is still the only one; the Atlanta and Cleveland Feds have not
+written; CFA Institute has not answered our reply of 2026-11-14. The follow-ups
+are a kickoff item of Phase 6 Step 5's task block, which carries them to the
+first later step that runs on or after 2026-12-12; that step drafts one per
+unanswered letter, sends each on the maintainer's word, and records it here.
+
 ## What each letter asks
 
 Every letter describes pyeconomics the same way and asks about the same four uses,

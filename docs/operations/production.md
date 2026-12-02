@@ -655,7 +655,7 @@ The telemetry's vendors are on free plans (Step 14): Sentry's Developer plan
 (5,000 errors and 5 million spans a month, 30 days' lookback, one user), Grafana
 Cloud's free tier (10,000 active metric series, 50 GB of traces, 14 days'
 retention) and Better Stack's free plan (10 monitors and heartbeats together,
-3-minute checks, one status page). Production uses five monitors and two
+3-minute checks, one status page). Production uses six monitors and two
 heartbeats of the ten.
 
 So production costs under $1 a month before launch, and the alert budget of `$10`
@@ -738,7 +738,7 @@ Added in Phase 5 Step 14 (2026-11-10 onwards):
   `pyeconomics-production-telemetry` (**Administration → Users and access → Cloud
   access policies**) with metrics, logs and traces write only and no IP range,
   because Cloud Run sends from no fixed address; token `pyeconomics-api-production`.
-- **Better Stack** (free plan): team `pyeconomics`; the five monitors and two
+- **Better Stack** (free plan): team `pyeconomics`; the six monitors and two
   heartbeats section 11.2 lists; the status page at `status.pyeconomics.dev`, with
   subscriptions off, so it collects no address.
 - **Cloudflare:** the Access service tokens `pyeconomics-production-uptime` and
@@ -758,7 +758,7 @@ Changed at the cutover (Phase 5 Step 21, 2026-11-28; section 5):
 - **GitHub:** `PRODUCTION_PUBLIC=true` in `production`; the `production-health`
   environment's two secrets deleted; the repository's homepage
   https://pyeconomics.dev; `legacy/0.2.x` locked.
-- **Better Stack:** the five production monitors send no Access header.
+- **Better Stack:** the five production monitors send no Access header, and the sixth (2026-12-02) never had one.
 - **Read the Docs:** `v0.2.6` active and visible; default branch `main`, default
   version `stable`, which serves 1.0.0.
 - **The keyring:** `UPTIME_CF_ACCESS_CLIENT_ID` and `UPTIME_CF_ACCESS_CLIENT_SECRET`
@@ -786,7 +786,7 @@ secret with production.
 | Snapshot metrics | the job | Grafana Cloud, service `pyeconomics-snapshots` | `pyeconomics.snapshot.ok`, `.duration`, `.series` by provider and state, `.data_age` in days | 14 days |
 | Uptime | Better Stack, every 3 minutes | Better Stack, the status page | up or down, response time | no period stated (ADR-0013) |
 | Heartbeats | each snapshot job, at its end | Better Stack | a ping, or `/fail` when no provider succeeded | no period stated |
-| Synthetic check | `production-health.yml`, hourly | GitHub issues and notifications | the run's log | GitHub's |
+| Synthetic check | `production-health.yml`, scheduled hourly; GitHub starts it about three times a day (below) | GitHub issues and notifications | the run's log | GitHub's |
 | Spend | the `$10` budget | email, Pub/Sub `production-budget-alerts` | spend against the budget | Google's |
 
 Nothing in any of them holds a path, a query, an input, a client address or a key:
@@ -823,6 +823,7 @@ failure, which was then undone.
 | Monitor `pyeconomics API version` (`/version`, `"mode":"hosted"`) | as above | email | 11.4 deploy regressed | with the run monitor below |
 | Monitor `pyeconomics API health` (`/healthz`, `"status":"ok"`) | as above | email | 11.4 deploy regressed | with the run monitor below |
 | Monitor `pyeconomics model run` (a `GET` run of `foundations.time_value`) | the run fails or answers another model | email | 11.4 deploy regressed, cost spike | 2026-11-11: the monitor pointed at `foundations.no_such_model` at 04:15:18Z; incident 1050499954 ("Status 404") at 04:16:30Z, emailed 04:16:32Z; path restored 04:16:50Z, resolved 04:20:36Z, emailed 04:20:37Z. The maintainer confirmed both emails. |
+| Monitor `pyeconomics golden case` (a `GET` run of `fixed_income.bond_pricing`'s first golden case, Treasury's 30-year example in 31 CFR 356 Appendix B; keyword `"flat_price":99.0578926`; every 3 minutes, four regions; cacheable at the edge) | the run fails, or answers another number | email | 11.4 deploy regressed, model error reported | 2026-12-02 (Phase 6 Step 3, #404): the monitor (id 5338121) was created at 04:05:50Z and was up; its keyword was pointed at `"flat_price":99.0578999` at 04:06:57Z; incident 1061494919 ("Keyword not found") opened at 04:08:04Z, emailed 04:08Z (gmail id 1a234f0322dd8b88, read through the maintainer's mail helper); the keyword was restored at 04:08:44Z; resolved at 04:12:34Z, emailed 04:12Z (gmail id 1a234f450f807aa5). |
 | Heartbeat `pyeconomics production snapshot job` (24 h, 2 h grace) | no ping for 26 hours, or a `/fail` ping | email | 11.4 snapshot job silent | 2026-11-11: first ping from snapshot run `20261111T152704Z-6e47d597` (deploy run 43047889685). The period was cut to 30 s with no grace at 16:07:15Z (a missed ping without skipping a night's snapshot); incident 1050770649 ("Missed heartbeat") at 16:07:28Z; 24 h and 2 h restored at 16:07:36Z, one ping, resolved 16:07:43Z. The maintainer confirmed both emails. |
 | Heartbeat `pyeconomics staging snapshot job` (24 h, 2 h grace) | as above, for staging | email | 11.4 snapshot job silent | 2026-11-11: its first ping, from staging snapshot run `20261111T042908Z-9c848723` (`"heartbeat": "sent"`); its alert path is production's, proven above. |
 | Sentry `pyeconomics-api` new high-priority issue (every event pyeconomics sends is error level) | a new server error or snapshot failure | email | 11.4 by the issue's slug | 2026-11-11: `python -m pyeconomics.server.observability test-event` run in the production job (execution `pyeconomics-snapshots-4fgmq`) sent event `540ed8195f3d4eb68c11fed38e651935` at 16:05:22Z. The maintainer confirmed the email. |
@@ -839,6 +840,16 @@ above came from that revision; the status page showed all five monitors up ("All
 services are online", 16:33Z); and `production-health` run 43057821091 passed.
 Two setup fixes came out of the first deploy: Sentry's 16-digit organisation ids
 (#293) and the heartbeat URL's host (section 6.6).
+
+**How often the hourly checks run (#404).** `production-health.yml` and
+`staging-health.yml` are scheduled every hour (minutes 41 and 23), but GitHub
+starts them about three times a day, at irregular times: 8 `production-health`
+runs in rc2's three days (2026-11-24 02:39 to 11-27 02:39 UTC). GitHub's own
+documentation says a scheduled workflow can be delayed under load, and dropped.
+So these checks are a few times a day in practice, and the alarm that runs a
+model through the deployed API every three minutes is Better Stack's: the
+monitors `pyeconomics model run` (the right model answers) and `pyeconomics golden
+case` (the right number), which no scheduler of GitHub's can delay.
 
 The monitors sent the Access headers of `pyeconomics-production-uptime` until the
 cutover (section 5) and send none since 2026-11-28. Staging has no monitor of its own: `staging-health.yml` checks it
@@ -1005,6 +1016,20 @@ to those with `waitlist` = `yes`: a waitlist sign-up agreed to an email if Pro
 opens, not to the newsletter. Before the first send, check in the draft that its
 recipients are filtered on that metadata (not yet tried: nothing has been sent).
 
+**Before the first newsletter or waitlist email: a postal address (#406).** CAN-SPAM
+requires every commercial email to carry a valid physical postal address (15 U.S.C.
+7704(a)(5)(A)(iii)), and a mailbox registered with a commercial mail receiving agency
+qualifies (16 CFR 316.2(p)). Nothing has been sent, so nothing is owed yet. Before
+the first send:
+
+1. Choose the address: Pyeconomics LLC's registered-agent mailbox once the LLC is
+   formed, or another registered mailbox. Never the maintainer's home address.
+2. In Buttondown, put it in the newsletter's footer (Settings, then the email footer
+   or sender address field Buttondown offers) and check it shows in a test email sent
+   to yourself.
+3. Record here, by date, that the address is in the footer; never write the address
+   itself into the repository.
+
 ### 12.3 A deletion request
 
 A subscriber who asks to be deleted is deleted in Buttondown, which holds the only
@@ -1012,6 +1037,28 @@ copy; nothing else holds an address. The dashboard's Delete (Subscribers, the
 address, Delete) only marks the subscriber, so also erase it permanently through
 Buttondown's API, as section 13.2 says, until hard deletion is on (issue #306).
 Reply from the maintainer's own mailbox that it is done.
+
+**Every month, until hard deletion is on: erase unsubscribed addresses (#406).**
+Unsubscribing withdraws consent, and Buttondown keeps an unsubscribed subscriber's
+record (its subscriber type `unsubscribed`). Hard deletion is a per-newsletter
+setting Buttondown turns on only on request (its subscriber-cleanup page); it was
+asked of Buttondown's support on 2026-12-02 (#306). Until it is on, on the first
+working day of each month, from the maintainer's own machine:
+
+1. At https://buttondown.com, open Subscribers and filter by type Unsubscribed.
+   None listed: stop, nothing to do.
+2. Take an API key from https://buttondown.com/keys. Keep it in the session only:
+   no key that can read addresses is ever stored in GitHub or in this repository.
+3. For each listed subscriber, send `DELETE /v1/subscribers/<id or email>` to
+   Buttondown's API with the header `Authorization: Token <key>` (its API
+   authentication page). Buttondown says deleting "removes all their data from your
+   list permanently"; check the API's host in its API reference before the first run.
+4. Reload the filtered list and check it is empty, then delete the API key.
+5. Record the month and the count erased (never an address) in issue #306.
+
+When Buttondown confirms hard deletion is on, prove it as #306 says (sign up a test
+address, delete it, sign up again, and see a new subscriber id), then retire this
+task and section 13.2's API step.
 
 ### 12.4 Rotating the Grafana token
 
@@ -1038,8 +1085,9 @@ A change to a processor, a region, a retention period or a log is a change to
 `data-flows.json` in the same pull request, which moves the policy's date. An open
 legal question stays marked on its page and listed in
 `docs/operations/counsel-review.md` until it is answered there and its change is
-made. Counsel's review was waived; Step 20's AI legal review answered twelve of the
-thirteen questions, and the analytics question waits on issue #406.
+made. Counsel's review was waived; Step 20's AI legal review answered all thirteen
+questions, and the last change it asked for in code, the privacy page's "Count my
+visits" switch, landed in Phase 6 Step 3 (#406), so no page marks an open question.
 
 ### 13.1 Renewing security.txt
 

@@ -278,7 +278,7 @@ jobs:
           PY
 
       - name: Return the snapshot job to its previous image on failure
-        if: failure() && steps.previous.outputs.previous_image != ''
+        if: (failure() || cancelled()) && steps.previous.outputs.previous_image != ''
         env:
           PREVIOUS_IMAGE: ${{ steps.previous.outputs.previous_image }}
         shell: bash
@@ -340,6 +340,7 @@ jobs:
       # manifest records its dependencies' versions), so its runs are the
       # deployed API's: the run below and check_deployed.py's golden cases.
       - name: Build the wheel and compute expected run bytes in a clean venv
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -599,7 +600,7 @@ jobs:
           "$RUNNER_TEMP/wheel-venv/bin/python" -I "$check" "$golden" "https://${PRODUCTION_HOST}"
 
       - name: Return the snapshot job to its previous image on failure
-        if: failure() && needs.data.outputs.previous_image != ''
+        if: (failure() || cancelled()) && needs.data.outputs.previous_image != ''
         env:
           PREVIOUS_IMAGE: ${{ needs.data.outputs.previous_image }}
         shell: bash
@@ -613,7 +614,7 @@ jobs:
             --quiet
 
       - name: Route traffic back to the previous revision on failure
-        if: failure() && steps.previous.outputs.previous_revision != ''
+        if: (failure() || cancelled()) && steps.previous.outputs.previous_revision != ''
         env:
           PREVIOUS_REVISION: ${{ steps.previous.outputs.previous_revision }}
         shell: bash
@@ -669,6 +670,7 @@ jobs:
 
       # npm ci installs exactly the lockfile; no package may run an install script.
       - name: Install the site's tools from their lockfile
+        timeout-minutes: 5
         working-directory: web
         run: npm ci --ignore-scripts --no-fund --no-audit
 
@@ -866,7 +868,12 @@ jobs:
       # The same browser checks as staging's (tests/staging/): the duration
       # page's calculator, the data explorer and an upload, on the site's own
       # origin, failing on any Content Security Policy violation.
+      # Each step that downloads from a package mirror has its own timeout: a
+      # hung mirror then fails the step, and the job keeps the time to roll
+      # back (#294: apt-get stalled Playwright's install for 19 minutes on
+      # 2026-11-11, until the job's own timeout cancelled it).
       - name: Install Playwright's Chromium
+        timeout-minutes: 5
         working-directory: web
         run: npx --no-install playwright install --with-deps chromium
 
@@ -880,7 +887,7 @@ jobs:
         run: npx --no-install playwright test --config playwright.staging.config.ts
 
       - name: Return the Worker to the previous version on failure
-        if: failure() && steps.previous.outputs.previous_version != '' && steps.release.outcome != 'skipped'
+        if: (failure() || cancelled()) && steps.previous.outputs.previous_version != '' && steps.release.outcome != 'skipped'
         working-directory: web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

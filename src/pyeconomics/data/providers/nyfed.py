@@ -80,6 +80,20 @@ DTCC_NOTICE: Final = (
     "obtained data have no liability for the content of this material."
 )
 _DTCC_RATES: Final = frozenset({"sofr", "bgcr"})
+#: The disclaimer the Terms of Use ask of a service that uses a reference rate's
+#: name, "as prominently as practicable", completed for pyeconomics (read
+#: 2026-11-12). It ends each rate's notice, and the site prints it as text beside
+#: the sources of a concept a reference rate answers (issue #406).
+PRODUCT_DISCLAIMER: Final = (
+    "pyeconomics is not affiliated with the New York Fed. The New York Fed "
+    "does not sanction, endorse, or recommend any products or services "
+    "offered by pyeconomics."
+)
+
+
+def product_disclaimer(series: str) -> str | None:
+    """Return the disclaimer a page that names the series prints, or ``None``."""
+    return PRODUCT_DISCLAIMER if series in _RATES else None
 
 
 def _reference_notice(name: str) -> str:
@@ -97,15 +111,10 @@ def _reference_notice(name: str) -> str:
         "pyeconomics, does not sanction or endorse any particular republication, "
         "and has no liability for your use."
     )
-    not_affiliated = (
-        "pyeconomics is not affiliated with the New York Fed. The New York Fed "
-        "does not sanction, endorse, or recommend any products or services "
-        "offered by pyeconomics."
-    )
     modified = (
         "Modified by pyeconomics: the published percentages are shown as decimals."
     )
-    parts = [NOTICE, terms_notice, not_affiliated, modified]
+    parts = [NOTICE, terms_notice, PRODUCT_DISCLAIMER, modified]
     if name in _DTCC_RATES:
         parts.append(DTCC_NOTICE)
     return " ".join(parts)

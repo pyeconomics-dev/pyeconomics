@@ -103,6 +103,8 @@ export interface ConceptEntry {
   frequency: string;
   seasonal_adjustment: string;
   candidates: CandidateEntry[];
+  /** What its sources' terms ask its page to print beside them, such as the New York Fed's disclaimer (#406). */
+  disclaimers: string[];
   /** Whether hosted mode may use one of its candidates. */
   hosted: boolean;
   /** Whether the hosted site serves it from the snapshot (data/snapshots/set.py). */
