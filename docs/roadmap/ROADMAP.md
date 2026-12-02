@@ -1255,8 +1255,9 @@ subscription, GPT-6.1 Sol on ChatGPT Pro 5x as backup.
 **Status:** In progress — `docs/roadmap/phase06-roadmap.md`
 
 **Goal:** Let users who pay for data use it everywhere on their own
-machine — a Bloomberg Terminal, commercial APIs on their own keys,
-OpenBB's providers — under a clear fallback policy, without any licensed
+machine — commercial APIs on their own keys, OpenBB's providers and, once
+its deferral ends, a Bloomberg Terminal (ADR-0014, issue #444) — under a
+clear fallback policy, without any licensed
 data ever reaching the hosted service; released as the next minor
 (expected `1.1.0`).
 
@@ -1334,43 +1335,59 @@ Gemini (web / app) at Medium, and the Balanced Pick is Gemini 4 Neon on Gemini
 
 #### 6.2 Bloomberg provider
 
+**Deferred** (ADR-0014 decision 1, issue #444): a provider ships only after
+an owner smoke against the real service, and the Terminal permission that
+smoke needs is not held, so Phase 6 builds nothing in this section. ADR-0014
+decisions 10–15 keep its design, as amended below, for a later phase.
+
 - **Install.** `blpapi` is not on PyPI: users install it from Bloomberg's
-  own package index or conda-forge. `pyeconomics[bloomberg]` installs only
-  the pure-Python side and never names Bloomberg's index — an extra index
-  merged into pip's resolution invites dependency confusion. The
-  maintainer's environment pins `blpapi` to that index through an explicit
-  uv index. The import is lazy, with a clear message when it is missing.
+  own package index or conda-forge. `pyeconomics[bloomberg]` installs
+  xbbg, which needs no `blpapi`, and never names `blpapi` or Bloomberg's
+  index — an extra index merged into pip's resolution invites dependency
+  confusion (ADR-0014 decision 15). The maintainer's Terminal environment
+  names that index only on the command line, never in a tracked file
+  (ADR-0014 decision 10). The import is lazy, with a clear message when it
+  is missing.
 - **Session.** Desktop API on `localhost:8194` only, never configurable to
   a remote host; it fails fast when no Terminal is logged in. The provider
-  registers only on Windows — the Desktop API's platform — and never in
-  hosted mode.
+  runs only on Windows — the Desktop API's platform — and never in hosted
+  mode: `fetch` refuses elsewhere, while its metadata stays visible to the
+  generated documentation and site (ADR-0014 decision 10).
 - **Requests.** Reference data (single and bulk fields, with overrides),
-  historical data, intraday bars and ticks, field search and field info,
-  instrument lookup; BQL through `//blp/bqlsvc` as experimental, because
-  Bloomberg's public guide does not document it. Real-time subscriptions
-  are out of scope.
-- **Mapping.** A YAML registry maps semantic concepts to Bloomberg
-  securities and fields, each verified on a Terminal (FLDS, SECF) before
-  it ships; raw field codes pass straight through; ISIN, CUSIP and FIGI
-  identifiers map through OpenFIGI.
+  historical data, field search and field info, instrument lookup; BQL
+  through `//blp/bqlsvc` as an experimental opt-in, because no official
+  Bloomberg document describes it. Intraday bars and ticks are deferred:
+  §6 excludes them and the frame contract is date-indexed (ADR-0014
+  decision 11). Real-time subscriptions are out of scope.
+- **Mapping.** Semantic concepts map to Bloomberg securities and fields as
+  premium catalog candidates in the catalog's own Python modules, each
+  verified on a Terminal (FLDS, SECF) and listed with its date in a ledger
+  before it ships (ADR-0014 decision 14); raw field codes pass straight
+  through; ISIN, CUSIP and FIGI identifiers map through OpenFIGI.
 - **Limits.** Bloomberg's data limits are private (university guides
   report a daily hit cap and monthly unique-security caps), so a hit
   counter estimates securities × fields before each request and refuses
-  calls over a user-set budget unless forced; requests are batched and
-  de-duplicated; limit errors are never retried; data is cached only
-  locally, per user.
+  calls over the user's budget (by default 50,000 hits a day and 3,000
+  unique securities a month, ADR-0014 decision 12) unless forced; requests
+  are batched and de-duplicated; limit errors are never retried; data is
+  cached only locally, per user, and only by the user's opt-in (ADR-0014
+  decision 8).
 - **Testing without a Terminal.** `blpapi.test` builds synthetic responses
-  in CI, since the wheels bundle the C++ SDK; real service schemas are
-  captured once; record-and-replay on the maintainer's Terminal writes to a
-  git-ignored folder and commits synthetic numbers only; a
-  `BloombergTransport` protocol lets a fake stand in for the session; live
-  tests run only when `PYECONOMICS_BBG_LIVE=1` is set and the local port
-  answers.
+  in a separate CI job outside the required aggregate, since the wheels
+  bundle the C++ SDK; no Bloomberg schema text is committed, because its
+  licence forbids modification, so tests write minimal schemas of their
+  own (ADR-0014 decision 13); record-and-replay on the maintainer's
+  Terminal writes to a git-ignored folder and commits synthetic numbers
+  only; a `BloombergTransport` protocol lets a fake stand in for the
+  session; live tests run only when `PYECONOMICS_BBG_LIVE=1` is set and the
+  local port answers.
 - **0.2.x work.** The archived consensus-forecast tickers (`ECCCUS`,
   `ECUPUS`) become a Bloomberg-sourced variant of the forecast-based
   policy rules.
-- **Backends.** The official `blpapi` is primary; xbbg (Apache-2.0) is an
-  optional backend for users who already run it.
+- **Backends.** Two backends behind one protocol: the official `blpapi`
+  when it imports, otherwise xbbg (Apache-2.0, on PyPI), which needs only
+  the runtime library a Terminal installs and is what `[bloomberg]`
+  carries (ADR-0014 decision 15).
 - **Forbidden.** Any Bloomberg path in the hosted app or API — Terminal or
   Bloomberg Anywhere credentials are never accepted; exposing port 8194
   beyond localhost (tunnels, container host networking, remote notebooks);
@@ -1384,49 +1401,68 @@ Gemini (web / app) at Medium, and the Balanced Pick is Gemini 4 Neon on Gemini
 
 #### 6.3 Commercial and institutional providers
 
-Terms and prices checked on 2026-10-03. Only Tiingo's public terms allow
-a hosted app to pass a user's own key through; every other vendor is local
-only unless it confirms otherwise in writing.
+Terms and prices re-read on 2026-12-01 for ADR-0014, after vendors rewrote
+their terms in November 2026 (Tiingo 2026-11-05, Massive 2026-11-03 and
+2026-11-24, FMP 2026-11-17, Twelve Data 2026-11-28); where a vendor's page
+could not be read, the Phase 6 roadmap's reading of 2026-11-30 stands and the
+provider's step reads it again. Only Tiingo's public terms allow a hosted
+app to pass a user's own key through; every other vendor is local only
+unless it confirms otherwise in writing. Each batch-1 vendor ships only when
+its terms let a user run their own key in software they run and the
+maintainer holds a key whose plan permits testing an open-source
+integration; batch 2 is the subset the maintainer holds accounts for
+(ADR-0014 decision 1).
 
 | Provider                     | Coverage                                          | Entry price                      | Hosted                                              | Batch |
 |------------------------------|---------------------------------------------------|----------------------------------|-----------------------------------------------------|-------|
-| Tiingo                       | End-of-day equities, IEX, crypto, news            | Free tier; $30/month             | Pass-through of the user's own token allowed        | 1     |
-| Massive (formerly Polygon)   | US stocks, options, indices, FX, crypto, futures  | Free tier; $29/month             | No (business plans only)                            | 1     |
-| Financial Modeling Prep      | Fundamentals, prices                              | 250 calls/day free; $19/month    | No                                                  | 1     |
+| Tiingo                       | End-of-day equities, IEX, crypto, news            | Free tier (no persistent copy, no model use); Power $30/month | Pass-through of the user's own token allowed (Phase 8) | 1 |
+| Massive (formerly Polygon)   | US stocks, options, indices, FX, crypto, futures  | Free tier (5 calls/minute); Starter $29/month | No (business plans from $2,499/month) | 1 |
+| Financial Modeling Prep      | Fundamentals, prices                              | 250 calls/day free; Starter $29/month billed monthly ($19 billed yearly) | No | 1 |
 | Alpha Vantage                | Equities, FX, crypto, fundamentals                | 25 calls/day free; $49.99/month  | Written agreement only                              | 1     |
 | EODHD                        | Global end-of-day, intraday, fundamentals         | 20 calls/day free; $19.99/month  | Custom plan only                                    | 1     |
-| Finnhub                      | Global prices, fundamentals, estimates            | Free personal tier; $49.99/month | Written approval only                               | 1     |
-| Twelve Data                  | Stocks, FX, crypto, ETFs                          | Testing tier; $99/month          | Venture plan and above                              | 1     |
-| Alpaca                       | US consolidated feed, options, crypto             | IEX real-time free; $99/month    | Through OAuth, with notice to Alpaca (Phase 8)      | 1     |
+| Finnhub                      | Global prices, fundamentals, estimates            | Free personal tier; $49.99 billed quarterly | Written approval only                    | 1     |
+| Twelve Data                  | Stocks, FX, crypto, ETFs                          | Free testing tier; Grow $29/month; non-display use only on Ultra, from $329/month | Venture plan and above | Deferred (ADR-0014 decision 1) |
+| Alpaca                       | US consolidated feed, options, crypto             | IEX real-time free; $99/month    | Through OAuth, with notice to Alpaca (Phase 8)      | 1 (after its 30-day notice) |
 | Nasdaq Data Link             | Sharadar, Zacks and other datasets                | Free key; Sharadar from $69/month| No (no software-as-a-service use)                   | 1     |
 | Databento                    | CME, Nasdaq, OPRA, ICE, Eurex                     | $125 credits; $199/month         | Plan plus exchange licences                         | 2     |
 | Interactive Brokers          | Global multi-asset                                | With a funded account            | Written approval only                               | 2     |
-| Trading Economics            | Macro indicators for 196 countries                | $199/month API plan              | Enterprise plan only                                | 2     |
-| LSEG Workspace (`lseg-data`) | Multi-asset, fundamentals, news                   | Contract (trial available)       | No                                                  | 2     |
+| Trading Economics            | Macro indicators for 196 countries                | Paid trial (100 requests); $199/month API plan | Enterprise plan only                  | 2     |
+| LSEG Workspace (`lseg-data`) | Multi-asset, fundamentals, news                   | Contract (trial available)       | No                                                  | Deferred: `lseg-data` pins pandas below 3 (ADR-0014 decision 1) |
 | FactSet (`fds.sdk`)          | Multi-asset, fundamentals                         | Contract                         | No                                                  | 2     |
-| WRDS (`wrds`)                | CRSP, Compustat — academic, non-commercial        | Institutional                    | No; its terms also ban loading data into LLMs       | 2     |
-| Macrobond                    | Macro and financial                               | Contract                         | No                                                  | 2     |
-| Morningstar Direct           | Funds and portfolios                              | Contract                         | No                                                  | 2 (low priority) |
+| WRDS (`wrds`)                | CRSP, Compustat — academic, non-commercial        | Institutional                    | No; its terms also ban loading data into LLMs       | Deferred: pins pandas below 2.3 (ADR-0014 decision 1) |
+| Macrobond                    | Macro and financial                               | Contract                         | No                                                  | Deferred: its licence bars automated downloads through third-party software (ADR-0014 decision 1) |
+| Morningstar Direct           | Funds and portfolios                              | Contract                         | No                                                  | Deferred: pins pandas below 3 (ADR-0014 decision 1) |
 
 - Skipped: S&P Capital IQ (no general SDK), Intrinio (its terms count
   sending data to an LLM API as redistribution), Haver and CEIC
   (contract-only and restrictive), IEX Cloud (retired 2024-08-31), and
   Bloomberg's Server API, B-PIPE and Data License (enterprise contracts).
-- Local credential lookup: explicit argument → a session setter holding
-  the key as a secret type → the vendor's usual environment variable → a
-  `.env` file in the user's config directory (never overriding a real
-  environment variable) → the OS keyring → `pyeconomics.toml` with
-  `${VAR}` placeholders. Nothing found falls back to the free provider.
-- Every new provider declares its `llm_use` flag (3.1) from its terms.
+- Local credential lookup, per credential part (a key id and a secret are
+  two parts): explicit argument → a session key (a context manager holding
+  the key as a secret type for one block) → `<PROVIDER>_...` → the vendor's
+  own variable names, declared as aliases → a `.env` file in the user's
+  config directory (never overriding a real environment variable) → the OS
+  keyring. `pyeconomics.toml` holds no key and takes no `${VAR}`
+  placeholders (ADR-0014 decisions 3 and 4). Nothing found falls back to
+  the free provider.
+- Every new provider declares its `llm_use` flag (3.1) from its terms; a
+  `byok` or `premium-local` source is never `allowed`, so the user's own
+  opt-in decides (ADR-0014 decision 2).
 
 #### 6.4 OpenBB bridge
 
 - OpenBB's Open Data Platform v5 (Apache-2.0) as an optional
   meta-provider, so OpenBB users reach their configured providers through
-  pyeconomics bindings.
-- pyeconomics models published as an OpenBB extension, so OpenBB and
-  Workspace users can call cited pyeconomics models — distribution through
-  the largest open finance platform, without competing on data plumbing.
+  pyeconomics bindings; its series take the class and `llm_use` of the
+  OpenBB provider behind them, and join no catalog concept. The `[openbb]`
+  extra carries `openbb-core` and nothing AGPL (ADR-0014 decision 18).
+- pyeconomics models published as an OpenBB router extension, through an
+  `openbb_core_extension` entry point named `pyeconomics` in this
+  distribution, so OpenBB users call cited pyeconomics models as
+  `obb.pyeconomics.*` and through `openbb-api` — distribution through the
+  largest open finance platform, without competing on data plumbing.
+  OpenBB's hosted Workspace passed to another product in 2026, so Workspace
+  support is not a goal (ADR-0014 decision 18).
 
 #### 6.5 Fallback policy & premium-only datasets
 
@@ -1434,7 +1470,16 @@ only unless it confirms otherwise in writing.
   premium-only source; skips providers whose credentials are missing;
   fails over only between series with identical definitions; and honours
   `strict=True` to disable fallback. The manifest records the chain it
-  tried.
+  tried. A `vendor` tier (a commercial source on the user's own paid key)
+  joins between `aggregator` and `premium`, and `strict` is a series option
+  on every surface and in `bind` (ADR-0014 decision 16).
+- The table lists where each need can come from. A vendor or premium series
+  joins a concept as a fallback only where its definition is identical to
+  the concept's; one that differs (a proxy such as SPY's adjusted close for
+  the S&P 500 total return, a vendor's own FX fixing) becomes a vendor-only
+  or premium-only concept of its own (ADR-0014 decision 16). Twelve Data is
+  deferred, and the premium-only column waits for the Bloomberg provider
+  (ADR-0014 decision 1, issue #444).
 
 | Need                   | Free default                                  | User's own key                        | Premium-only (local)             | Hosted site                    |
 |------------------------|-----------------------------------------------|---------------------------------------|----------------------------------|--------------------------------|
@@ -1445,7 +1490,7 @@ only unless it confirms otherwise in writing.
 | Equity prices          | yfinance (local, opt-in, with a terms warning) | Tiingo → Massive / Alpaca / EODHD    | Bloomberg `PX_LAST`              | User data; Tiingo pass-through from Phase 8 |
 | S&P 500 total return   | None licensable; Shiller monthly as a local approximation | Tiingo SPY adjusted close (proxy) | Bloomberg `SPXT Index`          | User data                      |
 | Options and implied vol| yfinance (local)                              | Massive, ORATS, IBKR, Databento OPRA  | Bloomberg option fields          | None                           |
-| FX rates               | ECB reference rates; Fed H.10                 | Massive, Twelve Data                  | Bloomberg `EURUSD Curncy`        | ECB and H.10 snapshots         |
+| FX rates               | ECB reference rates; Fed H.10                 | Massive                               | Bloomberg `EURUSD Curncy`        | ECB and H.10 snapshots         |
 
 #### 6.6 Release
 
@@ -1456,12 +1501,14 @@ only unless it confirms otherwise in writing.
 **Acceptance criteria**
 - Every new provider passes the shared contract suite against recorded
   responses, with recordings scrubbed and secret-scanned.
-- An owner-run Bloomberg smoke script on a Terminal machine returns
-  reference, historical and intraday data; the PR records that the run
-  passed without committing any data.
-- The Bloomberg provider registers only on Windows and only in local mode,
-  its hit budget refuses an over-budget request, and the published package
-  metadata names no extra index (all tested).
+- Deferred with the Bloomberg provider (ADR-0014 decision 1, issue #444),
+  and met by the phase that builds it: an owner-run Bloomberg smoke script
+  on a Terminal machine returns reference and historical data (intraday
+  deferred, ADR-0014 decision 11), and the PR records that the run passed
+  without committing any data; the Bloomberg provider runs only on Windows
+  and only in local mode (ADR-0014 decision 10), its hit budget refuses an
+  over-budget request, and the published package metadata names no extra
+  index (all tested).
 - Hosted mode refuses every bring-your-own-key and premium-local source,
   and the hosted image contains no Bloomberg or vendor SDK (verified by
   image inspection).
