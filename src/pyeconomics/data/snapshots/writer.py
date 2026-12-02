@@ -22,7 +22,13 @@ with the bucket mounted read-write at ``PYECONOMICS_SNAPSHOT_DIR``:
    history reaches its declared start, spliced onto what the last run kept.
 4. A series that fails keeps its last good frame, with its old retrieval time; a
    provider none of whose series succeeded keeps its last good object. Either way
-   ``current.json`` marks the failure with its problem slug.
+   ``current.json`` marks the failure with its problem slug. A provider is not
+   asked again in a run after its first outage (``upstream-unavailable``), nor
+   once its deadline passes: a share of the job's task timeout
+   (:data:`PROVIDER_SHARE` of :data:`TASK_TIMEOUT`), and never later than
+   :data:`RESERVE` before that timeout. Each series left then keeps its last good
+   frame, marked ``upstream-unavailable``, so one dead host costs one request's
+   retries, never the run (issue #403).
 5. Each provider object is written under the run's own id, never overwriting
    another, and ``current.json`` is written last, through a temporary file.
 6. Runs older than thirty days that ``current.json`` no longer names are deleted.
@@ -104,7 +110,10 @@ __all__ = [
     "FAILURE_SLUGS",
     "HEARTBEAT",
     "HEARTBEAT_HOST",
+    "PROVIDER_SHARE",
     "REFRESH",
+    "RESERVE",
+    "TASK_TIMEOUT",
     "Report",
     "failure_slug",
     "heartbeat_request",
@@ -166,10 +175,24 @@ REFRESH: Final = dt.timedelta(days=45)
 #: a decade, issue #446). A source one request of which serves many years
 #: declares a longer span (``snapshots.set.HISTORY_SPANS``).
 BACKFILL: Final = dt.timedelta(days=366)
+#: The job's task timeout, as both deploy workflows pin it (``--task-timeout=30m``;
+#: a test holds the three equal). A run that outlasts it is killed before it
+#: writes ``current.json`` or sends the heartbeat (2026-11-21, issue #403).
+TASK_TIMEOUT: Final = dt.timedelta(minutes=30)
+#: What a run keeps after the last request it may start: one request's longest
+#: wait through the transport's retries (five attempts of a 30-second read and
+#: their backoff, about 160 s), then ``current.json``, the pruning and the
+#: heartbeat.
+RESERVE: Final = dt.timedelta(minutes=5)
+#: The most of :data:`TASK_TIMEOUT` one provider may take, so a slow source never
+#: starves those after it: 15 minutes, where the slowest, Treasury, took 9 (548 s
+#: on 2026-11-30, while it still served its curves a month a file).
+PROVIDER_SHARE: Final = 0.5
 # A history whose first observation lies this close to its declared start is whole.
 _WHOLE: Final = dt.timedelta(days=31)
 _DAY: Final = dt.timedelta(days=1)
 _INTERNAL: Final = "internal-error"
+_UNAVAILABLE: Final = FAILURE_SLUGS[TransportError]
 _HEARTBEAT_PATH: Final = re.compile(r"/api/v1/heartbeat/([A-Za-z0-9]{8,128})")
 _LOG: Final = logging.getLogger("pyeconomics.data.snapshots")
 _TEMPORARY: Final = f"{codec.CURRENT}.tmp"
@@ -222,29 +245,46 @@ class Report:
 
 
 class _RunTransport:
-    """Send each distinct request of one provider once per run.
+    """Send each distinct request of one provider once per run, before its deadline.
 
     CBO's reports and the Penn World Table's workbook answer every series of the
     provider, so they are asked once. The answers live in memory for the
-    provider's part of the run only: nothing is stored.
+    provider's part of the run only: nothing is stored. Once the provider's
+    deadline passes, a request not answered already is refused with a
+    ``TransportError`` and never sent.
     """
 
-    def __init__(self, inner: Transport) -> None:
+    def __init__(
+        self,
+        inner: Transport,
+        *,
+        deadline: float = float("inf"),
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._inner = inner
         self._answers: dict[tuple[str, str], Response] = {}
+        self._deadline = deadline
+        self._clock = clock
 
     def send(
         self, info: ProviderInfo, request: Request, *, key: str | Secret | None = None
     ) -> Response:
-        """Answer a repeated request from memory; send any other."""
+        """Answer a repeated request from memory; send any other in time."""
         asked = (info.id, request_key(request))
         held = self._answers.get(asked)
         if held is not None:
             return held
+        if self.expired():
+            msg = f"{info.id} was not asked: its time in this snapshot run ran out"
+            raise TransportError(msg, provider=info.id)
         response = self._inner.send(info, request, key=key)
         if response.ok:
             self._answers[asked] = response
         return response
+
+    def expired(self) -> bool:
+        """Whether the provider's deadline in this run has passed."""
+        return self._clock() >= self._deadline
 
 
 def heartbeat_request(url: str, *, failed: bool = False) -> Request:
@@ -288,6 +328,7 @@ def write(  # noqa: PLR0913 - the run's seams for tests and the job
     transport: Transport | None = None,
     clock: Callable[[], dt.datetime] | None = None,
     nonce: str | None = None,
+    monotonic: Callable[[], float] | None = None,
 ) -> Report:
     """Write one snapshot run and return what it did.
 
@@ -303,6 +344,8 @@ def write(  # noqa: PLR0913 - the run's seams for tests and the job
         also sends the heartbeat.
     clock, nonce
         Seams for tests: the time and the run id's random part.
+    monotonic
+        A seam for tests: the seconds the run's deadlines are measured in.
 
     Raises
     ------
@@ -324,7 +367,10 @@ def write(  # noqa: PLR0913 - the run's seams for tests and the job
         moment = clock() if clock is not None else dt.datetime.now(dt.UTC)
         return moment.astimezone(dt.UTC)
 
-    began = time.monotonic()
+    seconds = monotonic or time.monotonic
+    began = seconds()
+    ends = began + (TASK_TIMEOUT - RESERVE).total_seconds()
+    share = PROVIDER_SHARE * TASK_TIMEOUT.total_seconds()
     run = codec.run_id(now(), nonce or secrets.token_hex(4))
     previous = _previous(where)
     wanted = chosen or snapshot_set(registry=registry)
@@ -342,7 +388,11 @@ def write(  # noqa: PLR0913 - the run's seams for tests and the job
                 run=run,
                 today=now().date(),
                 registry=registry,
-                transport=transport,
+                transport=_RunTransport(
+                    transport or default_transport(),
+                    deadline=min(ends, seconds() + share),
+                    clock=seconds,
+                ),
             )
             statuses[provider] = status
             written += fresh
@@ -360,7 +410,7 @@ def write(  # noqa: PLR0913 - the run's seams for tests and the job
         failed=tuple(p for p in wanted.providers() if p not in succeeded),
         series_written=written,
         series_failed=failed,
-        seconds=time.monotonic() - began,
+        seconds=seconds() - began,
         pruned=pruned,
         heartbeat=beat,
     )
@@ -567,20 +617,34 @@ def _provider(  # noqa: PLR0913 - one provider's part of the run
     run: str,
     today: dt.date,
     registry: ProviderRegistry | None,
-    transport: Transport | None,
+    transport: _RunTransport,
 ) -> tuple[codec.ProviderStatus, int]:
-    """Fetch one provider's series and write its object; return its status."""
+    """Fetch one provider's series and write its object; return its status.
+
+    After the provider's first outage, or once its deadline has passed, its
+    remaining series are not asked: each fails ``upstream-unavailable`` and keeps
+    its last good frame.
+    """
     began = time.monotonic()
-    shared = _RunTransport(transport or default_transport())
     fresh: dict[str, codec.Entry] = {}
     failures: dict[str, str] = {}
+    stopped = ""
+    skipped = 0
     windowed = any(entry.start is not None for entry in entries)
     old = _old_entries(where, provider, before) if windowed else None
     with spreadsheets.reuse():
         for entry in entries:
+            if not stopped and transport.expired():
+                stopped = "its time in this run ran out"
+            if stopped:
+                failures[entry.series] = _UNAVAILABLE
+                skipped += 1
+                continue
             kept_entry = None if old is None else old.get(entry.series)
             try:
-                fresh[entry.series] = _fetch(entry, kept_entry, registry, shared, today)
+                fresh[entry.series] = _fetch(
+                    entry, kept_entry, registry, transport, today
+                )
             except Exception as error:  # noqa: BLE001 - one series never stops the run
                 failures[entry.series] = failure_slug(error)
                 _LOG.warning(
@@ -590,6 +654,19 @@ def _provider(  # noqa: PLR0913 - one provider's part of the run
                     failures[entry.series],
                     type(error).__name__,
                 )
+                if failures[entry.series] == _UNAVAILABLE:
+                    stopped = (
+                        "its time in this run ran out"
+                        if transport.expired()
+                        else "its first outage"
+                    )
+    if skipped:
+        _LOG.warning(
+            "%s: %d series were not asked after %s; each keeps its last good frame",
+            provider,
+            skipped,
+            stopped,
+        )
     if old is None:
         old = _old_entries(where, provider, before) if failures else {}
     kept = {s: old[s] for s in failures if s in old}
