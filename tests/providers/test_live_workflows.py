@@ -110,8 +110,7 @@ def test_the_keys_reach_only_the_pytest_step_of_the_live_job() -> None:
     text = LIVE.read_text(encoding="utf-8")
     for key in KEYS:
         assert text.count(f"secrets.{key}") == 1, key
-    step = text[text.index("- name: Run the live suite") :]
-    step = step[: step.index("- name:", 1)]
+    step = _live_step(text)
     assert all(f"secrets.{key}" in step for key in KEYS)
     assert "pytest -m live" in step
 
@@ -139,6 +138,50 @@ def test_the_report_job_also_runs_after_a_timeout(path: Path) -> None:
     assert condition.startswith("if: always() && ")
     assert "contains(needs.*.result, 'failure')" in condition
     assert "contains(needs.*.result, 'cancelled')" in condition
+
+
+def _live_step(text: str) -> str:
+    step = text[text.index("- name: Run the live suite") :]
+    return step[: step.index("- name:", 1)]
+
+
+def test_the_live_run_reruns_its_failed_tests_once_after_a_pause() -> None:
+    # Issue #430: one glitch (a source's file missing for a minute) must not
+    # raise the alarm, and a source that fails twice still must. The failed
+    # tests run once more, after a pause, only when pytest says tests failed
+    # (exit 1); the step ends with the second attempt's status.
+    text = LIVE.read_text(encoding="utf-8")
+    step = _live_step(text)
+    first = step.index("--junitxml=live-junit-1.xml")
+    gate = step.index('if [ "$first" -ne 1 ]; then')
+    pause = step.index("sleep 600")
+    rerun = step.index("--last-failed ")
+    assert first < gate < pause < rerun
+    assert step.count("pytest -m live") == 2
+    assert step.count("--last-failed ") == 1
+    assert "--last-failed-no-failures none" in step
+    assert step.rstrip().endswith("--junitxml=live-junit-2.xml")
+    # The rerun needs pytest's cache, kept outside the checkout.
+    assert "no:cacheprovider" not in text
+    assert step.count('-o cache_dir="$RUNNER_TEMP/pytest-cache"') == 2
+    assert "set +e" in step
+
+
+def test_the_live_job_has_time_for_the_pause_and_the_rerun() -> None:
+    jobs = "\n".join(top_level(LIVE.read_text(encoding="utf-8"), "jobs"))
+    live = jobs[: jobs.index("  report:")]
+    minutes = int(re.search(r"\n    timeout-minutes: (\d+)\n", live)[1])  # type: ignore[index]
+    assert minutes >= 45 + 10 + 20
+
+
+def test_the_report_names_both_attempts() -> None:
+    text = LIVE.read_text(encoding="utf-8")
+    assert "path: live-junit-*.xml" in text
+    report = text[text.index("  report:") :]
+    assert 'failed("live-junit-1.xml"), failed("live-junit-2.xml")' in report
+    assert "Failed both attempts" in report
+    assert "Failed the first attempt only, then passed" in report
+    assert "the run stopped before the failed tests ran again" in report
 
 
 def test_the_heartbeat_holds_no_secret_and_reads_only_actions() -> None:

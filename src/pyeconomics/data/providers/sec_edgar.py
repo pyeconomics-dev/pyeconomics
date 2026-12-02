@@ -219,6 +219,16 @@ class SecEdgar(DataProvider):
             ),
         ),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("concept:320193:us-gaap:Assets:USD:instant",),
+                start=dt.date(1990, 1, 1),
+                end=dt.date(1990, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(
@@ -268,7 +278,7 @@ class SecEdgar(DataProvider):
             msg = "sec_edgar records take submissions:<CIK>"
             raise DataError(msg, provider=_ID)
         path = request_path("submissions", f"CIK{cik(parts[1])}.json")
-        return (Request(host=_HOST, path=path, series=query.series[0]),)
+        return (Request(host=_HOST, path=path, series=query.series[0], expects="json"),)
 
     def parse_records(self, responses: Sequence[Response], query: Query) -> Records:
         """Return the recent filings in range, newest first, without document names.
@@ -349,7 +359,7 @@ class SecEdgar(DataProvider):
             )
             raise DataError(msg, provider=_ID)
         path = request_path("api", "xbrl", *segments)
-        return (Request(host=_HOST, path=path, series=query.series[0]),)
+        return (Request(host=_HOST, path=path, series=query.series[0], expects="json"),)
 
     def parse(self, responses: Sequence[Response], query: Query) -> Series:
         """Return one value per period end, in the requested unit and span."""
@@ -383,7 +393,7 @@ class SecEdgar(DataProvider):
             order = (str(row.get("filed", "")), str(row.get("accn", "")))
             if day not in latest or order >= latest[day][:2]:
                 latest[day] = (*order, s.number(row.get("val"), _ID))
-        if not latest:
+        if not facts:  # none in the unit and span; none in the window is empty
             raise SeriesNotFoundError(_ID, query.series[0])
         index = tuple(sorted(latest))[-query.max_observations :]
         return Series(

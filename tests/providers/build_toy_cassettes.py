@@ -151,18 +151,32 @@ _TOY_JSON: Final[dict[str, list[_Canned]]] = {
     ],
     "error_unauthorized": [_error(401, "Bad Request. The API key is not valid.")],
     "error_unknown_series": [_error(400, "Bad Request. The series does not exist.")],
+    "empty_window": [
+        _ok(
+            {
+                "series_id": "TOYRATE",
+                "title": "Toy policy rate",
+                "units": "Percent",
+                "frequency": "monthly",
+                "seasonal_adjustment": "NSA",
+                "license": "public",
+                "observations": [],
+            }
+        )
+    ],
     "error_not_found": [_error(404, "Not found.")],
     "error_rate_limited": [_error(429, "Too many requests.", **{"retry-after": "30"})],
     "error_unavailable": [
         (503, {"content-type": "text/plain"}, b"Service Unavailable")
     ],
-    "error_malformed": [
+    "error_maintenance": [
         (
             200,
             {"content-type": "text/html"},
             b"<html><body>down for maintenance</body></html>",
         )
     ],
+    "error_malformed": [(200, _JSON, b'{"hits": [{"series_id": "TOYRATE",')],
 }
 
 #: GDP-growth-like rows with ALFRED's layout: a first release, then revisions,
@@ -196,6 +210,23 @@ _TOY_VINTAGE: Final[dict[str, list[_Canned]]] = {
     ],
     "vintages_ok": [
         _ok({"vintage_dates": sorted({start for _, _, start, _ in _VINTAGE_ROWS})})
+    ],
+    "empty_window": [
+        _ok(
+            {
+                "series": "TOYGDP",
+                "title": "Toy real GDP growth",
+                "observations": [
+                    {
+                        "date": date,
+                        "value": value,
+                        "realtime_start": start,
+                        "realtime_end": end,
+                    }
+                    for date, value, start, end in _VINTAGE_ROWS
+                ],
+            }
+        )
     ],
     "error_not_found": [_error(404, "Not found.")],
     "error_rate_limited": [_error(429, "Too many requests.", **{"retry-after": "30"})],

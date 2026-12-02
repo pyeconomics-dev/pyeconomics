@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:03888242a827b3a4`
+Inventory fingerprint: `sha256:cf34b33d0440ce8e`
 
 ## What is public
 
@@ -205,10 +205,10 @@ request_key request_path
 
 <!-- inventory: python pyeconomics.data.transport.base -->
 ```text
-DEFAULT_MAX_RESPONSE_BYTES HOST_PATTERN HTTP_METHODS KEPT_HEADERS
+BODY_KINDS DEFAULT_MAX_RESPONSE_BYTES HOST_PATTERN HTTP_METHODS KEPT_HEADERS
 KEY_PLACEMENTS MAX_BODY_BYTES MAX_PARAMETERS MAX_REQUESTS_PER_OPERATION Request
-Response Transport check_host declared_hosts request_key request_path
-retry_after_seconds
+Response SNIFF_BYTES Transport body_kind_name check_host declared_hosts
+request_key request_path retry_after_seconds unexpected_body
 ```
 
 ### `pyeconomics.exports`

@@ -43,6 +43,10 @@ if TYPE_CHECKING:
     from pyeconomics.data.transport.base import Response
 
 RATE = UnitRecord(text="Return", kind=UnitKind.RETURN)
+#: The NYSE traded on Saturdays until its last Saturday session, 1952-05-24; from
+#: June 1952 it closed on them (issue #159).
+SATURDAYS_END = dt.date(1952, 6, 1)
+_SATURDAY = 5
 Rows = dict[dt.date, dict[str, float | None]]
 MAX_CSV_ROWS = 1_000_000
 MAX_CSV_COLUMNS = 1000
@@ -95,8 +99,13 @@ def single(query: Query, provider: str) -> str:
     return query.series[0]
 
 
-def cases(*datasets: str) -> tuple[Case, ...]:
-    """Exercise every declared file layout and actual empty-date selection."""
+def cases(*datasets: str, missing: str) -> tuple[Case, ...]:
+    """Exercise every declared file layout, an empty window and a missing series.
+
+    ``missing`` is an id the source has no series for; ``empty_window`` asks
+    the first dataset for a window before its first observation, which is an
+    empty frame, never "not found" (issue #131).
+    """
     first = Query(series=(datasets[0],), max_observations=3)
     return (
         *(
@@ -108,11 +117,16 @@ def cases(*datasets: str) -> tuple[Case, ...]:
             for i, dataset in enumerate(datasets)
         ),
         Case(
-            name="error_not_found",
+            name="empty_window",
             operation=Capability.FETCH,
             argument=first.model_copy(
                 update={"start": dt.date(1700, 1, 1), "end": dt.date(1700, 1, 2)}
             ),
+        ),
+        Case(
+            name="error_not_found",
+            operation=Capability.FETCH,
+            argument=Query(series=(missing,), max_observations=3),
             expect=SeriesNotFoundError,
         ),
         Case(
@@ -134,8 +148,15 @@ def table(  # noqa: PLR0913, PLR0917 - frame, query and source metadata
     frequency: ObservationFrequency,
     *,
     notes: tuple[str, ...] = (),
+    whole: bool = True,
 ) -> Table:
-    """Filter dates before the row bound; never fill gaps or coerce units."""
+    """Filter dates before the row bound; never fill gaps or coerce units.
+
+    ``rows`` is the source's whole history (``whole``, a file) or, for a source
+    that applies the window itself, what it sent for the window. A history with
+    no row, or no column, is a series the source does not have; rows none of
+    which the window holds are an empty table (issue #131).
+    """
     index = tuple(
         sorted(
             d
@@ -144,7 +165,7 @@ def table(  # noqa: PLR0913, PLR0917 - frame, query and source metadata
             and (query.end is None or d <= query.end)
         )
     )[-query.max_observations :]
-    if not index or not units:
+    if not units or (whole and not rows):
         raise SeriesNotFoundError(source.id, query.series[0])
     names = tuple(units)
     return Table(
@@ -169,6 +190,23 @@ def table(  # noqa: PLR0913, PLR0917 - frame, query and source metadata
             notes=notes,
         ),
     )
+
+
+def sessions(rows: Rows, provider: str) -> Rows:
+    """Hold a US equity file's daily dates to the NYSE's trading days.
+
+    A weekday is a session; so is a Saturday before :data:`SATURDAYS_END`, when
+    the exchange still opened on Saturdays. A Saturday after it, or any Sunday,
+    is a date the file should not hold, and the file is refused (issue #159).
+    The frame's frequency is ``daily``: calendar days with gaps, since a
+    business-day frame would refuse the early Saturdays.
+    """
+    for day in rows:
+        weekday = day.weekday()
+        if weekday > _SATURDAY or (weekday == _SATURDAY and day >= SATURDAYS_END):
+            msg = f"{provider} dated a daily return on a {day:%A} the NYSE was closed"
+            raise ResponseError(msg, provider=provider)
+    return rows
 
 
 def csv_rows(body: bytes) -> list[list[str]]:

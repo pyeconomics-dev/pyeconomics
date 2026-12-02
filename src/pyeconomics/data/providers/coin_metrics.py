@@ -56,7 +56,7 @@ class CoinMetrics(DataProvider):
         ),
         never_paid=True,
     )
-    cases = f.cases("btc:PriceUSD:SplyCur", "eth:TxCnt")
+    cases = f.cases("btc:PriceUSD:SplyCur", "eth:TxCnt", missing="nosuchasset:TxCnt")
 
     def build_requests(self, query: Query) -> Sequence[Request]:
         """Only asset identifiers and enumerated public metrics reach the API."""
@@ -89,6 +89,7 @@ class CoinMetrics(DataProvider):
                 path="/v4/timeseries/asset-metrics",
                 params=tuple(params),
                 series=query.series[0],
+                expects="json",
             ),
         )
 
@@ -115,6 +116,7 @@ class CoinMetrics(DataProvider):
             responses[0],
             F.DAILY,
             notes=("licence: CC BY-NC 4.0", "never_paid"),
+            whole=False,  # the API applies the window; an unknown asset is a 400
         )
 
     def classify_error(self, request: Request, response: Response) -> DataError | None:

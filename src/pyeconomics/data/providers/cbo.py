@@ -114,16 +114,20 @@ class Cbo(r.VintageResearch):
         ttl_seconds=86400,
     )
     cases = (
-        *r.cases("quarterly:real_potential_gdp", vintages=True),
+        *r.cases(
+            "quarterly:real_potential_gdp",
+            missing="monthly:real_potential_gdp",
+            vintages=True,
+        ),
         *tuple(
             replace(c, name="labour_" + c.name)
             for c in r.cases("calendar:potential_lf")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
         *tuple(
             replace(c, name="gap_" + c.name)
             for c in r.cases("quarterly:output_gap")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
     )
 
@@ -132,12 +136,18 @@ class Cbo(r.VintageResearch):
         series_id = r.single(query, self.info.id)
         frequency, _ = selection(series_id)
         return (
-            Request(host=HOST, path=ROOT + "schema.json", series=series_id),
+            Request(
+                host=HOST,
+                path=ROOT + "schema.json",
+                series=series_id,
+                expects="json",
+            ),
             *(
                 Request(
                     host=HOST,
                     path=ROOT + frequency + "_" + day.strftime("%Y-%m") + ".csv",
                     series=series_id,
+                    expects="csv",
                 )
                 for day in RELEASES
             ),

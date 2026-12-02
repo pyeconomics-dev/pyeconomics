@@ -93,9 +93,9 @@ SEP_MEETINGS: Final = (
 DECLARED_VALUES: Final[Mapping[str, tuple[str, ...]]] = {"meeting": SEP_MEETINGS}
 #: Where the snapshot's history of a series starts, for a source that serves it
 #: only by window. Treasury's curves are files of a decade or a year, from each
-#: curve's first year (issue #446). NY Fed answers a whole-history EFFR read with
-#: HTTP 400 (#135), and its history holds a Sunday, 2003-07-20, that a
-#: business-day frame refuses (#196), so its history starts the day after. BLS
+#: curve's first year (issue #446). NY Fed's EFFR is read by window from its first
+#: observation, 2000-07-03 (the provider reads a whole history and drops the
+#: Sunday 2003-07-20 that repeats the Monday since #135 and #196). BLS
 #: answers a read without dates with its latest three years only, so each of its
 #: series is read from its first year (each first observation checked against BLS
 #: on 2026-11-18).
@@ -107,7 +107,7 @@ HISTORY_STARTS: Final[Mapping[tuple[str, str], dt.date]] = {
     ("bls", "LNS14000000"): dt.date(1948, 1, 1),
     ("treasury", "par_nominal"): dt.date(1990, 1, 1),
     ("treasury", "par_real"): dt.date(2003, 1, 1),
-    ("nyfed", "effr"): dt.date(2003, 7, 21),
+    ("nyfed", "effr"): dt.date(2000, 7, 3),
 }
 #: How far back one run reaches for a source's series read by window, where one
 #: request serves more than the writer's year. BLS serves twenty years a request

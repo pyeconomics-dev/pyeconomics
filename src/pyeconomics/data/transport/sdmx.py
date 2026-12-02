@@ -81,6 +81,7 @@ def send(info: ProviderInfo, request: Request, transport: Transport) -> Response
                 params=tuple(parse_qsl(parts.query, keep_blank_values=True)),
                 headers=request.headers,
                 series=request.series,
+                expects=request.expects,
             )
             check_host(info, built)
             response = transport.send(info, built)

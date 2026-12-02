@@ -277,6 +277,16 @@ class Bls(DataProvider):
             invalid_key=True,
         ),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("CUUR0000SA0",),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(
@@ -321,6 +331,7 @@ class Bls(DataProvider):
                         method="POST",
                         body=body,
                         series=chunk[0] if len(chunk) == 1 else None,
+                        expects="json",
                     )
                 )
         return requests

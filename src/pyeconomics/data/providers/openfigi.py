@@ -147,6 +147,7 @@ class OpenFigi(DataProvider):
                 path="/v3/mapping",
                 method="POST",
                 body=jobs[i : i + cap],
+                expects="json",
             )
             for i in range(0, len(jobs), cap)
         )

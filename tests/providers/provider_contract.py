@@ -9,7 +9,8 @@ providers and every registered provider. Each check takes a provider class:
 - :func:`check_registered`: the provider validates, alone in a registry;
 - :func:`check_cases`: every declared capability has a success case and every
   case has a cassette; every provider has a 404 and a 429 error case, and a 401
-  or 403 case when it needs a key or a contact;
+  or 403 case when it needs a key or a contact; every provider that fetches has
+  an ``empty_window`` case, which answers an empty frame (issue #131);
 - :func:`check_success_case`: the recorded response parses into a valid result
   with units, frequency, seasonal adjustment, licence class, attribution, a
   retrieval time that is the cassette's ``recorded_on``, decimal rates, ``None``
@@ -21,7 +22,11 @@ providers and every registered provider. Each check takes a provider class:
 - :func:`check_hosted_mode`: hosted mode refuses every class but hosted-safe and
   user-supplied before any request, whatever called it;
 - :func:`check_synthesize`: a source not hosted-safe, or that forbids storage,
-  has the ``synthesize`` hook the recorder needs.
+  has the ``synthesize`` hook the recorder needs;
+- :func:`check_body_kinds`: every request names the kind of body it expects,
+  and for each kind a maintenance page and a body of another type (synthetic,
+  never recorded) are an outage (``TransportError``) before any parse hook
+  runs, quoting nothing of the body (issues #163 and #430).
 
 A live run (``uv run pytest -m live --force-enable-socket tests/providers``)
 sends the same cases through the real transport and the maintainer's or CI's
@@ -56,6 +61,7 @@ from pyeconomics.data import (
     SeriesNotFoundError,
     Table,
     TransportError,
+    cache,
     configure,
     current_mode,
 )
@@ -63,7 +69,7 @@ from pyeconomics.data.errors import CredentialError
 from pyeconomics.data.providers.base import AuthKind, Capability, Case
 from pyeconomics.data.records import Records
 from pyeconomics.data.registry import ProviderRegistry
-from pyeconomics.data.transport.base import Request, Transport
+from pyeconomics.data.transport.base import BODY_KINDS, Request, Response, Transport
 from pyeconomics.data.transport.cassette import Cassette
 from pyeconomics.data.transport.http import HttpTransport
 from pyeconomics.data.transport.ratelimit import ProviderLimiter
@@ -75,12 +81,16 @@ if TYPE_CHECKING:
 
     from pyeconomics.data.credentials import Secret
     from pyeconomics.data.providers.base import ProviderInfo
-    from pyeconomics.data.transport.base import Response
 
 __all__ = [
     "CASSETTES",
+    "EMPTY_WINDOW",
+    "MAINTENANCE_PAGE",
     "RATE_BOUND",
+    "WRONG_BODIES",
     "SpyTransport",
+    "Substituting",
+    "check_body_kinds",
     "check_cases",
     "check_error_case",
     "check_foreign_hosts_refused",
@@ -97,12 +107,50 @@ __all__ = [
 
 #: Where every provider's cassettes live: ``CASSETTES / <provider> / <case>.json``.
 CASSETTES: Final = Path(__file__).resolve().parent / "cassettes"
-#: A rate, return or volatility beyond this is almost surely percent, not a decimal.
+#: A rate or return beyond this is almost surely percent, not a decimal.
 RATE_BOUND: Final = 2.0
+#: A volatility's bound: an option's implied volatility reaches several hundred
+#: percent near expiry (IBM's call chain held some above 2.0, read live through
+#: Yahoo's session on 2026-12-02, #164), and a percent one is tens.
+VOLATILITY_BOUND: Final = 10.0
 #: A key long enough for the key chain, for sending through a fake pool.
 _PLAIN_KEY: Final = "k" * 24
 #: Errors only a replay can provoke: a live source is not made to fail on request.
 _REPLAY_ONLY: Final = (RateLimitError, TransportError)
+#: The case every fetching provider declares: a window outside its series'
+#: observations, which answers an empty frame, never "not found" (issue #131).
+EMPTY_WINDOW: Final = "empty_window"
+#: A maintenance page in the shape FRED sent at HTTP 200 on 2026-10-21 (#163);
+#: synthetic, as every body below is: a source is never made to fail.
+MAINTENANCE_PAGE: Final = (
+    b"<!DOCTYPE html>\n<html><head><title>Site Maintenance</title></head><body>"
+    b"<p>This web site is currently undergoing proactive maintenance.</p>"
+    b"</body></html>\n"
+)
+_CSV: Final = b"date,value\n2026-01-31,1.5\n"
+_ZIPPED: Final = b"PK\x03\x04" + bytes(26)
+#: For each kind, a body of another type: what Penn World Table's host sent
+#: GitHub's runners in place of its workbook (#430), and its likes.
+WRONG_BODIES: Final = {
+    "json": _CSV,
+    "csv": _ZIPPED,
+    "zip": _CSV,
+    "xlsx": _CSV,
+    "xls": _CSV,
+    "xml": b'{"data": []}',
+    "html": _ZIPPED,
+    "text": _ZIPPED,
+}
+#: Words of the bodies above that no error may repeat.
+_BODY_WORDS: Final = ("Site Maintenance", "proactive", "2026-01-31", '"data"')
+#: The hooks that read an answer; none may run on a body of the wrong kind.
+_PARSE_HOOKS: Final = (
+    "parse",
+    "parse_records",
+    "parse_search",
+    "parse_describe",
+    "parse_vintages",
+)
 
 
 class SpyTransport:
@@ -122,6 +170,38 @@ class SpyTransport:
         """Record the request, then send it through the wrapped transport."""
         self.sent.append(request)
         return self.inner.send(info, request, key=key)
+
+
+class Substituting:
+    """Answers the requests that expect one kind of body with another body.
+
+    Every other request goes to the wrapped transport (a replay), so a case
+    reaches the request under test as it would live.
+    """
+
+    def __init__(
+        self, inner: Transport, kind: str, body: bytes, content_type: str
+    ) -> None:
+        self.inner = inner
+        self.kind = kind
+        self.body = body
+        self.content_type = content_type
+        self.substituted = 0
+
+    def send(
+        self,
+        info: ProviderInfo,
+        request: Request,
+        *,
+        key: str | Secret | None = None,
+    ) -> Response:
+        """Answer a request of the kind under test with the body; pass the rest."""
+        if request.expects != self.kind:
+            return self.inner.send(info, request, key=key)
+        self.substituted += 1
+        return Response(
+            200, self.body, FIXED_NOW, (("content-type", self.content_type),)
+        )
 
 
 def cassette_path(provider_id: str, case: Case) -> Path:
@@ -194,6 +274,13 @@ def check_cases(provider: type[DataProvider]) -> None:
     assert required <= expected, (
         f"error cases needed: {sorted(e.__name__ for e in required - expected)}"
     )
+    if Capability.FETCH in info.capabilities:
+        empty = next((c for c in cases if c.name == EMPTY_WINDOW), None)
+        assert empty is not None, f"no {EMPTY_WINDOW} case (issue #131)"
+        assert empty.operation is Capability.FETCH
+        assert empty.expect is None, f"{EMPTY_WINDOW} answers an empty frame"
+        assert isinstance(empty.argument, Query)
+        assert empty.argument.start or empty.argument.end, "it names a window"
     forged = [
         c.name
         for c in cases
@@ -214,7 +301,13 @@ def _check_decimals(
     assert scale == 1.0, "a rate is a decimal with scale 1"
     present = [v for v in values if v is not None]
     assert all(math.isfinite(v) for v in present)
-    bound = 1.0 if str(unit_kind) == "probability" else RATE_BOUND
+    bound = (
+        1.0
+        if str(unit_kind) == "probability"
+        else VOLATILITY_BOUND
+        if str(unit_kind) == "volatility"
+        else RATE_BOUND
+    )
     assert all(abs(v) <= bound for v in present), (
         f"a rate beyond {bound} is percent, not a decimal"
     )
@@ -267,7 +360,7 @@ def check_frame(
 def check_success_case(
     provider: type[DataProvider],
     case: Case,
-    transport: Transport,
+    transport: Transport | None,
     *,
     recorded_on: dt.datetime | None = None,
     key: str | None = None,
@@ -286,6 +379,10 @@ def check_success_case(
         assert len(result.rows) <= case.argument.max_observations
     elif case.operation is Capability.FETCH:
         check_frame(provider, case, result, recorded_on=recorded_on)
+        if case.name == EMPTY_WINDOW:
+            # Issue #131: a window before or after a series' observations is an
+            # empty frame with all its metadata, from every provider alike.
+            assert len(result) == 0, f"{EMPTY_WINDOW} answered observations"
         terms = result.meta.terms
         if recorded_on is not None and (
             terms.licence is not LicenceClass.HOSTED_SAFE
@@ -309,7 +406,7 @@ def check_success_case(
 def check_error_case(
     provider: type[DataProvider],
     case: Case,
-    transport: Transport,
+    transport: Transport | None,
     *,
     key: str | None = None,
 ) -> None:
@@ -445,3 +542,62 @@ def check_synthesize(provider: type[DataProvider]) -> None:
         "a source that is not hosted-safe, or forbids storage, records synthetic "
         "values: implement synthesize()"
     )
+
+
+def _blind(provider: type[DataProvider]) -> type[DataProvider]:
+    """A copy of the provider whose every parse hook fails the test if it runs."""
+
+    def reached(*_args: object, **_kwargs: object) -> None:
+        msg = "a parse hook read a body of the wrong kind"
+        raise AssertionError(msg)
+
+    hooks: dict[str, Any] = dict.fromkeys(_PARSE_HOOKS, reached)
+    return type(f"Blind{provider.__name__}", (provider,), hooks)
+
+
+def check_body_kinds(provider: type[DataProvider]) -> None:
+    """Every request names its body kind; another kind is an outage before parsing.
+
+    Each success case replays with every request it sends recorded, and each
+    must expect one of ``BODY_KINDS``. Then, for each kind those requests
+    expect, the first case that sends one runs again with that request answered
+    by a maintenance page and by a body of another type: each must raise
+    ``TransportError`` (``upstream-unavailable``) before any parse hook runs,
+    naming no word of the body. A source that serves HTML gets only the second:
+    its maintenance page is the kind it expects, and its parse refuses it.
+    """
+    if provider.info.id == "yfinance":
+        configure(enable_yfinance=True)
+    kinds: dict[str, Case] = {}
+    with cache.bypass():  # every run below must reach the transport
+        for case in provider.cases:
+            if case.expect is not None:
+                continue
+            spy = SpyTransport(replay(provider.info.id, case))
+            provider().run_case(case, key=replay_key(provider, case), transport=spy)
+            for request in spy.sent:
+                assert request.expects in BODY_KINDS, (
+                    f"{case.name} sends a request that names no body kind"
+                )
+                kinds.setdefault(request.expects, case)
+        assert kinds, "no success case sent a request"
+        blind = _blind(provider)
+        for kind, case in kinds.items():
+            bodies = [("a body of another type", WRONG_BODIES[kind], "text/plain")]
+            if kind != "html":
+                page = ("a maintenance page", MAINTENANCE_PAGE, "text/html")
+                bodies.insert(0, page)
+            for label, body, content_type in bodies:
+                transport = Substituting(
+                    replay(provider.info.id, case), kind, body, content_type
+                )
+                with pytest.raises(TransportError) as caught:
+                    blind().run_case(
+                        case, key=replay_key(provider, case), transport=transport
+                    )
+                assert transport.substituted == 1, f"{kind}: {label} was not sent"
+                assert caught.value.provider == provider.info.id
+                message = str(caught.value)
+                assert not any(word in message for word in _BODY_WORDS), (
+                    f"{kind}: the error repeats {label}"
+                )

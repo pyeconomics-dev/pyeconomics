@@ -102,8 +102,14 @@ def _table(  # noqa: PLR0913 - data, metadata and vintage inputs
     *,
     notes: tuple[str, ...] = (),
     realtime: tuple[RealtimePeriod, ...] | None = None,
+    held: bool = False,
 ) -> Table:
-    if not rows:
+    """Build a release's table; ``held`` says the file holds rows outside the window.
+
+    No row and none held is a series the release lacks; rows held but none in
+    the window are an empty table (issue #131).
+    """
+    if not rows and not held:
         raise SeriesNotFoundError(_ID, query.series[0])
     index = tuple(sorted(rows))[-query.max_observations :]
     names = tuple(units)
@@ -183,6 +189,16 @@ class FedBoard(DataProvider):
             argument=Query(series=("sep:2026-09-16",), max_observations=3),
         ),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("gsw",),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(series=("sep:1900-01-01",), max_observations=3),
@@ -220,7 +236,18 @@ class FedBoard(DataProvider):
         else:
             msg = "fed_board query requires gsw, h15:series or sep:YYYY-MM-DD"
             raise DataError(msg, provider="fed_board")
-        return (Request(host="www.federalreserve.gov", path=path, series=series),)
+        kind = (
+            "csv"
+            if path.endswith(".csv")
+            else "zip"
+            if path.endswith(".zip")
+            else "html"
+        )
+        return (
+            Request(
+                host="www.federalreserve.gov", path=path, series=series, expects=kind
+            ),
+        )
 
     def parse(self, responses: Sequence[Response], query: Query) -> Table:
         """Parse the selected file, converting published percent to decimal."""
@@ -295,7 +322,9 @@ class FedBoard(DataProvider):
             if n != "Date"
         }
         rows = {}
+        held = False
         for raw in reader:
+            held = True
             day = dt.date.fromisoformat(raw["Date"])
             if (query.start and day < query.start) or (query.end and day > query.end):
                 continue
@@ -312,6 +341,7 @@ class FedBoard(DataProvider):
             responses,
             rows,
             units,
+            held=held,
             notes=(
                 (
                     "staff_research: GSW estimates are subject to revision; "

@@ -21,7 +21,9 @@ line feed:
   through the provider's ``synthesize()`` hook, which replaces every observed
   value, and the cassette is marked ``"synthetic": true``;
 - a case that expects an error (``Case.expect``) must raise exactly it, and one
-  that does not must not; a case with ``invalid_key`` sends a random made-up key,
+  that does not must not; only a series the provider refuses before asking
+  (``SeriesNotFoundError`` for an id outside its allowlist) is written with no
+  request; a case with ``invalid_key`` sends a random made-up key,
   to record a 401 or a 403, and a ``keyless`` case runs with the key withheld;
 - a case with ``simulate`` (a 429 or a 5xx, which no well-behaved client
   provokes on purpose) builds its real requests but sends none: each is
@@ -53,6 +55,7 @@ from pyeconomics.data import (
     Query,
     Series,
     SeriesMeta,
+    SeriesNotFoundError,
     Table,
     cache,
     registry,
@@ -211,9 +214,11 @@ def record_case(
         if case.expect is not None:
             msg = f"{case.name} should have raised {case.expect.__name__} and did not"
             raise RecordingError(msg)
-    if not recorder.exchanges:
+    if not recorder.exchanges and case.expect is not SeriesNotFoundError:
         msg = f"{case.name} sent no request"
         raise RecordingError(msg)
+    # A provider that refuses an id it does not know before asking (an allowlist
+    # of files, a closed set of datasets) records that refusal with no request.
     if not simulated:
         recorder.exchanges = list(
             provider.trim_recordings(

@@ -95,7 +95,13 @@ def period(value: object, provider: str) -> dt.date:
 
 
 def frame(rows: Sequence[Observation], meta: SeriesMeta, query: Query) -> Series:
-    """Close revision intervals per observation before applying the selector."""
+    """Close revision intervals per observation before applying the selector.
+
+    ``rows`` is the source's whole history: none at all is a series the source
+    does not have, and none in the query's window an empty series (issue #131).
+    """
+    if not rows:
+        raise SeriesNotFoundError(meta.provider, meta.series_id)
     grouped: dict[dt.date, dict[dt.date, float | None]] = {}
     for observed, published, value in rows:
         if (query.start is None or observed >= query.start) and (
@@ -106,8 +112,6 @@ def frame(rows: Sequence[Observation], meta: SeriesMeta, query: Query) -> Series
                 msg = "source repeats an observation at the same vintage"
                 raise ResponseError(msg, provider=meta.provider)
             revisions[published] = value
-    if not grouped:
-        raise SeriesNotFoundError(meta.provider, meta.series_id)
     index, values, realtime = [], [], []
     selector = query.vintage_selector
     for observed, revisions in sorted(grouped.items()):
@@ -161,20 +165,39 @@ class VintageResearch(DataProvider):
         return sorted({p.realtime_start for p in result.realtime})
 
 
-def cases(series_id: str, *, vintages: bool = False) -> tuple[Case, ...]:
-    """Cases for every vintage selector, including a real empty-date request."""
+def cases(
+    series_id: str, *, missing: str | None = None, vintages: bool = False
+) -> tuple[Case, ...]:
+    """Cases for every vintage selector, an empty window and a missing series.
+
+    ``missing`` is an id the source has no series for (``None`` for a further
+    series of a provider whose first one names it); ``empty_window`` asks for a
+    window before the first observation, which is an empty series, never "not
+    found" (issue #131).
+    """
     from pyeconomics.data.errors import RateLimitError  # noqa: PLC0415
 
     sample = Query(series=(series_id,), max_observations=3)
     base = (
         Case(name="fetch_ok", operation=Capability.FETCH, argument=sample),
         Case(
-            name="error_not_found",
+            name="empty_window",
             operation=Capability.FETCH,
             argument=sample.model_copy(
                 update={"start": dt.date(1700, 1, 1), "end": dt.date(1700, 1, 2)}
             ),
-            expect=SeriesNotFoundError,
+        ),
+        *(
+            ()
+            if missing is None
+            else (
+                Case(
+                    name="error_not_found",
+                    operation=Capability.FETCH,
+                    argument=Query(series=(missing,), max_observations=3),
+                    expect=SeriesNotFoundError,
+                ),
+            )
         ),
         Case(
             name="error_rate_limited",

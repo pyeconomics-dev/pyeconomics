@@ -42,6 +42,11 @@ _SPAN = {
     ObservationFrequency.IRREGULAR: 3 * 366,
 }
 _CURVE_SPAN = 12
+#: How far behind a source publishes, in days, where that is more than a
+#: concept's span. The Ken French Data Library updates monthly from CRSP about
+#: two months late: on 2026-11-30 its daily files ended 2026-09-30, so a 60-day
+#: window held nothing and every daily concept failed (#437).
+_PUBLICATION_LAG = {"ken_french": 150}
 _SAMPLED_PWT = {"us"}
 _SAMPLED_HORIZONS = {"median_h0", "median_h4", "median_10y"}
 
@@ -56,11 +61,12 @@ def sampled(concept: Concept) -> bool:
     return True
 
 
-def window(concept: Concept) -> dict[str, Any]:
-    """Return a recent window sized to the concept's frequency."""
+def window(concept: Concept, provider: str | None = None) -> dict[str, Any]:
+    """Return a recent window sized to the concept's frequency and source's lag."""
     today = dt.datetime.now(dt.UTC).date()
     # Treasury answers a curve request in about 20 seconds, so its window is short.
     span = _CURVE_SPAN if concept.needs_window else _SPAN[concept.frequency]
+    span += _PUBLICATION_LAG.get(provider or "", 0)
     arguments: dict[str, Any] = {"start": today - dt.timedelta(days=span)}
     if concept.needs_window:
         arguments["end"] = today
@@ -95,7 +101,9 @@ def test_live_each_candidate_answers_its_concept(
 ) -> None:
     _skip_without_key(provider)
     concept = catalog.get(concept_id)
-    result = data.get(concept_id, provider=provider, strict=True, **window(concept))
+    result = data.get(
+        concept_id, provider=provider, strict=True, **window(concept, provider)
+    )
     assert len(result.frame.index) > 0
     assert result.source.provider == provider
     assert result.source.concept == concept_id

@@ -127,6 +127,14 @@ def series_terms(fields: dict[str, str], source: str) -> Terms:
     )
 
 
+def _no_results(response: Response) -> bool:
+    """Whether a successful answer says the indicator or country has no data."""
+    return (
+        response.body.strip() in {b"No Results", b"No results", b"No Results Found"}
+        or b'<wb:message id="160"' in response.body
+    )
+
+
 class WorldBank(DataProvider):
     """Indicator observations with pagination and source-specific terms."""
 
@@ -140,6 +148,16 @@ class WorldBank(DataProvider):
     )
     cases: ClassVar = (
         Case(name="fetch_ok", operation=Capability.FETCH, argument=_SAMPLE),
+        Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("2/USA/NY.GDP.MKTP.CD",),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 12, 31),
+                max_observations=24,
+            ),
+        ),
         Case(
             name="error_not_found",
             operation=Capability.FETCH,
@@ -182,17 +200,18 @@ class WorldBank(DataProvider):
                     )
                 requests.append(
                     Request(
-                        host=HOST, path=path, params=tuple(params), series=series_id
+                        host=HOST,
+                        path=path,
+                        params=tuple(params),
+                        series=series_id,
+                        expects="json",
                     )
                 )
         return tuple(requests)
 
     def next_page(self, request: Request, response: Response) -> Request | None:
         """Follow every v2 list page, bounded by the base operation ceiling."""
-        if (
-            response.body.strip() in {b"No Results", b"No results", b"No Results Found"}
-            or b'<wb:message id="160"' in response.body
-        ):
+        if _no_results(response):
             raise SeriesNotFoundError(self.info.id, request.series or "unknown")
         body = response.json(provider=self.info.id)
         if isinstance(body, list) and body and isinstance(body[0], dict):
@@ -223,10 +242,13 @@ class WorldBank(DataProvider):
                     if (
                         not isinstance(body, list)
                         or len(body) != 2  # noqa: PLR2004 - fixed REST shape, HTTP status or response size bound
-                        or not isinstance(body[1], list)
+                        or not isinstance(body[1], list | None)
+                        or (body[1] is None and rows is not data_rows)
                     ):
                         raise SeriesNotFoundError(self.info.id, series_id)
-                    rows.extend(body[1])
+                    # The data page of a window with no observation holds null
+                    # once the indicator and the economy are confirmed (#131).
+                    rows.extend(body[1] or ())
                     if page_number(body[0].get("page", 1)) >= page_number(
                         body[0].get("pages", 1)
                     ):
@@ -300,10 +322,16 @@ class WorldBank(DataProvider):
             raise SeriesNotFoundError(self.info.id, series_id)
 
     def classify_error(self, request: Request, response: Response) -> DataError | None:
-        """Map HTTP 400 unknown indicators to the not-found taxonomy."""
+        """Map an unknown indicator to the not-found taxonomy.
+
+        That is HTTP 400, and the plain-text "No Results" or the XML message 160
+        the API answers at HTTP 200 in place of JSON, which the base class shows
+        here before it would read them as an outage.
+        """
         return (
             SeriesNotFoundError(self.info.id, request.series or "unknown")
             if response.status == 400  # noqa: PLR2004 - fixed REST shape, HTTP status or response size bound
+            or (response.ok and _no_results(response))
             else None
         )
 

@@ -23,6 +23,7 @@ REVISED = "revised_data: the source serves current estimates only"
 KEYLESS = "bls_keyless: read through API v1 without a key"
 FOOTNOTE = "footnote: P preliminary (2026-08-31, 2026-09-30)"
 STALE = "stale_snapshot: retrieved 2026-10-15, more than 2 days before it was served"
+OFF_CALENDAR = "off_calendar_dropped: 2003-07-20"
 
 
 def source_of(*notes: str, origin: Origin | None = None) -> tuple[str, ...]:
@@ -31,8 +32,14 @@ def source_of(*notes: str, origin: Origin | None = None) -> tuple[str, ...]:
 
 
 def test_the_notes_about_the_whole_series_become_warning_codes() -> None:
-    assert set(NOTE_WARNINGS) == {"revised_data", "bls_keyless", "stale_snapshot"}
+    assert set(NOTE_WARNINGS) == {
+        "revised_data",
+        "bls_keyless",
+        "stale_snapshot",
+        "off_calendar_dropped",
+    }
     assert source_of(REVISED) == ("revised_data",)
+    assert source_of(OFF_CALENDAR) == ("off_calendar_dropped",)
     assert source_of(KEYLESS, REVISED) == ("bls_keyless", "revised_data")
     assert source_of(STALE) == ("stale_snapshot",)
 

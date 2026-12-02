@@ -42,7 +42,7 @@ class Cboe(DataProvider):
         "All Rights Reserved.",
         ("cdn-api.cboe.com",),
     )
-    cases = f.cases("vix")
+    cases = f.cases("vix", missing="vvix")
 
     def build_requests(self, query: Query) -> Sequence[Request]:
         """Request the official daily-history CSV."""
@@ -53,6 +53,7 @@ class Cboe(DataProvider):
                 host=self.info.hosts[0],
                 path="/api/global/us_indices/daily_prices/VIX_History.csv",
                 series="vix",
+                expects="csv",
             ),
         )
 

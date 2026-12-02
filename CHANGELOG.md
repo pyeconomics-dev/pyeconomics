@@ -13,8 +13,59 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ## [Unreleased]
 
+### Added
+
+- `Request.expects` names the kind of body a request expects (`json`, `csv`,
+  `zip`, `xlsx`, `xls`, `xml`, `html` or `text`; `BODY_KINDS`), and every
+  provider declares it. `DataProvider` checks a successful answer's first bytes
+  and content type before any `parse_*` hook (`unexpected_body`), so a
+  maintenance page or a file of another type sent at HTTP 200 is an outage,
+  `TransportError` (`upstream-unavailable`), not a malformed answer; no byte of
+  the body reaches the message. A provider's `classify_error` now also sees such
+  an answer first (issues #163, #430). `pyeconomics.data.transport.base` gains
+  `BODY_KINDS`, `SNIFF_BYTES`, `body_kind_name` and `unexpected_body`. Public API
+  inventory: `sha256:cf34b33d0440ce8e`.
+- `DataProvider.probe_window` lets a provider send one further request when a
+  source answers a window that holds no observation as it answers a series it
+  lacks (an SDMX 404 or 204, Eurostat's 400, the ECB's empty body, Census's 204,
+  BEA's error 201, yfinance's empty history): the series' latest observation
+  tells the two apart (issue #131).
+- `cache info` and `cache ls` report the package version: `CacheInfo` and
+  `CacheEntry` gain `package_version`.
+
 ### Changed
 
+- A cache entry records the pyeconomics version that wrote it (cache schema 2),
+  and an entry another version wrote is deleted when read and reported as
+  `cache_entry_discarded`, whatever its age and in offline mode too: a parser fix
+  reaches every user at once rather than when an entry expires, and a closed past
+  vintage, which never expires, is no exception. A database an older
+  pyeconomics wrote holds nothing that is served, and its tables are replaced on
+  the first write; a newer one is still left untouched (issue #136).
+- Every provider answers a window before or after a series' observations with an
+  empty frame, never `SeriesNotFoundError` or `ResponseError` (issue #131): the
+  base class keeps only the rows a query's window holds, and Penn World Table,
+  the OECD, Damodaran Online, the ECB, Eurostat, the BIS, the IMF, the New York
+  Fed, Census, BEA, SEC EDGAR, the World Bank, the Federal Reserve Board,
+  Treasury, CoinMetrics and the research files no longer report an empty window
+  as a missing series. A curve window that reaches into a year whose file
+  Treasury has not yet published (its first days of January) answers the earlier
+  years' rows, and one wholly inside it an empty frame. An unknown dataset of the
+  file sources (Ken French, AQR, Hou-Xue-Zhang, yfinance) is now
+  `SeriesNotFoundError`, and a JKP file the public bucket lacks (S3's 403) too.
+- The New York Fed's reference rates read a whole history: past the Markets
+  API's limit of 999 observations a read uses its search route, which answers a
+  whole history, and an end-only read works (issue #135). EFFR's one
+  observation dated Sunday 2003-07-20, a copy of Monday 2003-07-21, is dropped
+  with the warning `off_calendar_dropped`, a code a record carries (issue #196).
+  The hosted snapshot reads EFFR from its first observation, 2000-07-03.
+- The AQR, JKP (US) and Hou-Xue-Zhang daily files are calendar-day frames held to
+  the NYSE's sessions, like Ken French's: a Saturday before 1952-06-01 is a
+  session, and one after it, or a Sunday, is refused. AQR's and JKP's whole daily
+  histories, which hold Saturdays from 1930 and 1927, read again (issue #159).
+- The weekly live run (`providers-live.yml`) runs its failed tests once more after
+  a ten-minute pause and raises the alarm only on a test that fails both times;
+  its issue names both attempts (issue #430).
 - The `econometrics` extra (and `all`) installs arch on every supported Python,
   3.15 included: it requires `arch>=9.0`, the first release with CPython 3.15
   wheels, in place of `arch>=8.0` behind a `python_full_version < '3.15'`

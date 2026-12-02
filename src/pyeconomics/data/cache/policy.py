@@ -89,9 +89,11 @@ STALE_SNAPSHOT_WARNING: Final = "stale_snapshot"
 #: read without a catalog, so its unit and seasonal adjustment are unknown. The
 #: dated notes (footnotes, annotations, missing-value markers) stay on the frame.
 #: ``stale_snapshot`` is a hosted snapshot series the daily job has not refreshed
-#: for more than two days.
+#: for more than two days. ``off_calendar_dropped`` is a business-day series from
+#: which an observation the source dated on a weekend was dropped (the New York
+#: Fed's EFFR of Sunday 2003-07-20, issue #196).
 NOTE_WARNINGS: Final = frozenset(
-    {"revised_data", "bls_keyless", STALE_SNAPSHOT_WARNING}
+    {"revised_data", "bls_keyless", STALE_SNAPSHOT_WARNING, "off_calendar_dropped"}
 )
 #: An ``as_of`` vintage is closed once its date is more than this long ago. A
 #: source dates a vintage in its own time zone, so the margin keeps "yesterday"

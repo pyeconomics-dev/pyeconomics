@@ -52,7 +52,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Final
 
 from pyeconomics.core import UnitKind
@@ -195,6 +195,36 @@ def _years(query: Query) -> str:
     return ",".join(str(year) for year in range(first, last + 1))
 
 
+def _no_data(response: Response) -> bool:
+    """Whether a BEA answer says the years asked for hold no data of the table.
+
+    BEA answers them with error 201 and the detail "No data exists for the
+    Year/Frequencies passed"; an unknown table is error 201 too, with "Invalid
+    TableName was requested", which stays a missing series.
+    """
+    try:
+        body = response.json(provider="bea")
+    except DataError:
+        return False
+    root = body.get("BEAAPI") if isinstance(body, dict) else None
+    if not isinstance(root, dict):
+        return False
+    results = root.get("Results")
+    error = root.get("Error") or (
+        results.get("Error") if isinstance(results, dict) else None
+    )
+    if isinstance(error, list):
+        error = error[0] if error else None
+    if not isinstance(error, dict):
+        return False
+    detail = error.get("ErrorDetail")
+    text = str(detail.get("Description", "")) if isinstance(detail, dict) else ""
+    return (
+        str(error.get("APIErrorCode", "")).strip() == "201"
+        and "no data exists" in text.casefold()
+    )
+
+
 def _error(body: dict[str, Any]) -> None:
     """Raise the error BEA's ``Error`` object reports, if there is one."""
     root = body.get("BEAAPI")
@@ -335,6 +365,16 @@ class Bea(DataProvider):
             invalid_key=True,
         ),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("NIPA/T10101/Q/1",),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(
@@ -393,7 +433,30 @@ class Bea(DataProvider):
                 ("Frequency", selection.frequency or "A"),
                 ("Year", "All" if years == "X" else years),
             ]
-        return Request(host=HOST, path=PATH, params=tuple(params), series=series_id)
+        return Request(
+            host=HOST,
+            path=PATH,
+            params=tuple(params),
+            series=series_id,
+            expects="json",
+        )
+
+    def probe_window(self, request: Request, response: Response) -> Request | None:
+        """Ask for the year before the answer's once when the window's years hold none.
+
+        BEA answers years that hold no observation of a table with error 201
+        and "No data exists for the Year/Frequencies passed". Last year's data,
+        which every live table holds, gives the frame its metadata; its rows lie
+        outside the window, so the frame is empty (#131). A second error stands.
+        """
+        year = dict(request.params).get("Year")
+        if year in {None, "X", "ALL"} or not _no_data(response):
+            return None
+        last = str(response.retrieved_at.year - 1)
+        params = tuple(
+            (name, last if name == "Year" else value) for name, value in request.params
+        )
+        return replace(request, params=params)
 
     def parse(self, responses: Sequence[Response], query: Query) -> Series | Table:
         """Return a series per id; a table for a whole table or several places."""

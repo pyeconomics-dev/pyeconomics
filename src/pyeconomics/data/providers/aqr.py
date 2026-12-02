@@ -12,7 +12,7 @@ import re
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from pyeconomics.data.errors import DataError, ResponseError
+from pyeconomics.data.errors import DataError, ResponseError, SeriesNotFoundError
 from pyeconomics.data.providers import _finance as f
 from pyeconomics.data.providers import _shared as s
 from pyeconomics.data.providers.base import DataProvider
@@ -51,17 +51,15 @@ class Aqr(DataProvider):
         "PAST PERFORMANCE DOES NOT GUARANTEE FUTURE RESULTS.",
         ("www.aqr.com",),
     )
-    cases = f.cases("bab:monthly", "bab:daily", "qmj:monthly")
+    cases = f.cases("bab:monthly", "bab:daily", "qmj:monthly", missing="hml:monthly")
 
     def _selection(self, identifier: str) -> tuple[str, str, str]:
         parts = identifier.split(":")
-        if (
-            len(parts) != 2
-            or parts[0] not in _FILES
-            or parts[1] not in {"monthly", "daily"}
-        ):
+        if len(parts) != 2 or parts[1] not in {"monthly", "daily"}:
             msg = "choose an AQR family and frequency"
             raise DataError(msg, provider=self.info.id)
+        if parts[0] not in _FILES:
+            raise SeriesNotFoundError(self.info.id, identifier)
         filename, sheet = _FILES[parts[0]]
         return filename, sheet, parts[1]
 
@@ -73,6 +71,7 @@ class Aqr(DataProvider):
                 host=self.info.hosts[0],
                 series=query.series[0],
                 path=f"/-/media/AQR/Documents/Insights/Data-Sets/{filename}-{frequency.title()}.xlsx",
+                expects="xlsx",
             ),
         )
 
@@ -110,9 +109,9 @@ class Aqr(DataProvider):
         """Keep all countries/regions in the selected sheet at native frequency."""
         header, source = self._source(responses[0].body, query.series[0])
         columns = {i: str(n).strip() for i, n in enumerate(header) if i and n}
-        frequency = (
-            F.MONTHLY if query.series[0].endswith(":monthly") else F.BUSINESS_DAILY
-        )
+        # Daily files reach back to the 1930s, when the NYSE opened on
+        # Saturdays: calendar days with gaps, held to its sessions (#159).
+        frequency = F.MONTHLY if query.series[0].endswith(":monthly") else F.DAILY
         rows = {}
         for row in source:
             stamp = row[0]
@@ -129,6 +128,8 @@ class Aqr(DataProvider):
             rows[observed] = {
                 n: f.value(row[i], self.info.id) for i, n in columns.items()
             }
+        if frequency is F.DAILY:
+            f.sessions(rows, self.info.id)
         return f.table(
             rows,
             dict.fromkeys(columns.values(), f.RATE),
