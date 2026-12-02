@@ -6,6 +6,14 @@
 Query ids are ``par_nominal``, ``par_real``, ``debt``, ``statement`` and
 ``average_interest``. FiscalData columns retain their published units and
 category identifiers; curve columns are decimal rates by tenor.
+
+The par curves are Treasury's static XML archives (issue #446): since
+2026-12-01 its monthly ``pages/xml`` feed answers 404, and the same Atom feed is
+published as files of a decade to 2019, one for 2020 to 2023 and one a year
+from 2024, the current year's holding every day to the latest
+(``https://home.treasury.gov/api/rates/manifest.json``, read 2026-12-02). A
+window asks for each file it touches. A year whose file Treasury has not yet
+published (the first days of January) answers 404 until it exists.
 """
 
 from __future__ import annotations
@@ -27,7 +35,7 @@ from pyeconomics.data.providers.base import (
     RateLimit,
 )
 from pyeconomics.data.terms import CachePolicy, Terms
-from pyeconomics.data.transport.base import Request, Response
+from pyeconomics.data.transport.base import Request, Response, request_path
 from pyeconomics.data.types import (
     ColumnMeta,
     DateConvention,
@@ -53,9 +61,23 @@ TERMS: Final = Terms(
     llm_use=LlmUse.ALLOWED,
     cache=CachePolicy.ALLOWED,
 )
-_CURVES: Final = {
-    "par_nominal": "daily_treasury_yield_curve",
-    "par_real": "daily_treasury_real_yield_curve",
+_ARCHIVES: Final = (
+    "resource-center",
+    "data-chart-center",
+    "interest-rates",
+    "daily-treasury-rate-archives",
+)
+#: Each curve's archive name and the years its multi-year files cover, as
+#: Treasury's manifest lists them; every later year has a file of its own.
+_CURVES: Final[dict[str, tuple[str, tuple[tuple[int, int], ...]]]] = {
+    "par_nominal": (
+        "par-yield-curve-rates",
+        ((1990, 1999), (2000, 2009), (2010, 2019), (2020, 2023)),
+    ),
+    "par_real": (
+        "par-real-yield-curve-rates",
+        ((2003, 2009), (2010, 2019), (2020, 2023)),
+    ),
 }
 _DATASETS: Final = {
     "debt": ("v2/accounting/od/debt_to_penny", ("tot_pub_debt_out_amt",)),
@@ -74,6 +96,24 @@ _DATASETS: Final = {
 }
 _RATE: Final = UnitRecord(text="Percent", kind=UnitKind.RATE)
 _MONEY: Final = UnitRecord(text="Dollars", kind=UnitKind.MONEY, currency="USD")
+
+
+def _archive_files(name: str, first: int, last: int) -> tuple[str, ...]:
+    """Return the archive files that cover the years ``first`` to ``last``, in order.
+
+    A window wholly before the curve's first year asks for its first file, whose
+    answer then holds no observation in the window.
+    """
+    stem, spans = _CURVES[name]
+    labels: list[str] = []
+    for year in range(max(first, spans[0][0]), last + 1):
+        span = next((s for s in spans if s[0] <= year <= s[1]), None)
+        label = f"{span[0]}-{span[1]}" if span is not None else str(year)
+        if label not in labels:
+            labels.append(label)
+    if not labels:
+        labels.append(f"{spans[0][0]}-{spans[0][1]}")
+    return tuple(f"{stem}-{label}.xml" for label in labels)
 
 
 def _case(name: str) -> Case:
@@ -134,27 +174,18 @@ class Treasury(DataProvider):
             msg = "treasury takes one dataset per query"
             raise DataError(msg, provider="treasury")
         if name in _CURVES:
-            # A month is the smallest published file; use the last response's
-            # timestamp only when dates were omitted (no clock in this module).
+            # Each archive file a window touches; dates are required because the
+            # module reads no clock to choose the current year.
             if query.start is None or query.end is None:
                 msg = "curve queries require start and end"
                 raise DataError(msg, provider="treasury")
-            first = query.start.year * 12 + query.start.month - 1
-            last = query.end.year * 12 + query.end.month - 1
             return tuple(
                 Request(
                     host="home.treasury.gov",
-                    path="/resource-center/data-chart-center/interest-rates/pages/xml",
-                    params=(
-                        ("data", _CURVES[name]),
-                        (
-                            "field_tdr_date_value_month",
-                            f"{m // 12:04d}{m % 12 + 1:02d}",
-                        ),
-                    ),
+                    path=request_path(*_ARCHIVES, file),
                     series=name,
                 )
-                for m in range(first, last + 1)
+                for file in _archive_files(name, query.start.year, query.end.year)
             )
         if name not in _DATASETS:
             # Ask the fixed invalid endpoint to record the source's real 404.

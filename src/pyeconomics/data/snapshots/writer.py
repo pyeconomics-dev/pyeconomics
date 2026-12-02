@@ -17,9 +17,9 @@ with the bucket mounted read-write at ``PYECONOMICS_SNAPSHOT_DIR``:
 3. A series' own terms are checked again: nothing outside ``hosted-safe`` terms
    that allow storage is kept (:func:`~pyeconomics.data.snapshots.codec.encode_object`
    refuses it as well). A series its source serves only by window (Treasury's
-   curves, a file a month) is fetched incrementally: its last :data:`REFRESH`
-   again, and a year further back (:data:`BACKFILL`) until its history reaches
-   its declared start, spliced onto what the last run kept.
+   curves, a file a year or a decade) is fetched incrementally: its last
+   :data:`REFRESH` again, and a year further back (:data:`BACKFILL`) until its
+   history reaches its declared start, spliced onto what the last run kept.
 4. A series that fails keeps its last good frame, with its old retrieval time; a
    provider none of whose series succeeded keeps its last good object. Either way
    ``current.json`` marks the failure with its problem slug.
@@ -161,9 +161,10 @@ FAILURE_SLUGS: Final[Mapping[type[BaseException], str]] = {
 #: late correction of the last weeks is picked up.
 REFRESH: Final = dt.timedelta(days=45)
 #: How far back one run extends a windowed series' history towards its declared
-#: start; a source that answers slowly by month (Treasury's curves) stays inside
-#: the job's time. A source one request of which serves many years declares a
-#: longer span (``snapshots.set.HISTORY_SPANS``).
+#: start, so a source that answers slowly by window stays inside the job's time
+#: (Treasury's curves took 20 s a month until it moved them to files of a year or
+#: a decade, issue #446). A source one request of which serves many years
+#: declares a longer span (``snapshots.set.HISTORY_SPANS``).
 BACKFILL: Final = dt.timedelta(days=366)
 # A history whose first observation lies this close to its declared start is whole.
 _WHOLE: Final = dt.timedelta(days=31)

@@ -92,12 +92,13 @@ SEP_MEETINGS: Final = (
 #: The values each concept parameter is expanded over in a series key.
 DECLARED_VALUES: Final[Mapping[str, tuple[str, ...]]] = {"meeting": SEP_MEETINGS}
 #: Where the snapshot's history of a series starts, for a source that serves it
-#: only by window. Treasury's curves are one file a month, from each curve's first
-#: month. NY Fed answers a whole-history EFFR read with HTTP 400 (#135), and its
-#: history holds a Sunday, 2003-07-20, that a business-day frame refuses (#196),
-#: so its history starts the day after. BLS answers a read without dates with its
-#: latest three years only, so each of its series is read from its first year
-#: (each first observation checked against BLS on 2026-11-18).
+#: only by window. Treasury's curves are files of a decade or a year, from each
+#: curve's first year (issue #446). NY Fed answers a whole-history EFFR read with
+#: HTTP 400 (#135), and its history holds a Sunday, 2003-07-20, that a
+#: business-day frame refuses (#196), so its history starts the day after. BLS
+#: answers a read without dates with its latest three years only, so each of its
+#: series is read from its first year (each first observation checked against BLS
+#: on 2026-11-18).
 HISTORY_STARTS: Final[Mapping[tuple[str, str], dt.date]] = {
     ("bls", "CUSR0000SA0"): dt.date(1947, 1, 1),
     ("bls", "CUSR0000SA0L1E"): dt.date(1957, 1, 1),
