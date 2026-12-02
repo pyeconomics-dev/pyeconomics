@@ -3,15 +3,14 @@
 // (Phase 5 Steps 6 and 9): tests/staging/ against
 // STAGING_BASE_URL (https://staging.pyeconomics.dev by default), through
 // Cloudflare Access with the service token in CF_ACCESS_CLIENT_ID and
-// CF_ACCESS_CLIENT_SECRET, which the browser sends with every request of the
-// site's one origin and the edge Worker strips before the API. No local
-// server starts. deploy-staging.yml's site job runs it after each deploy:
+// CF_ACCESS_CLIENT_SECRET. tests/staging/support.ts adds it per request to the
+// site's own origin only, and refuses any other (#407): never set it here as
+// extraHTTPHeaders, which go to every origin a page reaches. The edge Worker
+// strips it before the API. No local server starts. deploy-staging.yml's site
+// job runs it after each deploy, and deploy-production.yml's against production:
 //
 //     npx playwright test --config playwright.staging.config.ts
 import { defineConfig, devices } from "@playwright/test";
-
-const id = process.env.CF_ACCESS_CLIENT_ID ?? "";
-const secret = process.env.CF_ACCESS_CLIENT_SECRET ?? "";
 
 export default defineConfig({
   testDir: "tests/staging",
@@ -20,7 +19,6 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: process.env.STAGING_BASE_URL ?? "https://staging.pyeconomics.dev",
-    extraHTTPHeaders: id && secret ? { "CF-Access-Client-Id": id, "CF-Access-Client-Secret": secret } : {},
     trace: "off",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
