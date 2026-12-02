@@ -753,8 +753,9 @@ Bad:
     so the Bloomberg provider is deferred (decision 1, issue #444);
   - the default hit budget: 50,000 hits a day and 3,000 unique securities a
     month (decision 12);
-  - Alpaca's 30-day notice: approved; its date sent is recorded here when it
-    goes, the dated record decision 1 asks for;
+  - Alpaca's 30-day notice: sent by email on 2026-12-02 (UTC), the dated
+    record decision 1 asks for, so Alpaca's provider merges on or after
+    2027-01-01;
   - merging once the checks pass: approved.
 - No decision was amended in place while the record read Proposed: the
   re-read's changes below were in the draft the maintainer accepted.

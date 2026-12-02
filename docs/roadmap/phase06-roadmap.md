@@ -5698,8 +5698,8 @@ conversation per phase-boundary hygiene.
   <requirements>
     <requirement>
       Keys at Step 2's kickoff (ADR-0014, "More information"): held for
-      Alpaca, whose 30-day notice the maintainer approved (merge it only
-      30 days after the date ADR-0014 records it sent), and to be held
+      Alpaca, whose 30-day notice went by email on 2026-12-02 (UTC), so
+      its provider merges on or after 2027-01-01, and to be held
       for Tiingo before this step starts; not held for Massive, so
       Massive is deferred to its own issue with its research, as Twelve
       Data is. Before building a held vendor, read the terms of the plan
