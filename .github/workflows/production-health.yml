@@ -181,8 +181,12 @@ jobs:
           )
 
           # 3. A hosted-safe series downloaded as CSV carries its attribution.
+          #    The window is wide (90 days) so the check is of the download and
+          #    its attribution, not of the copy's freshness, which the heartbeat
+          #    and the stale_snapshot warning watch: production kept Treasury's
+          #    curves of 2026-11-30 until the next release (#450).
           end = dt.datetime.now(dt.UTC).date()
-          start = end - dt.timedelta(days=14)
+          start = end - dt.timedelta(days=90)
           status, response_headers, body = fetch(
               f"/v1/series/treasury:par_nominal?start={start.isoformat()}&end={end.isoformat()}&format=csv"
           )
