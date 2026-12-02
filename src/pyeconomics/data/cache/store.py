@@ -12,8 +12,13 @@ with a busy timeout, so two processes can read and write at once.
 ``schema_version`` holds one row, the schema this code reads and writes
 (:data:`SCHEMA_VERSION`); ``entries`` holds one row per
 :class:`~pyeconomics.data.cache.policy.CacheKey`, with the payload (canonical
-JSON, never a pickle), its SHA-256, the retrieval and expiry times and the licence
-class. Every statement is parameterized: none is built by string formatting.
+JSON, never a pickle), its SHA-256, the retrieval and expiry times, the licence
+class and the pyeconomics version that wrote it (issue #136). Every statement is
+parameterized: none is built by string formatting.
+
+A database an older pyeconomics wrote holds nothing this code serves: every reader
+finds no entry in it (:class:`OlderSchemaError`), and the first write replaces its
+tables with this schema's. A newer one is never touched.
 
 The store does no policy. It never decides whether a source may be cached and it
 never parses a payload: the package asks :mod:`~pyeconomics.data.cache.policy`
@@ -54,6 +59,7 @@ __all__ = [
     "EntryRow",
     "Listing",
     "NewerSchemaError",
+    "OlderSchemaError",
     "SqliteMissingError",
     "Store",
     "StoreBusyError",
@@ -62,8 +68,11 @@ __all__ = [
     "Summary",
 ]
 
-#: The schema this code reads and writes.
-SCHEMA_VERSION: Final = 1
+#: The schema this code reads and writes. Schema 2 records the pyeconomics version
+#: that wrote each entry (issue #136).
+SCHEMA_VERSION: Final = 2
+#: The first schema a released pyeconomics wrote; a lower number is no schema.
+_FIRST_SCHEMA: Final = 1
 #: The database file's name inside the cache directory.
 FILE_NAME: Final = "cache.sqlite3"
 #: The default cap on the payloads kept: 1 GiB.
@@ -92,6 +101,7 @@ CREATE TABLE entries (
     retrieved_at TEXT NOT NULL,
     expires_at TEXT,
     licence TEXT NOT NULL,
+    package_version TEXT NOT NULL,
     payload BLOB NOT NULL,
     payload_sha256 TEXT NOT NULL,
     size INTEGER NOT NULL,
@@ -101,7 +111,8 @@ CREATE TABLE entries (
 """
 _CREATE_INDEX: Final = "CREATE INDEX entries_used ON entries (used_seq)"
 _SELECT: Final = """
-SELECT id, kind, payload, payload_sha256, retrieved_at, expires_at, licence
+SELECT id, kind, payload, payload_sha256, retrieved_at, expires_at, licence,
+       package_version
 FROM entries
 WHERE provider = ? AND dataset = ? AND series = ? AND query = ? AND vintage = ?
 """
@@ -113,10 +124,10 @@ WHERE id = ?
 _UPSERT: Final = """
 INSERT INTO entries (
     provider, dataset, series, query, vintage, kind, retrieved_at, expires_at,
-    licence, payload, payload_sha256, size, used_seq
+    licence, package_version, payload, payload_sha256, size, used_seq
 )
 VALUES (
-    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
     (SELECT COALESCE(MAX(used_seq), 0) + 1 FROM entries)
 )
 ON CONFLICT (provider, dataset, series, query, vintage) DO UPDATE SET
@@ -124,6 +135,7 @@ ON CONFLICT (provider, dataset, series, query, vintage) DO UPDATE SET
     retrieved_at = excluded.retrieved_at,
     expires_at = excluded.expires_at,
     licence = excluded.licence,
+    package_version = excluded.package_version,
     payload = excluded.payload,
     payload_sha256 = excluded.payload_sha256,
     size = excluded.size,
@@ -139,13 +151,15 @@ _BY_AGE: Final = "SELECT id, size FROM entries ORDER BY used_seq ASC"
 _EVICT: Final = "DELETE FROM entries WHERE id = ?"
 _LIST: Final = """
 SELECT provider, dataset, series, query, vintage, retrieved_at, expires_at,
-       licence, size
+       licence, size, package_version
 FROM entries
 WHERE ? IS NULL OR provider = ?
 ORDER BY provider, series, vintage, id
 """
 _TABLES: Final = "SELECT name FROM sqlite_master WHERE type = 'table'"
 _VERSION: Final = "SELECT MAX(version) FROM schema_version"
+_CLEAR_VERSION: Final = "DELETE FROM schema_version"
+_DROP_ENTRIES: Final = "DROP TABLE IF EXISTS entries"
 
 
 class StoreError(Exception):
@@ -172,6 +186,17 @@ class NewerSchemaError(StoreError):
         self.version = version
 
 
+class OlderSchemaError(StoreError):
+    """An older pyeconomics wrote the database: it holds nothing this code serves.
+
+    Every reader treats it as an empty cache; the first write replaces its tables.
+    """
+
+    def __init__(self, version: int) -> None:
+        super().__init__(f"the database uses schema {version}, older than this code")
+        self.version = version
+
+
 class BadEntryError(StoreError):
     """One entry's row is malformed (a column of the wrong type or a bad time)."""
 
@@ -186,6 +211,8 @@ class EntryRow:
     retrieved_at: dt.datetime
     expires_at: dt.datetime | None
     licence: str
+    package_version: str
+    """The pyeconomics version that wrote the entry."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -197,6 +224,8 @@ class Listing:
     expires_at: dt.datetime | None
     licence: str
     size: int
+    package_version: str
+    """The pyeconomics version that wrote the entry."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -332,8 +361,9 @@ class Store:
 
         Returns ``False`` for a file with no tables at all when not creating: a
         writer made it a moment ago and has not written the schema yet, which is
-        an empty cache, not a damaged one. Any other file without this code's
-        schema is refused.
+        an empty cache, not a damaged one. An older schema is
+        :class:`OlderSchemaError` when not creating and is replaced by this one's
+        when creating. Any other file without this code's schema is refused.
         """
         tables = {row[0] for row in connection.execute(_TABLES)}
         if "schema_version" in tables:
@@ -343,6 +373,10 @@ class Store:
                 raise StoreCorruptError(msg)
             if version > SCHEMA_VERSION:
                 raise NewerSchemaError(version)
+            if _FIRST_SCHEMA <= version < SCHEMA_VERSION:
+                if not create:
+                    raise OlderSchemaError(version)
+                return self._upgrade(connection)
             if version != SCHEMA_VERSION or "entries" not in tables:
                 msg = "the schema is not this code's"
                 raise StoreCorruptError(msg)
@@ -373,6 +407,23 @@ class Store:
         connection.execute("COMMIT")
         return True
 
+    def _upgrade(self, connection: sqlite3.Connection) -> bool:
+        """Replace an older schema's tables with this one's, dropping its entries.
+
+        An entry an older pyeconomics wrote is never served (issue #136), so none
+        is worth converting. Another process may have upgraded the file between
+        our check and our lock; then there is nothing left to do.
+        """
+        with self._transaction(connection):
+            version = connection.execute(_VERSION).fetchone()[0]
+            if version != SCHEMA_VERSION:
+                connection.execute(_DROP_ENTRIES)
+                connection.execute(_CLEAR_VERSION)
+                connection.execute(_SET_VERSION, (SCHEMA_VERSION,))
+                connection.execute(_CREATE_ENTRIES)
+                connection.execute(_CREATE_INDEX)
+        return True
+
     @contextlib.contextmanager
     def _transaction(self, connection: sqlite3.Connection) -> Generator[None]:
         connection.execute("BEGIN IMMEDIATE")
@@ -389,11 +440,18 @@ class Store:
     def read(self, key: CacheKey) -> EntryRow | None:
         """Return the entry for a key and mark it recently used, or ``None``.
 
+        A database an older pyeconomics wrote holds no entry this code serves.
+
         Raises
         ------
         BadEntryError
             If the row's columns are not what this code wrote.
         """
+        with contextlib.suppress(OlderSchemaError):
+            return self._read(key)
+        return None
+
+    def _read(self, key: CacheKey) -> EntryRow | None:
         with self._session(create=False) as connection:
             if connection is None:
                 return None
@@ -401,12 +459,13 @@ class Store:
             row = connection.execute(_SELECT, _params(key)).fetchone()
             if row is None:
                 return None
-            identifier, kind, payload, digest, retrieved, expires, licence = row
+            identifier, kind, payload, digest, retrieved, expires, licence, wrote = row
             if not (
                 isinstance(kind, str)
                 and isinstance(payload, bytes)
                 and isinstance(digest, str)
                 and isinstance(licence, str)
+                and isinstance(wrote, str)
             ):
                 msg = "a column has the wrong type"
                 raise BadEntryError(msg)
@@ -417,6 +476,7 @@ class Store:
                 retrieved_at=_parse(retrieved),
                 expires_at=None if expires is None else _parse(expires),
                 licence=licence,
+                package_version=wrote,
             )
             # Recency is a convenience: a busy database must not fail a read.
             with (
@@ -459,6 +519,15 @@ class Store:
                 entry_count=0,
                 schema_version=error.version,
             )
+        except OlderSchemaError as error:  # nothing served; the next write replaces it
+            return Summary(
+                exists=True,
+                usable=True,
+                size_bytes=size,
+                payload_bytes=0,
+                entry_count=0,
+                schema_version=error.version,
+            )
         except StoreCorruptError:
             return Summary(
                 exists=True,
@@ -485,11 +554,17 @@ class Store:
             return 0
 
     def listing(self, provider: str | None = None) -> list[Listing]:
-        """Return the entries without their payloads, sorted."""
-        with self._session(create=False) as connection:
-            if connection is None:
-                return []
-            rows = connection.execute(_LIST, (provider, provider)).fetchall()
+        """Return the entries without their payloads, sorted.
+
+        A database an older pyeconomics wrote lists none: none would be served.
+        """
+        try:
+            with self._session(create=False) as connection:
+                if connection is None:
+                    return []
+                rows = connection.execute(_LIST, (provider, provider)).fetchall()
+        except OlderSchemaError:
+            return []
         return [
             Listing(
                 key=_key(row[:5]),
@@ -497,6 +572,7 @@ class Store:
                 expires_at=_lenient(row[6]),
                 licence=str(row[7]),
                 size=int(row[8]),
+                package_version=str(row[9]),
             )
             for row in rows
         ]
@@ -512,6 +588,7 @@ class Store:
         retrieved_at: dt.datetime,
         expires_at: dt.datetime | None,
         licence: str,
+        package_version: str,
     ) -> bool:
         """Store or replace an entry, then evict to the size cap.
 
@@ -526,6 +603,7 @@ class Store:
             _stamp(retrieved_at),
             None if expires_at is None else _stamp(expires_at),
             licence,
+            package_version,
             payload,
             digest,
             len(payload),
@@ -549,14 +627,30 @@ class Store:
 
     def discard(self, key: CacheKey) -> None:
         """Delete one entry; a missing database or entry is nothing to do."""
-        with self._session(create=False) as connection:
+        with (
+            contextlib.suppress(OlderSchemaError),
+            self._session(create=False) as connection,
+        ):
             if connection is None:
                 return
             with self._transaction(connection):
                 connection.execute(_DELETE_ONE, _params(key))
 
     def clear(self, provider: str | None = None) -> int:
-        """Delete a provider's entries, or all of them; return how many went."""
+        """Delete a provider's entries, or all of them; return how many went.
+
+        A database an older pyeconomics wrote has no entry to count; clearing it
+        all replaces its tables, and every row an older version wrote with them.
+        """
+        try:
+            return self._clear(provider)
+        except OlderSchemaError:
+            if provider is None:
+                with self._session(create=True):
+                    pass  # opening to write replaces the older tables
+            return 0
+
+    def _clear(self, provider: str | None) -> int:
         with self._session(create=False) as connection:
             if connection is None:
                 return 0

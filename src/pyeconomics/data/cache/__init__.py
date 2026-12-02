@@ -12,7 +12,9 @@ there is no opt-in. FRED and ALFRED are among them. The database is created on
 the first write, never at import, with user-only permissions, and holds
 canonical JSON, never a pickle; an entry that fails its SHA-256 or does not
 validate back into a frame is deleted, reported as ``cache_entry_discarded`` and
-fetched again.
+fetched again. So is an entry another pyeconomics version wrote (issue #136): a
+parser fix reaches every user at once, not when an entry expires, and a closed
+past vintage, which never expires, is no exception.
 
 **Offline mode** (``configure(offline=True)`` or ``PYECONOMICS_OFFLINE=1``)
 serves cached entries only, whatever their age, sends no request and marks the
@@ -54,6 +56,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
 
+import pyeconomics
 from pyeconomics.core import _fields as f
 from pyeconomics.core.errors import PyeconomicsError
 from pyeconomics.data import modes
@@ -154,6 +157,9 @@ class CacheInfo:
     """The schema the file uses; ``None`` when it does not exist or is unreadable."""
     max_bytes: int
     """The size cap on the payloads."""
+    package_version: str
+    """The pyeconomics version whose entries the cache serves: this one. An entry
+    another version wrote is deleted when it is read."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -172,6 +178,8 @@ class CacheEntry:
     """When the entry stops being fresh; ``None`` for a closed past vintage."""
     licence: str
     size_bytes: int
+    package_version: str
+    """The pyeconomics version that wrote the entry; only this version's are served."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -202,12 +210,17 @@ def reset() -> None:
 
 @contextlib.contextmanager
 def override(
-    *, clock: Callable[[], dt.datetime] | None = None, max_bytes: int | None = None
+    *,
+    clock: Callable[[], dt.datetime] | None = None,
+    max_bytes: int | None = None,
+    package_version: str | None = None,
 ) -> Generator[None]:
-    """Replace the clock or the size cap for the ``with`` block.
+    """Replace the clock, the size cap or the package version for the ``with`` block.
 
     A tool for tests and for Phase 4's cache commands, not a setting: the clock
-    must return an aware time, and ``max_bytes`` is the cap on payload bytes.
+    must return an aware time, ``max_bytes`` is the cap on payload bytes, and
+    ``package_version`` stands in for ``pyeconomics.__version__``, as an upgrade
+    would change it.
     """
     with _LOCK:
         saved = dict(_OVERRIDES)
@@ -215,6 +228,8 @@ def override(
             _OVERRIDES["clock"] = clock
         if max_bytes is not None:
             _OVERRIDES["max_bytes"] = max_bytes
+        if package_version is not None:
+            _OVERRIDES["package_version"] = package_version
     try:
         yield
     finally:
@@ -277,6 +292,13 @@ def _max_bytes() -> int:
     with _LOCK:
         cap = _OVERRIDES.get("max_bytes")
     return DEFAULT_MAX_BYTES if cap is None else int(cap)
+
+
+def _package_version() -> str:
+    """Return the version an entry is written under and must match to be served."""
+    with _LOCK:
+        version = _OVERRIDES.get("package_version")
+    return pyeconomics.__version__ if version is None else str(version)
 
 
 def path() -> Path:
@@ -404,7 +426,11 @@ def _offline(info: ProviderInfo, query: Query, key: CacheKey | None) -> Lookup:
 def _read(
     info: ProviderInfo, key: CacheKey, *, fresh_only: bool
 ) -> tuple[Fetched | None, tuple[str, ...]]:
-    """Read and validate an entry; a bad one is deleted and reported."""
+    """Read and validate an entry; a bad one is deleted and reported.
+
+    So is one another pyeconomics version wrote, whatever its age, offline
+    too: its frame came from that version's parser (issue #136).
+    """
     row: EntryRow | None = None
     if _disabled() is None:
         try:
@@ -415,6 +441,8 @@ def _read(
             _handle(error)
     if row is None:
         return None, ()
+    if row.package_version != _package_version():
+        return None, _discard(key, why="was written by another pyeconomics version")
     frame = _decode(info, key, row)
     if frame is None:
         return None, _discard(key)
@@ -455,16 +483,21 @@ def _decode(info: ProviderInfo, key: CacheKey, row: EntryRow) -> Series | Table 
     return frame
 
 
-def _discard(key: CacheKey) -> tuple[str, ...]:
-    """Delete an entry that failed its checks and say so."""
+def _discard(
+    key: CacheKey, *, why: str = "failed its integrity checks"
+) -> tuple[str, ...]:
+    """Delete an entry that failed its checks and say so.
+
+    ``why`` is this module's own text, never anything the entry holds.
+    """
     try:
         _store().discard(key)
     except StoreError as error:
         _handle(error)
     _warn(
         DISCARDED_WARNING,
-        f"a cached entry of {key.provider} failed its integrity checks and was "
-        "deleted; the data is fetched again",
+        f"a cached entry of {key.provider} {why} and was deleted; the data is "
+        "fetched again",
     )
     return (DISCARDED_WARNING,)
 
@@ -498,6 +531,7 @@ def save(info: ProviderInfo, found: Lookup, fetched: Fetched) -> None:
             retrieved_at=retrieved,
             expires_at=expiry(key.vintage, now=_now(), ttl=_ttl(info)),
             licence=frame.meta.terms.licence.value,
+            package_version=_package_version(),
         )
     except StoreError as error:
         _handle(error)
@@ -553,6 +587,7 @@ def info() -> CacheInfo:
         entry_count=summary.entry_count,
         schema_version=summary.schema_version,
         max_bytes=_max_bytes(),
+        package_version=_package_version(),
     )
 
 
@@ -587,6 +622,7 @@ def entries(provider: str | None = None) -> tuple[CacheEntry, ...]:
             expires_at=row.expires_at,
             licence=row.licence,
             size_bytes=row.size,
+            package_version=row.package_version,
         )
         for row in rows
     )

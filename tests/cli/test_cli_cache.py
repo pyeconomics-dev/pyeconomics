@@ -60,6 +60,20 @@ def test_the_commands_describe_and_clear_a_stored_entry() -> None:
     assert cache.entries() == ()
 
 
+def test_info_and_ls_report_the_package_version() -> None:
+    # Issue #136: an entry another version wrote is never served, so both
+    # commands say which version wrote an entry and which one serves.
+    with cache.override(package_version="9.8.7"):
+        store_one()
+        (entry,) = json.loads(cli("cache", "ls", "--format", "json").stdout)
+        info = json.loads(cli("cache", "info", "--format", "json").stdout)
+        table = cli("cache", "ls").text
+    assert entry["package_version"] == "9.8.7"
+    assert info["package_version"] == "9.8.7"
+    assert "Written by" in table
+    assert "9.8.7" in table
+
+
 def test_a_bad_provider_id_is_invalid_input() -> None:
     outcome = cli("cache", "ls", "--provider", "Not An Id")
     assert outcome.code == 3
