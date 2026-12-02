@@ -15,7 +15,7 @@ these tests hold each kind's rule on its own.
 from __future__ import annotations
 
 import gzip
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 import pytest
 from stubs import HOST, NOW, Scripted, Stub
@@ -30,6 +30,9 @@ from pyeconomics.data.transport.base import (
     unexpected_body,
 )
 from pyeconomics.surfaces.problems import problem_for
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 _ZIP: Final = b"PK\x03\x04" + bytes(26)
 _OLE2: Final = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + bytes(24)
@@ -194,8 +197,8 @@ def test_a_body_of_the_kind_reaches_parse() -> None:
     provider = _stub("json")
     seen: list[bytes] = []
 
-    def record(responses: object, _query: object) -> object:
-        seen.extend(r.body for r in responses)  # type: ignore[attr-defined]
+    def record(responses: Sequence[Response], _query: object) -> object:
+        seen.extend(r.body for r in responses)
         msg = "stop here"
         raise ResponseError(msg, provider="stub")
 

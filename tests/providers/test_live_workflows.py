@@ -170,8 +170,9 @@ def test_the_live_run_reruns_its_failed_tests_once_after_a_pause() -> None:
 def test_the_live_job_has_time_for_the_pause_and_the_rerun() -> None:
     jobs = "\n".join(top_level(LIVE.read_text(encoding="utf-8"), "jobs"))
     live = jobs[: jobs.index("  report:")]
-    minutes = int(re.search(r"\n    timeout-minutes: (\d+)\n", live)[1])  # type: ignore[index]
-    assert minutes >= 45 + 10 + 20
+    found = re.search(r"\n    timeout-minutes: (\d+)\n", live)
+    assert found is not None
+    assert int(found[1]) >= 45 + 10 + 20
 
 
 def test_the_report_names_both_attempts() -> None:

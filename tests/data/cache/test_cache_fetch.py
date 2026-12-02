@@ -161,7 +161,9 @@ def test_an_entry_another_version_wrote_is_never_served_and_is_deleted(
         pytest.warns(DataWarning, match="another pyeconomics version") as caught,
     ):
         fetched = latest(provider, transport, vintage=vintage)
-    assert caught[0].message.code == "cache_entry_discarded"  # type: ignore[union-attr]
+    warning = caught[0].message
+    assert isinstance(warning, DataWarning)
+    assert warning.code == "cache_entry_discarded"
     assert fetched.origin.cache_hit is False
     assert fetched.origin.warnings == ("cache_entry_discarded",)
     assert "1.0.0" not in str(caught[0].message)  # the stored text is never quoted
