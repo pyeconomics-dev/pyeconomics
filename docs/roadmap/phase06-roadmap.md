@@ -2788,9 +2788,9 @@ New conversation per phase-boundary hygiene.
   SHA-pinned actions and minimal permissions, the Access token reaches no other
   origin under test, and no mail content reaches the repository.
 
-## Step 4 — Provider and Cache Hardening
+## Step 4 — Provider and Cache Hardening ✅
 
-**Status:** Not started
+**Status:** Complete — PR #451 (2026-12-02)
 
 > **Goal:** Make the existing providers and the cache trustworthy before new
 > providers join them. A cache entry records the package version that parsed it,
@@ -2809,7 +2809,8 @@ New conversation per phase-boundary hygiene.
 > observation handled by a recorded rule (#135, #196); US daily equity files
 > keep their pre-1952 Saturday sessions (#159); and the local yfinance live
 > tests reach Yahoo through its session (#164). A providers-live run on `main`
-> passes for the first time since 2026-11-16, which restores Phase 3's V6.3.
+> passes after the merge (the last green one was 2026-11-29's, run
+> 46210935932), which restores Phase 3's V6.3.
 > Parent: ROADMAP §5 "Data licensing policy" (caching), "Operations &
 > observability strategy" (the weekly live run); ADR-0011 decisions 9, 14, 17
 > and 18.
@@ -2842,6 +2843,8 @@ which this step dispatches.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-02: Quality Pick or Balanced Runner-up — Opus 5.5 · XHigh or High.
 
 **Conversation:** New
 
@@ -10694,7 +10697,7 @@ workflow above maps directly to the corresponding row below.
 | 1    | Baseline + process fixes       | Gemini 4 Carbon | Complete — PR #439 |
 | 2    | ADR-0014                       | Opus 5.5       | Complete — PR #445 |
 | 3    | Operations + legal follow-ups  | Sonnet 5.5     | Complete — PR #449 |
-| 4    | Provider + cache hardening     | Gemini 4 Argon | Not started        |
+| 4    | Provider + cache hardening     | Gemini 4 Argon | Complete — PR #451 |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Not started        |
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Not started        |
 | 7    | BYOK framework                 | Opus 5.5       | Not started        |
