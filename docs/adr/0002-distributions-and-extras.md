@@ -4,6 +4,12 @@
 - Date: 2026-10-05
 - Deciders: Nathan Ramos, CFA (maintainer)
 - Parent: ROADMAP §4 1.6; §3 Target Architecture; §5 "Dependency licences"
+- Amended 2026-12-01 (premium data, Phase 6 Step 2): `[bloomberg]` carries
+  xbbg, which needs no `blpapi`, and never `blpapi` (ADR-0014 decision 15), in
+  place of "the pure-Python side of the Bloomberg provider only"; and every
+  vendor client's extra stays out of `all`, as `bloomberg` does (ADR-0014
+  decision 5). The rules on `blpapi` and Bloomberg's index are unchanged. No
+  other decision changed.
 
 ## Context and problem
 

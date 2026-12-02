@@ -76,13 +76,16 @@ The phase lands in 18 layers:
    docs; Twelve Data deferred by ADR-0014.
 10. **Fundamentals and dataset vendors** — Financial Modeling Prep, EODHD,
     Finnhub, Alpha Vantage and Nasdaq Data Link, the same way.
-11. **Bloomberg: session, requests and budget** — the Desktop API on
+11. **Bloomberg: session, requests and budget** — deferred by ADR-0014
+    decision 1 (issue #444), because the Terminal permission its owner smoke
+    needs is not held; as designed: the Desktop API on
     `localhost:8194` through a session transport that loads `blpapi` lazily;
     historical data, reference data, field search and field info; the hit
     budget; Windows-only, `premium-local`, `forbidden` for language models;
     tested with the spike's fake session and `blpapi.test` in a separate CI job;
     the owner smoke on a Terminal.
-12. **Bloomberg: mappings, lookup and consensus** — premium catalog candidates
+12. **Bloomberg: mappings, lookup and consensus** — deferred with Step 11
+    (issue #444); as designed: premium catalog candidates
     each verified on a Terminal, ISIN, CUSIP and FIGI lookup through OpenFIGI,
     instrument lookup, BQL as an experimental opt-in, the consensus-forecast
     profile of `macro.policy_rule` from the 0.2.x tickers, and the trademark and
@@ -117,10 +120,9 @@ The ship test for Phase 6 is straightforward: the carried issues are closed with
 their guards or carry a dated owner; ADR-0014 is Accepted; every new provider
 passes the shared contract suite against synthetic cassettes that are scrubbed
 and secret-scanned, and its owner smoke run with a test key passes, recorded as
-pass or fail only; the Bloomberg owner smoke on a Terminal returns reference and
-historical data with only its pass recorded, the provider refuses an over-budget
-request, runs only on Windows and only in local mode, and no published metadata
-names Bloomberg's index; hosted mode refuses every `byok` and `premium-local`
+pass or fail only; the Bloomberg provider is deferred to issue #444 (ADR-0014
+decision 1: the Terminal permission its owner smoke needs is not held), and no
+published metadata names `blpapi` or Bloomberg's index; hosted mode refuses every `byok` and `premium-local`
 source before any request, and the hosted image holds no vendor SDK, by image
 inspection; a network test proves no key or licensed value reaches a pyeconomics
 host; licensed data is cached only by opt-in, with its notice; the OpenBB
@@ -147,11 +149,11 @@ projects, the protected environments' reviews, the Google Cloud and Cloudflare
 accounts, Better Stack, and the personal-mail helper on their machine. For Steps
 9 and 10 they hold, for each batch-1 vendor ADR-0014 admits, a key whose plan
 permits testing an open-source integration, stored with `pyeconomics keys set`
-and never in GitHub, and they send Alpaca's 30-day notice at Step 2; for Steps
-11, 12 and 17 they have a logged-in Bloomberg Terminal on a Windows machine
-where their subscription's terms permit running the owner smoke (TBD at Step 2's
-kickoff), with `blpapi` installed from Bloomberg's own index there; for Step 13
-they hold the accounts ADR-0014 decision 1 lists (TBD at Step 2).
+and never in GitHub (held at Step 2's kickoff for EODHD, FMP, Nasdaq Data Link
+and Alpaca, and Tiingo's before Step 9), and they approved Alpaca's 30-day
+notice at Step 2; Steps 11 and 12 are deferred to issue #444, because the
+Terminal permission their owner smoke needs is not held (Step 2's kickoff); for
+Step 13 they hold a Databento account (Step 2's kickoff).
 
 **Dependency:** Phase 7 runs beside this phase in parallel worktrees (ROADMAP §5
 "Sequencing & dependencies"); neither waits for the other, and they share
@@ -189,19 +191,25 @@ any person) and the parent roadmap (Bloomberg's written confirmation before its
 data reaches a language model) both keep its data from — no step lets a licensed
 value into one: the maintainer's owner tools print only shapes and outcomes.
 
-**ADR-0014's decisions (drafted defaults).** Step 2 writes these as the ADR's
-decisions with the defaults below, each with its alternatives and sources; the
-maintainer accepts or amends each in the pull request, and Step 2's pull request
-patches every step that encodes an amended decision. A decision this roadmap's
-steps encode is never reopened in a later step except by a superseding ADR.
+**ADR-0014's decisions (accepted 2026-12-01).** Step 2 wrote these as the ADR's
+decisions, each with its alternatives and sources, and the maintainer accepted
+all twenty-one as written below. None was amended; the changes Step 2's re-read
+of the facts made to the drafted defaults are marked "re-read 2026-12-01", and
+`docs/adr/0014-premium-data.md` is the record. The kickoff's answers deferred
+the Bloomberg provider (decision 1: the Terminal permission is not held, issue
+#444), so decisions 10 to 15 bind whichever later phase builds it, and Steps 11
+and 12 read Deferred. A decision this roadmap's steps encode is never reopened
+in a later step except by a superseding ADR.
 
 1. **The vendor set.** Batch 1 (Steps 9 and 10) is Tiingo, Massive (formerly
    Polygon), Alpaca, Financial Modeling Prep, EODHD, Finnhub, Alpha Vantage and
    Nasdaq Data Link, each read over HTTPS through the existing transport with no
    vendor client. Twelve Data, in the parent's batch 1, is deferred to an issue:
-   its terms of 2026-11-28 allow programmatic processing and storage only on its
-   Ultra plan (from $329 a month), so almost no user could feed it to a model
-   lawfully. A vendor ships only when two conditions hold, each recorded in the
+   its terms of 2026-11-28 allow non-display use, which feeding a model is, only
+   as each plan permits, and its pricing grants it only on the free Basic plan,
+   which is not licensed for commercial use, and on Ultra (from $329 a month), so
+   almost no user could feed it to a model lawfully (re-read 2026-12-01). A vendor
+   ships only when two conditions hold, each recorded in the
    ADR: its terms let a user run their own key in software they run, for their
    own use; and the maintainer holds a key whose plan permits testing an
    open-source integration (a developer or open-source programme, a plan that
@@ -217,7 +225,8 @@ steps encode is never reopened in a later step except by a superseding ADR.
    licence bars automated downloading through third-party software and any agent
    or MCP client unless the user buys its data feed. Batch 2 (Step 13) is the
    subset of Databento, Interactive Brokers, Trading Economics and FactSet for
-   which the maintainer holds an account or a trial at Step 2's kickoff (TBD),
+   which the maintainer holds an account or a trial at Step 2's kickoff
+   (Databento alone, recorded 2026-12-01),
    each read over its documented HTTPS API through the existing transport where
    one serves the data (Databento's historical API, Trading Economics',
    FactSet's), so that only Interactive Brokers, reached through a socket to the
@@ -230,12 +239,16 @@ steps encode is never reopened in a later step except by a superseding ADR.
    batch-2 vendor's class follows its licence (a seat or machine licence is
    `premium-local`, a key on a plan `byok`). `llm_use` is `forbidden` where the
    terms bar artificial intelligence, language models, machine learning or the
-   tool calls an assistant makes (Tiingo, whose terms of 2026-11-05 require an
-   Enterprise licence to make its data available to AI assistants through tool
-   calls; WRDS; Bloomberg until it confirms otherwise in writing), `allowed`
-   only where they plainly allow it, and `unclear` otherwise (FMP, which allows
+   tool calls an assistant makes (WRDS; Bloomberg until it confirms otherwise in
+   writing), never `allowed` (the registry's `llm-use` rule already refuses it
+   for these classes, and every permission a vendor gives is the user's,
+   recorded by the user's own opt-in), and `unclear` otherwise (Tiingo, whose
+   terms of 2026-11-05 permit tool calls to a model at an approved inference
+   provider with no training, section 1.7(b), the Enterprise licence of
+   1.7(d)(ii) being for AI developers serving their own users; FMP, which allows
    personal use with AI assistants but bars relaying a key to an AI system;
-   Massive, whose terms let AI tools process data only on the user's behalf);
+   Massive, whose terms let AI tools process data only on the user's behalf;
+   re-read 2026-12-01);
    `never_paid` is set where the terms bar commercial use. The provider's step
    reads the terms page again and records the date; a later change is a High
    defect (ROADMAP §5 rule 7).
@@ -265,8 +278,12 @@ steps encode is never reopened in a later step except by a superseding ADR.
    per minute, hour, day and month, a monthly limit on unique symbols where the
    vendor sets one (Tiingo's free plan: 500; Bloomberg's monthly securities),
    and the plan's own storage and processing rules where its terms differ by
-   plan (Tiingo's free plan forbids any persistent copy). The user names theirs
-   in `pyeconomics.toml` (`[plans]`), and the limiter uses it. An owner-only
+   plan (Tiingo's free plan forbids any persistent copy, section 1.6(a), and
+   does not include the right to create or operate predictive models, section
+   1.7(c), so on it a Tiingo series answers `data.get` but is refused to a
+   model's binding). The user names theirs in `pyeconomics.toml` (`[plans]`);
+   until they do, a provider is held to its first, free plan; and the limiter
+   uses the named plan. An owner-only
    SQLite ledger beside the cache counts calls per provider per UTC day and
    month across processes, holding nothing but ids, dates and counts; where a
    vendor's terms require it (Tiingo's developer rules forbid logging users'
@@ -336,12 +353,12 @@ steps encode is never reopened in a later step except by a superseding ADR.
     over-budget request unless inside `quota.override()`; a `LIMIT` error is
     never retried. The drafted defaults are 50,000 hits a day and 3,000 unique
     securities a month, a tenth and under half of the guides' figures; the
-    maintainer confirms them at Step 2.
+    maintainer confirmed them at Step 2.
 13. **Bloomberg: testing without a Terminal.** The spike's fake session drives
     the provider's logic in the main suite, behind the `BloombergTransport`
     protocol the parent names. Each backend's thin adapter has its own tests:
     xbbg's through its own mock engine (`xbbg.testing`), in the main suite;
-    `blpapi`'s through `blpapi.test` (since 3.16.0: `createEvent`,
+    `blpapi`'s through `blpapi.test` (in 3.26.10.1: `createEvent`,
     `appendMessage`, `deserializeService`), in a separate `bloomberg-sdk` CI job
     that installs `blpapi` from Bloomberg's index pinned by version and SHA-256,
     on Ubuntu and Windows, and is not part of the `test` aggregate, so an outage
@@ -354,8 +371,10 @@ steps encode is never reopened in a later step except by a superseding ADR.
     agent reads. Live tests run only when `PYECONOMICS_BBG_LIVE=1` is set and
     the port answers.
 14. **Bloomberg: mappings and identifiers.** Mappings are catalog candidates
-    (`tier=premium`) in the topic modules, never a YAML file (PyYAML has no
-    CPython 3.15 wheel, and the catalog ships as Python modules); each is listed
+    (`tier=premium`) in the topic modules, never a YAML file (the catalog ships
+    as Python modules that `registry.validate()` checks, and a second format
+    would need a second parser; PyYAML's missing CPython 3.15 wheel, the
+    drafted reason, ended with 6.0.4); each is listed
     in a ledger in `data/catalog/premium.py` with the date and the Terminal
     function (FLDS, SECF) the maintainer verified it with, and a test refuses an
     unverified premium candidate. Raw securities and fields pass straight
@@ -369,8 +388,10 @@ steps encode is never reopened in a later step except by a superseding ADR.
     runtime for Windows, Linux x86-64 and macOS arm64, under a proprietary
     licence that allows copies and forbids modification. xbbg (1.8.1,
     Apache-2.0, on PyPI, a Rust core since 1.0.0) needs no `blpapi`, only the
-    Bloomberg runtime library a Terminal's Desktop API installs. So
-    `[bloomberg]` carries xbbg and never `blpapi`, and
+    Bloomberg runtime library a Terminal's Desktop API installs; it provisions
+    a runtime of its own only when a source is configured, which pyeconomics
+    never does, and its persistent field cache is turned off (re-read
+    2026-12-01). So `[bloomberg]` carries xbbg and never `blpapi`, and
     `pip install "pyeconomics[bloomberg]"` gives a working provider on a
     Terminal machine with no extra index; ADR-0002's row ("the pure-Python side
     only") is amended to "xbbg, never `blpapi`". Alternatives: `blpapi` only,
@@ -534,9 +555,9 @@ index on 2026-11-30; the hooks and the lockfile at step time are the authority:
 
 | Package | Latest | Licence | Use (step) |
 | --- | --- | --- | --- |
-| xbbg | 1.8.1 | Apache-2.0 | `[bloomberg]` backend (11) |
-| narwhals | 2.30.0 | MIT | xbbg's one dependency (11) |
-| blpapi | 3.26.10.1 | proprietary | never a dependency (11) |
+| xbbg | 1.8.1 | Apache-2.0 | `[bloomberg]` backend (11, deferred: #444) |
+| narwhals | 2.30.0 | MIT | xbbg's one dependency (11, deferred: #444) |
+| blpapi | 3.26.10.1 | proprietary | never a dependency (11, deferred: #444) |
 | openbb-core | 2.0.1 | Apache-2.0 | `[openbb]` (15) |
 | ib_async | 2.1.0 | BSD-2-Clause | `[ibkr]`, if admitted (13) |
 | lseg-data | 2.1.1 | Apache-2.0 | none: pins pandas below 3 |
@@ -575,7 +596,7 @@ section at the end of that phase's roadmap. The ones this roadmap foresees:
 | Check | What it pins today | Step |
 | --- | --- | --- |
 | Phase 3 check 30 | entry points and ledger equal the 31 ids | 9 |
-| Phase 3 check 19 | no `import blpapi` anywhere under `src/` | 11 |
+| Phase 3 check 19 | no `import blpapi` anywhere under `src/` | 11 (deferred: #444, so it stands unchanged) |
 | Phase 4 and 5 container checks | three banned distributions | none |
 | Phase 5 check 82 | 1.0.0's ledger entries unchanged | none |
 
@@ -744,6 +765,10 @@ post-merge check fails — a Deployed & verified bullet, an alarm that never fir
 that completes it appends its own number to the line.
 `grep -n '^\*\*Status:\*\*'` on this file is the phase's progress report, and
 the ✅ headings are the same report at a glance.
+A step a later decision defers reads `Deferred — <the decision>, issue #<n>
+(<YYYY-MM-DD>)` instead (Steps 11 and 12, by ADR-0014 decision 1): it is no
+prerequisite of any later step, so Step 13 follows Step 10, and it counts as
+closed when the final step checks that every other step reads `Complete`.
 
 **Step lifecycle.** Every step in this phase follows the exact same six-stage
 lifecycle, in order, with no exceptions. Each stage is a hard checkpoint — if a
@@ -1136,14 +1161,16 @@ Step 10  (fundamentals vendors)            FMP, EODHD, Finnhub, Alpha Vantage,
 Step 11  (Bloomberg session)               Desktop API session, reference and
                                           historical data, field search,
                                           hit budget, SDK job, owner smoke
-                                          → implement
+                                          → deferred (ADR-0014, issue #444)
   ↓
 Step 12  (Bloomberg mappings)              verified catalog candidates,
                                           OpenFIGI lookup, BQL experimental,
                                           consensus profile, notice
-                                          → implement
+                                          → deferred (ADR-0014, issue #444)
   ↓
 Step 13  (institutional + SDK vendors)     batch 2 per ADR-0014 decision 1
+                                          (Databento); follows Step 10,
+                                          Steps 11 and 12 being deferred
                                           → implement
   ↓
 Step 14  (fallback + premium datasets)     vendor tier, the 6.5 table,
@@ -1186,8 +1213,8 @@ V7   Credentials in parts; plans, ledger, quotas; notice; guards.
 V8   Settings page stores keys; no other origin or hosted route.
 V9   Market-data providers under the contract and owner smoke.
 V10  Five fundamentals providers under the contract and owner smoke.
-V11  Bloomberg session, budget, Windows-only, SDK job, owner smoke.
-V12  Verified mappings, OpenFIGI lookup, BQL opt-in, consensus profile.
+V11  Deferred with Step 11 (issue #444).
+V12  Deferred with Step 12 (issue #444).
 V13  Batch-2 providers shipped or deferred by issue.
 V14  Vendor tier, the table's checklist, strict on every surface.
 V15  OpenBB meta-provider and extension, beside OpenBB 5.x.
@@ -1740,9 +1767,9 @@ step does not need. New conversation per phase-boundary hygiene.
   with SHA-pinned actions and minimal permissions, and the new gitleaks rule is
   proven by its planted finding.
 
-## Step 2 — ADR-0014: Premium Data
+## Step 2 — ADR-0014: Premium Data ✅
 
-**Status:** Not started
+**Status:** Complete — PR #445 (2026-12-01)
 
 > **Goal:** Write `docs/adr/0014-premium-data.md` from `docs/adr/template.md`:
 > the twenty-one decisions this roadmap's Overview drafts, each with its
@@ -1770,8 +1797,9 @@ step does not need. New conversation per phase-boundary hygiene.
 
 **Branch:** `feature/phase06-step2-adr-0014`
 
-**Deploys:** nothing beyond merge — documentation only; Read the Docs `latest`
-rebuilds with the ADR.
+**Deploys:** nothing beyond merge — documentation only (`docs/conf.py` leaves
+`adr/**` and `roadmap/**` out of the Sphinx build, so Read the Docs renders
+nothing new).
 
 |               |          | Cost                | Balanced           | Quality           |
 | ------------- | -------- | ------------------- | ------------------ | ----------------- |
@@ -1794,6 +1822,8 @@ rebuilds with the ADR.
 Ranked for planning, high complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-01: Balanced Pick or Quality Pick — Opus 5.5 · High or XHigh.
 
 **Conversation:** New
 
@@ -4607,8 +4637,10 @@ phase-boundary hygiene.
       Plans, usage and quotas (decision 6): `ProviderInfo.plans`,
       each a `Plan` (name; limits per minute, hour, day and month,
       any of them absent; a monthly limit on unique symbols;
-      whether its terms allow storage and programmatic processing)
-      whose first entry is the free tier, and
+      whether its terms allow storage, programmatic processing and
+      feeding a model, which Tiingo's Starter plan does not,
+      ADR-0014 decision 6) whose first entry is the free tier, the
+      plan a provider is held to until the user names one, and
       `ProviderInfo.usage_opt_in` for a vendor whose terms forbid
       logging usage without the user's opt-in (the ledger then
       counts that provider only under `track_usage = true`); a
@@ -4621,7 +4653,8 @@ phase-boundary hygiene.
       per UTC hour, day and month, and the month's unique symbols
       as salted digests rather than the symbols themselves, with
       parameterized SQL only. A fetch under a plan whose terms
-      forbid programmatic processing is refused with
+      forbid programmatic processing, and a binding under a plan
+      whose terms forbid feeding a model, are refused with
       `licence-refused` naming the plan. Before a request, a call
       that would pass the plan's day or month limit adds
       `quota_near` (at 80%) or `quota_exceeded` warnings for a
@@ -5589,12 +5622,19 @@ conversation per phase-boundary hygiene.
         Program admits software in which each user supplies their
         own token, without permission, and forbids collecting or
         logging users' API-usage metadata unless disclosed and
-        opt-in; no training, prompts only through an approved
-        inference provider with zero retention, and an Enterprise
-        licence for making its data available to AI assistants
-        through tool calls or plug-ins (section 1.7(d)(ii));
-        "Tiingo must be clearly attributed as the data source." No
-        documented rate-limit status or headers.
+        opt-in; no training; section 1.7(b) permits giving Tiingo
+        data to a model "in a prompt, file, retrieval step, or tool
+        call" on every plan when the model runs at an approved
+        inference provider (zero retention or training off) and no
+        output to third parties holds the data; section 1.7(c) lets
+        only Power plans create or operate predictive (statistical,
+        econometric) models; section 1.7(d)(ii)'s Enterprise licence
+        is for an AI developer serving its own users (re-read
+        2026-12-01 through the Internet Archive's capture of
+        2026-11-11, because the site answers 403 to automated
+        reads; ADR-0014 decisions 2 and 6); "Tiingo must be clearly
+        attributed as the data source." No documented rate-limit
+        status or headers.
       - Massive: `https://api.massive.com` (`api.polygon.io` still
         answers), header `Authorization: Bearer <key>` (or
         `?apiKey=`). Stocks Basic, free: 5 calls a minute, 2
@@ -5624,10 +5664,13 @@ conversation per phase-boundary hygiene.
         with `X-RateLimit-Limit`, `-Remaining` and `-Reset`.
         Alpaca Securities LLC is a FINRA broker-dealer (CRD
         288202), so it gets no referral link.
-      - Twelve Data (deferred): its terms of 2026-11-28 limit the
-        free plan to testing and development and its Grow and Pro
-        plans to display without programmatic processing or
-        storage; only Ultra allows processing.
+      - Twelve Data (deferred): its terms of 2026-11-28 allow
+        non-display use (feeding a model) "only as permitted by your
+        subscription tier", and its pricing grants it only on the
+        free Basic plan, which is not licensed for commercial use,
+        and on Ultra, from $329 a month; Grow (from $29) and Pro
+        grant internal display only (re-read 2026-12-01, ADR-0014
+        decision 1).
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Data layer and Premium data rules);
@@ -5654,6 +5697,22 @@ conversation per phase-boundary hygiene.
 
   <requirements>
     <requirement>
+      Keys at Step 2's kickoff (ADR-0014, "More information"): held for
+      Alpaca, whose 30-day notice went by email on 2026-12-02 (UTC), so
+      its provider merges on or after 2027-01-01 (Alpaca Support's
+      answer the same day: a library each user runs with their own
+      credentials for their own analysis fits personal, non-commercial
+      use; a multi-user or public app needs its written approval), and
+      to be held
+      for Tiingo before this step starts; not held for Massive, so
+      Massive is deferred to its own issue with its research, as Twelve
+      Data is. Before building a held vendor, read the terms of the plan
+      behind the maintainer's key and confirm with the maintainer that
+      it permits testing an open-source integration; stop for them if it
+      does not.
+    </requirement>
+
+    <requirement>
       Read all files listed in context before making any changes.
     </requirement>
 
@@ -5674,9 +5733,12 @@ conversation per phase-boundary hygiene.
       authentication pages and record them in the provider: class
       (`byok` unless the terms say otherwise, which stops the step
       for the maintainer), `llm_use` by ADR-0014 decision 2
-      (Tiingo's is `forbidden`), cache policy from the storage
-      clause and each plan's own storage rule (Tiingo's free plan
-      forbids storage), `usage_opt_in` for Tiingo, attribution and
+      (never `allowed`; Tiingo's is `unclear`, because its section
+      1.7(b) permits tool calls to a model at an approved inference
+      provider), cache policy from the storage clause and each
+      plan's own storage and model rules (Tiingo's Starter plan
+      forbids storage and feeding a model, sections 1.6(a) and
+      1.7(c)), `usage_opt_in` for Tiingo, attribution and
       notice where the terms require one, `never_paid` where
       commercial use is barred, `automated_collection` from the
       terms, plans (the free tier first, then the cheapest paid
@@ -6093,7 +6155,18 @@ hygiene.
       company facts (`records` and frames); the catalog has no
       company-fundamentals concept that a vendor could join yet.
     - Vendor facts read 2026-11-30 (re-check each at kickoff, and
-      cite the date in the provider):
+      cite the date in the provider). ADR-0014's re-read of
+      2026-12-01 confirmed EODHD's, Finnhub's and Alpha Vantage's
+      (Alpha Vantage publishes no way to apply for its open-source
+      offer) but could not read two: FMP's site answers 403 to
+      automated reads (its newest archived terms are of
+      2023-08-01), and Nasdaq Data Link's terms page answers 404.
+      Read both before writing their providers: if the agent cannot,
+      ask the maintainer to save each page as a PDF and fetch it
+      with paperlock's `route.ps1 -Fetch` (a vendor's terms hold no
+      client data); never guess a term. Nasdaq's own client sends
+      the key in an `x-api-token` header and reads
+      `NASDAQ_DATA_LINK_API_KEY`, the alias to declare.
       - Financial Modeling Prep:
         `https://financialmodelingprep.com/stable/`, header
         `apikey: <key>` (or `?apikey=`). Basic, free: 250 calls a
@@ -6178,6 +6251,16 @@ hygiene.
   </goal>
 
   <requirements>
+    <requirement>
+      Keys at Step 2's kickoff (ADR-0014, "More information"): held for
+      EODHD, Financial Modeling Prep and Nasdaq Data Link; not held for
+      Finnhub and Alpha Vantage, so each is deferred to its own issue
+      with its research. Before building a held vendor, read the terms
+      of the plan behind the maintainer's key and confirm with the
+      maintainer that it permits testing an open-source integration;
+      stop for them if it does not.
+    </requirement>
+
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
@@ -6266,7 +6349,7 @@ hygiene.
 
 ## Step 11 — Bloomberg Provider: Session, Requests and Budget
 
-**Status:** Not started
+**Status:** Deferred — ADR-0014 decision 1, issue #444 (2026-12-01)
 
 > **Goal:** Add the `bloomberg` provider over the Desktop API (ROADMAP §4 6.2;
 > ADR-0014 decisions 10 to 13 and 15), turning the Phase 3 spike into the real
@@ -6625,17 +6708,26 @@ phase-boundary hygiene.
       the C++ runtime, declare
       `License :: Other/Proprietary License` (copies allowed,
       modification forbidden), and carry a small helper built for
-      one CPython. `blpapi.test` (since 3.16.0) offers
+      one CPython. `blpapi.test` (present in 3.26.10.1; the
+      version that added it is TBD) offers
       `createEvent`, `appendMessage` (a `MessageFormatter`),
       `deserializeService`, `serializeService`, `createTopic` and
       `getAdminMessageDefinition`; the sdist's
-      `examples/unittests/` shows their use. xbbg 1.8.1
+      `examples/unittests/` shows their use. ADR-0014's re-read of
+      2026-12-01 gives the SHA-256 of the win_amd64 and
+      manylinux2014_x86_64 wheels for the `bloomberg-sdk` job's pin
+      (ADR-0014 [S18]). xbbg 1.8.1
       (2026-11-04, Apache-2.0, `github.com/underloam/xbbg`) has
-      wheels for cp311 to cp315 on Windows x86-64, Linux x86-64
-      and macOS universal2, needs only Bloomberg's runtime library
-      (not `blpapi`), connects to `localhost:8194` by default and
-      ships `xbbg.testing` (`create_mock_response`,
-      `mock_engine`).
+      wheels for cp311 to cp315 (and free-threaded 3.14t and
+      3.15t) on Windows x86-64, Linux x86-64 and macOS universal2,
+      needs only Bloomberg's runtime library (not `blpapi`),
+      connects to `localhost:8194` by default and ships
+      `xbbg.testing` (`create_mock_response`, `mock_engine`). It
+      provisions a runtime into its own cache only when a source is
+      configured (`XBBG_SDK_SOURCE`, `provision_sdk`), which
+      pyeconomics never does, and writes field-cache snapshots to
+      disk, which the provider turns off (ADR-0014 decisions 8 and
+      15).
     - The Desktop API (Bloomberg's Core Developer Guide):
       `//blp/refdata` (ReferenceDataRequest,
       HistoricalDataRequest, IntradayBarRequest,
@@ -6703,7 +6795,10 @@ phase-boundary hygiene.
       `IO_MODULES`): `BloombergTransport` (open, send a request to
       a service, iterate its events within a timeout, close);
       `BlpapiSession` and `XbbgSession`, each importing its client
-      inside its functions; host `localhost` and port 8194 as
+      inside its functions; `XbbgSession` configures xbbg with no
+      persistent field cache, sets no `XBBG_SDK_SOURCE` and calls
+      no `provision_sdk`, and a test proves both (ADR-0014
+      decisions 8 and 15); host `localhost` and port 8194 as
       module constants; a refused or timed-out connection raises
       `TransportError` whose problem says no Terminal answers on
       this machine; a `LIMIT` response maps to
@@ -6828,7 +6923,7 @@ phase-boundary hygiene.
 
 ## Step 12 — Bloomberg Provider: Mappings, Lookup and Consensus
 
-**Status:** Not started
+**Status:** Deferred — ADR-0014 decision 1, issue #444 (2026-12-01)
 
 > **Goal:** Make the Bloomberg provider useful to the models (ROADMAP §4 6.2
 > "Mapping" and "0.2.x work"; ADR-0014 decisions 11 and 14). Premium catalog
@@ -7693,11 +7788,23 @@ conversation per phase-boundary hygiene.
         pandas below 2.3 and needs LGPL `psycopg2-binary`;
         academic, non-commercial use only; its AI policy bars
         loading its data into language models), Macrobond (its
-        licence bars automated downloading through third-party
-        software and any agent or MCP client without its data
-        feed) and Morningstar Direct (`morningstar-data` 1.13.0
+        Master Subscription Licence Agreement of 2026-02-03, section
+        2.1(x), bars automated downloading through third-party
+        software outside its Data Feed Service, and 2.1(xiii) any AI
+        system its AI policy does not permit; its trial agreement of
+        2026-10-13 counts an agent or MCP client as an AI system)
+        and Morningstar Direct (`morningstar-data` 1.13.0
         pins pandas below 3; a distribution licence for anyone
         distributing applications built on it).
+      - ADR-0014's re-read of 2026-12-01 confirmed the client pins
+        above, Databento's key format and variable, `ib_async`'s
+        classifier and `tzdata` pin, and Trading Economics' licence
+        and trial. It could not read Databento's terms (the page
+        rendered no text), prices or hosts, Interactive Brokers' API
+        page (403), Trading Economics' prices and authentication, or
+        FactSet's authentication: read each at the kickoff of this
+        step, never guess. `databento` 0.91.0 now asks Python 3.11 or
+        later; it stays unneeded while the HTTPS API serves the data.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Data layer and Premium data rules, the Wheel
@@ -7719,6 +7826,19 @@ conversation per phase-boundary hygiene.
   </goal>
 
   <requirements>
+    <requirement>
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
+      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg provider, its session transport, its catalog candidates,
+      its consensus profile or a Terminal, build nothing for it, keep
+      `blpapi` and xbbg in the derived banned list, and list what was
+      skipped in the pull request. Batch 2 is Databento alone, the
+      maintainer's answer at Step 2: read it over its documented HTTPS
+      API, and defer Interactive Brokers, Trading Economics and FactSet
+      to their own issues, so this step builds no vendor client and no
+      session transport.
+    </requirement>
+
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
@@ -8173,6 +8293,18 @@ per phase-boundary hygiene.
   </goal>
 
   <requirements>
+    <requirement>
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
+      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg provider, its session transport, its catalog candidates,
+      its consensus profile or a Terminal, build nothing for it, keep
+      `blpapi` and xbbg in the derived banned list, and list what was
+      skipped in the pull request. No `premium` candidate exists in this
+      phase: the 6.5 table's premium-only column is recorded as waiting
+      for issue #444, and the `premium` tier keeps its place in the
+      order.
+    </requirement>
+
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
@@ -8644,8 +8776,16 @@ per phase-boundary hygiene.
       by BrightQuery) in 2026; the repository moved to
       `github.com/openbq-org/OpenBB`; no `openbb` or `openbb-core`
       release has followed 5.0.0; `pro.openbb.co` now redirects to
-      BrightQuery's Workspace, and FINOS Workspace (Apache-2.0) is
-      in alpha.
+      BrightQuery's Workspace, and the Workspace code is to be
+      stewarded by FINOS (a plan, not a release, on ADR-0014's
+      re-read of 2026-12-01). That re-read confirmed from the
+      `openbb-core` 2.0.1 wheel that `openbb_core_extension`
+      accepts a `Router`, a FastAPI app or an `APIRouter`, that
+      `OPENBB_AUTO_BUILD` defaults to true and that `openbb-build`
+      is its console script; the `openbb-api` port and
+      `/widgets.json` were not re-read (they live in
+      `openbb-platform-api`). The core's `develop` branch already
+      asks Python 3.11.5 or later.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Surface, Data layer and Premium data rules);
@@ -8666,6 +8806,17 @@ per phase-boundary hygiene.
   </goal>
 
   <requirements>
+    <requirement>
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
+      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg provider, its session transport, its catalog candidates,
+      its consensus profile or a Terminal, build nothing for it, keep
+      `blpapi` and xbbg in the derived banned list, and list what was
+      skipped in the pull request. OpenBB's meta-provider builds this
+      phase's first session transport, with no Bloomberg transport to
+      follow.
+    </requirement>
+
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
@@ -9112,6 +9263,17 @@ phase-boundary hygiene.
   </goal>
 
   <requirements>
+    <requirement>
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
+      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg provider, its session transport, its catalog candidates,
+      its consensus profile or a Terminal, build nothing for it, keep
+      `blpapi` and xbbg in the derived banned list, and list what was
+      skipped in the pull request. No Bloomberg guide is written, and
+      the capability matrix lists the Bloomberg provider only once it
+      exists.
+    </requirement>
+
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
@@ -9560,6 +9722,17 @@ conversation per phase-boundary hygiene.
   </goal>
 
   <requirements>
+    <requirement>
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
+      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg provider, its session transport, its catalog candidates,
+      its consensus profile or a Terminal, build nothing for it, keep
+      `blpapi` and xbbg in the derived banned list, and list what was
+      skipped in the pull request. No Bloomberg owner smoke runs, and
+      the release notes say the Bloomberg provider is deferred to issue
+      #444.
+    </requirement>
+
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
@@ -10072,6 +10245,18 @@ conversation per phase-boundary hygiene.
 
   <requirements>
     <requirement>
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
+      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg provider, its session transport, its catalog candidates,
+      its consensus profile or a Terminal, build nothing for it, keep
+      `blpapi` and xbbg in the derived banned list, and list what was
+      skipped in the pull request. `scripts/verify-phase06.sh` keeps
+      only the Bloomberg checks that hold without the provider (no
+      `blpapi` or extra index in published metadata, the banned list in
+      the image), and V11 and V12 read deferred.
+    </requirement>
+
+    <requirement>
       Read `scripts/verify-phase05.sh` end to end for structure,
       flag parsing, output format, the record / check / vcheck /
       vstatic conventions and the final summary. Mirror it
@@ -10451,7 +10636,7 @@ workflow above maps directly to the corresponding row below.
 | Step | Scope                          | Model          | Status             |
 | ---- | ------------------------------ | -------------- | ------------------ |
 | 1    | Baseline + process fixes       | Gemini 4 Carbon | Complete — PR #439 |
-| 2    | ADR-0014                       | Opus 5.5       | Not started        |
+| 2    | ADR-0014                       | Opus 5.5       | Complete — PR #445 |
 | 3    | Operations + legal follow-ups  | Sonnet 5.5     | Not started        |
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Not started        |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Not started        |
@@ -10460,8 +10645,8 @@ workflow above maps directly to the corresponding row below.
 | 8    | Local app key settings         | Opus 5.5       | Not started        |
 | 9    | Market-data vendors            | Gemini 4 Argon | Not started        |
 | 10   | Fundamentals + dataset vendors | Gemini 4 Argon | Not started        |
-| 11   | Bloomberg: session + budget    | Opus 5.5       | Not started        |
-| 12   | Bloomberg: mappings, consensus | Gemini 4 Argon | Not started        |
+| 11   | Bloomberg: session + budget    | Opus 5.5       | Deferred — #444    |
+| 12   | Bloomberg: mappings, consensus | Gemini 4 Argon | Deferred — #444    |
 | 13   | Institutional + SDK vendors    | Gemini 4 Argon | Not started        |
 | 14   | Fallback + premium datasets    | Gemini 4 Argon | Not started        |
 | 15   | OpenBB bridge                  | Gemini 4 Argon | Not started        |
@@ -10750,6 +10935,10 @@ of Scope" ([`docs/roadmap/ROADMAP.md`](ROADMAP.md)):
 
 Additionally not in scope for this phase:
 
+- The Bloomberg provider (Steps 11 and 12): deferred by ADR-0014 decision 1 to
+  issue #444, because the Terminal permission its owner smoke needs is not held
+  (Step 2's kickoff). ADR-0014 decisions 10 to 15 keep its design for the phase
+  that builds it.
 - Twelve Data, in the parent's batch 1: deferred by ADR-0014 decision 1, because
   its terms of 2026-11-28 allow programmatic processing and storage only on its
   Ultra plan; its issue keeps the research for a later phase.
@@ -10768,9 +10957,10 @@ Additionally not in scope for this phase:
   holds no account at Step 13. Each keeps its research in its own issue for a
   later phase.
 - OpenBB Workspace and FINOS Workspace: OpenBB's hosted Workspace now redirects
-  to BrightQuery's product and FINOS Workspace is an alpha (read 2026-11-30), so
-  this phase builds the `obb` extension only; `openbb-api` serves it to any
-  Workspace-style client unchanged.
+  to BrightQuery's product and FINOS's stewardship of the Workspace code is
+  only planned (re-read 2026-12-01, ADR-0014 decision 18), so this phase builds
+  the `obb` extension only; `openbb-api` serves it to any Workspace-style
+  client unchanged.
 - OpenBB's AGPL provider extensions and any AGPL OpenBB package (ADR-0001,
   ADR-0004): the bridge depends on Apache-2.0 packages only.
 - Turning referral links on: Step 16 ships them switched off, and turning them
@@ -10805,6 +10995,10 @@ whatever is still open here.
 - From Phase 5's Not-in-scope list: the bring-your-own-key vendors, the
   Bloomberg provider, the OpenBB bridge, the local app's key settings page and
   the referral links in the provider documentation — Steps 7 to 16.
+- From Step 2 (ADR-0014's kickoff, 2026-12-01): the Bloomberg provider deferred
+  to #444, Steps 11 and 12 marked Deferred, and Steps 13 to 18 told what to skip;
+  the keys held recorded in Steps 9 and 10; batch 2 narrowed to Databento in
+  Step 13.
 - Contract additions under the contract-change rule: none yet; each step that
   makes one records it here with the step that owns it.
 

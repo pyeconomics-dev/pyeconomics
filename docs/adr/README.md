@@ -4,8 +4,9 @@ These records hold the decisions every phase of the pyeconomics 1.0 rebuild
 builds on: what the project is, how it is packaged, versioned and licensed,
 how data licences are enforced, which web and documentation stacks it uses,
 what it is called, which Python versions it supports, how its data platform
-works, how its programmatic surfaces serve it, and how the web app,
-production and the public launch work. Each one starts from the
+works, how its programmatic surfaces serve it, how the web app,
+production and the public launch work, and how premium data reaches the
+user's own machine. Each one starts from the
 recommended default in
 [ROADMAP §4 1.6](../roadmap/ROADMAP.md#16-architecture-decision-records) or the
 phase section it implements, and from the §5 section behind it.
@@ -27,6 +28,7 @@ phase section it implements, and from the §5 section behind it.
 | [0011](0011-data-platform.md) | Data platform | Accepted | 2026-10-14 |
 | [0012](0012-programmatic-surfaces.md) | Programmatic surfaces | Accepted | 2026-10-23 |
 | [0013](0013-web-app-and-launch.md) | Web app, hosting, data plane and launch | Accepted | 2026-10-29 |
+| [0014](0014-premium-data.md) | Premium data | Accepted | 2026-12-01 |
 
 ADR-0008, the numerical conventions (decimal rates, units, bounds,
 compounding and day counts, tolerances, seeds, canonical JSON numbers and the
@@ -42,7 +44,10 @@ ADR-0013, the web app and the launch (the canonical domain, the site's URLs,
 the edge, production, the snapshot data plane, the security headers, the
 vendors and the personal data each one handles, the release, the soak and the
 growth gates), was written in Phase 5 Step 2, before any web code (ROADMAP §4
-5.1–5.10).
+5.1–5.10). ADR-0014, premium data (the vendor set, credentials in parts, the
+key chain, plans and quotas, opt-in caching of licensed data, Bloomberg, the
+vendor tier, the local key settings, the OpenBB bridge and referral links),
+was written in Phase 6 Step 2, before any provider code (ROADMAP §4 6.1–6.6).
 
 ## Lifecycle
 

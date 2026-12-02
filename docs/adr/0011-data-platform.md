@@ -10,6 +10,18 @@
   ask for that source to be cited, as FRED's do. See "Amendment of
   2026-11-16: an aggregator's attribution" under decision 7. The maintainer
   chose this amendment on 2026-11-16. No other decision changed.
+- Amended 2026-12-01 (premium data, Phase 6 Step 2): ADR-0014 extends five
+  decisions by addition only. Decision 7: a provider declares plans, each with
+  its own limits and storage and processing rules, and a first fetch under a
+  terms date issues a terms notice (ADR-0014 decisions 6 and 7). Decision 9: a
+  key may have named parts, and a source that needs its own client is reached
+  through a session transport under `data/transport/` (decisions 3 and 5).
+  Decision 12: the chain gains a session key after the argument and the
+  provider's declared aliases after its own variable (decision 4). Decision 14:
+  `byok` and `premium-local` frames are stored only by the user's opt-in and
+  never where the user's plan forbids it (decision 8). Decision 15: a `vendor`
+  tier joins between `aggregator` and `premium` (decision 16). No decision
+  here changed.
 
 ## Context and problem
 
