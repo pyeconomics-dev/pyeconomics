@@ -55,6 +55,7 @@ def put(
         retrieved_at=WHEN,
         expires_at=WHEN + dt.timedelta(hours=1),
         licence="hosted-safe",
+        package_version="1.0.0",
     )
 
 
@@ -145,6 +146,7 @@ def test_a_closed_vintage_is_stored_without_an_expiry(store: Store) -> None:
         retrieved_at=WHEN,
         expires_at=None,
         licence="hosted-safe",
+        package_version="1.0.0",
     )
     entry = store.read(key(vintage="as_of:2020-03-31"))
     assert entry is not None
@@ -256,6 +258,71 @@ def test_a_file_that_is_not_a_database_is_corrupt(tmp_path: Path) -> None:
             call()
     assert path.read_bytes().startswith(b"this is not a database")
     assert store.summary().usable is False
+
+
+#: Schema 1 as 1.0.0 wrote it: no package version on an entry (issue #136).
+_SCHEMA_1: tuple[str, ...] = (
+    "CREATE TABLE schema_version (version INTEGER NOT NULL)",
+    "INSERT INTO schema_version (version) VALUES (1)",
+    (
+        "CREATE TABLE entries (id INTEGER PRIMARY KEY, provider TEXT NOT NULL, "
+        "dataset TEXT NOT NULL, series TEXT NOT NULL, query TEXT NOT NULL, "
+        "vintage TEXT NOT NULL, kind TEXT NOT NULL, retrieved_at TEXT NOT NULL, "
+        "expires_at TEXT, licence TEXT NOT NULL, payload BLOB NOT NULL, "
+        "payload_sha256 TEXT NOT NULL, size INTEGER NOT NULL, "
+        "used_seq INTEGER NOT NULL, "
+        "UNIQUE (provider, dataset, series, query, vintage))"
+    ),
+    (
+        "INSERT INTO entries VALUES (1, 'demo', '', 'A', '{}', 'latest', 'series', "
+        "'2026-10-15T12:00:00+00:00', NULL, 'hosted-safe', x'7b7d', 'x', 2, 1)"
+    ),
+)
+
+
+def test_an_older_schema_holds_nothing_served_and_the_first_write_replaces_it(
+    store: Store,
+) -> None:
+    store.path.parent.mkdir(parents=True)
+    with closing(sqlite3.connect(store.path)) as connection, connection:
+        for statement in _SCHEMA_1:
+            connection.execute(statement)
+    assert store.read(key()) is None
+    assert store.listing() == []
+    store.discard(key())
+    summary = store.summary()
+    assert (summary.usable, summary.schema_version, summary.entry_count) == (
+        True,
+        1,
+        0,
+    )
+    assert rows(store.path, "SELECT series FROM entries") == [("A",)]  # untouched
+    assert put(store, "B")
+    assert rows(store.path, "SELECT version FROM schema_version") == [(SCHEMA_VERSION,)]
+    assert rows(store.path, "SELECT series, package_version FROM entries") == [
+        ("B", "1.0.0")
+    ]
+
+
+def test_clearing_an_older_schema_replaces_its_tables(store: Store) -> None:
+    store.path.parent.mkdir(parents=True)
+    with closing(sqlite3.connect(store.path)) as connection, connection:
+        for statement in _SCHEMA_1:
+            connection.execute(statement)
+    assert store.clear("demo") == 0
+    assert rows(store.path, "SELECT series FROM entries") == [("A",)]
+    assert store.clear() == 0
+    assert rows(store.path, "SELECT version FROM schema_version") == [(SCHEMA_VERSION,)]
+    assert rows(store.path, "SELECT series FROM entries") == []
+
+
+def test_an_entry_records_the_version_that_wrote_it(store: Store) -> None:
+    put(store)
+    entry = store.read(key())
+    assert entry is not None
+    assert entry.package_version == "1.0.0"
+    (listed,) = store.listing()
+    assert listed.package_version == "1.0.0"
 
 
 def test_a_schema_with_the_wrong_version_or_no_entries_table_is_corrupt(

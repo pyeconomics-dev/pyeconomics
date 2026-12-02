@@ -104,14 +104,14 @@ class AtlantaFed(r.VintageResearch):
         rate_limits=(RateLimit(requests=2, per="second"),),
         ttl_seconds=86400,
     )
-    cases = r.cases("gdpnow", vintages=True)
+    cases = r.cases("gdpnow", missing="gdpnow_final", vintages=True)
 
     def build_requests(self, query: Query) -> Sequence[Request]:
         """Read the source's current workbook location, not its stale legacy links."""
         series_id = r.single(query, self.info.id)
         if series_id != "gdpnow":
             raise SeriesNotFoundError(self.info.id, series_id)
-        return (Request(host=HOST, path=PATH, series=series_id),)
+        return (Request(host=HOST, path=PATH, series=series_id, expects="xlsx"),)
 
     def parse(self, responses: Sequence[Response], query: Query) -> Series:
         """Close update intervals independently for each target quarter."""

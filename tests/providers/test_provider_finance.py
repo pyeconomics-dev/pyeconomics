@@ -26,6 +26,7 @@ from pyeconomics.data import (
     Query,
     RateLimitError,
     ResponseError,
+    TransportError,
     cache,
     configure,
 )
@@ -104,6 +105,57 @@ def test_french_daily_files_keep_the_saturday_sessions_before_1952() -> None:
     assert daily.index == (dt.date(1926, 7, 9), dt.date(1926, 7, 10))
     assert dt.date(1926, 7, 10).weekday() == 5  # a Saturday
     assert daily.meta.frequency is ObservationFrequency.DAILY
+
+
+def _jkp(*days: str, country: str = "usa") -> Table:
+    rows: list[list[object]] = [["date", "ret"], *([day, 0.01] for day in days)]
+    response = ok(files.zip_document({"factors.csv": files.csv_document(rows)}))
+    return Jkp().parse([response], query(f"{country}:ret_12_1:daily:vw_cap"))
+
+
+def _aqr(*days: str) -> Table:
+    sheet = (("DATE", "USA"), *((day, 0.001) for day in days))
+    response = ok(files.workbook({"BAB Factors": sheet}))
+    return Aqr().parse([response], query("bab:daily"))
+
+
+def test_us_daily_files_keep_saturdays_before_june_1952_and_refuse_them_after() -> None:
+    # Issue #159: AQR's daily BAB file starts 1930-12-01 and held Saturday
+    # 1930-12-06; JKP's US daily file held Saturday 1927-01-08 (both read live
+    # on 2026-12-02, which a business-day frame refused). The NYSE's last
+    # Saturday session was 1952-05-24.
+    assert _aqr("12/05/1930", "12/06/1930").index[-1] == dt.date(1930, 12, 6)
+    assert _jkp("1927-01-07", "1927-01-08").index[-1] == dt.date(1927, 1, 8)
+    assert _jkp("1952-05-24").meta.frequency is ObservationFrequency.DAILY
+    with pytest.raises(ResponseError, match="Saturday the NYSE was closed"):
+        _aqr("06/06/1953")
+    with pytest.raises(ResponseError, match="Saturday the NYSE was closed"):
+        _jkp("1952-06-07")
+    with pytest.raises(ResponseError, match="Sunday"):
+        _jkp("1927-01-09")
+    with pytest.raises(ResponseError, match="Saturday"):
+        KenFrench().parse(
+            [french([["", "Mkt-RF"], [19530606, 1.0]])], query("ff3:daily")
+        )
+    # Another market keeps its own calendar: no session rule outside the US.
+    assert _jkp("2024-01-06", country="sau").index == (dt.date(2024, 1, 6),)
+
+
+def test_the_session_rule_is_the_nyse_calendar() -> None:
+    from pyeconomics.data.providers import _finance  # noqa: PLC0415
+
+    assert dt.date(1952, 6, 1) == _finance.SATURDAYS_END
+    rows: dict[dt.date, dict[str, float | None]] = {
+        dt.date(1952, 5, 24): {},
+        dt.date(1952, 5, 26): {},
+    }
+    assert _finance.sessions(rows, "aqr") is rows
+    assert HouXueZhang().cases  # daily global-q data are US sessions from 1967
+    from pyeconomics.data.providers.hou_xue_zhang import (  # noqa: PLC0415
+        _FREQUENCIES,
+    )
+
+    assert _FREQUENCIES["daily"] is ObservationFrequency.DAILY
 
 
 def test_global_q_long_format_pivots_portfolios_without_converting_ranks() -> None:
@@ -216,8 +268,8 @@ def test_library_recordings_are_synthetic_and_can_be_resynthesized(
     provider: type[DataProvider],
 ) -> None:
     for case in provider.cases:
-        if case.expect is not None:
-            continue
+        if case.expect is not None or case.name == "empty_window":
+            continue  # an empty window has no value to replace
         cassette = load_cassette(provider.info.id, case)
         assert cassette.synthetic
         recorded = cassette.requests[0].response
@@ -266,19 +318,23 @@ def test_file_selection_refuses_unknown_or_unsafe_requests(
 
 def test_google_drives_quota_page_is_a_rate_limit_not_a_missing_series() -> None:
     page = b"<!DOCTYPE html><html><title>Google Drive - Quota exceeded</title></html>"
+    drive = Canned(lambda _request: ok(page))
     with pytest.raises(RateLimitError, match="quota") as caught:
-        OpenSourceAssetPricing().parse([ok(page)], query("predictor_long_short"))
+        OpenSourceAssetPricing().fetch(query("predictor_long_short"), transport=drive)
     assert caught.value.provider == OpenSourceAssetPricing.info.id
 
 
 @pytest.mark.parametrize(
     "page", [b"<!DOCTYPE html><title>Sign in</title>", b"\n <HTML><body>Hi</body>"]
 )
-def test_any_other_drive_page_is_a_bad_response_not_a_missing_series(
-    page: bytes,
-) -> None:
-    with pytest.raises(ResponseError, match="HTML page"):
-        OpenSourceAssetPricing().parse([ok(page)], query("predictor_long_short"))
+def test_any_other_drive_page_is_an_outage_not_a_missing_series(page: bytes) -> None:
+    # The base class reads an HTML page where the CSV belongs as the outage it
+    # is (#163), before any parse; only the quota page is a rate limit.
+    drive = Canned(lambda _request: ok(page))
+    with pytest.raises(TransportError, match="HTML page") as caught:
+        OpenSourceAssetPricing().fetch(query("predictor_long_short"), transport=drive)
+    assert "Hi" not in str(caught.value)
+    assert "Sign in" not in str(caught.value)
 
 
 def test_coin_metrics_and_damodaran_usage_conditions_are_machine_readable() -> None:

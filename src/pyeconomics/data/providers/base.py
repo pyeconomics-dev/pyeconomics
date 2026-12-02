@@ -124,7 +124,9 @@ from pyeconomics.data.transport.base import (
     MAX_REQUESTS_PER_OPERATION,
     Request,
     Response,
+    body_kind_name,
     retry_after_seconds,
+    unexpected_body,
 )
 from pyeconomics.data.types import (
     MAX_OBSERVATIONS,
@@ -162,6 +164,7 @@ __all__ = [
     "current_platform",
     "sends_key",
     "tail",
+    "within",
 ]
 
 #: The most series ids one query names (the most columns a table holds).
@@ -651,6 +654,56 @@ def sends_key(info: ProviderInfo, key: str | Secret | None = None) -> bool:
     return key is not None or auth.required or has_key(info.id)
 
 
+def within[F: (Series, Table)](
+    frame: F, start: dt.date | None, end: dt.date | None
+) -> F:
+    """Keep the rows a query's window holds: from ``start`` to ``end``, inclusive.
+
+    A window that holds none leaves an empty frame with its metadata: every
+    provider answers a window before or after a series' observations that way
+    (issue #131), and the resolver reports it as ``no_observations``.
+
+    Examples
+    --------
+    >>> import datetime as dt
+    >>> from pyeconomics.data import (
+    ...     CachePolicy, DateConvention, LicenceClass, LlmUse, ObservationFrequency,
+    ...     SeasonalAdjustment, Series, SeriesMeta, Terms, UnitRecord,
+    ... )
+    >>> terms = Terms(licence=LicenceClass.HOSTED_SAFE, terms_url="https://example.org",
+    ...     checked=dt.date(2026, 10, 15), attribution="Source: Example.",
+    ...     llm_use=LlmUse.ALLOWED, cache=CachePolicy.ALLOWED)
+    >>> meta = SeriesMeta(provider="demo", series_id="X", title="X",
+    ...     unit=UnitRecord(text="Index"), frequency=ObservationFrequency.ANNUAL,
+    ...     seasonal_adjustment=SeasonalAdjustment.NOT_APPLICABLE,
+    ...     source_dating=DateConvention.PERIOD_END, terms=terms)
+    >>> series = Series(
+    ...     (dt.date(2023, 12, 31), dt.date(2024, 12, 31)), (1.0, 2.0), meta
+    ... )
+    >>> within(series, dt.date(2024, 1, 1), None).values
+    (2.0,)
+    >>> within(series, dt.date(2030, 1, 1), None).values
+    ()
+
+    """
+    keep = [
+        position
+        for position, day in enumerate(frame.index)
+        if (start is None or day >= start) and (end is None or day <= end)
+    ]
+    if len(keep) == len(frame.index):
+        return frame
+    realtime = (
+        None if frame.realtime is None else tuple(frame.realtime[i] for i in keep)
+    )
+    index = tuple(frame.index[i] for i in keep)
+    if isinstance(frame, Series):
+        values = tuple(frame.values[i] for i in keep)
+        return replace(frame, index=index, values=values, realtime=realtime)
+    data = tuple(tuple(column[i] for i in keep) for column in frame.data)
+    return replace(frame, index=index, data=data, realtime=realtime)
+
+
 def tail[F: (Series, Table)](frame: F, count: int) -> F:
     """Keep the last ``count`` rows of a frame (the most recent observations).
 
@@ -786,6 +839,25 @@ class DataProvider:
         reaches it only from a source that does not follow them). A source
         that answers a missing series with HTTP 400 and a JSON message, say,
         returns a :class:`~pyeconomics.data.errors.SeriesNotFoundError` here.
+        It is also called for a successful answer whose body is not the kind
+        the request expects, before that becomes an outage: Google Drive's
+        quota page for a file is a rate limit, say. Read the body; never
+        quote it in the error.
+        """
+        return None
+
+    def probe_window(self, request: Request, response: Response) -> Request | None:
+        """Return the request to send once in place of an empty window's, or ``None``.
+
+        Some sources answer a window that holds no observation as they answer a
+        series they do not have: an SDMX service's 404, Census's 204, BEA's
+        error 201. A provider whose source does that returns, for such an answer
+        to a request with a window, the same request without it, asking for the
+        series' latest observations. The default exchange sends it once in place
+        of the first; the base class's window trim then answers an empty frame
+        with the series' metadata, and a series the source does not have still
+        fails, on the second answer (issue #131). Called before the status is
+        mapped, for every answer.
         """
         return None
 
@@ -819,10 +891,11 @@ class DataProvider:
         """Send the requests and return their answers, in order.
 
         The default sends each through ``transport`` (the process's HTTPS
-        transport when ``None``), follows :meth:`next_page` after each answer,
-        and stops at the first failure status. A source that is not HTTPS, a
-        terminal's desktop session say, overrides this and declares
-        ``access=Access.SESSION`` and no hosts.
+        transport when ``None``), sends once more what :meth:`probe_window`
+        asks for in place of an empty window's answer, follows
+        :meth:`next_page` after each answer, and stops at the first failure
+        status. A source that is not HTTPS, a terminal's desktop session say,
+        overrides this and declares ``access=Access.SESSION`` and no hosts.
         """
         active = transport if transport is not None else default_transport()
         responses: list[Response] = []
@@ -836,6 +909,10 @@ class DataProvider:
                     )
                     raise self._contract(msg)
                 response = active.send(self.info, request, key=key)
+                probe = self.probe_window(request, response)
+                if probe is not None:
+                    request = probe
+                    response = active.send(self.info, request, key=key)
                 self._check_status(request, response)
                 responses.append(response)
                 request = self.next_page(request, response)
@@ -1235,13 +1312,14 @@ class DataProvider:
         return responses
 
     def _check_status(self, request: Request, response: Response) -> None:
-        """Map a response's final status to the error taxonomy."""
+        """Map a response's final status, and a success's body, to the taxonomy."""
         status, info = response.status, self.info
         if not response.ok:
             custom = self.classify_error(request, response)
             if custom is not None:
                 raise custom
         if 200 <= status < 300:  # noqa: PLR2004 - HTTP success statuses
+            self._check_body(request, response)
             return
         if status in {401, 403}:
             where = (
@@ -1270,10 +1348,41 @@ class DataProvider:
         msg = f"{info.id} answered HTTP {status}, which the request does not expect"
         raise ResponseError(msg, provider=info.id)
 
+    def _check_body(self, request: Request, response: Response) -> None:
+        """Refuse a successful answer that is not the kind of body the request expects.
+
+        Before any ``parse_*`` hook, so a source's maintenance page, or a file
+        of another type sent in place of the one asked for, is an outage
+        (``TransportError``, ``upstream-unavailable``) rather than a malformed
+        answer (issues #163 and #430). Only the first bytes are read and no byte
+        reaches the message. ``classify_error`` sees it first.
+        """
+        kind = request.expects
+        if kind is None:
+            return
+        found = unexpected_body(kind, response.body, response.header("content-type"))
+        if found is None:
+            return
+        custom = self.classify_error(request, response)
+        if custom is not None:
+            raise custom
+        msg = (
+            f"{self.info.id} answered with {found} where it serves "
+            f"{body_kind_name(kind)}: the source may be down for maintenance or "
+            "turning this client away; try again later"
+        )
+        raise TransportError(msg, provider=self.info.id)
+
     def _finish(
         self, frame: Series | Table, query: Query, responses: Sequence[Response]
     ) -> Series | Table:
-        """Check what ``parse`` returned, stamp the retrieval time and trim it."""
+        """Check what ``parse`` returned, stamp the retrieval time and trim it.
+
+        The trim keeps the vintage the query asked for, then the rows its window
+        holds, then the most recent ``max_observations``: a source that answers
+        with more than the window (Eurostat's whole history) answers the window,
+        and one with nothing in it an empty frame (issue #131).
+        """
         info = self.info
         candidate: object = frame
         if (
@@ -1288,11 +1397,13 @@ class DataProvider:
             if candidate.meta.retrieved_at is None:
                 meta = replace(candidate.meta, retrieved_at=when)
                 candidate = replace(candidate, meta=meta)
-            return tail(select.select(candidate), query.max_observations)
+            windowed = within(select.select(candidate), query.start, query.end)
+            return tail(windowed, query.max_observations)
         if candidate.meta.retrieved_at is None:
             table_meta = replace(candidate.meta, retrieved_at=when)
             candidate = replace(candidate, meta=table_meta)
-        return tail(select.select(candidate), query.max_observations)
+        windowed_table = within(select.select(candidate), query.start, query.end)
+        return tail(windowed_table, query.max_observations)
 
 
 def _latest(responses: Iterable[Response]) -> dt.datetime:

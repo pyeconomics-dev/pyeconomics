@@ -96,16 +96,16 @@ class ClevelandFed(DataProvider):
         ttl_seconds=86400,
     )
     cases = (
-        *r.cases("expected_inflation:10"),
+        *r.cases("expected_inflation:10", missing="real_rate:5y"),
         *tuple(
             replace(c, name="real_" + c.name)
             for c in r.cases("real_rate:10y")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
         *tuple(
             replace(c, name="premium_" + c.name)
             for c in r.cases("inflation_risk_premium:10")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
     )
 
@@ -113,7 +113,7 @@ class ClevelandFed(DataProvider):
         """Read the model workbook from its fixed, allowlisted location."""
         series_id = r.single(query, self.info.id)
         selection(series_id)
-        return (Request(host=HOST, path=PATH, series=series_id),)
+        return (Request(host=HOST, path=PATH, series=series_id, expects="xlsx"),)
 
     def parse(self, responses: Sequence[Response], query: Query) -> Series:
         """Read the requested column; preserve missing observations and revisions."""
@@ -125,9 +125,11 @@ class ClevelandFed(DataProvider):
             raise SeriesNotFoundError(self.info.id, series_id)
         position = header.index(column)
         pairs = []
+        seen = False
         for row in rows[1:]:
             if row[0] is None:
                 continue
+            seen = True
             start = r.day(row[0], self.info.id)
             observed = s.month_end(start.year, start.month)
             if (query.start is None or observed >= query.start) and (
@@ -136,7 +138,7 @@ class ClevelandFed(DataProvider):
                 pairs.append(
                     (observed, r.number(row[position], self.info.id, percent=True))
                 )
-        if not pairs:
+        if not seen:  # no row at all; a window that holds none is empty (#131)
             raise SeriesNotFoundError(self.info.id, series_id)
         pairs.sort()
         meta = SeriesMeta(

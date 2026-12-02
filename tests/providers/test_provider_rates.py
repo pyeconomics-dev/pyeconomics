@@ -22,6 +22,7 @@ from pyeconomics.data import (
     OfflineError,
     Query,
     ResponseError,
+    SeriesNotFoundError,
     cache,
     configure,
 )
@@ -31,14 +32,14 @@ from pyeconomics.data.providers.openfigi import OpenFigi
 from pyeconomics.data.providers.treasury import Treasury
 from pyeconomics.data.records import FigiMapping
 from pyeconomics.data.transport import files, recording
-from pyeconomics.data.transport.base import Request
+from pyeconomics.data.transport.base import Request, Response
 from pyeconomics.data.types import Series, Table
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from pyeconomics.data import DataProvider
-    from pyeconomics.data.transport.base import Response, Transport
+    from pyeconomics.data.transport.base import Transport
 
 
 def _query(series: str, **kwargs: object) -> Query:
@@ -144,6 +145,84 @@ def test_treasury_curves_read_the_archive_file_of_each_year() -> None:
         Treasury().build_requests(_query("par_nominal"))
 
 
+def _feed(*days: str) -> bytes:
+    """A Treasury archive feed with one entry per day (invented values)."""
+    entries = "".join(
+        "<entry><content type='application/xml'><m:properties>"
+        f"<d:NEW_DATE m:type='Edm.DateTime'>{day}T00:00:00</d:NEW_DATE>"
+        "<d:BC_1MONTH m:type='Edm.Double'>4.25</d:BC_1MONTH>"
+        "<d:BC_10YEAR m:type='Edm.Double'>4.5</d:BC_10YEAR>"
+        "</m:properties></content></entry>"
+        for day in days
+    )
+    return (
+        "<?xml version='1.0' encoding='utf-8'?>"
+        "<feed xmlns='http://www.w3.org/2005/Atom' "
+        "xmlns:d='http://schemas.microsoft.com/ado/2007/08/dataservices' "
+        "xmlns:m='http://schemas.microsoft.com/ado/2007/08/dataservices/metadata'>"
+        f"{entries}</feed>"
+    ).encode()
+
+
+def _treasury_at(now: dt.datetime, published: dict[str, bytes]) -> Canned:
+    """Answer each archive file Treasury has published; 404 for the others."""
+
+    def route(request: Request) -> Response:
+        name = request.path.rsplit("/", 1)[1]
+        if name in published:
+            return Response(200, published[name], now)
+        return Response(404, b"Not Found", now)
+
+    return Canned(route)
+
+
+def test_a_window_into_a_year_treasury_has_not_published_keeps_the_earlier_rows() -> (
+    None
+):
+    # Treasury adds a year's file once the year has begun (issue #446): on the
+    # first days of January the new year's file answers 404 (Step 3's finding).
+    now = dt.datetime(2027, 1, 2, 14, tzinfo=dt.UTC)
+    transport = _treasury_at(
+        now, {"par-yield-curve-rates-2026.xml": _feed("2026-12-30", "2026-12-31")}
+    )
+    table = Treasury().fetch(
+        _query("par_nominal", start=dt.date(2026, 12, 29), end=dt.date(2027, 1, 2)),
+        transport=transport,
+    )
+    assert isinstance(table, Table)
+    assert table.index == (dt.date(2026, 12, 30), dt.date(2026, 12, 31))
+    assert [r.path.rsplit("/", 1)[1] for r in transport.sent] == [
+        "par-yield-curve-rates-2026.xml",
+        "par-yield-curve-rates-2027.xml",
+    ]
+
+
+def test_a_window_wholly_inside_an_unpublished_year_is_empty() -> None:
+    now = dt.datetime(2027, 1, 2, 14, tzinfo=dt.UTC)
+    table = Treasury().fetch(
+        _query("par_real", start=dt.date(2027, 1, 1), end=dt.date(2027, 1, 2)),
+        transport=_treasury_at(now, {}),
+    )
+    assert isinstance(table, Table)
+    assert len(table) == 0
+    assert table.meta.provider == "treasury"
+
+
+def test_a_past_years_missing_file_is_still_a_missing_series() -> None:
+    # Only the year the answer came in, or a later one, may be unpublished.
+    now = dt.datetime(2027, 1, 2, 14, tzinfo=dt.UTC)
+    with pytest.raises(SeriesNotFoundError):
+        Treasury().fetch(
+            _query("par_nominal", start=dt.date(2025, 6, 1), end=dt.date(2025, 6, 30)),
+            transport=_treasury_at(now, {}),
+        )
+    with pytest.raises(SeriesNotFoundError):  # a decade file is never unpublished
+        Treasury().fetch(
+            _query("par_nominal", start=dt.date(2015, 6, 1), end=dt.date(2015, 6, 30)),
+            transport=_treasury_at(dt.datetime(2015, 6, 2, tzinfo=dt.UTC), {}),
+        )
+
+
 def test_treasury_fiscal_pagination_never_follows_a_link() -> None:
     provider = Treasury()
     first = provider.build_requests(_query("debt"))[0]
@@ -201,6 +280,71 @@ def test_nyfed_zero_volumes_and_multiple_daily_operations_are_preserved() -> Non
         )
     assert isinstance(frame, Table)
     assert frame.data == ((12.0,), (10.0,))
+
+
+def _effr_request(**window: object) -> Request:
+    (request,) = NyFed().build_requests(
+        Query(series=("effr",), **window)  # type: ignore[arg-type]
+    )
+    return request
+
+
+def test_an_effr_history_is_read_in_the_windows_the_api_accepts() -> None:
+    # Issue #135: last/{n} answers HTTP 400 from 1000; search.json answers a
+    # whole history, from a start before the first observation, in one read.
+    from pyeconomics.data.providers.nyfed import (  # noqa: PLC0415
+        HISTORY_FROM,
+        LAST_LIMIT,
+    )
+
+    assert LAST_LIMIT == 999
+    root = "/api/rates/unsecured/effr/"
+    assert _effr_request(max_observations=3).path == root + "last/3.json"
+    assert _effr_request(max_observations=999).path == root + "last/999.json"
+    for whole in (_effr_request(), _effr_request(max_observations=1000)):
+        assert whole.path == root + "search.json"
+        assert whole.params == (("startDate", HISTORY_FROM.isoformat()),)
+    end_only = _effr_request(end=dt.date(2003, 7, 25))
+    assert end_only.path == root + "search.json"
+    assert end_only.params == (("endDate", "2003-07-25"),)
+    both = _effr_request(start=dt.date(2003, 7, 16), end=dt.date(2003, 7, 23))
+    assert both.params == (("startDate", "2003-07-16"), ("endDate", "2003-07-23"))
+
+
+def _effr_rows(*days: str) -> dict[str, object]:
+    return {
+        "refRates": [
+            {"effectiveDate": day, "type": "EFFR", "percentRate": 1.02}
+            for day in reversed(days)
+        ]
+    }
+
+
+def test_effrs_sunday_observation_is_dropped_with_a_warning() -> None:
+    # Issue #196: the history holds Sunday 2003-07-20, a copy of Monday
+    # 2003-07-21; a business-day rate keeps no weekend observation.
+    rows = _effr_rows("2003-07-18", "2003-07-20", "2003-07-21")
+    with cache.bypass():
+        fetched = NyFed().fetch_with_origin(
+            Query(series=("effr",), end=dt.date(2003, 7, 25)),
+            transport=Canned(lambda _: ok(rows)),
+        )
+    frame = fetched.frame
+    assert frame.index == (dt.date(2003, 7, 18), dt.date(2003, 7, 21))
+    assert "off_calendar_dropped: 2003-07-20" in frame.meta.notes
+    assert "off_calendar_dropped" in fetched.source().warnings
+
+
+def test_a_window_that_misses_the_sunday_has_no_warning() -> None:
+    rows = _effr_rows("2003-07-21", "2003-07-22")
+    with cache.bypass():
+        fetched = NyFed().fetch_with_origin(
+            Query(series=("effr",), start=dt.date(2003, 7, 21)),
+            transport=Canned(lambda _: ok(rows)),
+        )
+    assert len(fetched.frame) == 2
+    assert not any(n.startswith("off_calendar") for n in fetched.frame.meta.notes)
+    assert "off_calendar_dropped" not in fetched.source().warnings
 
 
 @pytest.mark.parametrize("rate", ["sofr", "bgcr", "tgcr", "effr", "obfr"])

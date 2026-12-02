@@ -18,7 +18,7 @@ import re
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from pyeconomics.data.errors import DataError
+from pyeconomics.data.errors import DataError, SeriesNotFoundError
 from pyeconomics.data.providers import _finance as f
 from pyeconomics.data.providers import _shared as s
 from pyeconomics.data.providers.base import Access, DataProvider
@@ -59,7 +59,12 @@ class YFinance(DataProvider):
         extra="yfinance",
         automated_collection=False,
     )
-    cases = f.cases("prices:IBM", "fundamentals:IBM", "options:IBM:calls")
+    cases = f.cases(
+        "prices:IBM",
+        "fundamentals:IBM",
+        "options:IBM:calls",
+        missing="dividends:IBM",
+    )
 
     def check_configuration(self) -> None:
         """Keep cached results behind the same explicit opt-in as live results."""
@@ -72,6 +77,12 @@ class YFinance(DataProvider):
         """Require explicit opt-in before even a supplied session can run."""
         require_enabled()
         parts = f.single(query, self.info.id).split(":")
+        if (
+            len(parts) == 2
+            and parts[0] not in {"prices", "fundamentals", "options"}
+            and re.fullmatch(r"[a-z]{1,32}", parts[0])
+        ):
+            raise SeriesNotFoundError(self.info.id, query.series[0])
         if (
             len(parts) < 2
             or parts[0] not in {"prices", "fundamentals", "options"}
@@ -102,6 +113,7 @@ class YFinance(DataProvider):
                 body={"selection": parts, "limit": query.max_observations},
                 series=query.series[0],
                 method="POST",
+                expects="json",
             ),
         )
 
@@ -118,6 +130,18 @@ class YFinance(DataProvider):
         return super().exchange(
             requests, key=key, transport=transport or YahooTransport()
         )
+
+    def probe_window(self, request: Request, response: Response) -> Request | None:
+        """Ask for the latest session once when a price window holds none.
+
+        The session answers an empty price history with 404, as it does a
+        ticker Yahoo does not have; the latest session tells the two apart, and
+        lying outside the window it leaves an empty frame (#131).
+        """
+        if response.status != 404 or not request.params:
+            return None
+        body = request.body if isinstance(request.body, dict) else {}
+        return replace(request, params=(), body={**body, "limit": 1})
 
     def parse(self, responses: Sequence[Response], query: Query) -> Table:
         """Only the adapter's finite numeric fields enter the public Table."""

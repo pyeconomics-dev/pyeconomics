@@ -35,6 +35,7 @@ from pyeconomics.data.providers.base import (
     RateLimit,
 )
 from pyeconomics.data.terms import CachePolicy, Terms
+from pyeconomics.data.transport import default_transport
 from pyeconomics.data.transport.base import Request, Response, request_path
 from pyeconomics.data.types import (
     ColumnMeta,
@@ -48,6 +49,9 @@ from pyeconomics.data.types import (
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.transport.base import Transport
 
 __all__ = ["Treasury"]
 
@@ -98,6 +102,33 @@ _RATE: Final = UnitRecord(text="Percent", kind=UnitKind.RATE)
 _MONEY: Final = UnitRecord(text="Dollars", kind=UnitKind.MONEY, currency="USD")
 
 
+def _unit(name: str) -> UnitRecord:
+    """Return the unit of a FiscalData dataset's values."""
+    if name == "average_interest":
+        return _RATE
+    if name == "statement":
+        return replace(_MONEY, text="Millions of dollars", scale=1e6)
+    return _MONEY
+
+
+def _unpublished(request: Request, response: Response) -> bool:
+    """Whether a curve file's 404 is a year Treasury has not published yet.
+
+    Treasury adds a year's file once the year has begun, so its first days answer
+    404 (issue #446). Only a single year's file, for the year the answer came in
+    or a later one, counts: a past year's missing file is a missing file.
+    """
+    stem = request.path.rsplit("/", 1)[-1].removesuffix(".xml")
+    year = stem.rsplit("-", 1)[-1]
+    return (
+        response.status == 404  # noqa: PLR2004 - HTTP not found
+        and request.host == "home.treasury.gov"
+        and year.isdigit()
+        and not stem.removesuffix(year).rstrip("-")[-4:].isdigit()
+        and int(year) >= response.retrieved_at.year
+    )
+
+
 def _archive_files(name: str, first: int, last: int) -> tuple[str, ...]:
     """Return the archive files that cover the years ``first`` to ``last``, in order.
 
@@ -145,6 +176,16 @@ class Treasury(DataProvider):
     cases = (
         *(_case(name) for name in (*_CURVES, *_DATASETS)),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("debt",),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 1, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(series=("unknown",), max_observations=24),
@@ -184,6 +225,7 @@ class Treasury(DataProvider):
                     host="home.treasury.gov",
                     path=request_path(*_ARCHIVES, file),
                     series=name,
+                    expects="xml",
                 )
                 for file in _archive_files(name, query.start.year, query.end.year)
             )
@@ -194,6 +236,7 @@ class Treasury(DataProvider):
                     host="api.fiscaldata.treasury.gov",
                     path="/services/api/fiscal_service/v2/accounting/od/unknown",
                     series=name,
+                    expects="json",
                 ),
             )
         dataset, _ = _DATASETS[name]
@@ -216,8 +259,35 @@ class Treasury(DataProvider):
                 path="/services/api/fiscal_service/" + dataset,
                 params=tuple(params),
                 series=name,
+                expects="json",
             ),
         )
+
+    def exchange(
+        self,
+        requests: Sequence[Request],
+        *,
+        key: str | Secret | None,
+        transport: Transport | None,
+    ) -> Sequence[Response]:
+        """Send each request; a year Treasury has not published holds no rows yet.
+
+        A curve window that reaches into a year whose file Treasury has not yet
+        put up (the first days of January) answers the earlier years' rows, and
+        one wholly inside it an empty frame (issue #131): that file's 404 stands
+        as an empty answer. FiscalData's pages follow the default exchange.
+        """
+        if not requests or requests[0].host != "home.treasury.gov":
+            return super().exchange(requests, key=key, transport=transport)
+        active = transport if transport is not None else default_transport()
+        responses: list[Response] = []
+        for request in requests:
+            response = active.send(self.info, request, key=key)
+            if _unpublished(request, response):
+                response = replace(response, status=200, body=b"", headers=())
+            self._check_status(request, response)
+            responses.append(response)
+        return responses
 
     def next_page(self, request: Request, response: Response) -> Request | None:
         """Follow page numbers, ignoring upstream link URLs."""
@@ -241,24 +311,26 @@ class Treasury(DataProvider):
             from defusedxml.ElementTree import fromstring  # noqa: PLC0415
 
             for response in responses:
+                if not response.body.strip():
+                    continue  # a year Treasury has not published yet (exchange)
                 root = fromstring(response.body, forbid_dtd=True)
                 for entry in root.iter():
                     if entry.tag.rsplit("}", 1)[-1] != "properties":
                         continue
                     cells = {c.tag.rsplit("}", 1)[-1]: c.text for c in entry}
+                    tenors = [k for k in cells if k.startswith(("BC_", "TC_"))]
+                    units.update(dict.fromkeys(tenors, _RATE))
                     day = dt.date.fromisoformat(str(cells["NEW_DATE"])[:10])
                     if (query.start and day < query.start) or (
                         query.end and day > query.end
                     ):
                         continue
                     row = rows.setdefault(day, {})
-                    for key, value in cells.items():
-                        if key.startswith(("BC_", "TC_")):
-                            row[key] = s.rate_or_value(
-                                s.number(value or "", "treasury", missing=("N/A",)),
-                                percent=True,
-                            )
-                            units[key] = _RATE
+                    for key in tenors:
+                        row[key] = s.rate_or_value(
+                            s.number(cells[key] or "", "treasury", missing=("N/A",)),
+                            percent=True,
+                        )
         else:
             for response in responses:
                 body = s.body_object(response, "treasury")
@@ -275,15 +347,11 @@ class Treasury(DataProvider):
                         rows.setdefault(day, {})[key] = s.rate_or_value(
                             amount, percent=name == "average_interest"
                         )
-                        units[key] = (
-                            _RATE
-                            if name == "average_interest"
-                            else replace(_MONEY, text="Millions of dollars", scale=1e6)
-                            if name == "statement"
-                            else _MONEY
-                        )
-        if not rows:
-            raise SeriesNotFoundError(_ID, query.series[0])
+                        units[key] = _unit(name)
+            if not units:  # FiscalData sent no row for the window
+                units = dict.fromkeys(_DATASETS[name][1], _unit(name))
+        # A window that holds no row is an empty frame (issue #131): every name
+        # that reaches here is a curve or a dataset Treasury publishes.
         index = tuple(sorted(rows))[-query.max_observations :]
         names = tuple(sorted(units))
         notes = (

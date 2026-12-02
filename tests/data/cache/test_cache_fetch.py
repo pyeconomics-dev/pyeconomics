@@ -33,9 +33,11 @@ from toys import ToyJson, ToyVintage
 
 from pyeconomics.data import (
     CachePolicy,
+    DataWarning,
     Fetched,
     LicenceClass,
     LicenceError,
+    OfflineError,
     Query,
     Series,
     SeriesNotFoundError,
@@ -137,6 +139,54 @@ def test_a_closed_past_vintage_stays_cached_until_evicted(wall: WallClock) -> No
     assert len(transport.sent) == 1
     (entry,) = cache.entries()
     assert (entry.vintage, entry.expires_at) == ("as_of:2020-03-31", None)
+
+
+@pytest.mark.parametrize("vintage", ["latest", "as_of:2020-03-31"])
+def test_an_entry_another_version_wrote_is_never_served_and_is_deleted(
+    vintage: str,
+) -> None:
+    # Issue #136: a parser fix must reach every user at once, so the version
+    # that parsed an entry is part of what makes it servable; a closed past
+    # vintage, which never expires, obeys the same rule.
+    provider = Storable()
+    provider.parsed = lambda _r, _q: revised()
+    transport = Scripted(answer(), answer(), answer())
+    with cache.override(package_version="1.0.0"):
+        latest(provider, transport, vintage=vintage)
+        assert latest(provider, transport, vintage=vintage).origin.cache_hit
+    (entry,) = cache.entries()
+    assert entry.package_version == "1.0.0"
+    with (
+        cache.override(package_version="1.1.0"),
+        pytest.warns(DataWarning, match="another pyeconomics version") as caught,
+    ):
+        fetched = latest(provider, transport, vintage=vintage)
+    warning = caught[0].message
+    assert isinstance(warning, DataWarning)
+    assert warning.code == "cache_entry_discarded"
+    assert fetched.origin.cache_hit is False
+    assert fetched.origin.warnings == ("cache_entry_discarded",)
+    assert "1.0.0" not in str(caught[0].message)  # the stored text is never quoted
+    assert len(transport.sent) == 2
+    with cache.override(package_version="1.1.0"):
+        (rewritten,) = cache.entries()
+        assert rewritten.package_version == "1.1.0"
+        assert latest(provider, transport, vintage=vintage).origin.cache_hit
+
+
+def test_offline_mode_never_serves_an_entry_another_version_wrote() -> None:
+    provider = Storable()
+    provider.parsed = lambda _r, _q: revised()
+    with cache.override(package_version="1.0.0"):
+        latest(provider, Scripted(answer()))
+    configure(offline=True)
+    with (
+        cache.override(package_version="1.1.0"),
+        pytest.warns(DataWarning, match="another pyeconomics version"),
+        pytest.raises(OfflineError),
+    ):
+        latest(provider, Scripted())
+    assert cache.entries() == ()
 
 
 @pytest.mark.parametrize(

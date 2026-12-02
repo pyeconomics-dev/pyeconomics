@@ -424,7 +424,9 @@ SYNTHETIC_CASES = [
     pytest.param(provider, case, id=f"{provider.info.id}-{case.name}")
     for provider in (PhiladelphiaFed, AtlantaFed, ClevelandFed)
     for case in provider.cases
-    if case.operation is Capability.FETCH and case.expect is None
+    if case.operation is Capability.FETCH
+    and case.expect is None
+    and case.name != "empty_window"  # an empty window has no value to replace
 ]
 
 

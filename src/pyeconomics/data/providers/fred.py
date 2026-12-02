@@ -494,6 +494,16 @@ class Fred(DataProvider):
             invalid_key=True,
         ),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("UNRATE",),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(series=("NOSUCHSERIES1",), max_observations=24),
@@ -551,18 +561,21 @@ class Fred(DataProvider):
         return (
             Request(
                 host=HOST,
+                expects="json",
                 path=request_path("fred", "series"),
                 params=plain,
                 series=series_id,
             ),
             Request(
                 host=HOST,
+                expects="json",
                 path=request_path("fred", "series", "tags"),
                 params=plain,
                 series=series_id,
             ),
             Request(
                 host=HOST,
+                expects="json",
                 path=request_path("fred", "series", "observations"),
                 params=(*plain, *window, *rows),
                 series=series_id,
@@ -579,6 +592,7 @@ class Fred(DataProvider):
             params.append(("next_cursor", cursor))
         return Request(
             host=HOST,
+            expects="json",
             path=request_path("fred", "v2", "release", "observations"),
             params=tuple(params),
             series=f"{RELEASE_PREFIX}{release_id}",
@@ -784,6 +798,7 @@ class Fred(DataProvider):
         return (
             Request(
                 host=HOST,
+                expects="json",
                 path=request_path("fred", "series", "search"),
                 params=(
                     ("search_text", text),
@@ -820,12 +835,14 @@ class Fred(DataProvider):
         return (
             Request(
                 host=HOST,
+                expects="json",
                 path=request_path("fred", "series"),
                 params=plain,
                 series=series_id,
             ),
             Request(
                 host=HOST,
+                expects="json",
                 path=request_path("fred", "series", "tags"),
                 params=plain,
                 series=series_id,
@@ -859,6 +876,7 @@ class Fred(DataProvider):
         return (
             Request(
                 host=HOST,
+                expects="json",
                 path=request_path("fred", "series", "vintagedates"),
                 params=(
                     ("series_id", series_id),

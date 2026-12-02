@@ -88,6 +88,7 @@ class Damodaran(DataProvider):
         "country_risk:united_states",
         "industry_betas:advertising",
         "industry_multiples:advertising",
+        missing="industry_betas:no_such_industry",
     )
 
     def _selection(self, identifier: str) -> tuple[str, str]:
@@ -105,6 +106,7 @@ class Damodaran(DataProvider):
                 host=self.info.hosts[0],
                 path="/~adamodar/pc/datasets/" + _FILES[name][0],
                 series=query.series[0],
+                expects="xlsx" if _FILES[name][0].endswith("xlsx") else "xls",
             ),
         )
 
@@ -187,15 +189,19 @@ class Damodaran(DataProvider):
         name, category = self._selection(query.series[0])
         updated, header, source, version = self._source(response.body, name)
         if name == "implied_erp":
+            years = [
+                (int(row[0]), row)
+                for row in source
+                if row and isinstance(row[0], int | float) and 1700 <= row[0] <= 2200
+            ]
             selected = [
                 row
-                for row in source
-                if row
-                and isinstance(row[0], int | float)
-                and 1700 <= row[0] <= 2200
-                and (query.start is None or int(row[0]) >= query.start.year)
-                and (query.end is None or int(row[0]) <= query.end.year)
-            ][-query.max_observations :]
+                for year, row in years
+                if (query.start is None or year >= query.start.year)
+                and (query.end is None or year <= query.end.year)
+            ][-query.max_observations :] or [row for _, row in years[-1:]]
+            # A window that holds no year keeps the last one, outside it, so the
+            # recording shows a series with no observation there (#131).
         else:
             selected = [
                 row for row in source if row and f.slug(str(row[0])) == category

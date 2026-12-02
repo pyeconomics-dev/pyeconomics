@@ -187,6 +187,8 @@ export const DATA_WARNINGS: ReadonlyMap<string, string> = new Map(
     "From this site's daily copy of the source, made at the retrieval time shown; not fetched for this request.",
   stale_snapshot:
     "The snapshot is more than two days old: the source could not be read since, so newer data may exist.",
+  off_calendar_dropped:
+    "An observation the source dated on a weekend was left out of this business-day series.",
   }),
 );
 

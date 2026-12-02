@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from pyeconomics.data.errors import DataError
+from pyeconomics.data.errors import DataError, SeriesNotFoundError
 from pyeconomics.data.providers import _finance as f
 from pyeconomics.data.providers import _shared as s
 from pyeconomics.data.providers.base import DataProvider
@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
 __all__ = ["HouXueZhang"]
 _FREQUENCIES = {
-    "daily": F.BUSINESS_DAILY,
+    "daily": F.DAILY,  # US sessions (#159): the file starts in 1967
     "monthly": F.MONTHLY,
     "quarterly": F.QUARTERLY,
     "annual": F.ANNUAL,
@@ -59,14 +59,17 @@ class HouXueZhang(DataProvider):
         "benchmark:monthly",
         "expected_growth:monthly",
         "q5:quarterly",
+        missing="q4:monthly",
     )
 
     def build_requests(self, query: Query) -> Sequence[Request]:
         """Choose a known family and frequency in the current annual release."""
         parts = f.single(query, self.info.id).split(":")
-        if len(parts) != 2 or parts[0] not in _FILES or parts[1] not in _FREQUENCIES:
+        if len(parts) != 2 or parts[1] not in _FREQUENCIES:
             msg = "choose a global-q family and frequency"
             raise DataError(msg, provider=self.info.id)
+        if parts[0] not in _FILES:
+            raise SeriesNotFoundError(self.info.id, query.series[0])
         return (
             Request(
                 host=self.info.hosts[0],
@@ -76,6 +79,7 @@ class HouXueZhang(DataProvider):
                 + "_"
                 + parts[1]
                 + "_2025.csv",
+                expects="csv",
             ),
         )
 
@@ -100,7 +104,7 @@ class HouXueZhang(DataProvider):
                 observed = f.day(row["DATE"], frequency)
             elif frequency is F.ANNUAL:
                 observed = f.day(row["year"], frequency)
-            elif frequency is F.BUSINESS_DAILY:
+            elif frequency is F.DAILY:
                 observed = f.day(row.get("date", ""), frequency)
             else:
                 month = (
@@ -118,6 +122,8 @@ class HouXueZhang(DataProvider):
                     raise DataError(msg, provider=self.info.id)
                 target[column] = f.value(row[name], self.info.id, percent=True)
                 units[column] = f.RATE
+        if frequency is F.DAILY:
+            f.sessions(rows, self.info.id)
         return f.table(
             rows,
             units,

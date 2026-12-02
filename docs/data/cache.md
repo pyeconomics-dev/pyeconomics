@@ -78,6 +78,13 @@ validate back into a series or table of the right provider, and its terms must
 still allow storage. An entry that fails is deleted, `cache_entry_discarded` is
 reported as a warning and on the record, and the data is fetched again.
 
+So is an entry another version of pyeconomics wrote. Each entry records the
+version that parsed it, and only that version is served it, whatever its age and
+in offline mode too: a fix to how a source is read reaches you as soon as you
+upgrade, not when an old entry expires, and a closed past vintage, which never
+expires, is no exception. A cache written before entries recorded their version
+(schema 1) holds nothing that is served; the first write replaces its tables.
+
 A database written by a newer pyeconomics is not touched: it is reported once,
 and caching is off for the process. A file that is not a pyeconomics cache is
 reported once and left alone. A locked or unwritable cache costs the cache, never
@@ -91,12 +98,13 @@ returns a payload:
 
 | Function | Returns |
 |----------|---------|
-| `info()` | The path, size, entry count, schema version and size cap |
-| `entries(provider=None)` | Each entry's key, retrieval and expiry times, licence and size |
+| `info()` | The path, size, entry count, schema version, size cap and the package version it serves |
+| `entries(provider=None)` | Each entry's key, retrieval and expiry times, licence, size and the version that wrote it |
 | `clear(provider=None)` | Deletes a provider's entries, or all of them; returns how many |
 | `path()` | The database file's path |
 
-`pyeconomics cache ls` and `pyeconomics cache clear` will wrap them in Phase 4.
+`pyeconomics cache info`, `cache ls`, `cache clear` and `cache path` wrap
+them; `cache ls` shows which version wrote each entry.
 
 ## Reading where a result came from
 

@@ -60,6 +60,7 @@ def list_entries(
             "Expires",
             "Licence",
             "Bytes",
+            "Written by",
         ),
         tuple(
             (
@@ -71,6 +72,7 @@ def list_entries(
                 cell(jsonable(entry.expires_at)) or "closed vintage",
                 entry.licence,
                 cell(entry.size_bytes),
+                entry.package_version,
             )
             for entry in entries
         ),

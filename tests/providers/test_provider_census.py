@@ -25,7 +25,7 @@ from pyeconomics.data import (
     SeriesNotFoundError,
 )
 from pyeconomics.data.providers.census import Census, CensusQuery, acs_years
-from pyeconomics.data.transport.base import Request
+from pyeconomics.data.transport.base import Request, Response
 from pyeconomics.data.types import ObservationFrequency, SeasonalAdjustment, Series
 
 
@@ -99,8 +99,49 @@ def test_the_acs1_skips_2020_and_asks_one_year_at_a_time() -> None:
     assert acs_years("acs5", acs(start=dt.date(2000, 1, 1))) == list(range(2009, 2023))
     with pytest.raises(DataError):
         acs_years("acs1", CensusQuery(series=("acs/acs1/B19013_001E",)))
-    with pytest.raises(DataError):
-        acs_years("acs1", acs(start=dt.date(2020, 1, 1), end=dt.date(2020, 12, 31)))
+    # A window with no release reads the first one, outside it: an empty frame.
+    assert acs_years(
+        "acs1", acs(start=dt.date(2020, 1, 1), end=dt.date(2020, 12, 31))
+    ) == [2005]
+    assert acs_years(
+        "acs5", acs(start=dt.date(1990, 1, 1), end=dt.date(1999, 1, 1))
+    ) == [2009]
+
+
+def test_an_acs_window_with_no_release_is_an_empty_frame() -> None:
+    # Issue #131: before the survey began, the first release answers, outside
+    # the window; a year not released yet (the answer's year or the one before)
+    # holds no row yet.
+    before = Census().fetch(
+        acs(start=dt.date(1990, 1, 1), end=dt.date(1990, 12, 31)),
+        transport=Canned(lambda _: acs_answer("50000")),
+    )
+    assert len(before) == 0
+    assert before.meta.provider == "census"
+    now = dt.datetime(2026, 12, 2, tzinfo=dt.UTC)
+
+    def unreleased(request: Request) -> Response:
+        year = int(request.path.split("/")[2])
+        if year >= 2025:
+            return Response(404, b"<!doctype html><title>Not Found</title>", now)
+        answer: Response = acs_answer("60000")
+        return answer
+
+    later = Census().fetch(
+        acs(start=dt.date(2024, 1, 1), end=dt.date(2026, 12, 31)),
+        transport=Canned(unreleased),
+    )
+    assert later.index == (dt.date(2024, 12, 31),)
+    future = Census().fetch(
+        acs(start=dt.date(2026, 1, 1), end=dt.date(2027, 12, 31)),
+        transport=Canned(unreleased),
+    )
+    assert len(future) == 0
+    with pytest.raises(SeriesNotFoundError):  # a past year's 404 is a missing series
+        Census().fetch(
+            acs(start=dt.date(2015, 1, 1), end=dt.date(2015, 12, 31)),
+            transport=Canned(lambda _: Response(404, b"", now)),
+        )
 
 
 def test_an_acs_estimate_is_one_value_a_year_for_one_place() -> None:

@@ -16,7 +16,7 @@ import re
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from pyeconomics.data.errors import DataError, ResponseError
+from pyeconomics.data.errors import DataError, ResponseError, SeriesNotFoundError
 from pyeconomics.data.providers import _finance as f
 from pyeconomics.data.providers.base import DataProvider
 from pyeconomics.data.transport.base import Request, request_path
@@ -46,7 +46,11 @@ class Jkp(DataProvider):
         "Creative Commons Attribution-NonCommercial 4.0 International",
         ("jkpfactors-data.s3.amazonaws.com",),
     )
-    cases = f.cases("usa:be_me:monthly:vw", "usa:ret_12_1:daily:vw_cap")
+    cases = f.cases(
+        "usa:be_me:monthly:vw",
+        "usa:ret_12_1:daily:vw_cap",
+        missing="usa:no_such_factor:monthly:vw",
+    )
 
     def build_requests(self, query: Query) -> Sequence[Request]:
         """Encode identifiers as one filename segment on the fixed public host."""
@@ -68,8 +72,20 @@ class Jkp(DataProvider):
                 host=self.info.hosts[0],
                 path=request_path("public", filename),
                 series=query.series[0],
+                expects="zip",
             ),
         )
+
+    def classify_error(self, request: Request, response: Response) -> DataError | None:
+        """Map the public bucket's 403 for a file it does not hold to a missing series.
+
+        The JKP files sit in a public S3 bucket that does not let anyone list
+        it, and S3 then answers a key that does not exist with 403, not 404.
+        No key or account is involved, so a 403 is never a credential problem.
+        """
+        if response.status == 403:
+            return SeriesNotFoundError(self.info.id, request.series or "unknown")
+        return None
 
     def _source(self, body: bytes) -> tuple[str, list[list[str]]]:
         members = archive(body, self.info.id)
@@ -84,11 +100,10 @@ class Jkp(DataProvider):
         """Keep the published return's sign, weighting, universe and native units."""
         _, source = self._source(responses[0].body)
         header = source[0]
-        frequency = (
-            F.MONTHLY
-            if query.series[0].split(":")[2] == "monthly"
-            else F.BUSINESS_DAILY
-        )
+        # Daily files are calendar days with gaps: the US file reaches back to
+        # 1926, when the NYSE opened on Saturdays (#159), and another market
+        # keeps its own calendar.
+        frequency = F.MONTHLY if query.series[0].split(":")[2] == "monthly" else F.DAILY
         rows = {}
         for fields in source[1:]:
             row = dict(zip(header, fields, strict=True))
@@ -97,6 +112,8 @@ class Jkp(DataProvider):
                 msg = "JKP selection repeats a date"
                 raise ResponseError(msg, provider=self.info.id)
             rows[observed] = {"ret": f.value(row["ret"], self.info.id)}
+        if frequency is F.DAILY and query.series[0].startswith("usa:"):
+            f.sessions(rows, self.info.id)
         return f.table(
             rows,
             {"ret": f.RATE},

@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, Final
 
 from pyeconomics.core import UnitKind
 from pyeconomics.core._optional import import_optional
@@ -65,6 +65,20 @@ if TYPE_CHECKING:
 
 _TOKEN = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.@-]{0,63}")
 _MAX_UNIT_MULTIPLIER = 15
+#: The parameters that window an SDMX data request.
+_WINDOW: Final = frozenset({"startPeriod", "endPeriod"})
+
+
+def _latest(request: Request) -> Request:
+    """Return a data request for the series' latest observation, unwindowed."""
+    kept = tuple(
+        (name, value)
+        for name, value in request.params
+        if name not in _WINDOW and name != "lastNObservations"
+    )
+    return replace(request, params=(*kept, ("lastNObservations", "1")))
+
+
 _GEO = frozenset(
     [
         "AT",
@@ -150,6 +164,16 @@ def cases(
         Case(name="fetch_ok", operation=Capability.FETCH, argument=query),
         Case(name="describe_ok", operation=Capability.DESCRIBE, argument=sample),
         Case(name="search_ok", operation=Capability.SEARCH, argument=search),
+        Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=(sample,),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 12, 31),
+                max_observations=24,
+            ),
+        ),
         Case(
             name="error_not_found",
             operation=Capability.FETCH,
@@ -293,6 +317,7 @@ class SdmxProvider(DataProvider):
     ) -> Request:
         return Request(
             host=self.info.hosts[0],
+            expects="xml",
             path=path,
             params=params,
             headers=(
@@ -357,6 +382,7 @@ class SdmxProvider(DataProvider):
         responses: list[Response] = []
         for built in requests:
             request = built
+            dsd = None
             if "/data/" in request.path:
                 _, flow, series_key = selection(request.series or "")
                 resolved_flow, dsd = structure(responses[-1], flow, self.info.id)
@@ -369,11 +395,41 @@ class SdmxProvider(DataProvider):
                     )
                 validate_key(dsd, series_key, self.info.id)
             response = send(self.info, request, active)
+            if dsd is not None and self._holds_nothing(request, response, dsd):
+                # Issue #131: an SDMX service answers a window with no observation
+                # as it answers a series it lacks (a 404, a 204, Eurostat's 400,
+                # an empty body, a message with no observation). The series'
+                # latest observation, outside the window, tells the two apart;
+                # the base class's window trim leaves an empty frame with its
+                # metadata.
+                request = _latest(request)
+                response = send(self.info, request, active)
             if response.status == 204:  # noqa: PLR2004 - HTTP no content
                 raise SeriesNotFoundError(self.info.id, request.series or "unknown")
             self._check_status(request, response)
             responses.append(response)
         return tuple(responses)
+
+    def _holds_nothing(
+        self,
+        request: Request,
+        response: Response,
+        dsd: Any,  # noqa: ANN401 - sdmx1's structure is untyped
+    ) -> bool:
+        """Whether a windowed data request's answer holds no observation."""
+        if not any(name in _WINDOW for name, _ in request.params):
+            return False
+        if response.status in {204, 400, 404}:  # Eurostat: 400, TIME_PERIOD refused
+            return True
+        if not response.ok:
+            return False
+        if not response.body.strip():
+            return True
+        try:
+            message = read_xml(response.body, self.info.id, structure=dsd)
+        except DataError:
+            return False  # the parse reports what is wrong with it
+        return not any(dataset.obs for dataset in message.data)
 
     def build_search(self, text: str, limit: int) -> Sequence[Request]:
         """Search all published dataflow titles locally, from official structures."""
@@ -572,14 +628,22 @@ class SdmxProvider(DataProvider):
     def trim_recordings(
         self, exchanges: Sequence[tuple[Request, Response]], query: Query
     ) -> Sequence[tuple[Request, Response]]:
-        """Retain codes actually used by data, including dataset-level units."""
+        """Retain codes actually used by data, including dataset-level units.
+
+        A data answer is read against the structure answered before it; an empty
+        window's data request is followed by the request for the latest
+        observation (``exchange``), so the structure is the last one seen.
+        """
         used: set[str] = set()
         prepared: list[tuple[Request, Response]] = []
+        last_structure: Response | None = None
         for request, original in exchanges:
             response = original
-            if "/data/" in request.path and response.ok and response.body:
+            if "/data/" not in request.path:
+                last_structure = response
+            elif response.ok and response.body.strip() and last_structure is not None:
                 _, flow, _ = selection(request.series or "")
-                _, dsd = structure(prepared[-1][1], flow, self.info.id)
+                _, dsd = structure(last_structure, flow, self.info.id)
                 dimensions = frozenset(dim.id for dim in dsd.dimensions.components)
                 response = replace(
                     response, body=trim_data(response.body, self.info.id, dimensions)

@@ -112,6 +112,16 @@ class Dbnomics(DataProvider):
             argument=_SAMPLE.series[0],
         ),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("ECB/EXR/A.USD.EUR.SP00.A",),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(series=("ECB/EXR/NO_SUCH_SERIES",), max_observations=24),
@@ -134,6 +144,7 @@ class Dbnomics(DataProvider):
                 path=request_path("v22", "series", *selection(series_id)),
                 params=(("observations", "1"), ("metadata", "1")),
                 series=series_id,
+                expects="json",
             )
             for series_id in query.series
         )
@@ -146,6 +157,7 @@ class Dbnomics(DataProvider):
                 path=request_path("v22", "series", *selection(series_id)),
                 params=(("observations", "0"), ("metadata", "1")),
                 series=series_id,
+                expects="json",
             ),
         )
 
@@ -167,7 +179,7 @@ class Dbnomics(DataProvider):
             path = request_path("v22", "series", *parts)
             params += [("observations", "0"), ("metadata", "0")]
         params.append(("q", query))
-        return (Request(host=HOST, path=path, params=tuple(params)),)
+        return (Request(host=HOST, path=path, params=tuple(params), expects="json"),)
 
     def parse_search(
         self, responses: Sequence[Response], text: str, limit: int

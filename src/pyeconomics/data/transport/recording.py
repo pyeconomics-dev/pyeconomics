@@ -30,6 +30,16 @@ def _keep(day: str, query: Query) -> bool:
     )
 
 
+def _or_last[T](kept: list[T], every: list[T]) -> list[T]:
+    """Return the rows a window kept, or the last row when it kept none.
+
+    A recording of a window with no observation (an ``empty_window`` case) then
+    still shows a series that exists, with its one row outside the window, so a
+    replay answers an empty frame and not a missing series (issue #131).
+    """
+    return kept or every[-1:]
+
+
 _ATOM_ENTRY = re.compile(rb"<entry>[\s\S]*?</entry>\s*")
 _ATOM_DAY = re.compile(rb"<d:NEW_DATE[^>]*>([0-9]{4}-[0-9]{2}-[0-9]{2})")
 
@@ -50,6 +60,7 @@ def _atom(body: bytes, query: Query) -> bytes:
         if (day := _ATOM_DAY.search(match.group(0))) is not None
         and _keep(day.group(1).decode("ascii"), query)
     ]
+    kept = _or_last(kept, [match.group(0) for match in entries])
     head = body[: entries[0].start()]
     tail = body[entries[-1].end() :]
     return head + b"".join(kept[-min(query.max_observations, 24) :]) + tail
@@ -97,11 +108,8 @@ def _edgar(data: Any, query: Query, limit: int) -> Any:  # noqa: ANN401 - JSON
     else:
         concept = data
     unit = parts[4]
-    framed = [
-        row
-        for row in concept["units"][unit]
-        if "frame" in row and _keep(row["end"], query)
-    ]
+    every = [row for row in concept["units"][unit] if "frame" in row]
+    framed = _or_last([row for row in every if _keep(row["end"], query)], every)
     concept["units"] = {unit: framed[-limit:]}
     return data
 
@@ -192,11 +200,10 @@ def _fed_board(body: bytes, query: Query) -> bytes:
         start = next(
             i for i, line in enumerate(lines) if line.startswith("Date,BETA0,")
         )
-        rows = [
-            line
-            for line in lines[start + 1 :]
-            if line and _keep(line.split(",", 1)[0], query)
-        ]
+        every = [line for line in lines[start + 1 :] if line]
+        rows = _or_last(
+            [line for line in every if _keep(line.split(",", 1)[0], query)], every
+        )
         return (
             "\n".join(lines[: start + 1] + rows[-min(24, query.max_observations) :])
             + "\n"

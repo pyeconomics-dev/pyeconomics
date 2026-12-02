@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Final
 
 from pydantic import field_validator
@@ -73,6 +74,7 @@ from pyeconomics.data.providers.base import (
     RateLimit,
 )
 from pyeconomics.data.terms import CachePolicy, Terms
+from pyeconomics.data.transport import default_transport
 from pyeconomics.data.transport.base import Request, Response, request_path
 from pyeconomics.data.types import (
     DateConvention,
@@ -85,6 +87,9 @@ from pyeconomics.data.types import (
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.transport.base import Transport
 
 __all__ = ["Census"]
 
@@ -143,6 +148,8 @@ _ANNOTATIONS: Final = {
 }
 _CONTROLLED: Final = -555555555.0
 _TRADE_VALUES: Final = {"exports": "ALL_VAL_MO", "imports": "GEN_VAL_MO"}
+#: The time range that asks a time series for its whole history (#131).
+_WHOLE_HISTORY: Final = "from 1900-01"
 _MONTH: Final = re.compile(r"(\d{4})-(\d{2})")
 _QUARTER: Final = re.compile(r"(\d{4})-Q([1-4])")
 
@@ -286,6 +293,16 @@ class Census(DataProvider):
             invalid_key=True,
         ),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=CensusQuery(
+                series=("eits/marts/44X72/SM/yes",),
+                start=dt.date(1900, 1, 1),
+                end=dt.date(1900, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=CensusQuery(
@@ -371,6 +388,7 @@ class Census(DataProvider):
                 ),
                 params=tuple(params),
                 series=query.series[0],
+                expects="json",
             )
             for year in years
         )
@@ -391,7 +409,56 @@ class Census(DataProvider):
             path=request_path("data", "timeseries", *segments),
             params=(*params, ("time", window)),
             series=series_id,
+            expects="json",
         )
+
+    def exchange(
+        self,
+        requests: Sequence[Request],
+        *,
+        key: str | Secret | None,
+        transport: Transport | None,
+    ) -> Sequence[Response]:
+        """Send each request; an ACS year not yet released holds no row yet.
+
+        The ACS publishes a year's estimates in the year after, so the year an
+        answer came in and the one before may not be out: their 404 stands as an
+        empty answer, and a window wholly in them is an empty frame (#131). Any
+        other 404 is still a missing series. Time series follow the default.
+        """
+        if not requests or _acs_year(requests[0]) is None:
+            return super().exchange(requests, key=key, transport=transport)
+        active = transport if transport is not None else default_transport()
+        responses: list[Response] = []
+        for request in requests:
+            response = active.send(self.info, request, key=key)
+            year = _acs_year(request)
+            if (
+                response.status == 404  # noqa: PLR2004 - HTTP not found
+                and year is not None
+                and year >= response.retrieved_at.year - 1
+            ):
+                response = replace(response, status=200, body=b"", headers=())
+            self._check_status(request, response)
+            responses.append(response)
+        return responses
+
+    def probe_window(self, request: Request, response: Response) -> Request | None:
+        """Ask a time series' whole history once when its window holds nothing.
+
+        Census answers such a window with HTTP 204, as it answers a category it
+        does not have, so the whole history tells the two apart: rows outside
+        the window are an empty frame, another 204 a missing series (#131).
+        """
+        if response.status != 204 or not request.path.startswith(  # noqa: PLR2004 - no content
+            "/data/timeseries/"
+        ):
+            return None
+        params = tuple(
+            (name, _WHOLE_HISTORY if name == "time" else value)
+            for name, value in request.params
+        )
+        return replace(request, params=params) if params != request.params else None
 
     def classify_error(self, request: Request, response: Response) -> DataError | None:
         """Map a redirect to a refused key and a 400 to an unknown variable."""
@@ -422,7 +489,11 @@ class Census(DataProvider):
         values: dict[dt.date, float | None] = {}
         annotated: dict[str, list[dt.date]] = {}
         place = ""
+        released = False
         for response, year in zip(responses, acs_years(survey, query), strict=True):
+            if response.status == 200 and not response.body.strip():  # noqa: PLR2004
+                continue  # a year not released yet (exchange)
+            released = True
             header, rows = _rows(response)
             day = dt.date(year, 12, 31)
             if not rows:
@@ -434,7 +505,7 @@ class Census(DataProvider):
             values[day] = _annotated(
                 row[header.index(variable)], variable, day, annotated
             )
-        if not values:
+        if not values and released:  # a released year without the place's row
             raise SeriesNotFoundError(_ID, query.series[0])
         days = sorted(values)
         notes = [
@@ -516,12 +587,14 @@ def acs_years(survey: str, query: Query) -> list[int]:
     """Return the years an ACS query reads: one request each, in order.
 
     The survey's first year bounds them, and a year with no standard release
-    (the 1-year ACS of 2020) is skipped.
+    (the 1-year ACS of 2020) is skipped. A window that holds no release (before
+    the survey began, or wholly in a gap) reads the first release, which lies
+    outside it, so the answer is an empty frame (issue #131).
 
     Raises
     ------
     DataError
-        Without both dates, or when no release falls between them.
+        Without both dates.
     """
     if query.start is None or query.end is None:
         msg = "an ACS query names its years: give start and end"
@@ -531,10 +604,20 @@ def acs_years(survey: str, query: Query) -> list[int]:
         for year in range(max(query.start.year, _ACS_FIRST[survey]), query.end.year + 1)
         if year not in _ACS_GAPS.get(survey, frozenset())
     ]
-    if not years:
-        msg = f"the ACS {survey} has no release in the years asked for"
-        raise DataError(msg, provider="census")
-    return years
+    return years or [_ACS_FIRST[survey]]
+
+
+def _acs_year(request: Request) -> int | None:
+    """Return the year an ACS request asks for (``/data/<year>/acs/...``), or None."""
+    parts = request.path.split("/")
+    if (
+        len(parts) > 3  # noqa: PLR2004 - "", "data", the year, "acs"
+        and parts[1] == "data"
+        and parts[2].isdigit()
+        and parts[3] == "acs"
+    ):
+        return int(parts[2])
+    return None
 
 
 def _annotated(

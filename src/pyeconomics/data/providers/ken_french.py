@@ -17,7 +17,7 @@ import re
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from pyeconomics.data.errors import DataError, ResponseError
+from pyeconomics.data.errors import DataError, ResponseError, SeriesNotFoundError
 from pyeconomics.data.providers import _finance as f
 from pyeconomics.data.providers.base import DataProvider
 from pyeconomics.data.transport.base import Request
@@ -68,6 +68,7 @@ class KenFrench(DataProvider):
         "momentum:daily",
         "industry12:monthly",
         "size_bm25:monthly",
+        missing="ff4:monthly",
     )
 
     def build_requests(self, query: Query) -> Sequence[Request]:
@@ -75,12 +76,13 @@ class KenFrench(DataProvider):
         parts = f.single(query, self.info.id).split(":")
         if (
             len(parts) not in {2, 3}
-            or parts[0] not in _FILES
             or parts[1] not in _FREQUENCIES
             or (len(parts) == 3 and parts[2] not in {"value", "equal"})
         ):
             msg = "choose a known French dataset and frequency"
             raise DataError(msg, provider=self.info.id)
+        if parts[0] not in _FILES:
+            raise SeriesNotFoundError(self.info.id, query.series[0])
         suffix = "_daily" if parts[1] == "daily" else ""
         filename = _FILES[parts[0]] + suffix + "_CSV.zip"
         return (
@@ -88,6 +90,7 @@ class KenFrench(DataProvider):
                 host=self.info.hosts[0],
                 path="/pages/faculty/ken.french/ftp/" + filename,
                 series=query.series[0],
+                expects="zip",
             ),
         )
 
@@ -144,6 +147,8 @@ class KenFrench(DataProvider):
                 else f.value(v, self.info.id, percent=True)
                 for n, v in zip(header, row[1:], strict=True)
             }
+        if frequency is F.DAILY:
+            f.sessions(rows, self.info.id)
         return f.table(
             rows,
             dict.fromkeys(header, f.RATE),

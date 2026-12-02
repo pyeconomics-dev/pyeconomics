@@ -93,6 +93,7 @@ def test_entries_list_keys_times_and_sizes_and_no_payload() -> None:
         "expires_at",
         "licence",
         "size_bytes",
+        "package_version",
     }
     # Nothing in what is returned holds an observation or the series' title.
     assert "Toy JSON series" not in repr(listed) + repr(cache.info())

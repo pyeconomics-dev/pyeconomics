@@ -170,6 +170,14 @@ CONCEPTS: Final = (
             ),
         ),
         section=_POLICY,
+        notes=(
+            (
+                "The New York Fed's history holds one observation dated Sunday "
+                "2003-07-20 that repeats Monday 2003-07-21 field for field; this "
+                "business-day series leaves it out, with the warning "
+                "off_calendar_dropped."
+            ),
+        ),
     ),
     Concept(
         id="us.policy_rate.target_upper",

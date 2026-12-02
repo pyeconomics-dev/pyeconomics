@@ -15,10 +15,14 @@
 #   except the providers' declared hosts and what checkout, uv, PyPI and the
 #   artifact upload need; tests/providers/test_live_workflows.py checks that
 #   every registered provider's hosts are listed.
+# - One glitch does not raise the alarm (#430): when a test fails, the failed
+#   tests run once more after a ten-minute pause (pytest --last-failed), and
+#   the run fails only when a test fails both times. Each attempt keeps its
+#   own JUnit report.
 # - The report job of a run that failed or timed out (the only job with
 #   issues: write) opens one issue labelled provider-live with the run's URL
-#   and the failing test ids, never log text, and closes older open
-#   provider-live issues as superseded.
+#   and the failing test ids of both attempts, never log text, and closes
+#   older open provider-live issues as superseded.
 # - Dispatch with simulate_failure to make the alarm test fail on purpose
 #   (tests/providers/test_live_alarm.py), the alarm proof of Step 20.
 # providers-heartbeat.yml checks daily that this run keeps succeeding.
@@ -48,7 +52,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: providers-live
-    timeout-minutes: 45
+    # A run takes 17 to 41 minutes; the pause and the rerun need the rest.
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:
@@ -116,7 +121,10 @@ jobs:
 
       # The keys exist in this step's environment and nowhere else. pytest's
       # own output names tests, never a key: the redaction layer scrubs every
-      # registered secret from logs and errors.
+      # registered secret from logs and errors. Exit status 1 means tests
+      # failed: only then do the failed tests run once more, after a pause, and
+      # the step's status is the second attempt's. Any other failure (an
+      # interrupted or empty collection) ends the step at once.
       - name: Run the live suite
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
@@ -125,16 +133,26 @@ jobs:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           PYECONOMICS_SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
           PROVIDERS_LIVE_SIMULATE_FAILURE: ${{ inputs.simulate_failure && '1' || '' }}
-        run: >-
-          uv run --locked pytest -m live --force-enable-socket -q
-          -p no:cacheprovider --junitxml=live-junit.xml
+        run: |
+          set +e
+          uv run --locked pytest -m live --force-enable-socket -q \
+            -o cache_dir="$RUNNER_TEMP/pytest-cache" --junitxml=live-junit-1.xml
+          first=$?
+          if [ "$first" -ne 1 ]; then
+            exit "$first"
+          fi
+          echo "Some live tests failed: running them once more in ten minutes."
+          sleep 600
+          uv run --locked pytest -m live --force-enable-socket -q \
+            -o cache_dir="$RUNNER_TEMP/pytest-cache" --last-failed \
+            --last-failed-no-failures none --junitxml=live-junit-2.xml
 
       - name: Keep the test ids
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: live-junit
-          path: live-junit.xml
+          path: live-junit-*.xml
           retention-days: 30
           if-no-files-found: ignore
 
@@ -164,7 +182,9 @@ jobs:
           name: live-junit
 
       # Only the ids of failing tests go into the issue: no log line, which
-      # could hold what a source sent back.
+      # could hold what a source sent back. It names both attempts: the tests
+      # that failed twice raised the alarm; those that failed once passed when
+      # run again.
       - name: Open one issue and close the older ones
         env:
           GH_TOKEN: ${{ github.token }}
@@ -176,18 +196,36 @@ jobs:
           import pathlib
           import xml.etree.ElementTree as ElementTree
 
-          path = pathlib.Path("live-junit.xml")
-          ids = []
-          if path.is_file():
-              for case in ElementTree.parse(path).iter("testcase"):
-                  if case.find("failure") is not None or case.find("error") is not None:
-                      ids.append(f"{case.get('classname', '')}::{case.get('name', '')}")
-          print("\n".join(f"- `{test_id}`" for test_id in ids[:100]) or "- (no test ids: the run failed before or outside the tests)")
+
+          def failed(name):
+              path = pathlib.Path(name)
+              if not path.is_file():
+                  return None
+              return [
+                  f"{case.get('classname', '')}::{case.get('name', '')}"
+                  for case in ElementTree.parse(path).iter("testcase")
+                  if case.find("failure") is not None or case.find("error") is not None
+              ]
+
+
+          def listed(ids):
+              return "\n".join(f"- `{test_id}`" for test_id in ids[:100]) or "- (none)"
+
+
+          first, second = failed("live-junit-1.xml"), failed("live-junit-2.xml")
+          if first is None:
+              print("- (no test ids: the run failed before or outside the tests)")
+          elif second is None:
+              print("Failed (the run stopped before the failed tests ran again):\n")
+              print(listed(first))
+          else:
+              print("Failed both attempts, ten minutes apart:\n")
+              print(listed(second))
+              print("\nFailed the first attempt only, then passed:\n")
+              print(listed([test_id for test_id in first if test_id not in second]))
           EOF
           {
             echo "The weekly live provider run failed: ${RUN_URL}"
-            echo
-            echo "Failing tests:"
             echo
             cat failing.txt
             echo

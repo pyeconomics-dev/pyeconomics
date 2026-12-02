@@ -8,6 +8,17 @@ Dataset ids: ``sofr``, ``effr``, ``obfr``, ``tgcr``, ``bgcr``, ``repo``,
 An r* id may select a source-labelled vintage sheet: ``lw:2005q1`` or
 ``hlw:2025Q1``. A sheet label is a data vintage, not an availability date;
 no artificial release date is assigned to historical HLW estimates.
+
+The reference rates are business-day rates. The Markets API's ``last/{n}``
+route takes at most :data:`LAST_LIMIT` observations and answers more with HTTP
+400 (issue #135), so a request for more, or for a whole history, reads
+``search.json`` from :data:`HISTORY_FROM`, which the API answers whole. The
+history holds one observation off the business-day calendar: EFFR dated Sunday
+2003-07-20, which repeats Monday 2003-07-21's rate, range, percentiles and
+standard deviation field for field (issue #196). A rate observation dated on a
+weekend is dropped, never moved or kept, and the frame says which with the note
+``off_calendar_dropped``, which a record repeats as a warning code
+(``cache.policy.NOTE_WARNINGS``).
 """
 
 from __future__ import annotations
@@ -59,6 +70,15 @@ _BILLIONS: Final = UnitRecord(
     text="Billions of dollars", kind=UnitKind.MONEY, currency="USD", scale=1e9
 )
 _RATES: Final = frozenset({"sofr", "effr", "obfr", "tgcr", "bgcr"})
+#: The most observations the Markets API's ``last/{n}`` route returns: 999 on
+#: 2026-12-02, and HTTP 400 from 1000 (issue #135).
+LAST_LIMIT: Final = 999
+#: Where a whole history's read starts: before every reference rate's first
+#: observation (EFFR's is 2000-07-03), so ``search.json`` answers all of it.
+HISTORY_FROM: Final = dt.date(1954, 7, 1)
+#: The frame note of a rate observation dated on a weekend and dropped (#196).
+OFF_CALENDAR: Final = "off_calendar_dropped"
+_SHOWN_DATES: Final = 5
 _WORKBOOKS: Final = {
     "lw": "Laubach_Williams",
     "hlw": "Holston_Laubach_Williams",
@@ -89,6 +109,20 @@ PRODUCT_DISCLAIMER: Final = (
     "does not sanction, endorse, or recommend any products or services "
     "offered by pyeconomics."
 )
+
+
+def _business_days(
+    rows: dict[dt.date, dict[str, float | None]], notes: tuple[str, ...]
+) -> tuple[dict[dt.date, dict[str, float | None]], tuple[str, ...]]:
+    """Drop a business-day rate's weekend observations, saying which (#196)."""
+    weekend = sorted(day for day in rows if day.weekday() >= 5)  # noqa: PLR2004
+    if not weekend:
+        return rows, notes
+    shown = ", ".join(day.isoformat() for day in weekend[:_SHOWN_DATES])
+    more = len(weekend) - _SHOWN_DATES
+    detail = shown + (f" and {more} more" if more > 0 else "")
+    kept = {day: row for day, row in rows.items() if day.weekday() < 5}  # noqa: PLR2004
+    return kept, (*notes, f"{OFF_CALENDAR}: {detail}")
 
 
 def product_disclaimer(series: str) -> str | None:
@@ -170,7 +204,7 @@ class NyFed(DataProvider):
             argument=Query(series=("hlw:2025Q1",), max_observations=3),
         ),
         Case(
-            name="error_not_found",
+            name="empty_window",
             operation=Capability.FETCH,
             argument=Query(
                 series=("sofr",),
@@ -178,6 +212,11 @@ class NyFed(DataProvider):
                 end=dt.date(1900, 1, 2),
                 max_observations=3,
             ),
+        ),
+        Case(
+            name="error_not_found",
+            operation=Capability.FETCH,
+            argument=Query(series=("tbill",), max_observations=3),
             expect=SeriesNotFoundError,
         ),
         Case(
@@ -208,15 +247,15 @@ class NyFed(DataProvider):
         if name in _RATES:
             host = "markets.newyorkfed.org"
             group = "unsecured" if name in {"effr", "obfr"} else "secured"
-            if query.start or query.end:
+            if query.start or query.end or query.max_observations > LAST_LIMIT:
                 path = f"/api/rates/{group}/{name}/search.json"
-                if query.start:
-                    params.append(("startDate", query.start.isoformat()))
+                start = query.start or (None if query.end else HISTORY_FROM)
+                if start:
+                    params.append(("startDate", start.isoformat()))
                 if query.end:
                     params.append(("endDate", query.end.isoformat()))
             else:
-                count = min(query.max_observations, 10000)
-                path = f"/api/rates/{group}/{name}/last/{count}.json"
+                path = f"/api/rates/{group}/{name}/last/{query.max_observations}.json"
         elif name in {"repo", "reverse_repo"}:
             host = "markets.newyorkfed.org"
             kind = "repo" if name == "repo" else "reverserepo"
@@ -240,8 +279,21 @@ class NyFed(DataProvider):
         else:
             msg = "nyfed dataset is not allowlisted"
             raise SeriesNotFoundError(_ID, query.series[0])
+        kind = (
+            "json"
+            if host == "markets.newyorkfed.org"
+            else "xls"
+            if path.endswith(".xls")
+            else "xlsx"
+        )
         return (
-            Request(host=host, path=path, params=tuple(params), series=query.series[0]),
+            Request(
+                host=host,
+                path=path,
+                params=tuple(params),
+                series=query.series[0],
+                expects=kind,
+            ),
         )
 
     def parse(self, responses: Sequence[Response], query: Query) -> Table:
@@ -292,8 +344,10 @@ class NyFed(DataProvider):
             if (not query.start or d >= query.start)
             and (not query.end or d <= query.end)
         }
-        if not rows:
-            raise SeriesNotFoundError(_ID, query.series[0])
+        if name in _RATES:
+            rows, notes = _business_days(rows, notes)
+        # Every dataset is allowlisted, so a window that holds no row is an
+        # empty frame, never a missing series (issue #131).
         index = tuple(sorted(rows))[-query.max_observations :]
         names = tuple(units)
         terms = (

@@ -64,6 +64,7 @@ def write(store: Store, series: str, payload: bytes) -> None:
         retrieved_at=WHEN,
         expires_at=None,
         licence="hosted-safe",
+        package_version="1.0.0",
     )
 
 

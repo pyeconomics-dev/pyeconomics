@@ -14,6 +14,11 @@ URL (ADR-0011 decisions 10 and 13).
   transport attaches the key from the provider's authentication spec.
 - A :class:`Response` holds the status, the few headers a client reads, the
   body bytes and when they were retrieved.
+- A request may name the kind of body it expects (:data:`BODY_KINDS`), and
+  :func:`unexpected_body` says, from a successful answer's first bytes and its
+  content type, when the answer is something else: a maintenance page, or a
+  file of another type (issues #163 and #430). It reads no more than
+  :data:`SNIFF_BYTES` and returns a description, never a byte of the body.
 
 Nothing here does I/O.
 
@@ -36,6 +41,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import re
+import zlib
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from typing import TYPE_CHECKING, Any, Final, Protocol
@@ -52,6 +58,7 @@ if TYPE_CHECKING:
     from pyeconomics.data.providers.base import ProviderInfo
 
 __all__ = [
+    "BODY_KINDS",
     "DEFAULT_MAX_RESPONSE_BYTES",
     "HOST_PATTERN",
     "HTTP_METHODS",
@@ -60,14 +67,17 @@ __all__ = [
     "MAX_BODY_BYTES",
     "MAX_PARAMETERS",
     "MAX_REQUESTS_PER_OPERATION",
+    "SNIFF_BYTES",
     "Request",
     "Response",
     "Transport",
+    "body_kind_name",
     "check_host",
     "declared_hosts",
     "request_key",
     "request_path",
     "retry_after_seconds",
+    "unexpected_body",
 ]
 
 #: Where a request may ask for the key (``KeyPlacement``'s values).
@@ -85,6 +95,12 @@ DEFAULT_MAX_RESPONSE_BYTES: Final = 50 * 1024 * 1024
 #: The response headers a :class:`Response` keeps, lower-case: those a client
 #: reads. Cookies and everything else are dropped.
 KEPT_HEADERS: Final = ("content-type", "etag", "last-modified", "link", "retry-after")
+#: The kinds of body a request may expect (``Request.expects``). ``xlsx`` is an
+#: Office Open XML workbook (a zip), ``xls`` a legacy OLE2 workbook, ``text`` any
+#: other text a provider reads line by line.
+BODY_KINDS: Final = ("json", "csv", "zip", "xlsx", "xls", "xml", "html", "text")
+#: The most leading bytes :func:`unexpected_body` reads.
+SNIFF_BYTES: Final = 1_024
 
 #: An exact DNS name of two or more labels whose last label starts with a letter,
 #: so neither an IP address nor a bare name passes; no scheme, port or wildcard.
@@ -238,6 +254,12 @@ class Request:
         Where this request wants the key, ``"query"``, ``"body"`` or
         ``"header"``, among the placements the provider's authentication
         declares; ``None`` for its default. FRED's v2 asks for its header.
+    expects
+        The kind of body a successful answer carries, one of
+        :data:`BODY_KINDS`. The provider base class checks it before any
+        ``parse_*`` hook, so a maintenance page or a file of another type reads
+        as the outage it is (``upstream-unavailable``). Every registered
+        provider declares it on every request.
     """
 
     host: str
@@ -248,6 +270,7 @@ class Request:
     headers: tuple[tuple[str, str], ...] = ()
     series: str | None = None
     key_placement: str | None = None
+    expects: str | None = None
 
     def __post_init__(self) -> None:
         """Check every field, normalizing the parameters and the body."""
@@ -279,6 +302,9 @@ class Request:
         f.optional_text(self.series, "series", max_length=128)
         if self.key_placement not in {None, *KEY_PLACEMENTS}:
             msg = f"a key placement is one of {', '.join(KEY_PLACEMENTS)}"
+            raise f.fail(msg)
+        if self.expects not in {None, *BODY_KINDS}:
+            msg = f"a request expects one of {', '.join(BODY_KINDS)}"
             raise f.fail(msg)
 
 
@@ -496,3 +522,125 @@ def retry_after_seconds(value: str | None, now: dt.datetime) -> float | None:
     if when.tzinfo is None:
         when = when.replace(tzinfo=dt.UTC)
     return max(0.0, (when - now).total_seconds())
+
+
+_BOM: Final = b"\xef\xbb\xbf"
+#: A zip archive's local file header, or the end record of an empty one; an
+#: XLSX workbook is a zip.
+_ZIP: Final = (b"PK\x03\x04", b"PK\x05\x06")
+#: The OLE2 compound file header of a legacy XLS workbook.
+_OLE2: Final = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+#: Leading bytes no text body has: a zip, an OLE2 file, a PDF.
+_BINARY: Final = (*_ZIP, _OLE2, b"%PDF")
+#: A gzip stream's magic bytes. Eurostat sends its SDMX structures gzipped with
+#: no ``Content-Encoding``, so a text kind looks inside one (``xml_body`` in
+#: ``transport/sdmx.py`` inflates it whole, bounded, for the parse).
+_GZIP: Final = b"\x1f\x8b"
+#: How much of a gzip stream is read to inflate the first ``SNIFF_BYTES``.
+_GZIP_INPUT: Final = 64 * 1_024
+_TEXT_KINDS: Final = frozenset({"json", "csv", "xml", "html", "text"})
+_HTML_TYPES: Final = frozenset({"text/html", "application/xhtml+xml"})
+#: What each kind of body is, for a message.
+_KIND_NAMES: Final = {
+    "json": "JSON",
+    "csv": "CSV",
+    "zip": "a zip archive",
+    "xlsx": "an XLSX workbook",
+    "xls": "an XLS workbook",
+    "xml": "XML",
+    "html": "an HTML page",
+    "text": "text",
+}
+
+
+def body_kind_name(kind: str) -> str:
+    """Name a kind of body for a message, such as ``'a zip archive'``."""
+    return _KIND_NAMES.get(kind, kind)
+
+
+def _html(text: bytes, content_type: str | None, *, markup: bool) -> bool:
+    """Whether a body's first bytes (already stripped) begin an HTML page.
+
+    A prolog or a comment before the page is passed over. A non-markup kind
+    also takes a page served as ``text/html`` that starts with a tag.
+    """
+    low = text[:256].lower()
+    for _ in range(4):
+        if low.startswith(b"<?xml"):
+            low = low.partition(b"?>")[2].lstrip()
+        elif low.startswith(b"<!--"):
+            low = low.partition(b"-->")[2].lstrip()
+        else:
+            break
+    if low.startswith((b"<!doctype html", b"<html")):
+        return True
+    media = (content_type or "").partition(";")[0].strip().lower()
+    return not markup and media in _HTML_TYPES and low.startswith(b"<")
+
+
+def _inflated(body: bytes) -> bytes | None:
+    """Inflate the first bytes of a gzip stream; ``None`` if it is not one."""
+    try:
+        return zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(
+            body[:_GZIP_INPUT], SNIFF_BYTES
+        )
+    except zlib.error:
+        return None
+
+
+def unexpected_body(
+    kind: str, body: bytes, content_type: str | None = None
+) -> str | None:
+    r"""Say what a successful answer is when it is not the kind expected, or ``None``.
+
+    Only the first :data:`SNIFF_BYTES` are read; for a text kind sent as a gzip
+    stream (Eurostat's), the first bytes it inflates to, bounded. An empty body
+    passes: a source may answer a window with no observation that way (the ECB
+    does), and the provider decides what it means. The answer describes the
+    body by its kind, never by its bytes, so no part of a maintenance page
+    reaches a message.
+
+    Parameters
+    ----------
+    kind
+        What the request expects, one of :data:`BODY_KINDS`.
+    body
+        The answer's body.
+    content_type
+        The answer's ``Content-Type`` header, if any.
+
+    Examples
+    --------
+    >>> unexpected_body("json", b'{"rates": []}') is None
+    True
+    >>> unexpected_body("csv", b"<!DOCTYPE html><title>Site Maintenance</title>")
+    'an HTML page'
+    >>> unexpected_body("zip", b"date,value\n2026-01-31,1.5\n")
+    'a body that is not a zip archive'
+    >>> unexpected_body("xml", b"") is None
+    True
+
+    """
+    head = body[:SNIFF_BYTES]
+    if kind in _TEXT_KINDS and head.startswith(_GZIP):
+        inflated = _inflated(body)
+        if inflated is None:
+            return f"a body that is not {body_kind_name(kind)}"
+        head = inflated
+    text = head.removeprefix(_BOM).lstrip()
+    if not text:
+        return None
+    markup = kind in {"xml", "html"}
+    if kind != "html" and _html(text, content_type, markup=markup):
+        return "an HTML page"
+    if kind in {"zip", "xlsx"}:
+        fits = head.startswith(_ZIP)
+    elif kind == "xls":
+        fits = head.startswith(_OLE2)
+    elif kind == "json":
+        fits = text[:1] in {b"{", b"["}
+    elif kind == "xml":
+        fits = text[:1] == b"<"
+    else:  # csv, text and html: anything but a binary file
+        fits = not head.startswith(_BINARY) and b"\x00" not in head
+    return None if fits else f"a body that is not {body_kind_name(kind)}"

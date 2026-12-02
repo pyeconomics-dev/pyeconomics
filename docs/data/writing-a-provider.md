@@ -34,8 +34,9 @@ when it is created, so no provider can skip a gate.
 
 `classify_error` maps a source's own error body to the taxonomy, `exchange` is
 the seam a non-HTTP source overrides, `next_page` returns the request for a
-source's next page (FRED v2's cursor), and `synthesize` replaces observed values
-for the recorder.
+source's next page (FRED v2's cursor), `probe_window` the request to send once
+when a source answers an empty window as it answers a missing series, and
+`synthesize` replaces observed values for the recorder.
 
 ## A provider in forty lines
 
@@ -88,6 +89,7 @@ class Demo(DataProvider):
                 host="api.demo.example.org",
                 path=request_path("v1", "series", series_id),
                 series=series_id,
+                expects="json",
             )
             for series_id in query.series
         ]
@@ -170,6 +172,14 @@ decisions 2 to 6); the contract suite checks them.
   decision 7, amended 2026-11-16).
 - **Size.** A query names at most 1,000 series and 100,000 observations;
   `max_observations` keeps the most recent rows.
+- **Windows.** The base class keeps only the rows a query's `start` and `end`
+  hold, so a window before or after a series' observations is an empty frame
+  with its metadata, and the resolver reports it as `no_observations`.
+  `SeriesNotFoundError` means the source has no such series: never raise it for
+  an empty window. A source that answers an empty window as it answers a series
+  it lacks (an SDMX 404, Census's 204) gets `probe_window`: return the same
+  request without the window, asking for the latest observation, and the
+  default exchange sends it once in its place.
 - **Notes.** What the source says about the data travels in the metadata's
   `notes`: a snake_case code and, after `": "`, a detail. BEA's
   `revised_data` (it serves only current estimates), BLS's footnotes
@@ -261,10 +271,22 @@ The base class maps it:
 | 404 | `SeriesNotFoundError` |
 | 429 | `RateLimitError`, with `retry_after` |
 | 5xx | `TransportError` |
+| 2xx with a body of another kind than the request expects | `TransportError` |
 | other failures, a malformed body | `ResponseError` |
 
+Every request names the kind of body it expects, `expects=` one of `json`,
+`csv`, `zip`, `xlsx`, `xls`, `xml`, `html` and `text`. The base class reads a
+successful answer's first bytes before any `parse_*` hook: an HTML page where
+data belongs (a maintenance page), a zip that is not one, JSON that does not
+open with `{` or `[`, and a gzip stream's content for a text kind. It raises
+`TransportError` (`upstream-unavailable`), because the source is down or turning
+the client away, and the message names the kind, never a byte of the body. An
+empty body passes to the provider (the ECB answers an empty window with one).
+
 A source that answers a missing series with HTTP 400 and a JSON message
-overrides `classify_error`. No message holds a key or a URL's query.
+overrides `classify_error`, which also sees a successful answer of the wrong kind
+first: Google Drive's quota page is a `RateLimitError`, the World Bank's "No
+Results" a `SeriesNotFoundError`. No message holds a key or a URL's query.
 
 ## Registering a provider
 
@@ -310,7 +332,11 @@ The shared suite (`tests/providers/provider_contract.py`, run by
 `test_provider_contract.py`) takes every registered provider and the toy providers:
 
 - the provider validates, and every capability has a success case and every case a
-  cassette, with 404 and 429 error cases (and 401 for a keyed source);
+  cassette, with 404 and 429 error cases (and 401 for a keyed source) and, for a
+  fetching provider, an `empty_window` case that answers an empty frame;
+- every request names its body kind, and for each kind a maintenance page and a
+  body of another type are an outage before any parse (synthetic, never
+  recorded);
 - each cassette replays into a valid result, with decimal rates, `None` for
   missing values and the cassette's `recorded_on` as the retrieval time;
 - the transport refuses a foreign host and `http://`, redirects included, and the

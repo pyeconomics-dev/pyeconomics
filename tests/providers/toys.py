@@ -216,6 +216,16 @@ class ToyJson(DataProvider):
             expect=SeriesNotFoundError,
         ),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("TOYRATE",),
+                start=dt.date(1990, 1, 1),
+                end=dt.date(1990, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.DESCRIBE,
             argument="MISSING",
@@ -231,6 +241,12 @@ class ToyJson(DataProvider):
             name="error_unavailable",
             operation=Capability.SEARCH,
             argument="outage",
+            expect=TransportError,
+        ),
+        Case(
+            name="error_maintenance",
+            operation=Capability.SEARCH,
+            argument="maintenance",
             expect=TransportError,
         ),
         Case(
@@ -250,6 +266,7 @@ class ToyJson(DataProvider):
         return tuple(
             Request(
                 host=JSON_HOST,
+                expects="json",
                 path=request_path("v1", "observations"),
                 params=(
                     ("series_id", series),
@@ -360,6 +377,7 @@ class ToyJson(DataProvider):
         return (
             Request(
                 host=JSON_HOST,
+                expects="json",
                 path=request_path("v1", "search"),
                 params=(("q", text), ("limit", str(limit))),
             ),
@@ -392,6 +410,7 @@ class ToyJson(DataProvider):
         return (
             Request(
                 host=JSON_HOST,
+                expects="json",
                 path=request_path("v1", "series", series_id),
                 series=series_id,
             ),
@@ -439,6 +458,16 @@ class ToyVintage(DataProvider):
         ),
         Case(name="vintages_ok", operation=Capability.VINTAGES, argument="TOYGDP"),
         Case(
+            name="empty_window",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("TOYGDP",),
+                start=dt.date(1990, 1, 1),
+                end=dt.date(1990, 12, 31),
+                max_observations=24,
+            ),
+        ),
+        Case(
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(
@@ -459,6 +488,7 @@ class ToyVintage(DataProvider):
         return tuple(
             Request(
                 host=VINTAGE_HOST,
+                expects="json",
                 path=request_path("v1", "observations"),
                 params=(
                     ("series", series),
@@ -508,6 +538,7 @@ class ToyVintage(DataProvider):
         return (
             Request(
                 host=VINTAGE_HOST,
+                expects="json",
                 path=request_path("v1", "vintagedates"),
                 params=(("series", series_id),),
                 series=series_id,

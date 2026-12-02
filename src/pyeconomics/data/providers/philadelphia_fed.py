@@ -302,38 +302,38 @@ class PhiladelphiaFed(r.VintageResearch):
         *(
             replace(c, name="growth_" + c.name)
             for c in r.cases("spf_growth:median:RGDP:3")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
         *(
             replace(c, name="price_" + c.name)
             for c in r.cases("rtd:P")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
         *(
             replace(c, name="core_price_" + c.name)
             for c in r.cases("rtd:PCONX")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
         *(
             replace(c, name="unemployment_" + c.name)
             for c in r.cases("rtd:RUC")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
-        *r.cases("rtd:ROUTPUT", vintages=True),
+        *r.cases("rtd:ROUTPUT", missing="rtd:NOSUCH", vintages=True),
         *tuple(
             replace(c, name="spf_" + c.name)
             for c in r.cases("spf:median:CPI:3")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
         *tuple(
             replace(c, name="annual_" + c.name)
             for c in r.cases("spf:mean:UNEMP:A")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
         *tuple(
             replace(c, name="long_" + c.name)
             for c in r.cases("spf:median:CPI10")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
     )
 
@@ -349,6 +349,7 @@ class PhiladelphiaFed(r.VintageResearch):
                     + "real-time-data/data-files/xlsx/"
                     + MATRICES[variable][0],
                     series=series_id,
+                    expects="xlsx",
                 ),
             )
         return (
@@ -359,8 +360,14 @@ class PhiladelphiaFed(r.VintageResearch):
                 + statistic
                 + ("Growth.xlsx" if kind == "spf_growth" else "Level.xlsx"),
                 series=series_id,
+                expects="xlsx",
             ),
-            Request(host=HOST, path=SPF + "spf-release-dates.txt", series=series_id),
+            Request(
+                host=HOST,
+                path=SPF + "spf-release-dates.txt",
+                series=series_id,
+                expects="text",
+            ),
         )
 
     def parse(self, responses: Sequence[Response], query: Query) -> Series:

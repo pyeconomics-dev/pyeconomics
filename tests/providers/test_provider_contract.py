@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any, Final
 import pytest
 from provider_contract import (
     _REPLAY_ONLY,
+    check_body_kinds,
     check_cases,
     check_error_case,
     check_foreign_hosts_refused,
@@ -132,6 +133,13 @@ def test_hosted_mode_refuses_every_class_but_hosted_safe_and_user_supplied(
 
 
 @pytest.mark.parametrize("provider", ALL, ids=_id)
+def test_a_maintenance_page_or_a_wrong_type_body_is_an_outage_before_any_parse(
+    provider: type[DataProvider],
+) -> None:
+    check_body_kinds(provider)
+
+
+@pytest.mark.parametrize("provider", ALL, ids=_id)
 def test_a_synthetic_source_has_a_synthesize_hook(
     provider: type[DataProvider],
 ) -> None:
@@ -193,13 +201,11 @@ def test_live_a_real_response_parses_into_a_valid_result(
     provider: type[DataProvider], case: Case
 ) -> None:
     _skip_if_barred(provider)
-    from pyeconomics.data.transport import default_transport  # noqa: PLC0415
-
+    # No transport: each provider sends through the one it uses live, the HTTPS
+    # transport or, for yfinance, Yahoo's own session (#164).
     _run_live(
         provider,
-        lambda: check_success_case(
-            provider, case, default_transport(), key=live_key(case)
-        ),
+        lambda: check_success_case(provider, case, None, key=live_key(case)),
     )
 
 
@@ -211,13 +217,9 @@ def test_live_a_real_failure_maps_to_the_taxonomy(
     _skip_if_barred(provider)
     if case.expect in _REPLAY_ONLY or case.simulate is not None:
         pytest.skip("a live source is not made to rate-limit or fail on request")
-    from pyeconomics.data.transport import default_transport  # noqa: PLC0415
-
     _run_live(
         provider,
-        lambda: check_error_case(
-            provider, case, default_transport(), key=live_key(case)
-        ),
+        lambda: check_error_case(provider, case, None, key=live_key(case)),
     )
 
 

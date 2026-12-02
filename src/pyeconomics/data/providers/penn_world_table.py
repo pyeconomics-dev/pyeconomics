@@ -101,16 +101,16 @@ class PennWorldTable(DataProvider):
         ttl_seconds=2592000,
     )
     cases = (
-        *r.cases("USA:rgdpna"),
+        *r.cases("USA:rgdpna", missing="ZZZ:rgdpna"),
         *tuple(
             replace(c, name="capital_" + c.name)
             for c in r.cases("USA:rkna")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
         *tuple(
             replace(c, name="share_" + c.name)
             for c in r.cases("USA:labsh")
-            if c.expect is None
+            if c.expect is None and c.name != "empty_window"
         ),
     )
 
@@ -118,7 +118,7 @@ class PennWorldTable(DataProvider):
         """Allow the release file to redirect only to its declared storage host."""
         series_id = r.single(query, self.info.id)
         selection(series_id)
-        return (Request(host=HOST, path=PATH, series=series_id),)
+        return (Request(host=HOST, path=PATH, series=series_id, expects="xlsx"),)
 
     def parse(self, responses: Sequence[Response], query: Query) -> Series:
         """Read national accounts and factor inputs with source-defined units."""
@@ -148,9 +148,11 @@ class PennWorldTable(DataProvider):
             raise SeriesNotFoundError(self.info.id, series_id)
         unit = unit_record(variable, text)
         pairs = []
+        seen = False
         for row in rows[1:]:
             if row[geography] != country:
                 continue
+            seen = True
             year = row[year_column]
             if not isinstance(year, int) or isinstance(year, bool):
                 msg = "PWT supplied a nonintegral year"
@@ -160,7 +162,7 @@ class PennWorldTable(DataProvider):
                 query.end is None or observed <= query.end
             ):
                 pairs.append((observed, r.number(row[column], self.info.id)))
-        if not pairs:
+        if not seen:  # a country PWT lacks; a window that holds none is empty (#131)
             raise SeriesNotFoundError(self.info.id, series_id)
         pairs.sort()
         meta = SeriesMeta(

@@ -64,13 +64,20 @@ class Shiller(DataProvider):
         ),
         ("img1.wsimg.com",),
     )
-    cases = f.cases("us_equity")
+    cases = f.cases("us_equity", missing="uk_equity")
 
     def build_requests(self, query: Query) -> Sequence[Request]:
         """Fetch the author's current official legacy XLS workbook."""
         if f.single(query, self.info.id) != "us_equity":
             raise SeriesNotFoundError(self.info.id, query.series[0])
-        return (Request(host=self.info.hosts[0], path=_PATH, series="us_equity"),)
+        return (
+            Request(
+                host=self.info.hosts[0],
+                path=_PATH,
+                series="us_equity",
+                expects="xls",
+            ),
+        )
 
     def parse(self, responses: Sequence[Response], query: Query) -> Table:
         """Interpret YYYY.MM as a calendar label, never as an Excel serial date."""
