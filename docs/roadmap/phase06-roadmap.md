@@ -5699,7 +5699,11 @@ conversation per phase-boundary hygiene.
     <requirement>
       Keys at Step 2's kickoff (ADR-0014, "More information"): held for
       Alpaca, whose 30-day notice went by email on 2026-12-02 (UTC), so
-      its provider merges on or after 2027-01-01, and to be held
+      its provider merges on or after 2027-01-01 (Alpaca Support's
+      answer the same day: a library each user runs with their own
+      credentials for their own analysis fits personal, non-commercial
+      use; a multi-user or public app needs its written approval), and
+      to be held
       for Tiingo before this step starts; not held for Massive, so
       Massive is deferred to its own issue with its research, as Twelve
       Data is. Before building a held vendor, read the terms of the plan
