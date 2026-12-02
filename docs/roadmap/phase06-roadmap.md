@@ -3227,7 +3227,13 @@ diagnoses make unnecessary. New conversation per phase-boundary hygiene.
       #131: every provider answers a window after (or before) a
       series' observations with an empty frame, never
       `SeriesNotFoundError` or `ResponseError`; the contract suite
-      gains an empty-window case each provider must pass.
+      gains an empty-window case each provider must pass. Treasury
+      too (added by Step 3): since #446 its par curves are read
+      from yearly archive files, and a year whose file Treasury
+      has not yet published (the first days of January) answers
+      404, so a window that reaches into it fails whole; it must
+      answer the earlier years' rows, and a window wholly inside
+      it an empty frame.
     </requirement>
 
     <requirement>
@@ -3655,6 +3661,50 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
+      Permission follow-ups (added by Step 3, which merged before
+      2026-12-12): the letters of 2026-11-12 to the IMF (#311),
+      the Atlanta Fed (#313), the Cleveland Fed (#314) and CFA
+      Institute (#315) had no answer on 2026-12-02 (the IMF's only
+      an automatic reply pointing to the Copyright Clearance
+      Center; CFA Institute's last was its question of 2026-11-13,
+      answered 2026-11-14). If today is before 2026-12-12, do
+      nothing here but copy this requirement, unchanged apart from
+      its "added by" line, into the next Phase 6 step's task block
+      in this step's pull request. On or after 2026-12-12: read the
+      maintainer's mail first (`python -I
+      C:\Users\Admin\.pyeconomics-mail\mail.py read <file>
+      --full-after 2026-12-02`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is its
+      own reclassification pull request, ADR-0005 rule 7). For each
+      letter still unanswered, draft one short, polite follow-up in
+      the same thread (by email, `in_reply_to` and `references` set
+      from the sent message; the Atlanta Fed's by its GDPNow inquiry
+      form, at most 512 characters, plain words, no punctuation the
+      form refuses and no domain name), show every draft in the
+      kickoff request, send each only on the maintainer's "send",
+      and record the date in `permissions.md` and the issue. Silence
+      30 days after the follow-up closes the issue as "no answer"
+      (each issue's own rule); the source stays library-only.
+    </requirement>
+
+    <requirement>
+      #447 (found by Step 3): the snapshot writer restarts
+      Treasury's par curve histories every few days, because a
+      backfill that crosses the day Treasury added a tenor (the
+      1.5-month on 2025-02-18, the 4-month on 2022-10-19, the
+      2-month on 2018-10-16, the 1-month on 2001-07-31; the real
+      curve's 20- and 30-year on 2004-07-27 and 2010-02-22) brings
+      a part without that column, which `writer._shape` reads as
+      another series. Fix it as the issue weighs (the writer
+      splices a `Table` part whose columns are a subset of the
+      newest's, `None` where a column did not yet exist, or the
+      provider declares each curve's full tenor list), with a test
+      over scripted parts across a tenor's first day and a writer
+      rehearsal against Treasury itself (three runs, observation
+      counts in the pull request).
+    </requirement>
+
+    <requirement>
       #141: `bls` splits a request with no start, or a window
       longer than its limit, into consecutive windows (20 years
       with a key, 10 keyless, per BLS's published limits, re-read
@@ -3730,6 +3780,10 @@ conversation per phase-boundary hygiene.
 - `econometrics.time_series` binds a current date with its default profile as
   ADR-0014 decided, with the card, changelog and any MCP evaluation updated
   (#158 closed).
+- Treasury's par curve histories keep growing across a tenor's first day, under a
+  test and a writer rehearsal against Treasury (#447 closed).
+- The permission follow-ups are sent and recorded, or carried unchanged into the
+  next step's task block because this step ran before 2026-12-12.
 - Hosted-mode binds of `macro.phillips_curve` and `macro.okun_law` over their
   full windows resolve to originators, live.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
