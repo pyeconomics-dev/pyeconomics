@@ -2242,9 +2242,9 @@ licensing judgements. New conversation per phase-boundary hygiene.
   dependency audit clean — and the ADR and roadmap hold no person's account,
   plan, address, key or compliance fact.
 
-## Step 3 — Operations and Legal Follow-ups
+## Step 3 — Operations and Legal Follow-ups ✅
 
-**Status:** Not started
+**Status:** Complete — PR #449 (2026-12-02)
 
 > **Goal:** Close the deploy, snapshot, monitoring and legal items Phase 5
 > handed this phase. The deploy workflows' rollback steps run when a job fails
@@ -2297,6 +2297,8 @@ monitor is live on production from this step.
 Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-02: Quality Pick — Opus 5.5 · XHigh.
 
 **Conversation:** New
 
@@ -10691,7 +10693,7 @@ workflow above maps directly to the corresponding row below.
 | ---- | ------------------------------ | -------------- | ------------------ |
 | 1    | Baseline + process fixes       | Gemini 4 Carbon | Complete — PR #439 |
 | 2    | ADR-0014                       | Opus 5.5       | Complete — PR #445 |
-| 3    | Operations + legal follow-ups  | Sonnet 5.5     | Not started        |
+| 3    | Operations + legal follow-ups  | Sonnet 5.5     | Complete — PR #449 |
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Not started        |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Not started        |
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Not started        |
