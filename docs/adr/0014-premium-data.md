@@ -738,7 +738,8 @@ Bad:
   credential lookup) and 6.4 and 6.5 as decided. The cost projection does not
   change: no decision adds a cost to the project.
 - The maintainer accepted the twenty-one decisions on 2026-12-01 in Phase 6
-  Step 2, with the values in this record, and gave these kickoff answers,
+  Step 2 (pull request #445), with the values in this record, and gave these
+  kickoff answers,
   recorded only as held or not held:
   - batch-2 accounts: Databento held; Interactive Brokers, Trading Economics
     and FactSet not held, so Step 13 builds Databento's provider and defers

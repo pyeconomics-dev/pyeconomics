@@ -1767,9 +1767,9 @@ step does not need. New conversation per phase-boundary hygiene.
   with SHA-pinned actions and minimal permissions, and the new gitleaks rule is
   proven by its planted finding.
 
-## Step 2 — ADR-0014: Premium Data
+## Step 2 — ADR-0014: Premium Data ✅
 
-**Status:** Not started
+**Status:** Complete — PR #445 (2026-12-01)
 
 > **Goal:** Write `docs/adr/0014-premium-data.md` from `docs/adr/template.md`:
 > the twenty-one decisions this roadmap's Overview drafts, each with its
@@ -1822,6 +1822,8 @@ nothing new).
 Ranked for planning, high complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-01: Balanced Pick or Quality Pick — Opus 5.5 · High or XHigh.
 
 **Conversation:** New
 
@@ -10630,7 +10632,7 @@ workflow above maps directly to the corresponding row below.
 | Step | Scope                          | Model          | Status             |
 | ---- | ------------------------------ | -------------- | ------------------ |
 | 1    | Baseline + process fixes       | Gemini 4 Carbon | Complete — PR #439 |
-| 2    | ADR-0014                       | Opus 5.5       | Not started        |
+| 2    | ADR-0014                       | Opus 5.5       | Complete — PR #445 |
 | 3    | Operations + legal follow-ups  | Sonnet 5.5     | Not started        |
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Not started        |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Not started        |
