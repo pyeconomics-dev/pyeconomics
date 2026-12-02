@@ -35,6 +35,7 @@ import { describe, expect, it } from "vitest";
 import { attributes, checkPage, startTags } from "../../scripts/headers.ts";
 import { DOMAINS, ORIGIN, conceptPath, domainPath, modelPath } from "@/lib/paths";
 import { dataProfiles, docsUrl, symbolsOf, unservedSources } from "@/lib/models";
+import { ANALYTICS } from "../../csp.config.ts";
 import { TRACKER_PATH } from "@/lib/analytics";
 import { checkEvent } from "@/lib/events";
 import { MCP_ENDPOINT, MCP_TOOLS, mcpArguments } from "@/lib/mcp";
@@ -200,6 +201,25 @@ describe("the data explorer", () => {
       expect(page).toContain("data-pagefind-body");
     });
   }
+
+  it("prints a reference rate's New York Fed disclaimer as text in its Sources section, and no other page any (#406)", () => {
+    const disclaimer = "pyeconomics is not affiliated with the New York Fed.";
+    const effr = conceptData.find((concept) => concept.id === "us.policy_rate.effective");
+    expect(effr?.disclaimers.map((text) => text.startsWith(disclaimer))).toEqual([true]);
+    for (const concept of conceptData) {
+      const page = html(conceptPath(concept.id));
+      const sources = /<section id="sources"[\s\S]*?<\/section>/.exec(page)?.[0] ?? "";
+      const printed = [...sources.matchAll(/<p class="text-sm" data-source-disclaimer>([^<]*)<\/p>/g)].map((m) =>
+        (m[1] ?? "").trim(),
+      );
+      expect(printed, concept.id).toEqual(concept.disclaimers);
+      // Built into the HTML beside the Sources table, after it: no script draws it.
+      if (concept.disclaimers.length > 0) expect(sources.indexOf("<table")).toBeLessThan(sources.indexOf(disclaimer));
+    }
+    expect(html(conceptPath("us.policy_rate.effective"))).toContain(
+      `${disclaimer} The New York Fed does not sanction, endorse, or recommend any products or services offered by pyeconomics.`,
+    );
+  });
 
   it("links each model's bound concepts to their pages, and says which sources the hosted site may not serve", () => {
     for (const model of registryData.models) {
@@ -659,7 +679,19 @@ describe("legal and trust (Phase 5 Step 16)", () => {
         found += 1;
       }
     }
-    expect(found).toBeGreaterThan(0);
+    // A privacy flow's `counsel` is the one source of a note; none is open since
+    // the analytics switch answered question 3 (#406, 2026-12-02).
+    expect(found).toBe(DATA_FLOWS.flows.filter((flow) => flow.counsel !== null).length);
+  });
+
+  it("gives the analytics switch only to a production build, and states the right to object", () => {
+    const page = html("/legal/privacy/");
+    expect(page.includes("data-visit-counting"), "the switch").toBe(ANALYTICS !== null);
+    expect(page.includes('href="#count-my-visits"'), "its link").toBe(ANALYTICS !== null);
+    const analytics = DATA_FLOWS.flows.find((flow) => flow.id === "analytics");
+    expect(analytics?.counsel).toBeNull();
+    expect(analytics?.basis).toContain("You have the right to object at any time, free of charge");
+    expect(text(page).replaceAll("&quot;", '"')).toContain("You have the right to object at any time, free of charge");
   });
 });
 

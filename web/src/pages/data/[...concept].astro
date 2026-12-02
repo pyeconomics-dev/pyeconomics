@@ -4,7 +4,8 @@
 // entry of concepts.json at its conceptPath (`us.unemployment.rate` is
 // /data/us/unemployment/rate/). The panel is built here: the definition, unit,
 // frequency and seasonal adjustment; each candidate in fallback order with its
-// licence class, whether hosted mode may use it and its terms page; whether the
+// licence class, whether hosted mode may use it and its terms page, and beside
+// them any disclaimer their terms ask for, as text (#406); whether the
 // hosted site serves the concept from its snapshot; and the models whose
 // bindings read it, linked. The chart and the downloads are the island
 // (SeriesExplorer.tsx), hydrated when it scrolls into view; its props are the
@@ -167,6 +168,13 @@ const headingClass = "text-2xl font-semibold";
           </tbody>
         </table>
       </div>
+      {
+        concept.disclaimers.map((text) => (
+          <p class="text-sm" data-source-disclaimer>
+            {text}
+          </p>
+        ))
+      }
     </section>
 
     <section id="models" class={sectionClass} aria-labelledby="models-heading" data-section="models">

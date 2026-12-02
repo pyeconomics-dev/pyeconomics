@@ -24,9 +24,11 @@ directory, ``web/src/data/generated/`` by default:
   the hosted site serves it from the snapshot (``snapshot``: the snapshot set
   answers it, or every operand of one of its derived candidates; computed with
   :func:`~pyeconomics.data.snapshots.set.snapshot_set`, never by hand), the
-  parameters it needs, whether it needs a window, and the command that reads
-  it locally, sorted by id. The data explorer (``/data/``) offers a fetch only
-  for a concept the snapshot serves (ADR-0013 decisions 6 and 11);
+  parameters it needs, whether it needs a window, the command that reads it
+  locally, and the disclaimers its sources' terms ask its page to print (the
+  New York Fed's for a reference rate, issue #406), sorted by id. The data
+  explorer (``/data/``) offers a fetch only for a concept the snapshot serves
+  (ADR-0013 decisions 6 and 11);
 - ``surfaces.json``: where each model is reached beside its page: its REST
   route and methods (read back from ``openapi.json``), its MCP tool when it is
   a headline model, and its command line; and, for a bound model, each data
@@ -180,6 +182,26 @@ def _candidate(candidate: CandidateInfo) -> dict[str, Any]:
     }
 
 
+def _disclaimers(candidates: Sequence[CandidateInfo]) -> list[str]:
+    """Return the disclaimers a source's terms ask a page naming its series to print.
+
+    The New York Fed's Terms of Use ask for one wherever a reference rate's name
+    is used (issue #406); its wording is the provider's own.
+    """
+    from pyeconomics.data.providers import nyfed  # noqa: PLC0415
+
+    found: list[str] = []
+    for candidate in candidates:
+        text = (
+            nyfed.product_disclaimer(candidate.series)
+            if candidate.provider == "nyfed" and candidate.series is not None
+            else None
+        )
+        if text is not None and text not in found:
+            found.append(text)
+    return found
+
+
 def _concept(concept: Concept, served: frozenset[str]) -> dict[str, Any]:
     from pyeconomics.data import candidates_by_mode  # noqa: PLC0415
     from pyeconomics.data.modes import Mode  # noqa: PLC0415
@@ -197,6 +219,7 @@ def _concept(concept: Concept, served: frozenset[str]) -> dict[str, Any]:
         "frequency": concept.frequency.value,
         "seasonal_adjustment": concept.seasonal_adjustment.value,
         "candidates": [_candidate(c) for c in by_mode[Mode.LIBRARY]],
+        "disclaimers": _disclaimers(by_mode[Mode.LIBRARY]),
         "hosted": bool(by_mode[Mode.HOSTED]),
         "snapshot": concept.id in served,
         "parameters": [

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-11-27",
+  "updated": "2026-12-02",
   "processors": [
     {
       "id": "cloudflare",
@@ -197,7 +197,7 @@
       "title": "Analytics",
       "collected": "Page views and a fixed list of events (a model run, a download format, a sign-up list, a Pro tier of interest), with the referrer, browser, operating system, device type, language, screen size and approximate location. No cookie and no input. Your IP address is used in passing, hashed with a salt that changes each month into a visitor identifier and turned into an approximate location; it is not stored with the analytics, though Umami and its providers may record it in their operational and security logs. The tracker honours Do Not Track, and only the public site's production build loads it.",
       "purpose": "To count how the site is used, in aggregate, and decide what to build.",
-      "basis": "Legitimate interests: understanding use of the site, without cookies or profiles.",
+      "basis": "Legitimate interests: understanding use of the site, without cookies or profiles. You have the right to object at any time, free of charge: switch “Count my visits” off on the privacy page of pyeconomics.dev, which stops counting in that browser, or set Do Not Track.",
       "processor": "umami",
       "location": "Umami Cloud's United States region",
       "retention": "Six months; residual copies may stay in Umami's backups for its ordinary backup cycle.",
@@ -206,7 +206,7 @@
         "https://gateway.umami.is"
       ],
       "hosts": [],
-      "counsel": "Whether cookie-less analytics needs a consent banner in the EU and the UK: Umami's pricing page says none is needed, while its documentation says that depends on the site's setup."
+      "counsel": null
     },
     {
       "id": "newsletter",

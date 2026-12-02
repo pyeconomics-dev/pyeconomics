@@ -142,6 +142,24 @@ def test_concepts_carry_candidates_and_hosted_availability() -> None:
     assert (french["hosted"], french["snapshot"]) == (False, False)
 
 
+def test_a_reference_rates_concept_carries_the_new_york_feds_disclaimer() -> None:
+    """The Terms of Use ask for it wherever a rate's name is used (#406)."""
+    from pyeconomics.data.providers import nyfed  # noqa: PLC0415
+
+    concepts = {c["id"]: c for c in export.concepts_document()["concepts"]}
+    assert concepts["us.policy_rate.effective"]["disclaimers"] == [
+        nyfed.PRODUCT_DISCLAIMER
+    ]
+    others = [i for i, c in concepts.items() if c["disclaimers"]]
+    assert others == ["us.policy_rate.effective"]
+    # The New York Fed's research series (r*) are not reference rates.
+    assert concepts["us.neutral_rate.laubach_williams"]["disclaimers"] == []
+    assert nyfed.product_disclaimer("hlw") is None
+    # The text the page prints ends each reference rate's own notice.
+    for rate in ("sofr", "effr", "obfr", "tgcr", "bgcr"):
+        assert nyfed.PRODUCT_DISCLAIMER in nyfed._reference_notice(rate)  # noqa: SLF001
+
+
 def test_the_snapshot_concepts_are_the_sets_and_their_derived_concepts() -> None:
     from pyeconomics.data.catalog.definitions import Derived  # noqa: PLC0415
     from pyeconomics.data.snapshots.set import snapshot_set  # noqa: PLC0415

@@ -11,9 +11,14 @@
 // promises the tests prove: no cookie, no account, the calculator's inputs in
 // a POST body that is neither logged nor stored, a user's file parsed in the
 // browser and never uploaded, and Cloud Run's request logs excluded. An open
-// question for counsel is marked beside its flow.
+// question for counsel is marked beside its flow. A production build, the one
+// that carries the analytics tracker, also gives the analytics flow its "Count
+// my visits" switch (VisitCounting.tsx, #406): the right to object its basis
+// states, which sets or clears one item of storage and sends nothing.
+import { ANALYTICS } from "../../../../csp.config.ts";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import CounselNote from "@/components/CounselNote.astro";
+import VisitCounting from "@/components/legal/VisitCounting";
 import Base from "@/layouts/Base.astro";
 import { CONTACT_EMAIL, DATA_FLOWS, LEGAL_INDEX, OPERATOR, PRIVACY, processorOf } from "@/lib/legal";
 import { webPage, type Crumb } from "@/lib/structured-data";
@@ -58,7 +63,17 @@ const p = "mt-3 max-w-3xl";
       before they are stored. The service keeps its own records of each request's route, status and duration only, for
       30 days, and no URL.
     </li>
-    <li>Analytics count visits without cookies and honour Do Not Track; the local app counts nothing.</li>
+    <li>
+      Analytics count visits without cookies and honour Do Not Track; the local app counts nothing.
+      {
+        ANALYTICS && (
+          <>
+            {" "}
+            You can <a href="#count-my-visits">turn counting off</a> for this browser.
+          </>
+        )
+      }
+    </li>
     <li>Your email address is kept only if you sign up for the newsletter or the Pro waitlist, and confirm it.</li>
   </ul>
 
@@ -93,6 +108,7 @@ const p = "mt-3 max-w-3xl";
               <dt class="font-medium">How long</dt>
               <dd>{flow.retention}</dd>
             </dl>
+            {ANALYTICS && flow.id === "analytics" && <VisitCounting client:visible />}
             {flow.counsel && <CounselNote question={flow.counsel} />}
           </section>
         );
