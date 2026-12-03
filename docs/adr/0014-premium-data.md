@@ -9,6 +9,8 @@
 - Extends, by addition only: ADR-0002 (the `bloomberg` extra and the
   provider extras), ADR-0011 decisions 7, 9, 12, 14 and 15 (terms, the
   provider contract, the key chain, the cache and the catalog's tiers)
+- Amended 2026-12-03 (Phase 6 roadmap): a new Step 7 (Pyeconomics LLC) moved
+  every later Phase 6 step up by one; the step numbers below follow it.
 
 ## Context and problem
 
@@ -115,7 +117,7 @@ where it still stands):
   `-Reset` [S5]. Alpaca Securities is a registered broker-dealer [S5].
 - **Financial Modeling Prep.** Its site refused automated reads on
   2026-12-01 (HTTP 403), so its terms of 2026-11-17 and prices stand as the
-  roadmap read them on 2026-11-30 and are re-read by Step 10 in a browser
+  roadmap read them on 2026-11-30 and are re-read by Step 11 in a browser
   before its provider is written: personal, non-business and non-commercial
   use; keys usable with "an Official FMP Integration"; an AI Use Policy that
   allows personal use with AI assistants and bars relaying a key to a
@@ -147,7 +149,7 @@ where it still stands):
   verified open-source or educational projects" and publishes no way to apply
   [S9]. The key is the `apikey` query parameter only.
 - **Nasdaq Data Link.** Its terms page answered 404 on 2026-12-01: TBD,
-  re-read by Step 10. Nasdaq's own Python client sends the key in an
+  re-read by Step 11. Nasdaq's own Python client sends the key in an
   `x-api-token` header and reads `NASDAQ_DATA_LINK_API_KEY` [S10]. Limits with
   a key: 300 calls per 10 seconds, 2,000 per 10 minutes and 50,000 a day, from
   a summary of its documentation [S10].
@@ -308,7 +310,7 @@ rule writes a superseding ADR.
 
 ### 1. The vendor set
 
-- **Batch 1** (Steps 9 and 10): Tiingo, Massive, Alpaca, Financial Modeling
+- **Batch 1** (Steps 10 and 11): Tiingo, Massive, Alpaca, Financial Modeling
   Prep, EODHD, Finnhub, Alpha Vantage and Nasdaq Data Link, each read over
   HTTPS through the existing transport, with no vendor client.
 - A vendor ships only when two conditions hold, each recorded in its step's
@@ -332,9 +334,9 @@ rule writes a superseding ADR.
   on Ultra, from $329 a month [S11].
 - **Bloomberg** meets the same rule: its provider ships only after an owner
   smoke on a Terminal whose terms permit that use. That permission is not
-  held, so the provider (Steps 11 and 12) is deferred to issue #444, and
+  held, so the provider (Steps 12 and 13) is deferred to issue #444, and
   decisions 10 to 15 bind whichever later step builds it.
-- **Batch 2** (Step 13) is the subset of Databento, Interactive Brokers,
+- **Batch 2** (Step 14) is the subset of Databento, Interactive Brokers,
   Trading Economics and FactSet for which the maintainer holds an account or a
   trial (recorded under "More information"). Each is read over its documented
   HTTPS API through the existing transport where one serves the data
@@ -658,7 +660,7 @@ after it reads their facts again.
 
 ### 21. The release
 
-- Phase 6 ships as the next free minor when Step 17 runs (expected `1.1.0`;
+- Phase 6 ships as the next free minor when Step 18 runs (expected `1.1.0`;
   Phase 7's batch releases share the numbering in merge order).
 - It follows one dogfooding round on staging and the local app, every paid
   provider's owner smoke and a `.devN` rehearsal on TestPyPI.
@@ -702,27 +704,27 @@ Bad:
 
 | Decision | Check | Built in |
 |----------|-------|----------|
-| 1 Vendor set | Each provider's terms date and the maintainer's held key recorded in its pull request; an issue for each deferred vendor | Steps 9, 10 and 13 |
-| 2 Classes and `llm_use` | The registry's `llm-use` rule; `tests/providers/test_notices.py`; the terms-freshness test | Steps 9, 10 and 13 |
-| 3 Credential parts | Contract tests for parts, variables and keyring entries; the redaction canary per part | Step 7 |
-| 4 Key chain | Chain-order tests, aliases and session keys included; `has_key` and `key_source` | Step 7 |
-| 5 Session transports | The layering test's module list; the `secret-reveal` rule; `[all]` excludes every client | Steps 7, 13 and 15 |
-| 6 Plans and quotas | Ledger tests across processes; the `quota-exceeded` row and its walking test; Tiingo's plan rules | Steps 7 and 9 |
-| 7 Terms notice | One warning per terms date, in a fresh state directory | Step 7 |
-| 8 Opt-in caching | `may_store` tests by class, plan and setting; the deletion on a plan change | Step 7 |
-| 9 Licensed data | Synthetic-cassette checks; `providers-live.yml` skips both classes; a network test | Steps 7 and 9 |
+| 1 Vendor set | Each provider's terms date and the maintainer's held key recorded in its pull request; an issue for each deferred vendor | Steps 10, 11 and 14 |
+| 2 Classes and `llm_use` | The registry's `llm-use` rule; `tests/providers/test_notices.py`; the terms-freshness test | Steps 10, 11 and 14 |
+| 3 Credential parts | Contract tests for parts, variables and keyring entries; the redaction canary per part | Step 8 |
+| 4 Key chain | Chain-order tests, aliases and session keys included; `has_key` and `key_source` | Step 8 |
+| 5 Session transports | The layering test's module list; the `secret-reveal` rule; `[all]` excludes every client | Steps 8, 14 and 16 |
+| 6 Plans and quotas | Ledger tests across processes; the `quota-exceeded` row and its walking test; Tiingo's plan rules | Steps 8 and 10 |
+| 7 Terms notice | One warning per terms date, in a fresh state directory | Step 8 |
+| 8 Opt-in caching | `may_store` tests by class, plan and setting; the deletion on a plan change | Step 8 |
+| 9 Licensed data | Synthetic-cassette checks; `providers-live.yml` skips both classes; a network test | Steps 8 and 10 |
 | 10 Bloomberg session | `platforms` refusal off Windows; the constant port; the metadata check for `blpapi` and URLs | Deferred with the provider (#444) |
 | 11 Bloomberg requests | Fake-session tests per request kind; BQL refused without its opt-in | Deferred with the provider (#444) |
 | 12 Hit budget | Over-budget refusal; `LIMIT` never retried; the defaults | Deferred with the provider (#444) |
 | 13 Testing | The `bloomberg-sdk` job, outside the aggregate, with its weekly alarm | Deferred with the provider (#444) |
 | 14 Mappings | The premium ledger test refuses an unverified candidate | Deferred with the provider (#444) |
 | 15 Backends | Backend choice tests; xbbg's mock engine; no `XBBG_SDK_SOURCE`, no field cache on disk | Deferred with the provider (#444) |
-| 16 Tier and `strict` | `registry.validate()`'s order rule; the series-options test; parity with and without `strict` | Step 14 |
-| 17 Settings page | Guard, canary and network-log tests; absent from hosted mode and the OpenAPI document | Step 8 |
-| 18 OpenBB | The bridge job beside OpenBB 5.x; the licence allowlist over `[openbb]` | Step 15 |
-| 19 Referral links | The referrals test (category, eligibility, `enabled = false`) | Step 16 |
+| 16 Tier and `strict` | `registry.validate()`'s order rule; the series-options test; parity with and without `strict` | Step 15 |
+| 17 Settings page | Guard, canary and network-log tests; absent from hosted mode and the OpenAPI document | Step 9 |
+| 18 OpenBB | The bridge job beside OpenBB 5.x; the licence allowlist over `[openbb]` | Step 16 |
+| 19 Referral links | The referrals test (category, eligibility, `enabled = false`) | Step 17 |
 | 20 Default profile | The profile's no-gap test over each source's full history | Step 5 |
-| 21 Release | The rehearsal, the owner smokes, the image inspection, production's `/version` | Step 17 |
+| 21 Release | The rehearsal, the owner smokes, the image inspection, production's `/version` | Step 18 |
 
 ## More information
 
@@ -742,12 +744,12 @@ Bad:
   kickoff answers,
   recorded only as held or not held:
   - batch-2 accounts: Databento held; Interactive Brokers, Trading Economics
-    and FactSet not held, so Step 13 builds Databento's provider and defers
+    and FactSet not held, so Step 14 builds Databento's provider and defers
     the other three to their own issues;
   - batch-1 keys (each provider's step checks that the key's plan permits
     testing an open-source integration before it builds): held for EODHD,
     Financial Modeling Prep, Nasdaq Data Link and Alpaca; Tiingo's to be held
-    before Step 9; not held for Massive, Finnhub and Alpha Vantage, which
+    before Step 10; not held for Massive, Finnhub and Alpha Vantage, which
     their steps defer to their own issues;
   - the Terminal's permission for the owner smoke and the recorder: not held,
     so the Bloomberg provider is deferred (decision 1, issue #444);
@@ -763,7 +765,7 @@ Bad:
   roadmap:
   - decision 1: Twelve Data's deferral rests on its non-display licence by
     plan, not on wording its terms do not hold; FMP's and Nasdaq Data Link's
-    terms could not be read and are re-read by Step 10;
+    terms could not be read and are re-read by Step 11;
   - decision 2: a vendor source is never `allowed` (the registry's existing
     rule), and Tiingo is `unclear`, not `forbidden`: its §1.7(b) permits tool
     calls to an approved inference provider, and §1.7(d)(ii)'s Enterprise

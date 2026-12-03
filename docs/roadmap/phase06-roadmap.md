@@ -22,7 +22,7 @@ one contract (ADR-0014) and one boundary — licensed data stays on the licensed
 machine — which is proven once across all of them. Phase 7 runs beside it in
 parallel worktrees from the same `main`.
 
-The phase lands in 18 layers:
+The phase lands in 19 layers:
 
 1. **Baseline and carried process fixes** — lands this roadmap and the refreshed
    planning kit, moves `main` to `1.1.0.dev1` (unless Phase 7 has), and closes
@@ -60,23 +60,28 @@ The phase lands in 18 layers:
 6. **Proxies and the Pyodide boundary** — HTTPS through a standard proxy by
    CONNECT, with its credential held and scrubbed as a key (#113); a fetch and
    the cache refused under Pyodide, proven in CI (#114, #116).
-7. **BYOK framework** — credentials in parts, session keys and vendor aliases;
+7. **Pyeconomics LLC** — by the maintainer's amendment of 2026-12-03: the
+   project's copyright, name and domains assigned in writing to Pyeconomics LLC
+   (filed in Florida 2026-11-30), the payouts and paid accounts moved to it, the
+   site's operator, `funding.json`, `NOTICE` and every file's copyright line
+   naming it, and its USPTO application for PYECONOMICS in Classes 9 and 42.
+8. **BYOK framework** — credentials in parts, session keys and vendor aliases;
    provider plans, a cross-process usage ledger, warnings and `premium-local`
    refusals (`quota-exceeded`); a first-use terms notice; opt-in caching of
    licensed data; owner tools that print no value; and the guards that keep keys
    and licensed data off every pyeconomics host (the derived container ban list,
    providers-live's class skip, a network test).
-8. **Local app key settings** — `/settings/` in the app wheel's build over
+9. **Local app key settings** — `/settings/` in the app wheel's build over
    loopback, same-origin routes that store keys in the OS keyring, absent from
    hosted mode and the OpenAPI document, proven by guard, canary and network-log
    tests.
-9. **Market-data vendors** — Tiingo, Massive and Alpaca as `byok` providers over
-   HTTPS, each classified from its terms (several rewritten in November 2026),
-   with plan-level storage rules, synthetic cassettes, owner smoke runs and
-   docs; Twelve Data deferred by ADR-0014.
-10. **Fundamentals and dataset vendors** — Financial Modeling Prep, EODHD,
+10. **Market-data vendors** — Tiingo, Massive and Alpaca as `byok` providers
+    over HTTPS, each classified from its terms (several rewritten in November
+    2026), with plan-level storage rules, synthetic cassettes, owner smoke runs
+    and docs; Twelve Data deferred by ADR-0014.
+11. **Fundamentals and dataset vendors** — Financial Modeling Prep, EODHD,
     Finnhub, Alpha Vantage and Nasdaq Data Link, the same way.
-11. **Bloomberg: session, requests and budget** — deferred by ADR-0014
+12. **Bloomberg: session, requests and budget** — deferred by ADR-0014
     decision 1 (issue #444), because the Terminal permission its owner smoke
     needs is not held; as designed: the Desktop API on
     `localhost:8194` through a session transport that loads `blpapi` lazily;
@@ -84,34 +89,34 @@ The phase lands in 18 layers:
     budget; Windows-only, `premium-local`, `forbidden` for language models;
     tested with the spike's fake session and `blpapi.test` in a separate CI job;
     the owner smoke on a Terminal.
-12. **Bloomberg: mappings, lookup and consensus** — deferred with Step 11
+13. **Bloomberg: mappings, lookup and consensus** — deferred with Step 12
     (issue #444); as designed: premium catalog candidates
     each verified on a Terminal, ISIN, CUSIP and FIGI lookup through OpenFIGI,
     instrument lookup, BQL as an experimental opt-in, the consensus-forecast
     profile of `macro.policy_rule` from the 0.2.x tickers, and the trademark and
     non-affiliation notice.
-13. **Institutional and SDK vendors** — the batch-2 vendors ADR-0014 admits
+14. **Institutional and SDK vendors** — the batch-2 vendors ADR-0014 admits
     among Databento, Trading Economics and FactSet (over their HTTPS APIs) and
     Interactive Brokers (through `ib_async` to the user's own TWS or IB
     Gateway); LSEG, WRDS, Macrobond and Morningstar Direct deferred by issue,
     their clients unable to install beside pandas 3 or their terms barring the
     use.
-14. **Fallback policy and premium-only datasets** — the `vendor` tier, the
+15. **Fallback policy and premium-only datasets** — the `vendor` tier, the
     parent's table under the identical-definition rule, premium-only concepts
     where definitions differ, `strict` on every surface and in `bind`, and the
     chain in every manifest.
-15. **OpenBB bridge** — OpenBB's platform as an optional meta-provider, classed
+16. **OpenBB bridge** — OpenBB's platform as an optional meta-provider, classed
     per underlying source, and pyeconomics models as an OpenBB extension, tested
     beside OpenBB 5.x.
-16. **Premium-data guides and referral links** — a guide per provider (setup,
+17. **Premium-data guides and referral links** — a guide per provider (setup,
     plans and limits, terms, what never leaves the machine), the capability
     matrix generated from metadata, the fallback guide, and labelled referral
     links to data and software companies, switched off.
-17. **Release** — one dogfooding round with the settings page's task, every paid
+18. **Release** — one dogfooding round with the settings page's task, every paid
     provider's owner smoke, a TestPyPI rehearsal, `1.Y.0` (the next free minor,
     expected `1.1.0`) of both distributions, production deployed with no vendor
     SDK in its image, the MCP Registry and Read the Docs `stable`.
-18. **QA + `verify-phase06.sh`** — `scripts/verify-phase06.sh` (`--fast`,
+19. **QA + `verify-phase06.sh`** — `scripts/verify-phase06.sh` (`--fast`,
     `--python`, `--node`, `--container`, `--security`, `--live`, `--all`,
     `--post`), `docs/phase06-qa-findings.md`, and matrix entry `06` in
     `.github/workflows/phase-verify.yml`, required.
@@ -147,13 +152,13 @@ template for `verify-phase06.sh`. The operator holds admin on the GitHub
 repository and the `pyeconomics-dev` organization, owner rights on both PyPI
 projects, the protected environments' reviews, the Google Cloud and Cloudflare
 accounts, Better Stack, and the personal-mail helper on their machine. For Steps
-9 and 10 they hold, for each batch-1 vendor ADR-0014 admits, a key whose plan
+10 and 11 they hold, for each batch-1 vendor ADR-0014 admits, a key whose plan
 permits testing an open-source integration, stored with `pyeconomics keys set`
 and never in GitHub (held at Step 2's kickoff for EODHD, FMP, Nasdaq Data Link
-and Alpaca, and Tiingo's before Step 9), and they approved Alpaca's 30-day
-notice at Step 2; Steps 11 and 12 are deferred to issue #444, because the
+and Alpaca, and Tiingo's before Step 10), and they approved Alpaca's 30-day
+notice at Step 2; Steps 12 and 13 are deferred to issue #444, because the
 Terminal permission their owner smoke needs is not held (Step 2's kickoff); for
-Step 13 they hold a Databento account (Step 2's kickoff).
+Step 14 they hold a Databento account (Step 2's kickoff).
 
 **Dependency:** Phase 7 runs beside this phase in parallel worktrees (ROADMAP §5
 "Sequencing & dependencies"); neither waits for the other, and they share
@@ -161,7 +166,7 @@ Step 13 they hold a Databento account (Step 2's kickoff).
 Phase 8 starts only if Gate G3 passes (its window closes 2027-02-25) and may
 then overlap Phases 6 and 7; it inherits the framework this phase builds — the
 per-request pass-through Tiingo's terms allow would carry a user's key the way
-Step 7's chain and Step 8's routes already do, and its metering can follow the
+Step 8's chain and Step 9's routes already do, and its metering can follow the
 usage ledger's pattern — and the proof that the hosted service holds no key or
 licensed value.
 
@@ -174,14 +179,14 @@ originators that cannot fill long windows, and a transport that cannot cross the
 corporate proxy most paid-data users sit behind (Steps 3 to 6). ADR-0014 then
 fixes every decision a later step encodes (Step 2), because several become
 public API at the next release: the credential parts, the settings, the problem
-row, the tier, the concept ids. The framework precedes the providers (Step 7) so
+row, the tier, the concept ids. The framework precedes the providers (Step 8) so
 that nine to sixteen of them are written once against a fixed contract rather
 than each inventing its own quota or key handling, and the HTTPS vendors
-exercise it first (Steps 9 and 10) because free tiers let them be recorded and
+exercise it first (Steps 10 and 11) because free tiers let them be recorded and
 smoked without a contract. Bloomberg follows with its own session and budget
-(Steps 11 and 12), and the SDK vendors reuse the session transport it proves
-(Step 13). The fallback policy wires them into the catalog only once all exist
-(Step 14), so each candidate's definition is checked against the others it falls
+(Steps 12 and 13), and the SDK vendors reuse the session transport it proves
+(Step 14). The fallback policy wires them into the catalog only once all exist
+(Step 15), so each candidate's definition is checked against the others it falls
 back to. The boundary is enforced three ways, each with its own test: the code
 refuses the two licensed classes in hosted mode, the image carries none of their
 clients, and a network test shows nothing reaches a pyeconomics host. And
@@ -197,11 +202,11 @@ all twenty-one as written below. None was amended; the changes Step 2's re-read
 of the facts made to the drafted defaults are marked "re-read 2026-12-01", and
 `docs/adr/0014-premium-data.md` is the record. The kickoff's answers deferred
 the Bloomberg provider (decision 1: the Terminal permission is not held, issue
-#444), so decisions 10 to 15 bind whichever later phase builds it, and Steps 11
-and 12 read Deferred. A decision this roadmap's steps encode is never reopened
+#444), so decisions 10 to 15 bind whichever later phase builds it, and Steps 12
+and 13 read Deferred. A decision this roadmap's steps encode is never reopened
 in a later step except by a superseding ADR.
 
-1. **The vendor set.** Batch 1 (Steps 9 and 10) is Tiingo, Massive (formerly
+1. **The vendor set.** Batch 1 (Steps 10 and 11) is Tiingo, Massive (formerly
    Polygon), Alpaca, Financial Modeling Prep, EODHD, Finnhub, Alpha Vantage and
    Nasdaq Data Link, each read over HTTPS through the existing transport with no
    vendor client. Twelve Data, in the parent's batch 1, is deferred to an issue:
@@ -223,7 +228,7 @@ in a later step except by a superseding ADR.
    licence of anyone who passes on an application built on their library, WRDS
    is for academic research only and needs an LGPL dependency, and Macrobond's
    licence bars automated downloading through third-party software and any agent
-   or MCP client unless the user buys its data feed. Batch 2 (Step 13) is the
+   or MCP client unless the user buys its data feed. Batch 2 (Step 14) is the
    subset of Databento, Interactive Brokers, Trading Economics and FactSet for
    which the maintainer holds an account or a trial at Step 2's kickoff
    (Databento alone, recorded 2026-12-01),
@@ -452,14 +457,14 @@ in a later step except by a superseding ADR.
     missing month since 2005, verified against each source's full history; the
     CPI and unemployment pair stays as a named profile with its card note.
     Alternative: keep the profile and the note (#158's option 3).
-21. **The release.** Phase 6 ships as the next free minor when Step 17 runs
+21. **The release.** Phase 6 ships as the next free minor when Step 18 runs
     (expected `1.1.0`; Phase 7's batch releases share the numbering in merge
     order), after one dogfooding round on staging and the local app, every paid
     provider's owner smoke and a `.devN` rehearsal on TestPyPI; production is
     deployed by the tag, and its image is inspected for vendor clients.
 
-**Premium data rules.** Five rules hold for every step from Step 7 on, and Step
-7 writes them into `AGENTS.md`:
+**Premium data rules.** Five rules hold for every step from Step 8 on, and Step
+8 writes them into `AGENTS.md`:
 
 - **Licence rule.** Every paid provider is classed from its own terms page, read
   again at its step and dated (ADR-0005; ADR-0014 decision 2): `byok` for a key
@@ -515,7 +520,7 @@ and any release tags `main`'s head, so every Phase 6 step leaves `main`
 releasable: its changelog entry under `[Unreleased]`, `docs/public-api.md` and
 its fingerprint current, its docs built, and nothing half-wired (a provider
 merges with its tests, cassettes, notices row and docs, or not at all). A Phase
-7 release that ships Phase 6 work early ships it complete; Step 17 then releases
+7 release that ships Phase 6 work early ships it complete; Step 18 then releases
 whatever Phase 6 work remains, and verifies on production the carried changes
 that release did not already verify.
 
@@ -527,17 +532,17 @@ and aliases, settings (`plans`, `cache_licensed`, `proxy`, `bloomberg_bql`), the
 the extras — are minor changes, each listed in `docs/public-api.md` with the
 fingerprint moved in `CHANGELOG.md` in the step that adds it. Nothing public
 breaks before 2.0.0. A provider id or concept id is permanent once a release
-ships it; `scripts/release_ledger.py` records it at Step 17. The local app's
+ships it; `scripts/release_ledger.py` records it at Step 18. The local app's
 `/local/keys` routes and BQL's opt-in are declared outside the promise, in
 `docs/public-api.md`'s "What is not".
 
 **Version rule.** Step 1 moves `main` from `1.0.0` to `1.1.0.dev1` unless Phase
-7 has already moved it. Step 17 rehearses `1.Y.0.devN` on TestPyPI and releases
+7 has already moved it. Step 18 rehearses `1.Y.0.devN` on TestPyPI and releases
 `1.Y.0`, the next minor no release has used (`1.1.0` if Phase 7 has not released
 first). `pyeconomics-app` always carries the same version as `pyeconomics`, and
 `CITATION.cff` and `server.json` follow `pyproject.toml` at every commit
 (`tests/unit/test_app_version.py`). No model's outputs change in this phase, so
-no model version moves; Step 5's default profile and Step 12's new profile
+no model version moves; Step 5's default profile and Step 13's new profile
 change bindings, not outputs, and are recorded in the changelog and the release
 notes.
 
@@ -571,7 +576,7 @@ installs it here, pinned by version and SHA-256. `openbb-core`'s closure brings
 `websockets` and `ruff`, which it lists as a runtime dependency. `ib_async`'s
 wheel declares "Other/Proprietary License" in its classifiers while its
 repository's licence is BSD-2-Clause, so it joins only with a reviewed
-exception, and it pins `tzdata` below 2026, which Step 13 checks against the
+exception, and it pins `tzdata` below 2026, which Step 14 checks against the
 core's resolution. Databento's, Trading Economics' and FactSet's clients
 (`databento` 0.91.0, Apache-2.0; `tradingeconomics` 4.5.11, MIT; `fds.sdk.*`,
 Apache-2.0) are not needed while their HTTPS APIs serve the data.
@@ -608,7 +613,7 @@ by name in published metadata. The container checks keep passing because the
 derived list still holds their three names, and check 82 admits new ledger
 entries.
 
-**Contract-change rule.** Steps 3–17 build on contracts Phases 3 to 5 fixed. A
+**Contract-change rule.** Steps 3–18 build on contracts Phases 3 to 5 fixed. A
 step that cannot be completed without a contract change makes it in-step (Triage
 rule: an upstream gap that blocks the step): the smallest change that works,
 every surface, golden case and snapshot kept green, the owning step's `<task>`
@@ -617,8 +622,8 @@ last section. This roadmap foresees these additive changes: a package version in
 each cache entry (Step 4); a body kind on `Request` (Step 4); a declared vintage
 start (Step 5); the `proxy` setting (Step 6); credentials in parts, aliases,
 session keys, plans, the ledger, the `quota-exceeded` row, the terms notice and
-`cache_licensed` (Step 7); the local routes (Step 8); Bloomberg's record types
-(Step 11); the `vendor` tier and `strict` (Step 14). A change to a decision an
+`cache_licensed` (Step 8); the local routes (Step 9); Bloomberg's record types
+(Step 12); the `vendor` tier and `strict` (Step 15). A change to a decision an
 Accepted ADR records is a superseding ADR in the same pull request
 (`docs/adr/README.md`). ADR-0014 extends ADR-0011's decisions on the key chain,
 the cache and the provider contract by addition only, and each extended ADR gets
@@ -716,8 +721,8 @@ green before the step is declared complete. A step that introduces a required
 environment variable or shared secret verifies at kickoff that it exists in
 every target environment and proves shared values by an authenticated round-trip
 — never by listing env names. In this phase most steps reach staging through
-`deploy-staging.yml` and production only through Step 17's release (or a Phase 7
-batch release that tags first), and Step 17 verifies the carried changes on
+`deploy-staging.yml` and production only through Step 18's release (or a Phase 7
+batch release that tags first), and Step 18 verifies the carried changes on
 production. See the parent ROADMAP "Release & deployment strategy" for the
 surfaces table, promotion path, staged-rollout rule, migrations, and rollback.
 
@@ -766,8 +771,8 @@ that completes it appends its own number to the line.
 `grep -n '^\*\*Status:\*\*'` on this file is the phase's progress report, and
 the ✅ headings are the same report at a glance.
 A step a later decision defers reads `Deferred — <the decision>, issue #<n>
-(<YYYY-MM-DD>)` instead (Steps 11 and 12, by ADR-0014 decision 1): it is no
-prerequisite of any later step, so Step 13 follows Step 10, and it counts as
+(<YYYY-MM-DD>)` instead (Steps 12 and 13, by ADR-0014 decision 1): it is no
+prerequisite of any later step, so Step 14 follows Step 11, and it counts as
 closed when the final step checks that every other step reads `Complete`.
 
 **Step lifecycle.** Every step in this phase follows the exact same six-stage
@@ -814,7 +819,7 @@ declaring a step complete.
 4. **Wait for green checks, then squash-merge.** Every required status check
    (the gate's jobs, lint, types, the aggregate `test` gate, package, lockfile,
    pr-title, dco, and the `phase-verify.yml` matrix entries for every phase,
-   `06` among them once Step 18 adds it) must report success. If the PR goes
+   `06` among them once Step 19 adds it) must report success. If the PR goes
    BEHIND main while waiting, refresh with `gh pr update-branch --rebase` —
    never merge `main` into the branch; `required_linear_history: true` enforces
    rebase. Once every check is green:
@@ -1142,54 +1147,58 @@ Step 6   (proxies + Pyodide)               CONNECT proxies with scrubbed
                                           credentials; browser refusal proven
                                           → implement
   ↓
-Step 7   (BYOK framework)                  parts, aliases, plans, ledger,
+Step 7   (Pyeconomics LLC)                 IP assigned to the LLC; operator and
+                                          copyright line switched; trademark
+                                          filed → implement
+  ↓
+Step 8   (BYOK framework)                  parts, aliases, plans, ledger,
                                           quotas, notice, opt-in cache, guards
                                           → implement
   ↓
-Step 8   (local key settings)              /settings/ in the app wheel,
+Step 9   (local key settings)              /settings/ in the app wheel,
                                           loopback same-origin key routes
                                           → implement
   ↓
-Step 9   (market-data vendors)             Tiingo, Massive, Alpaca (byok);
+Step 10  (market-data vendors)             Tiingo, Massive, Alpaca (byok);
                                           Twelve Data deferred
                                           → implement
   ↓
-Step 10  (fundamentals vendors)            FMP, EODHD, Finnhub, Alpha Vantage,
+Step 11  (fundamentals vendors)            FMP, EODHD, Finnhub, Alpha Vantage,
                                           Nasdaq Data Link (byok)
                                           → implement
   ↓
-Step 11  (Bloomberg session)               Desktop API session, reference and
+Step 12  (Bloomberg session)               Desktop API session, reference and
                                           historical data, field search,
                                           hit budget, SDK job, owner smoke
                                           → deferred (ADR-0014, issue #444)
   ↓
-Step 12  (Bloomberg mappings)              verified catalog candidates,
+Step 13  (Bloomberg mappings)              verified catalog candidates,
                                           OpenFIGI lookup, BQL experimental,
                                           consensus profile, notice
                                           → deferred (ADR-0014, issue #444)
   ↓
-Step 13  (institutional + SDK vendors)     batch 2 per ADR-0014 decision 1
-                                          (Databento); follows Step 10,
-                                          Steps 11 and 12 being deferred
+Step 14  (institutional + SDK vendors)     batch 2 per ADR-0014 decision 1
+                                          (Databento); follows Step 11,
+                                          Steps 12 and 13 being deferred
                                           → implement
   ↓
-Step 14  (fallback + premium datasets)     vendor tier, the 6.5 table,
+Step 15  (fallback + premium datasets)     vendor tier, the 6.5 table,
                                           strict on every surface
                                           → implement
   ↓
-Step 15  (OpenBB bridge)                   meta-provider; pyeconomics as an
+Step 16  (OpenBB bridge)                   meta-provider; pyeconomics as an
                                           OpenBB extension
                                           → implement
   ↓
-Step 16  (guides + referral links)         a guide per provider, capability
+Step 17  (guides + referral links)         a guide per provider, capability
                                           matrix, referral links switched off
                                           → implement
   ↓
-Step 17  (release)                         dogfooding round, owner smokes,
+Step 18  (release)                         dogfooding round, owner smokes,
                                           TestPyPI rehearsal, 1.Y.0, production
                                           → operate
   ↓
-Step 18  (QA + verify-phase06.sh)          scripts/verify-phase06.sh
+Step 19  (QA + verify-phase06.sh)          scripts/verify-phase06.sh
                                           + docs/phase06-qa-findings.md
                                           + phase-verify.yml matrix entry 06
                                           → create
@@ -1209,18 +1218,19 @@ V3   Rollbacks on cancel; writer deadline; monitor fired; legal fixes.
 V4   Parser-aware cache; outages read as outages; green live run.
 V5   Long BLS and CBO histories; labelled revised data; profile fixed.
 V6   Proxies with scrubbed credentials; Pyodide refusal proven.
-V7   Credentials in parts; plans, ledger, quotas; notice; guards.
-V8   Settings page stores keys; no other origin or hosted route.
-V9   Market-data providers under the contract and owner smoke.
-V10  Five fundamentals providers under the contract and owner smoke.
-V11  Deferred with Step 11 (issue #444).
+V7   The LLC owns the IP and runs the site; trademark on file.
+V8   Credentials in parts; plans, ledger, quotas; notice; guards.
+V9   Settings page stores keys; no other origin or hosted route.
+V10  Market-data providers under the contract and owner smoke.
+V11  Five fundamentals providers under the contract and owner smoke.
 V12  Deferred with Step 12 (issue #444).
-V13  Batch-2 providers shipped or deferred by issue.
-V14  Vendor tier, the table's checklist, strict on every surface.
-V15  OpenBB meta-provider and extension, beside OpenBB 5.x.
-V16  Guides per provider, capability matrix, referrals off.
-V17  1.Y.0 on PyPI and production; no vendor SDK in the image.
-V18  verify-phase06.sh, matrix 06 required, Phases 1–5 green.
+V13  Deferred with Step 13 (issue #444).
+V14  Batch-2 providers shipped or deferred by issue.
+V15  Vendor tier, the table's checklist, strict on every surface.
+V16  OpenBB meta-provider and extension, beside OpenBB 5.x.
+V17  Guides per provider, capability matrix, referrals off.
+V18  1.Y.0 on PyPI and production; no vendor SDK in the image.
+V19  verify-phase06.sh, matrix 06 required, Phases 1–5 green.
 ```
 
 The steps are sequential by dependency. The baseline lands this roadmap and the
@@ -1230,21 +1240,23 @@ providers would inherit its faults: the deploy and snapshot paths that every
 merge exercises (Step 3), a cache that hides parser fixes and a base class that
 misreads outages (Step 4), originators that cannot fill long windows (Step 5),
 and a transport that cannot reach a proxy, which most paid-data users sit behind
-(Step 6). The framework comes before any paid provider, so each is written once
-against a fixed contract (Step 7), and the settings page needs that contract's
-credentials in parts, plans and ledger (Step 8). The HTTPS vendors exercise the
-framework first (Steps 9 and 10), because they can be recorded and smoked from
-free tiers; Bloomberg follows with its own session and budget (Steps 11 and 12),
-then the SDK vendors through the session transports Bloomberg proves (Step 13).
-The fallback policy wires every paid provider into the catalog once all exist
-(Step 14), the OpenBB bridge binds through that same catalog and contract (Step
-15), and the guides describe what exists (Step 16). The release runs its
-dogfooding round, owner smokes and rehearsal on the finished set (Step 17), and
-the QA step verifies everything, Phases 1 to 5 included (Step 18). No Phase 6
-steps run in parallel with each other: ROADMAP §5 "Sequencing & dependencies"
-permits concurrency only between Phases 6 and 7 and among Phase 7's batches, so
-the one concurrency here is Phase 7 beside this whole phase, each in its own
-worktrees and conversations.
+(Step 6). Pyeconomics LLC then takes ownership of the project and its site
+before any paid provider is built on it (Step 7, by the maintainer's amendment
+of 2026-12-03). The framework comes before any paid provider, so each is written
+once against a fixed contract (Step 8), and the settings page needs that
+contract's credentials in parts, plans and ledger (Step 9). The HTTPS vendors
+exercise the framework first (Steps 10 and 11), because they can be recorded and
+smoked from free tiers; Bloomberg follows with its own session and budget (Steps
+12 and 13), then the SDK vendors through the session transports Bloomberg proves
+(Step 14). The fallback policy wires every paid provider into the catalog once
+all exist (Step 15), the OpenBB bridge binds through that same catalog and
+contract (Step 16), and the guides describe what exists (Step 17). The release
+runs its dogfooding round, owner smokes and rehearsal on the finished set (Step
+18), and the QA step verifies everything, Phases 1 to 5 included (Step 19). No
+Phase 6 steps run in parallel with each other: ROADMAP §5 "Sequencing &
+dependencies" permits concurrency only between Phases 6 and 7 and among Phase
+7's batches, so the one concurrency here is Phase 7 beside this whole phase,
+each in its own worktrees and conversations.
 
 ## Step 1 — Baseline and Carried Process Fixes ✅
 
@@ -1273,7 +1285,7 @@ worktrees and conversations.
 
 **Deploys:** staging — the merge's own `deploy-staging.yml` run exercises the
 re-pinned workflows and deploys `1.1.0.dev1`; production changes only at the
-next release (Step 17, or a Phase 7 batch release that tags first).
+next release (Step 18, or a Phase 7 batch release that tags first).
 
 |               |          | Cost                 | Balanced            | Quality            |
 | ------------- | -------- | -------------------- | ------------------- | ------------------ |
@@ -2112,7 +2124,7 @@ licensing judgements. New conversation per phase-boundary hygiene.
       6.2's "intraday bars and ticks" contradicts.
     - Facts read 2026-11-30 for this roadmap (re-check every one):
       the research notes in this roadmap's Dependency rule table
-      and in Steps 9 to 15's context blocks.
+      and in Steps 10 to 16's context blocks.
     - The next ADR number is 0014; `docs/adr/README.md` holds the
       index and the lifecycle (Proposed, amended in place,
       Accepted).
@@ -2272,8 +2284,8 @@ licensing judgements. New conversation per phase-boundary hygiene.
 
 **Deploys:** staging — the merge's `deploy-staging.yml` run deploys the snapshot
 job's image, the API and the site; production gets the writer's deadline, the
-disclaimer and the switch at the next release (Step 17, or a Phase 7 batch
-release that tags first), and Step 17 verifies them there. The Better Stack
+disclaimer and the switch at the next release (Step 18, or a Phase 7 batch
+release that tags first), and Step 18 verifies them there. The Better Stack
 monitor is live on production from this step.
 
 |               |          | Cost                | Balanced           | Quality            |
@@ -4304,82 +4316,69 @@ already enforce. New conversation per phase-boundary hygiene.
   `data/transport/` (the `secret-reveal` rule), and the tunnel carries TLS to
   the provider with the target's allowlist enforced.
 
-## Step 7 — Bring-Your-Own-Key Framework
+## Step 7 — Pyeconomics LLC: IP Assignment, Operator Switch and Trademark
 
 **Status:** Not started
 
-> **Goal:** Build the contract every paid provider in this phase uses (ADR-0014
-> decisions 3 to 9), before any of them exists. `Authentication` gains named
-> parts, so a provider can ask for a key id and a secret, each resolved through
-> the chain under its own variable and keyring entry and placed by the transport
-> in its own slot; the chain gains a session key
-> (`pyeconomics.data.credentials.session_key`, a context manager that holds a
-> `Secret` for one block and writes nothing) and a provider's declared aliases
-> (the vendor's own environment variable names), and `pyeconomics keys set`
-> prompts for every part. A provider declares its plans and their limits; the
-> user names theirs in `pyeconomics.toml`; the limiter uses that plan; an
-> owner-only usage ledger counts calls per provider per day and month across
-> processes; a call that would pass a plan's limit warns for a `byok` source and
-> is refused for a `premium-local` one with a new `quota-exceeded` problem,
-> unless inside `pyeconomics.data.quota.override()`; and
-> `pyeconomics data usage` lists the counts. The first fetch from a `byok` or
-> `premium-local` provider under a terms date shows its terms notice once.
-> Licensed frames are cached only when the user sets `cache_licensed = true`,
-> with a licence notice on the first stored frame. Owner tools print no value:
-> `scripts/byok_smoke.py` runs a provider's live cases and prints only pass or
-> fail, counts, column names and types, and the recorder's synthetic cassettes
-> keep no observed number or free text. The container check derives its banned
-> list from every non-hosted provider's extra, `providers-live.yml` never runs a
-> `byok` or `premium-local` provider and holds no vendor key, and a network test
-> proves no key or licensed value reaches a pyeconomics host. `AGENTS.md` gains
-> its Premium data rules. Parent: ROADMAP §4 6.1 and 6.3 (the credential
-> lookup); §5 "Data licensing policy", "Security & privacy strategy"; ADR-0005;
-> ADR-0011 decisions 7, 9, 12, 13, 14, 17 and 18; ADR-0014 decisions 3 to 9.
+> **Goal:** Make Pyeconomics LLC, which Florida filed on 2026-11-30, the owner
+> and operator of pyeconomics before any paid provider is built on it (the
+> maintainer's amendment of 2026-12-03, which brought this work inside the
+> roadmap). At kickoff the maintainer signs the LLC's operating agreement and a
+> written assignment that moves to it the copyright in the code, documentation,
+> site and logo, the PYECONOMICS name with its goodwill, and the four domains;
+> the LLC gets its tax number and bank account; and the sponsorship payouts and
+> the project's paid accounts move to it. The site's operator, its terms, the
+> privacy policy's controller, `/about/`, `funding.json`, `NOTICE`, the
+> documentation's footer and every file's copyright line then name the LLC. The
+> LLC, never the maintainer personally, files PYECONOMICS at the USPTO, based on
+> use, in Classes 9 and 42, after the assignment is signed and never before, and
+> ADR-0009 records the assignment and the filing. Parent: ROADMAP §4 6.7; §5
+> "Legal & brand guardrails" (the name; the checklist's entity); ADR-0009;
+> ADR-0013 decision 20.
 
-**Branch:** `feature/phase06-step7-byok-framework`
+**Branch:** `feature/phase06-step7-llc`
 
-**Deploys:** nothing beyond merge — the framework reaches users with the next
-release, and ci.yml's `container` job enforces the derived banned list from this
-pull request on.
+**Deploys:** staging — the merge's `deploy-staging.yml` run deploys the site
+with the LLC as its operator; production gets it at the next release (Step 18,
+or a Phase 7 batch release that tags first), and Step 18 verifies it there.
 
-|               |          | Cost                | Balanced           | Quality            |
-| ------------- | -------- | ------------------- | ------------------ | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Carbon** | **Gemini 4 Argon** | **Opus 5.5**       |
-|               | Platform | Antigravity         | Antigravity        | Claude Code        |
-|               | Level    | Low                 | High               | XHigh              |
-|               | AA       | ≈46.2               | 52.6               | 56                 |
-|               | Price    | $2.34/1M            | $6.13/1M           | $8.29/1M           |
-| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**       | **Gemini 4 Argon** |
-|               | Platform | Codex               | Claude Code        | Antigravity        |
-|               | Level    | High                | High               | High               |
-|               | AA       | ≈52.2               | 53.6               | 52.6               |
-|               | Price    | $2.69/1M            | $6.76/1M           | $6.13/1M           |
-| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
-|               | Platform | Claude Code         | Codex              | Codex              |
-|               | Level    | XHigh               | High               | XHigh              |
-|               | AA       | 51.9                | ≈52.2              | ≈53                |
-|               | Price    | $3.72/1M            | $2.69/1M           | $3.23/1M           |
+|               |          | Cost                | Balanced            | Quality            |
+| ------------- | -------- | ------------------- | ------------------- | ------------------ |
+| **Pick**      | Model    | **Haiku 5.5**       | **Gemini 4 Carbon** | **Opus 5.5**       |
+|               | Platform | Claude Code         | Antigravity         | Claude Code        |
+|               | Level    | High                | Low                 | High               |
+|               | AA       | 37.8                | ≈46.2               | 53.6               |
+|               | Price    | $0.26/1M            | $2.34/1M            | $6.76/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**        | **Gemini 4 Argon** |
+|               | Platform | Codex               | Claude Code         | Antigravity        |
+|               | Level    | Low                 | Medium              | High               |
+|               | AA       | ≈44.1               | 51.2                | 52.6               |
+|               | Price    | $2.20/1M            | $6.39/1M            | $6.13/1M           |
+| **Backup**    | Model    | **Gemini 4 Carbon** | **GPT-6.2 Sol**     | **GPT-6.2 Astra**  |
+|               | Platform | Antigravity         | Codex               | Codex              |
+|               | Level    | Low                 | Medium              | High               |
+|               | AA       | ≈46.2               | ≈49.8               | ≈53.2              |
+|               | Price    | $2.34/1M            | $2.36/1M            | $9.39/1M           |
 
-Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
-the output part scaled by the tokens the model writes at that level. ≈ estimated
-from the model's measured levels or its previous version's.
+Ranked for agentic, medium complexity. Price: list $ per 1M tokens (3 in : 1
+out), the output part scaled by the tokens the model writes at that level. ≈
+estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and planning SECONDARY: a credential
-model in parts, a cross-process usage ledger with a new problem row, a notice
-with persisted state, a cache rule for two licence classes, owner tools whose
-output is held to a no-value rule, and the guards that keep licensed data local.
-Complexity is High because each piece is public API under ADR-0003 and every
-provider after this step depends on it, and a mistake leaks a key or a licensed
-value; it is not novel, since each piece follows a pattern the data layer
-already has (the chain, the cache store, `withheld`, the canaries). On the step
-alone, the Quality Pick fits best: Opus 5.5 on Claude Code at XHigh, because
-this step fixes the shapes nine to sixteen later providers inherit and a design
-flaw here is paid for in every one of them. The Balanced Pick (Gemini 4 Argon at
-High) trades that depth for price on a step whose rules are already written, and
-the Cost Pick suits only the mechanical parts. New conversation per
-phase-boundary hygiene.
+**Model rationale:** Agentic is PRIMARY and knowledge SECONDARY: a kickoff that
+takes the maintainer through signing, tax, bank and payout changes; a site and
+repository change that names the LLC everywhere, with one mechanical commit
+across every file's header; and a trademark application prepared from the
+USPTO's own rules, read on the day. Complexity is Medium: every part is known
+and ADR-0009 holds the research, but two parts cannot be redone cheaply, since
+an application filed under the wrong owner is void and its fee lost, and the
+step works beside the maintainer's private papers, none of which may reach the
+repository. On the step alone, the Quality Pick fits best: Opus 5.5 on Claude
+Code at High, careful with legal text and with what stays out of a public
+repository. The Balanced Pick saves cost on the mechanical part and brings less
+care to the filing; its runner-up, Opus 5.5 at Medium, keeps the same model for
+less. New conversation per phase-boundary hygiene.
 
 ```xml
 <task>
@@ -4396,7 +4395,7 @@ phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step7-byok-framework`
+       feature/phase06-step7-llc`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -4620,96 +4619,109 @@ phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Keys: every part of a credential is a `Secret` from the
-      moment it is read; `has_key` and `key_source` answer per
-      part without creating one; only `data/credentials/` and
-      `data/transport/` reveal (the `secret-reveal` rule);
-      `keys set` prompts for each part without echo or reads
-      `--stdin`, never takes one as an argument; LeakCheck with
-      `canary()` values covers every part across logs, exceptions,
-      warnings, manifests, cache files, exports, the usage ledger
-      and the terms-notice state.
-    - The usage ledger and the terms-notice state are owner-only
-      files in the user's directories, created on first write,
-      holding provider ids, plan names, dates, counts and terms
-      dates only — never a key, URL, query, series id or value —
-      under a test.
-    - Licensed data: `may_store` refuses `byok` and
-      `premium-local` frames unless `cache_licensed` is set, under
-      a test per class; `byok_smoke.py` and the recorder print no
-      observed value, under a test that runs them over a scripted
-      provider and scans their output for its planted values.
-    - Hosted mode: a test per class proves hosted mode refuses
-      `byok` and `premium-local` sources before any request; the
-      container check's banned list covers every extra a
-      non-hosted provider declares.
+    - Private papers: the operating agreement, the assignment,
+      the tax number, any bank or payout detail, the USPTO account
+      and its identity check, and every address but the
+      registered agent's stay out of the repository, the pull
+      request, issues and logs. The step records only that each
+      exists and its date. The private kickoff item is recorded
+      only as done, never what it is.
+    - The trademark application's domicile address goes only in
+      the USPTO form's masked domicile field, never in a tracked
+      file. Read the form's own wording on the day; if it says the
+      field is public, stop and ask the maintainer before entering
+      anything there.
+    - Mail, if a kickoff item needs it, goes through the
+      maintainer's helper only, drafts shown in chat and sent only
+      on the maintainer's "send".
+    - The header commit changes copyright lines only: the pull
+      request records that its diff, less those lines, is empty.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 7: the bring-your-own-key
-    framework.
+    pyeconomics. Phase 6. Step 7: Pyeconomics LLC — IP
+    assignment, operator switch and trademark.
 
-    Current state (post-Phase-6 Step 6):
+    Current state (read 2026-12-03; re-check at kickoff):
 
-    - `data/credentials/chain.py`: argument, `<PROVIDER>_API_KEY`,
-      the strict `.env` file, the keyring (service `pyeconomics`,
-      user the provider id); `store_key` and `delete_key` write
-      the keyring; `withheld()` hides a provider's key for a block
-      (a `ContextVar`). `Authentication` places one key (`KeySlot`
-      alternates for another API version).
-    - `data/transport/ratelimit.py` holds each provider to its
-      declared `RateLimit`s in one process; nothing persists
-      counts or knows a plan.
-    - `cache.policy.may_store` stores what its terms allow and is
-      not `user-supplied`; no `byok` or `premium-local` provider
-      exists yet.
-    - `problems.ROWS` has 33 rows (`upstream-rate-limited` is a
-      source's own 429; `budget-exceeded` is hosted mode's run
-      budget); a new error class needs a row, its guide in
-      `surfaces/problem_guide.py`, and its sinks in
-      `tests/surfaces/test_problem_canary.py`.
-    - ci.yml's `container` job bans `yfinance`, `keyring` and
-      `blpapi` by name; `providers-live.yml` holds FRED, BLS, BEA
-      and Census keys and the SEC contact in the `providers-live`
-      environment; `scripts/record_cassettes.py` writes synthetic
-      cassettes for every source not classed `hosted-safe` through
-      `synthesize()`.
-    - `docs/adr/0014-premium-data.md` (Step 2) fixes the decisions
-      this step implements.
+    - Pyeconomics LLC is a Florida limited liability company
+      filed 2026-11-30, manager-managed, the maintainer its sole
+      member and its Manager; every address on its Articles is
+      its registered agent's. Its formation papers (an operating
+      agreement with Exhibits 1 to 3, initial resolutions and a
+      bank-account resolution) arrived unsigned, and it has no
+      tax number yet. Its first Florida annual report falls due
+      between 2027-01-01 and 2027-05-01. As a US-formed company
+      it owes no beneficial-ownership report (FinCEN's final
+      rule, effective 2026-08-14).
+    - The maintainer chose on 2026-12-03 to move the project's
+      intellectual property to the LLC by a written assignment
+      (a copyright transfer needs a signed writing, 17 U.S.C.
+      204(a)). The agreement is drafted outside the repository,
+      the maintainer's private copy. It takes effect on its
+      signing date, assigns later work as it is created, keeps
+      every licence already granted (Apache-2.0), and excludes
+      third-party material and roadmodel, whose planning kit is
+      copied into `planning/`.
+    - The maintainer is the only human author in the history;
+      the other commits are Dependabot's version bumps.
+    - `web/src/lib/legal.ts` names the maintainer as `OPERATOR`,
+      an individual, until the LLC exists; the terms, the privacy
+      policy's controller, `/about/` and the legal index read it.
+      `NOTICE` (with its byte copy in `packages/pyeconomics-app/`),
+      `docs/conf.py`'s `copyright`, every tracked file header (704
+      on 2026-12-03) and `scripts/new_model.py`'s templates name
+      the maintainer; ruff's CPY001 requires a notice and no
+      author. `funding.json`'s entity is the maintainer, an
+      individual. The GitHub Sponsors payout account is not yet
+      the LLC's.
+    - ADR-0009 records the AI knockout search of 2026-11-27: no
+      conflicting mark; registrability the larger risk (Lanham Act
+      §2(e)(1), merely descriptive); the University of Chicago's
+      THE PIE marks the nearest, in Classes 9 and 41. It records
+      that the LLC may file at the USPTO without an attorney, and
+      the fee read that day, $350 a class to file.
+    - Facts read 2026-12-03 (re-read on the day): an application
+      filed by anyone but the mark's owner on its filing date is
+      void, and neither amendment nor assignment cures it (TMEP
+      1201.02(b)); an applicant may claim the dates of use of a
+      predecessor in title (37 CFR 2.38(a)); a registered agent's
+      address is not an acceptable domicile (TMEP 601.01(c)(i)),
+      and the form masks the domicile field from public view,
+      though some recent office actions say otherwise;
+      distributing free software is use in commerce in the
+      Eleventh Circuit (Planetary Motion v. Techsplosion, 261 F.3d
+      1188 (11th Cir. 2001)).
+    - First uses: `pyeconomics` 0.1.0 reached PyPI on 2024-05-06;
+      pyeconomics.dev went public on 2026-11-28.
+    - The maintainer engages no counsel (2026-11-25): this step's
+      legal work is the recorded AI review under that waiver,
+      never counsel's.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Data layer rules, Surface rules, Never print
-      secrets) and `docs/adr/0014-premium-data.md` (decisions 3 to
-      9), ADR-0005 and ADR-0011.
-    - `src/pyeconomics/data/credentials/` (all),
-      `src/pyeconomics/data/providers/base.py` (`Authentication`,
-      `KeySlot`, `RateLimit`, `ProviderInfo`, `Case`,
-      `synthesize`), `src/pyeconomics/data/transport/http.py`,
-      `ratelimit.py`, `cassette.py`, `recording.py`.
-    - `src/pyeconomics/data/cache/policy.py`, `store.py`;
-      `src/pyeconomics/data/config.py`;
-      `src/pyeconomics/data/errors.py`;
-      `src/pyeconomics/surfaces/problems.py`, `problem_guide.py`.
-    - `src/pyeconomics/cli/key_commands.py`, `data_commands.py`,
-      `app.py`; `docs/cli.md`; `docs/data/keys.md`;
-      `docs/public-api.md`.
-    - `scripts/record_cassettes.py`; `tests/data/leakcheck.py`;
-      `tests/providers/` (`provider_contract.py`, `test_modes.py`,
-      `stubs.py`, `fakes.py`, `test_bloomberg_spike.py`);
-      `tests/data/test_layering.py`; ci.yml's `container` job and
-      `tests/server/test_container.py`;
-      `.github/workflows/providers-live.yml` and
-      `tests/providers/test_live_workflows.py`.
+    - `web/src/lib/legal.ts`, `web/src/pages/legal/`,
+      `web/src/pages/about/index.astro`,
+      `web/src/content/legal/data-flows.json`,
+      `web/tests/unit/legal.test.ts`, `web/tests/site/site.test.ts`,
+      `tests/web/test_legal_pages.py`.
+    - `NOTICE`, `LICENSE`, `packages/pyeconomics-app/` (its
+      `LICENSE` and `NOTICE`), `scripts/checks/app_contents.py`,
+      `docs/conf.py`, `scripts/new_model.py`, `funding.json`,
+      `CITATION.cff`, `README.md`, `pyproject.toml` (`[tool.ruff]`).
+    - `AGENTS.md` ("File headers", "Legal and trust rules").
+    - `docs/adr/0009-name-domains-and-trademark.md`,
+      `docs/releases/1.0.0-readiness.md` section 9,
+      `docs/operations/counsel-review.md`,
+      `docs/operations/production.md` section 12.
+    - Issues #311, #313, #314 and #315 (the permission
+      follow-ups below).
   </context>
 
   <goal>
-    A provider can declare a credential in parts, its plans and
-    its aliases; users set every part from the command line, name
-    their plan, see their usage, and get a terms notice once;
-    licensed data is cached only by choice; `premium-local`
-    sources refuse over-quota calls; owner tools never print a
-    value; and code, image, workflow and network tests keep
-    licensed data and keys off every pyeconomics host.
+    Pyeconomics LLC owns pyeconomics and runs its site: the
+    intellectual property is assigned in writing, the money and
+    the accounts are the LLC's, every page and file names it, and
+    its trademark application is on file at the USPTO, recorded.
   </goal>
 
   <requirements>
@@ -4718,16 +4730,43 @@ phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer: approve the
-      merge, together with any kickoff item an earlier step added
-      to this block (Step 6 carried the permission follow-ups due
-      2026-12-12).
+      Kickoff, ONE batched request to the maintainer, each item
+      written out in full in the message: (a) approve the merge;
+      (b) sign the operating agreement (the member certification
+      and Exhibit 2 with the maintainer at 100%, Exhibit 1, and
+      Exhibit 3 with its first line "Intellectual property: all
+      of the Member's rights in the pyeconomics software project,
+      including its copyrights, the PYECONOMICS name and logo with
+      their goodwill, and the domain names pyeconomics.com,
+      pyeconomics.org, pyeconomics.io and pyeconomics.dev, as set
+      out in the Intellectual Property Assignment and Contribution
+      Agreement dated <the signing date>", at a value the
+      maintainer chooses) and, the same day, the assignment, as
+      Assignor and as the LLC's Manager; (c) obtain the LLC's
+      employer identification number from the IRS with the
+      registered agent's address in every address field, and open
+      the LLC's bank account; (d) move the GitHub Sponsors and
+      thanks.dev payouts to the LLC and the project's paid
+      services to the LLC's card, or say which stay and why; (e)
+      set each domain's registrant organization to the LLC at the
+      registrar; (f) edit the GitHub Sponsors profile with the
+      text this step drafts (the funding requirement below); (g)
+      one private item the maintainer holds outside the
+      repository, recorded only as done; (h) approve the trademark
+      fees ($350 a class, re-read on the day) and, once this step
+      has prepared it, submit the LLC's application from the
+      maintainer's USPTO.gov account; and any kickoff item an
+      earlier step added to this block (the permission follow-ups
+      below). Record what was done and its date, never a value,
+      in the PR body.
     </requirement>
 
     <requirement>
       Permission follow-ups (added by Step 3, which merged before
       2026-12-12; carried unchanged by Step 5, which ran on
-      2026-12-02, and by Step 6, which ran on 2026-12-03): the
+      2026-12-02, and by Step 6, which ran on 2026-12-03;
+      moved here from Step 8 by the amendment of 2026-12-03
+      that inserted this step): the
       letters of 2026-11-12 to the IMF (#311),
       the Atlanta Fed (#313), the Cleveland Fed (#314) and CFA
       Institute (#315) had no answer on 2026-12-02 (the IMF's only
@@ -4754,150 +4793,94 @@ phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Credentials in parts (decision 3): `Authentication` gains
-      `parts`, a tuple of named `KeyPart`s, each with its slot
-      (placement, name, scheme), its variable suffix and whether
-      it is required; a one-part provider keeps today's fields and
-      behaviour. The chain resolves a part under
-      `<PROVIDER>_<PART>` (a one-part provider keeps
-      `<PROVIDER>_API_KEY`), the `.env` file and the keyring user
-      `<provider>:<part>`; the transport attaches each part to its
-      slot. `keys set <provider>` prompts for each part in turn
-      (or reads one per line from `--stdin`), `keys list` shows
-      each part's source, `keys delete` removes every part. Tests
-      with a two-part toy provider across every chain source.
+      Operator: `OPERATOR` in `web/src/lib/legal.ts` becomes
+      "Pyeconomics LLC", a Florida limited liability company,
+      naming the maintainer only where a person must be named
+      (`CONTACT_EMAIL` unchanged). The terms (the contracting
+      party), the privacy policy (the controller), `/about/` (what
+      it says about a person only in words the maintainer approves
+      at kickoff) and the legal index follow from it; the
+      governing law stays Florida's. `data-flows.json` and
+      `counsel-review.md` record the change, as the AI review
+      under the waiver. The unit, dist and Python legal-page tests
+      hold the new text.
     </requirement>
 
     <requirement>
-      The chain's additions (decision 4):
-      `pyeconomics.data.credentials.session_key(provider, secret,
-      part=None)`, a context manager on a `ContextVar` that
-      answers before the environment for that block and writes
-      nothing; and `Authentication.aliases`, the vendor's own
-      variable names, read after `<PROVIDER>_...` and before the
-      `.env` file. A key is still never a setting:
-      `pyeconomics.toml` refuses one as before. Docs in
-      `docs/data/keys.md`; `key_source` names the new sources
-      (`session`, `alias`).
+      Copyright holder: `NOTICE` and its byte copy read "Copyright
+      2024-2026 Pyeconomics LLC"; `docs/conf.py`'s `copyright`
+      names the LLC; every tracked file's copyright line becomes
+      `Copyright <its year> Pyeconomics LLC` in one mechanical
+      commit whose diff holds only those lines; and
+      `scripts/new_model.py` writes the new line. AGENTS.md's
+      "File headers" section shows it, and
+      `tests/repo/test_file_headers.py` fails on a tracked file
+      whose copyright line names anyone else. `CITATION.cff` and
+      `pyproject.toml`'s `authors` keep the maintainer: they record
+      authorship, not ownership.
     </requirement>
 
     <requirement>
-      Plans, usage and quotas (decision 6): `ProviderInfo.plans`,
-      each a `Plan` (name; limits per minute, hour, day and month,
-      any of them absent; a monthly limit on unique symbols;
-      whether its terms allow storage, programmatic processing and
-      feeding a model, which Tiingo's Starter plan does not,
-      ADR-0014 decision 6) whose first entry is the free tier, the
-      plan a provider is held to until the user names one, and
-      `ProviderInfo.usage_opt_in` for a vendor whose terms forbid
-      logging usage without the user's opt-in (the ledger then
-      counts that provider only under `track_usage = true`); a
-      `plans` table in `pyeconomics.toml`
-      (`[plans] <provider> = "<plan>"`, refused for an unknown
-      provider or plan); the limiter uses the chosen plan's
-      per-minute limit. `data/usage/` (an IO module on
-      `IO_MODULES`) keeps an owner-only SQLite ledger beside the
-      cache, created on first write, counting calls per provider
-      per UTC hour, day and month, and the month's unique symbols
-      as salted digests rather than the symbols themselves, with
-      parameterized SQL only. A fetch under a plan whose terms
-      forbid programmatic processing, and a binding under a plan
-      whose terms forbid feeding a model, are refused with
-      `licence-refused` naming the plan. Before a request, a call
-      that would pass the plan's day or month limit adds
-      `quota_near` (at 80%) or `quota_exceeded` warnings for a
-      `byok` source, and raises `QuotaExceededError` (a
-      `DataError`; row `quota-exceeded`, HTTP 429, exit code 7,
-      with its guide) for a `premium-local` one, unless inside
-      `pyeconomics.data.quota.override()`.
-      `pyeconomics data usage [<provider>]` prints the ledger.
-      Tests: the ledger across two processes, the warnings, the
-      refusal and its override, a plan change, and the row's
-      walking test.
+      Funding: `funding.json`'s entity becomes the LLC (an
+      organisation), and its description says "Pyeconomics LLC is
+      a for-profit company, not a charity; sponsorships are not
+      tax-deductible." No funding text asks for a donation or names
+      a cause (Florida's ch. 496, as the 2026-11-25 AI review read
+      it). Draft the GitHub Sponsors profile's text for kickoff
+      item (f): the same sentence, "Maintained by Pyeconomics
+      LLC", and the current release line in place of its outdated
+      one.
     </requirement>
 
     <requirement>
-      First-use terms notice (decision 7): the first fetch from a
-      `byok` or `premium-local` provider under a given terms date
-      issues one `DataWarning` (code `terms_notice`, added to
-      `cache.policy.NOTE_WARNINGS` if records carry it) naming the
-      provider, its terms page and the rules that bind the user;
-      an owner-only state file records the provider id and terms
-      date, so the notice returns only when the date changes.
-      Tests for once-per-date and for a changed date.
+      Runbook: `docs/operations/production.md` section 12.2 names
+      the LLC's registered-agent mailbox as the postal address a
+      first newsletter or waitlist email carries; the address
+      itself never enters the repository.
     </requirement>
 
     <requirement>
-      Opt-in caching (decision 8): `may_store` refuses a `byok` or
-      `premium-local` frame unless the `cache_licensed` setting is
-      true (`PYECONOMICS_CACHE_LICENSED`), and whatever the
-      setting when the user's named plan forbids storage, whose
-      entries a read then deletes; the first frame stored under it
-      issues the provider's licence notice once per process;
-      storage-forbidden terms still win. Tests per class, with and
-      without the setting, and a check that offline mode serves
-      only what was stored.
+      Trademark, only after the assignment's signing date is
+      recorded: re-read the USPTO's fee page, its ID Manual and the
+      application form on the day, then prepare the LLC's
+      application in `docs/operations/trademark.md` and the PR
+      body. Applicant: Pyeconomics LLC, a Florida limited liability
+      company. Mark: PYECONOMICS in standard characters. Basis: use
+      in commerce (Section 1(a)), claiming the maintainer's earlier
+      use as a predecessor in title's (37 CFR 2.38(a)). Class 9,
+      downloadable software for economic and financial calculations
+      and data: first use 2024-05-06; specimen, the PyPI project
+      page showing the mark beside its install command. Class 42,
+      online non-downloadable software for the same: first use
+      2026-11-28; specimen, the site's home page. Both identify the
+      goods and services from the ID Manual's own entries, filling
+      only the blanks it offers, so no free-text surcharge applies.
+      The public mailing address is the registered agent's; the
+      correspondence address is one at pyeconomics.dev that receives
+      mail; no disclaimer is offered before the examiner asks. The
+      maintainer submits it (kickoff item (h)). Record the serial
+      number, the filing date, the classes and the fee in ADR-0009
+      ("Executed") and `docs/operations/trademark.md`, which also
+      holds the deadlines a filing brings (each office action's
+      response window, as the action states it; the declaration of
+      use between the fifth and sixth years after registration;
+      renewal by the tenth). Open a tracking issue for the
+      application with those dates. A later refusal as merely
+      descriptive (an argument, a disclaimer or the Supplemental
+      Register) is that issue's to decide with the maintainer.
     </requirement>
 
     <requirement>
-      The licensed-data guards (decision 9):
-      `scripts/byok_smoke.py <provider> [<case> ...]` runs the
-      provider's live cases with the user's keys and prints, per
-      case, its name, pass or fail, the row count, column names
-      and value types, and a failure's problem slug — never an
-      observed value or a response body; the recorder's
-      `synthesize()` contract is extended so a `byok` or
-      `premium-local` cassette holds no observed number and no
-      free text from the source (names, descriptions, headlines
-      replaced). Tests run both over a scripted provider whose
-      planted values must not appear in their output or files.
-    </requirement>
-
-    <requirement>
-      The boundary's tests: (1) a toy `byok` and a toy
-      `premium-local` provider in `tests/providers/` exercise
-      hosted mode's refusal before any request, through the
-      resolver, the provider gate and the snapshot set; (2) a
-      network test runs every registered `byok` and
-      `premium-local` provider over scripted transports with a
-      socket guard and LeakCheck, and fails on any connection to a
-      host outside the provider's allowlist or session, and on any
-      pyeconomics host (`pyeconomics.dev`, `*.run.app`); (3)
-      ci.yml's `container` job and
-      `tests/server/test_container.py` derive the banned list from
-      every provider whose class is not `hosted-safe` (its extra's
-      requirements, plus `blpapi`), so a new vendor's client is
-      banned by declaring it; (4) `providers-live.yml` skips
-      `byok` and `premium-local` providers by class, and a
-      workflow test fails if its environment names a key outside
-      the free sources'.
-    </requirement>
-
-    <requirement>
-      `AGENTS.md` gains a "Premium data rules" section (From Phase
-      6 Step 7): credentials in parts and aliases, plans and the
-      ledger, the terms notice, opt-in caching, session
-      transports, the no-value rule for agent sessions and owner
-      tools, owner-run live checks, the derived banned list and
-      the hosted refusal. `docs/data/writing-a-provider.md` gains
-      "A paid provider" with the same contract and a forty-line
-      example.
-    </requirement>
-
-    <requirement>
-      Public API: `docs/public-api.md` lists the new names
-      (`session_key`, `quota.override`, `KeyPart`, `Plan`),
-      settings (`plans`, `cache_licensed`), the command
-      `data usage`, the problem `quota-exceeded` and the
-      environment variables, with the fingerprint moved in
-      `CHANGELOG.md`; a changelog entry under `[Unreleased]`; the
-      OpenAPI and MCP snapshots move only where the new problem
-      row appears, reviewed.
+      Records: ADR-0009's "Executed" list gains the assignment (its
+      date and what moved, never a value), the operator switch and
+      the filing; `CHANGELOG.md`'s `[Unreleased]` section says
+      Pyeconomics LLC now owns the project and operates the site.
     </requirement>
 
     <requirement>
       Filepath comment: every new Python file gets the three-line
-      header (CPY001); YAML starts with `# <path>`.
+      header (CPY001) with the new copyright line; Markdown and
+      TypeScript files follow their siblings.
     </requirement>
   </requirements>
 </task>
@@ -4905,93 +4888,112 @@ phase-boundary hygiene.
 
 ### Step 7 acceptance criteria
 
-- A two-part toy provider resolves each part from every chain source, including
-  a session key and an alias, and `keys set`, `keys list` and `keys delete`
-  handle every part, under tests.
-- Plans, the usage ledger, the 80% and 100% warnings, the `premium-local`
-  refusal (`quota-exceeded`, 429, exit 7) and its override work across
-  processes, under tests; `pyeconomics data usage` lists the ledger.
-- The terms notice appears once per provider and terms date; licensed frames are
-  stored only with `cache_licensed`, with the licence notice.
-- `byok_smoke.py` and the recorder print and keep no observed value, proven over
-  planted values.
-- Hosted mode refuses both classes before any request; the network test finds no
-  connection to a pyeconomics host or outside an allowlist; the container check
-  bans every non-hosted provider's client by derivation; `providers-live.yml`
-  runs no paid provider and holds no vendor key.
-- `AGENTS.md`, the provider guide, the keys guide, `docs/public-api.md`
-  (fingerprint in `CHANGELOG.md`) and the changelog describe the contract.
+- The PR body records each kickoff item as done, with its date and never a
+  value: the operating agreement and the assignment signed, the tax number and
+  the bank account obtained, the payouts and paid services moved (or each one
+  left named with its reason), the domains' registrant changed, the Sponsors
+  profile edited and the private item done.
+- Every page that names the site's operator names Pyeconomics LLC under the
+  unit, dist and legal-page tests, and `/about/` says what the maintainer
+  approved.
+- `NOTICE` (both copies), the documentation's footer and every tracked file's
+  copyright line name Pyeconomics LLC; the header test holds the rule, and
+  `scripts/new_model.py` writes it.
+- `funding.json` names the LLC with the for-profit sentence, and the runbook
+  names the postal address a first email carries.
+- The LLC's application for PYECONOMICS is on file in Classes 9 and 42, based
+  on use and claiming the predecessor's first uses; its serial number and date
+  are in ADR-0009 and `docs/operations/trademark.md`, and a tracking issue holds
+  its deadlines.
+- The permission follow-ups are sent and recorded, or carried unchanged into the
+  next step's task block.
+- **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
+  commit succeeded; with the Access service token, staging's `/legal/terms/`,
+  `/legal/privacy/` and `/about/` name Pyeconomics LLC as the operator;
+  production shows it after Step 18's release, which verifies it there.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean — every credential part is a `Secret` revealed only in
-  `data/credentials/` and `data/transport/`, LeakCheck covers every new sink
-  (the ledger and the notice state included), and ci.yml's `container` job
-  passed the derived banned list on this pull request.
+  dependency audit clean — no tax number, account detail, domicile or home
+  address, signed paper or private item reached a tracked file, the pull
+  request, an issue or a log, and the header commit changed copyright lines
+  only.
 
-## Step 8 — Local App Key Settings
+## Step 8 — Bring-Your-Own-Key Framework
 
 **Status:** Not started
 
-> **Goal:** Give the local app a settings page for keys (ROADMAP §4 6.1;
-> ADR-0014 decision 17). The app wheel's build (`SITE_FLAVOUR=app`) gains
-> `/settings/`: one island that lists every provider with a key, its parts,
-> whether each part is set and from which chain source, its plan, its usage this
-> day and month, its terms page and the cache opt-in, and that lets the user
-> store or delete a key's parts in the OS keyring. Behind it,
-> `pyeconomics serve` mounts loopback-only routes outside `/v1/` and outside the
-> OpenAPI document — `GET /local/keys`, `PUT /local/keys/{provider}` and
-> `DELETE /local/keys/{provider}` — only in local mode; they refuse a request
-> whose Host is not loopback, whose `Origin` is not the server's own, whose
-> `Sec-Fetch-Site` is not `same-origin`, or which lacks the required custom
-> header and JSON body, so a page on any other origin can neither read nor
-> write, and they never answer a CORS preflight. A key travels once, in a
-> `PUT`'s body, into `data.credentials.store_key`; no route, log, problem, page
-> state, storage or URL ever holds it afterwards. The production and staging
-> builds carry no settings page, and hosted mode mounts no route, which this
-> step verifies on staging. The dogfooding protocol gains a task for the page.
-> Parent: ROADMAP §4 6.1; §5 "Security controls by layer" (local mode binds to
-> 127.0.0.1); ADR-0013 decisions 9 and 16; ADR-0014 decision 17.
+> **Goal:** Build the contract every paid provider in this phase uses (ADR-0014
+> decisions 3 to 9), before any of them exists. `Authentication` gains named
+> parts, so a provider can ask for a key id and a secret, each resolved through
+> the chain under its own variable and keyring entry and placed by the transport
+> in its own slot; the chain gains a session key
+> (`pyeconomics.data.credentials.session_key`, a context manager that holds a
+> `Secret` for one block and writes nothing) and a provider's declared aliases
+> (the vendor's own environment variable names), and `pyeconomics keys set`
+> prompts for every part. A provider declares its plans and their limits; the
+> user names theirs in `pyeconomics.toml`; the limiter uses that plan; an
+> owner-only usage ledger counts calls per provider per day and month across
+> processes; a call that would pass a plan's limit warns for a `byok` source and
+> is refused for a `premium-local` one with a new `quota-exceeded` problem,
+> unless inside `pyeconomics.data.quota.override()`; and
+> `pyeconomics data usage` lists the counts. The first fetch from a `byok` or
+> `premium-local` provider under a terms date shows its terms notice once.
+> Licensed frames are cached only when the user sets `cache_licensed = true`,
+> with a licence notice on the first stored frame. Owner tools print no value:
+> `scripts/byok_smoke.py` runs a provider's live cases and prints only pass or
+> fail, counts, column names and types, and the recorder's synthetic cassettes
+> keep no observed number or free text. The container check derives its banned
+> list from every non-hosted provider's extra, `providers-live.yml` never runs a
+> `byok` or `premium-local` provider and holds no vendor key, and a network test
+> proves no key or licensed value reaches a pyeconomics host. `AGENTS.md` gains
+> its Premium data rules. Parent: ROADMAP §4 6.1 and 6.3 (the credential
+> lookup); §5 "Data licensing policy", "Security & privacy strategy"; ADR-0005;
+> ADR-0011 decisions 7, 9, 12, 13, 14, 17 and 18; ADR-0014 decisions 3 to 9.
 
-**Branch:** `feature/phase06-step8-key-settings`
+**Branch:** `feature/phase06-step8-byok-framework`
 
-**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API and a
-site that must carry neither the routes nor the page; the app wheel's page
-reaches users with the next release.
+**Deploys:** nothing beyond merge — the framework reaches users with the next
+release, and ci.yml's `container` job enforces the derived banned list from this
+pull request on.
 
-|               |          | Cost               | Balanced           | Quality            |
-| ------------- | -------- | ------------------ | ------------------ | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Argon** | **Opus 5.5**       | **Opus 5.5**       |
-|               | Platform | Antigravity        | Claude Code        | Claude Code        |
-|               | Level    | High               | High               | XHigh              |
-|               | AA       | 52.6               | 53.6               | 56                 |
-|               | Price    | $6.13/1M           | $6.76/1M           | $8.29/1M           |
-| **Runner‑up** | Model    | **Opus 5.5**       | **Gemini 4 Argon** | **Gemini 4 Argon** |
-|               | Platform | Claude Code        | Antigravity        | Antigravity        |
-|               | Level    | Medium             | Medium             | High               |
-|               | AA       | 51.2               | ≈49.8              | 52.6               |
-|               | Price    | $6.39/1M           | $2.37/1M           | $6.13/1M           |
-| **Backup**    | Model    | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
-|               | Platform | Codex              | Codex              | Codex              |
-|               | Level    | Medium             | High               | XHigh              |
-|               | AA       | ≈49.8              | ≈52.2              | ≈53                |
-|               | Price    | $2.36/1M           | $2.69/1M           | $3.23/1M           |
+|               |          | Cost                | Balanced           | Quality            |
+| ------------- | -------- | ------------------- | ------------------ | ------------------ |
+| **Pick**      | Model    | **Gemini 4 Carbon** | **Gemini 4 Argon** | **Opus 5.5**       |
+|               | Platform | Antigravity         | Antigravity        | Claude Code        |
+|               | Level    | Low                 | High               | XHigh              |
+|               | AA       | ≈46.2               | 52.6               | 56                 |
+|               | Price    | $2.34/1M            | $6.13/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**       | **Gemini 4 Argon** |
+|               | Platform | Codex               | Claude Code        | Antigravity        |
+|               | Level    | High                | High               | High               |
+|               | AA       | ≈52.2               | 53.6               | 52.6               |
+|               | Price    | $2.69/1M            | $6.76/1M           | $6.13/1M           |
+| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
+|               | Platform | Claude Code         | Codex              | Codex              |
+|               | Level    | XHigh               | High               | XHigh              |
+|               | AA       | 51.9                | ≈52.2              | ≈53                |
+|               | Price    | $3.72/1M            | $2.69/1M           | $3.23/1M           |
 
-Ranked for coding, high complexity, novel. Price: list $ per 1M tokens (3 in : 1
-out), the output part scaled by the tokens the model writes at that level. ≈
-estimated from the model's measured levels or its previous version's.
+Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
+the output part scaled by the tokens the model writes at that level. ≈ estimated
+from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and multimodal SECONDARY: a server route
-family, an island under one Content Security Policy, and a page judged in the
-browser. Complexity is High and the work is novel for this codebase: nothing yet
-lets a browser hand a secret to the local server, and the defence against
-cross-site requests and DNS rebinding has to be designed, not copied. On the
-step alone, the Balanced Pick fits best: Opus 5.5 on Claude Code at High, strong
-on a security design with interacting browser and server rules. The Cost Pick
-(Gemini 4 Argon at High) trades some of that care for price, and the Quality
-Pick (Opus 5.5 at XHigh) adds depth the explicit checks below already demand.
-New conversation per phase-boundary hygiene.
+**Model rationale:** Coding is PRIMARY and planning SECONDARY: a credential
+model in parts, a cross-process usage ledger with a new problem row, a notice
+with persisted state, a cache rule for two licence classes, owner tools whose
+output is held to a no-value rule, and the guards that keep licensed data local.
+Complexity is High because each piece is public API under ADR-0003 and every
+provider after this step depends on it, and a mistake leaks a key or a licensed
+value; it is not novel, since each piece follows a pattern the data layer
+already has (the chain, the cache store, `withheld`, the canaries). On the step
+alone, the Quality Pick fits best: Opus 5.5 on Claude Code at XHigh, because
+this step fixes the shapes nine to sixteen later providers inherit and a design
+flaw here is paid for in every one of them. The Balanced Pick (Gemini 4 Argon at
+High) trades that depth for price on a step whose rules are already written, and
+the Cost Pick suits only the mechanical parts. New conversation per
+phase-boundary hygiene.
 
 ```xml
 <task>
@@ -5008,7 +5010,7 @@ New conversation per phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step8-key-settings`
+       feature/phase06-step8-byok-framework`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -5232,81 +5234,96 @@ New conversation per phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Origin: the routes accept a request only when its Host is
-      loopback (the app's existing guard), its `Origin` equals the
-      server's own origin, `Sec-Fetch-Site` is `same-origin`
-      (absent counts as refused), it carries the required custom
-      header (`X-Pyeconomics-Local: 1`) and, for `PUT`, a JSON
-      body; they send no `Access-Control-*` header and answer
-      `OPTIONS` with 405. A test drives each refusal.
-    - The key: read from the body into a `Secret` at once and
-      handed to `store_key`; never echoed, logged (the server logs
-      route templates and problem records only), recorded in a
-      problem, kept in the island's state after the request,
-      written to storage or put in a URL; a Playwright test plants
-      a `canary()` value and scans the DOM after submit,
-      `localStorage`, `sessionStorage`, every request URL, the
-      server's log and the problem bodies for it.
-    - Hosted mode: the routes are not mounted (`ServerSettings`
-      refuses them in hosted mode), staging's API answers them
-      404, and the staging and production builds hold no
-      `/settings/` page, under tests and the Deployed & verified
-      check.
-    - The page talks only to its own origin
-      (`connect-src 'self'`); the network-log test proves no other
-      request, as `user-data.spec.ts` does for files.
+    - Keys: every part of a credential is a `Secret` from the
+      moment it is read; `has_key` and `key_source` answer per
+      part without creating one; only `data/credentials/` and
+      `data/transport/` reveal (the `secret-reveal` rule);
+      `keys set` prompts for each part without echo or reads
+      `--stdin`, never takes one as an argument; LeakCheck with
+      `canary()` values covers every part across logs, exceptions,
+      warnings, manifests, cache files, exports, the usage ledger
+      and the terms-notice state.
+    - The usage ledger and the terms-notice state are owner-only
+      files in the user's directories, created on first write,
+      holding provider ids, plan names, dates, counts and terms
+      dates only — never a key, URL, query, series id or value —
+      under a test.
+    - Licensed data: `may_store` refuses `byok` and
+      `premium-local` frames unless `cache_licensed` is set, under
+      a test per class; `byok_smoke.py` and the recorder print no
+      observed value, under a test that runs them over a scripted
+      provider and scans their output for its planted values.
+    - Hosted mode: a test per class proves hosted mode refuses
+      `byok` and `premium-local` sources before any request; the
+      container check's banned list covers every extra a
+      non-hosted provider declares.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 8: the local app's key settings.
+    pyeconomics. Phase 6. Step 8: the bring-your-own-key
+    framework.
 
-    Current state (post-Phase-6 Step 7):
+    Current state (post-Phase-6 Step 6):
 
-    - `src/pyeconomics/server/site.py` mounts the
-      `pyeconomics-app` site after every API route in local mode
-      only; the app answers only loopback hosts unless
-      `ServerSettings` says otherwise; `GET /version` reports the
-      mode, which `web/src/lib/series-request.ts serverMode()`
-      reads. Server logs carry route templates and problem records
-      only (`server.logs`).
-    - Step 7 added credentials in parts, `keys set`'s prompts for
-      each, `key_source` per part, plans, the usage ledger and
-      `cache_licensed`; `store_key` and `delete_key` write the
-      keyring only, under the `keyring` extra.
-    - `SITE_FLAVOUR=app` builds carry no analytics, error tracking
-      or sign-up form (`web/csp.config.ts`, `scripts/headers.ts`);
-      `web/released-pages.json` ledgers production's pages;
-      `npm run e2e:local` drives `web/tests/local/` against
-      `tests/web/e2e_api.py --local` (port 8798).
-    - `docs/design/dogfooding.md` holds the personas and tasks; a
-      phase that adds a page type adds its task first (ROADMAP §5
-      "Design & UX quality").
+    - `data/credentials/chain.py`: argument, `<PROVIDER>_API_KEY`,
+      the strict `.env` file, the keyring (service `pyeconomics`,
+      user the provider id); `store_key` and `delete_key` write
+      the keyring; `withheld()` hides a provider's key for a block
+      (a `ContextVar`). `Authentication` places one key (`KeySlot`
+      alternates for another API version).
+    - `data/transport/ratelimit.py` holds each provider to its
+      declared `RateLimit`s in one process; nothing persists
+      counts or knows a plan.
+    - `cache.policy.may_store` stores what its terms allow and is
+      not `user-supplied`; no `byok` or `premium-local` provider
+      exists yet.
+    - `problems.ROWS` has 33 rows (`upstream-rate-limited` is a
+      source's own 429; `budget-exceeded` is hosted mode's run
+      budget); a new error class needs a row, its guide in
+      `surfaces/problem_guide.py`, and its sinks in
+      `tests/surfaces/test_problem_canary.py`.
+    - ci.yml's `container` job bans `yfinance`, `keyring` and
+      `blpapi` by name; `providers-live.yml` holds FRED, BLS, BEA
+      and Census keys and the SEC contact in the `providers-live`
+      environment; `scripts/record_cassettes.py` writes synthetic
+      cassettes for every source not classed `hosted-safe` through
+      `synthesize()`.
+    - `docs/adr/0014-premium-data.md` (Step 2) fixes the decisions
+      this step implements.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Surface rules, Web rules from Steps 3 to 18,
-      Design rules, Premium data rules) and
-      `docs/adr/0014-premium-data.md` (decision 17).
-    - `src/pyeconomics/server/app.py`, `site.py`, `settings.py`,
-      `logs.py`; `src/pyeconomics/surfaces/problems.py`;
-      `src/pyeconomics/data/credentials/`;
-      `src/pyeconomics/data/usage/`.
-    - `web/csp.config.ts`, `web/scripts/headers.ts`,
-      `web/scripts/indexing.ts`, `web/src/lib/pages.ts`,
-      `web/src/lib/series-request.ts`,
-      `web/src/layouts/Base.astro`, an existing island
-      (`web/src/components/explorer/SeriesExplorer.tsx`),
-      `web/tests/local/`, `web/tests/e2e/user-data.spec.ts`,
-      `tests/web/e2e_api.py`.
-    - `tests/server/server_support.py`,
-      `tests/server/test_server_user_data.py`;
-      `docs/design/dogfooding.md`; `docs/how-to/local-app.md`.
+    - `AGENTS.md` (Data layer rules, Surface rules, Never print
+      secrets) and `docs/adr/0014-premium-data.md` (decisions 3 to
+      9), ADR-0005 and ADR-0011.
+    - `src/pyeconomics/data/credentials/` (all),
+      `src/pyeconomics/data/providers/base.py` (`Authentication`,
+      `KeySlot`, `RateLimit`, `ProviderInfo`, `Case`,
+      `synthesize`), `src/pyeconomics/data/transport/http.py`,
+      `ratelimit.py`, `cassette.py`, `recording.py`.
+    - `src/pyeconomics/data/cache/policy.py`, `store.py`;
+      `src/pyeconomics/data/config.py`;
+      `src/pyeconomics/data/errors.py`;
+      `src/pyeconomics/surfaces/problems.py`, `problem_guide.py`.
+    - `src/pyeconomics/cli/key_commands.py`, `data_commands.py`,
+      `app.py`; `docs/cli.md`; `docs/data/keys.md`;
+      `docs/public-api.md`.
+    - `scripts/record_cassettes.py`; `tests/data/leakcheck.py`;
+      `tests/providers/` (`provider_contract.py`, `test_modes.py`,
+      `stubs.py`, `fakes.py`, `test_bloomberg_spike.py`);
+      `tests/data/test_layering.py`; ci.yml's `container` job and
+      `tests/server/test_container.py`;
+      `.github/workflows/providers-live.yml` and
+      `tests/providers/test_live_workflows.py`.
   </context>
 
   <goal>
-    A local user stores and deletes their keys from the app's
-    settings page and sees each provider's key status, plan, usage
-    and terms, while no other origin, log, URL, storage or hosted
-    surface ever sees a key or reaches the routes.
+    A provider can declare a credential in parts, its plans and
+    its aliases; users set every part from the command line, name
+    their plan, see their usage, and get a terms notice once;
+    licensed data is cached only by choice; `premium-local`
+    sources refuse over-quota calls; owner tools never print a
+    value; and code, image, workflow and network tests keep
+    licensed data and keys off every pyeconomics host.
   </goal>
 
   <requirements>
@@ -5315,74 +5332,156 @@ New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Routes (`src/pyeconomics/server/local_keys.py`, imported
-      only by a local-mode app): `GET /local/keys` answers, per
-      provider with a key, its id, name, class, parts (name, set
-      or not, source), plan, the day's and month's counts and
-      limits, terms page and whether `cache_licensed` is on —
-      never a value; `PUT /local/keys/{provider}` takes a JSON
-      object whose `parts` member maps each part's name to its
-      value, validates the provider and part names, stores each
-      part through `store_key` and answers 204;
-      `DELETE /local/keys/{provider}` removes every part and
-      answers 204. A missing `keyring` extra answers a
-      `missing-extra` problem naming the extra.
-      `include_in_schema=False`, outside `/v1/`, not in
-      `openapi.json`, not in `docs/public-api.md` beyond one line
-      saying the local app's routes are not public API.
+      Kickoff, ONE batched request to the maintainer: approve the
+      merge, together with any kickoff item an earlier step added
+      to this block.
     </requirement>
 
     <requirement>
-      Guards, before any body is read: loopback Host, `Origin`
-      equal to the server's origin, `Sec-Fetch-Site: same-origin`,
-      `X-Pyeconomics-Local: 1`, `Content-Type: application/json`
-      for `PUT`, a body cap of 4 KiB; any failure answers a
-      problem through the guard, with no detail that quotes the
-      request. Tests in `tests/server/test_local_keys.py`
-      (`LOOPBACK_ONLY`) for each refusal, a hosted-mode app with
-      no such route, the OpenAPI document without them, and
-      LeakCheck over the log and every problem.
+      Credentials in parts (decision 3): `Authentication` gains
+      `parts`, a tuple of named `KeyPart`s, each with its slot
+      (placement, name, scheme), its variable suffix and whether
+      it is required; a one-part provider keeps today's fields and
+      behaviour. The chain resolves a part under
+      `<PROVIDER>_<PART>` (a one-part provider keeps
+      `<PROVIDER>_API_KEY`), the `.env` file and the keyring user
+      `<provider>:<part>`; the transport attaches each part to its
+      slot. `keys set <provider>` prompts for each part in turn
+      (or reads one per line from `--stdin`), `keys list` shows
+      each part's source, `keys delete` removes every part. Tests
+      with a two-part toy provider across every chain source.
     </requirement>
 
     <requirement>
-      The page: `web/src/pages/settings/index.astro` exists only
-      in the `app` flavour (the indexing and released-pages checks
-      know it; production and staging builds omit it, under a dist
-      test per flavour), renders a static shell, and hydrates
-      `web/src/components/settings/KeySettings.tsx`, which reads
-      `GET /local/keys` with the custom header, shows each
-      provider's parts as `type="password"` fields with
-      `autocomplete="off"`, sends one `PUT` per provider, clears
-      the fields on any answer, and says plainly where the key
-      went (the OS keyring) and what was refused. Plans and
-      `cache_licensed` show read-only with the command or setting
-      that changes them. Under the one policy; the reduced-motion
-      and contrast rules hold; the island is
-      `data-pagefind-ignore`.
+      The chain's additions (decision 4):
+      `pyeconomics.data.credentials.session_key(provider, secret,
+      part=None)`, a context manager on a `ContextVar` that
+      answers before the environment for that block and writes
+      nothing; and `Authentication.aliases`, the vendor's own
+      variable names, read after `<PROVIDER>_...` and before the
+      `.env` file. A key is still never a setting:
+      `pyeconomics.toml` refuses one as before. Docs in
+      `docs/data/keys.md`; `key_source` names the new sources
+      (`session`, `alias`).
     </requirement>
 
     <requirement>
-      Playwright, in `web/tests/local/` against
-      `tests/web/e2e_api.py --local`: storing and deleting a key
-      through the page; the network log (only same-origin
-      requests, the key only in one `PUT` body); the canary scan
-      of the DOM, storage, URLs, the server log and problems; axe
-      in light and dark; and a cross-origin page on another
-      loopback port whose `fetch` to the routes fails.
+      Plans, usage and quotas (decision 6): `ProviderInfo.plans`,
+      each a `Plan` (name; limits per minute, hour, day and month,
+      any of them absent; a monthly limit on unique symbols;
+      whether its terms allow storage, programmatic processing and
+      feeding a model, which Tiingo's Starter plan does not,
+      ADR-0014 decision 6) whose first entry is the free tier, the
+      plan a provider is held to until the user names one, and
+      `ProviderInfo.usage_opt_in` for a vendor whose terms forbid
+      logging usage without the user's opt-in (the ledger then
+      counts that provider only under `track_usage = true`); a
+      `plans` table in `pyeconomics.toml`
+      (`[plans] <provider> = "<plan>"`, refused for an unknown
+      provider or plan); the limiter uses the chosen plan's
+      per-minute limit. `data/usage/` (an IO module on
+      `IO_MODULES`) keeps an owner-only SQLite ledger beside the
+      cache, created on first write, counting calls per provider
+      per UTC hour, day and month, and the month's unique symbols
+      as salted digests rather than the symbols themselves, with
+      parameterized SQL only. A fetch under a plan whose terms
+      forbid programmatic processing, and a binding under a plan
+      whose terms forbid feeding a model, are refused with
+      `licence-refused` naming the plan. Before a request, a call
+      that would pass the plan's day or month limit adds
+      `quota_near` (at 80%) or `quota_exceeded` warnings for a
+      `byok` source, and raises `QuotaExceededError` (a
+      `DataError`; row `quota-exceeded`, HTTP 429, exit code 7,
+      with its guide) for a `premium-local` one, unless inside
+      `pyeconomics.data.quota.override()`.
+      `pyeconomics data usage [<provider>]` prints the ledger.
+      Tests: the ledger across two processes, the warnings, the
+      refusal and its override, a plan change, and the row's
+      walking test.
     </requirement>
 
     <requirement>
-      `docs/design/dogfooding.md`: a dated protocol change adding
-      the local app's settings task to the persona whose tasks
-      include the local app (and the harness's local run for it),
-      for Step 17's round. `docs/how-to/local-app.md` and
-      `docs/data/keys.md` describe the page.
+      First-use terms notice (decision 7): the first fetch from a
+      `byok` or `premium-local` provider under a given terms date
+      issues one `DataWarning` (code `terms_notice`, added to
+      `cache.policy.NOTE_WARNINGS` if records carry it) naming the
+      provider, its terms page and the rules that bind the user;
+      an owner-only state file records the provider id and terms
+      date, so the notice returns only when the date changes.
+      Tests for once-per-date and for a changed date.
+    </requirement>
+
+    <requirement>
+      Opt-in caching (decision 8): `may_store` refuses a `byok` or
+      `premium-local` frame unless the `cache_licensed` setting is
+      true (`PYECONOMICS_CACHE_LICENSED`), and whatever the
+      setting when the user's named plan forbids storage, whose
+      entries a read then deletes; the first frame stored under it
+      issues the provider's licence notice once per process;
+      storage-forbidden terms still win. Tests per class, with and
+      without the setting, and a check that offline mode serves
+      only what was stored.
+    </requirement>
+
+    <requirement>
+      The licensed-data guards (decision 9):
+      `scripts/byok_smoke.py <provider> [<case> ...]` runs the
+      provider's live cases with the user's keys and prints, per
+      case, its name, pass or fail, the row count, column names
+      and value types, and a failure's problem slug — never an
+      observed value or a response body; the recorder's
+      `synthesize()` contract is extended so a `byok` or
+      `premium-local` cassette holds no observed number and no
+      free text from the source (names, descriptions, headlines
+      replaced). Tests run both over a scripted provider whose
+      planted values must not appear in their output or files.
+    </requirement>
+
+    <requirement>
+      The boundary's tests: (1) a toy `byok` and a toy
+      `premium-local` provider in `tests/providers/` exercise
+      hosted mode's refusal before any request, through the
+      resolver, the provider gate and the snapshot set; (2) a
+      network test runs every registered `byok` and
+      `premium-local` provider over scripted transports with a
+      socket guard and LeakCheck, and fails on any connection to a
+      host outside the provider's allowlist or session, and on any
+      pyeconomics host (`pyeconomics.dev`, `*.run.app`); (3)
+      ci.yml's `container` job and
+      `tests/server/test_container.py` derive the banned list from
+      every provider whose class is not `hosted-safe` (its extra's
+      requirements, plus `blpapi`), so a new vendor's client is
+      banned by declaring it; (4) `providers-live.yml` skips
+      `byok` and `premium-local` providers by class, and a
+      workflow test fails if its environment names a key outside
+      the free sources'.
+    </requirement>
+
+    <requirement>
+      `AGENTS.md` gains a "Premium data rules" section (From Phase
+      6 Step 8): credentials in parts and aliases, plans and the
+      ledger, the terms notice, opt-in caching, session
+      transports, the no-value rule for agent sessions and owner
+      tools, owner-run live checks, the derived banned list and
+      the hosted refusal. `docs/data/writing-a-provider.md` gains
+      "A paid provider" with the same contract and a forty-line
+      example.
+    </requirement>
+
+    <requirement>
+      Public API: `docs/public-api.md` lists the new names
+      (`session_key`, `quota.override`, `KeyPart`, `Plan`),
+      settings (`plans`, `cache_licensed`), the command
+      `data usage`, the problem `quota-exceeded` and the
+      environment variables, with the fingerprint moved in
+      `CHANGELOG.md`; a changelog entry under `[Unreleased]`; the
+      OpenAPI and MCP snapshots move only where the new problem
+      row appears, reviewed.
     </requirement>
 
     <requirement>
       Filepath comment: every new Python file gets the three-line
-      header (CPY001); TypeScript and Astro files follow their
-      siblings.
+      header (CPY001); YAML starts with `# <path>`.
     </requirement>
   </requirements>
 </task>
@@ -5390,98 +5489,93 @@ New conversation per phase-boundary hygiene.
 
 ### Step 8 acceptance criteria
 
-- The app's `/settings/` page lists every keyed provider's status, plan, usage
-  and terms, and stores and deletes keys in the OS keyring, under unit, server
-  and Playwright tests.
-- Every guard refuses its case before reading a body; a page on another origin
-  cannot read or write the routes; the routes are absent from hosted mode and
-  the OpenAPI document.
-- A planted key appears in no DOM after submit, storage, URL, server log or
-  problem; the page's only requests go to its own origin; axe passes in both
-  themes.
-- The production and staging builds have no `/settings/` page, under a dist test
-  per flavour; the dogfooding protocol carries the page's task, dated.
-- **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
-  commit succeeded, and through the edge with the Access service token,
-  `https://staging.pyeconomics.dev/settings/` answers the site's 404 and
-  `GET /local/keys` answers 404, while `/version` reports the merge commit's
-  SHA.
+- A two-part toy provider resolves each part from every chain source, including
+  a session key and an alias, and `keys set`, `keys list` and `keys delete`
+  handle every part, under tests.
+- Plans, the usage ledger, the 80% and 100% warnings, the `premium-local`
+  refusal (`quota-exceeded`, 429, exit 7) and its override work across
+  processes, under tests; `pyeconomics data usage` lists the ledger.
+- The terms notice appears once per provider and terms date; licensed frames are
+  stored only with `cache_licensed`, with the licence notice.
+- `byok_smoke.py` and the recorder print and keep no observed value, proven over
+  planted values.
+- Hosted mode refuses both classes before any request; the network test finds no
+  connection to a pyeconomics host or outside an allowlist; the container check
+  bans every non-hosted provider's client by derivation; `providers-live.yml`
+  runs no paid provider and holds no vendor key.
+- `AGENTS.md`, the provider guide, the keys guide, `docs/public-api.md`
+  (fingerprint in `CHANGELOG.md`) and the changelog describe the contract.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean, `npm audit` clean in `web/` — the routes refuse every
-  cross-origin and non-loopback request under test, and no key reaches a log, a
-  problem, the page's state, storage or a URL.
+  dependency audit clean — every credential part is a `Secret` revealed only in
+  `data/credentials/` and `data/transport/`, LeakCheck covers every new sink
+  (the ledger and the notice state included), and ci.yml's `container` job
+  passed the derived banned list on this pull request.
 
-## Step 9 — Market-Data Vendors
+## Step 9 — Local App Key Settings
 
 **Status:** Not started
 
-> **Goal:** Add the first paid providers, the market-data vendors of batch 1
-> that ADR-0014 admits (ROADMAP §4 6.3; ADR-0014 decisions 1 and 2), each a
-> `byok` `DataProvider` over HTTPS through the existing transport and Step 7's
-> framework, with no vendor client: `tiingo` (end-of-day equities and funds, FX
-> and crypto), `massive` (Massive, formerly Polygon: US stocks, indices, FX and
-> crypto aggregates) and `alpaca` (Alpaca's market data: US stock and crypto
-> bars, with its key in two parts), Alpaca only once 30 days have passed since
-> the notice its terms ask (sent at Step 2); Twelve Data stays deferred. Each
-> declares its terms as read at this step (class, terms page and date,
-> attribution, notice, `llm_use`, cache policy), its credential parts and the
-> vendor's own variable names as aliases, its hosts, its plans with their limits
-> and their storage rules (Tiingo's free plan keeps no persistent copy), whether
-> usage counting needs the user's opt-in (Tiingo's), and its capabilities;
-> answers daily bars as a table indexed by date (open, high, low, close, volume
-> and, where the vendor gives one, an adjusted close and its basis), FX and
-> crypto as series, and symbol search where the vendor offers it; maps the
-> vendor's errors to the taxonomy; and carries synthetic cassettes recorded with
-> the maintainer's permitted key, a row in the notices tests and a generated
-> reference page. The maintainer's owner smoke (`scripts/byok_smoke.py`) passes
-> for each, recorded as pass or fail only. Intraday bars and streaming stay out
-> (ADR-0014 decision 11; ROADMAP §6). Parent: ROADMAP §4 6.3; §5 "Data licensing
-> policy"; ADR-0005; ADR-0011 decisions 7 to 10 and 17; ADR-0014 decisions 1 to
-> 9.
+> **Goal:** Give the local app a settings page for keys (ROADMAP §4 6.1;
+> ADR-0014 decision 17). The app wheel's build (`SITE_FLAVOUR=app`) gains
+> `/settings/`: one island that lists every provider with a key, its parts,
+> whether each part is set and from which chain source, its plan, its usage this
+> day and month, its terms page and the cache opt-in, and that lets the user
+> store or delete a key's parts in the OS keyring. Behind it,
+> `pyeconomics serve` mounts loopback-only routes outside `/v1/` and outside the
+> OpenAPI document — `GET /local/keys`, `PUT /local/keys/{provider}` and
+> `DELETE /local/keys/{provider}` — only in local mode; they refuse a request
+> whose Host is not loopback, whose `Origin` is not the server's own, whose
+> `Sec-Fetch-Site` is not `same-origin`, or which lacks the required custom
+> header and JSON body, so a page on any other origin can neither read nor
+> write, and they never answer a CORS preflight. A key travels once, in a
+> `PUT`'s body, into `data.credentials.store_key`; no route, log, problem, page
+> state, storage or URL ever holds it afterwards. The production and staging
+> builds carry no settings page, and hosted mode mounts no route, which this
+> step verifies on staging. The dogfooding protocol gains a task for the page.
+> Parent: ROADMAP §4 6.1; §5 "Security controls by layer" (local mode binds to
+> 127.0.0.1); ADR-0013 decisions 9 and 16; ADR-0014 decision 17.
 
-**Branch:** `feature/phase06-step9-vendors-market`
+**Branch:** `feature/phase06-step9-key-settings`
 
-**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
-registers the step's providers and refuses them; users get them with the next
-release.
+**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API and a
+site that must carry neither the routes nor the page; the app wheel's page
+reaches users with the next release.
 
-|               |          | Cost                | Balanced           | Quality            |
-| ------------- | -------- | ------------------- | ------------------ | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Carbon** | **Gemini 4 Argon** | **Opus 5.5**       |
-|               | Platform | Antigravity         | Antigravity        | Claude Code        |
-|               | Level    | Low                 | High               | XHigh              |
-|               | AA       | ≈46.2               | 52.6               | 56                 |
-|               | Price    | $2.34/1M            | $6.13/1M           | $8.29/1M           |
-| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**       | **Gemini 4 Argon** |
-|               | Platform | Codex               | Claude Code        | Antigravity        |
-|               | Level    | High                | High               | High               |
-|               | AA       | ≈52.2               | 53.6               | 52.6               |
-|               | Price    | $2.69/1M            | $6.76/1M           | $6.13/1M           |
-| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
-|               | Platform | Claude Code         | Codex              | Codex              |
-|               | Level    | XHigh               | High               | XHigh              |
-|               | AA       | 51.9                | ≈52.2              | ≈53                |
-|               | Price    | $3.72/1M            | $2.69/1M           | $3.23/1M           |
+|               |          | Cost               | Balanced           | Quality            |
+| ------------- | -------- | ------------------ | ------------------ | ------------------ |
+| **Pick**      | Model    | **Gemini 4 Argon** | **Opus 5.5**       | **Opus 5.5**       |
+|               | Platform | Antigravity        | Claude Code        | Claude Code        |
+|               | Level    | High               | High               | XHigh              |
+|               | AA       | 52.6               | 53.6               | 56                 |
+|               | Price    | $6.13/1M           | $6.76/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **Opus 5.5**       | **Gemini 4 Argon** | **Gemini 4 Argon** |
+|               | Platform | Claude Code        | Antigravity        | Antigravity        |
+|               | Level    | Medium             | Medium             | High               |
+|               | AA       | 51.2               | ≈49.8              | 52.6               |
+|               | Price    | $6.39/1M           | $2.37/1M           | $6.13/1M           |
+| **Backup**    | Model    | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
+|               | Platform | Codex              | Codex              | Codex              |
+|               | Level    | Medium             | High               | XHigh              |
+|               | AA       | ≈49.8              | ≈52.2              | ≈53                |
+|               | Price    | $2.36/1M           | $2.69/1M           | $3.23/1M           |
 
-Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
-the output part scaled by the tokens the model writes at that level. ≈ estimated
-from the model's measured levels or its previous version's.
+Ranked for coding, high complexity, novel. Price: list $ per 1M tokens (3 in : 1
+out), the output part scaled by the tokens the model writes at that level. ≈
+estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: three providers
-on a fixed framework, each with its own authentication, limits, response shapes
-and errors, and each classified from its terms. Complexity is High because a
-provider's licence class, `llm_use` and plan-level storage rule decide where its
-data may flow and how long it may stay, and a wrong one is a High defect under
-ROADMAP §5 rule 7, while the scope runs from the provider to the notices, docs,
-cassettes and contract suite; it is not novel, since Phase 3 built thirty-one
-providers this way and Step 7 fixed the paid ones' contract. On the step alone,
-the Balanced Pick fits best: Gemini 4 Argon on Antigravity at High. The Cost
-Pick saves money at the risk of a misread term, and the Quality Pick (Opus 5.5
-at XHigh) adds depth that a per-provider terms checklist makes unnecessary. New
-conversation per phase-boundary hygiene.
+**Model rationale:** Coding is PRIMARY and multimodal SECONDARY: a server route
+family, an island under one Content Security Policy, and a page judged in the
+browser. Complexity is High and the work is novel for this codebase: nothing yet
+lets a browser hand a secret to the local server, and the defence against
+cross-site requests and DNS rebinding has to be designed, not copied. On the
+step alone, the Balanced Pick fits best: Opus 5.5 on Claude Code at High, strong
+on a security design with interacting browser and server rules. The Cost Pick
+(Gemini 4 Argon at High) trades some of that care for price, and the Quality
+Pick (Opus 5.5 at XHigh) adds depth the explicit checks below already demand.
+New conversation per phase-boundary hygiene.
 
 ```xml
 <task>
@@ -5498,7 +5592,7 @@ conversation per phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step9-vendors-market`
+       feature/phase06-step9-key-settings`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -5722,221 +5816,157 @@ conversation per phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Keys: each provider's credential parts are read only through
-      the chain; the transport places them in the vendor's header
-      where the vendor accepts one, and in a query parameter only
-      where it accepts nothing else, scrubbed from every URL a
-      log, error or cassette could hold; LeakCheck with `canary()`
-      keys covers every provider, and the contract suite's
-      cassette scan finds no credential.
-    - Licensed data (the Licensed-data rule): the agent reads no
-      live answer; cassettes are recorded by
-      `scripts/record_cassettes.py` through each provider's
-      `synthesize()` (no observed number, no free text) and marked
-      synthetic; the owner smoke prints only pass or fail, counts
-      and types.
-    - Hosted mode refuses each provider before any request; the
-      snapshot set is unchanged; no vendor key enters GitHub.
+    - Origin: the routes accept a request only when its Host is
+      loopback (the app's existing guard), its `Origin` equals the
+      server's own origin, `Sec-Fetch-Site` is `same-origin`
+      (absent counts as refused), it carries the required custom
+      header (`X-Pyeconomics-Local: 1`) and, for `PUT`, a JSON
+      body; they send no `Access-Control-*` header and answer
+      `OPTIONS` with 405. A test drives each refusal.
+    - The key: read from the body into a `Secret` at once and
+      handed to `store_key`; never echoed, logged (the server logs
+      route templates and problem records only), recorded in a
+      problem, kept in the island's state after the request,
+      written to storage or put in a URL; a Playwright test plants
+      a `canary()` value and scans the DOM after submit,
+      `localStorage`, `sessionStorage`, every request URL, the
+      server's log and the problem bodies for it.
+    - Hosted mode: the routes are not mounted (`ServerSettings`
+      refuses them in hosted mode), staging's API answers them
+      404, and the staging and production builds hold no
+      `/settings/` page, under tests and the Deployed & verified
+      check.
+    - The page talks only to its own origin
+      (`connect-src 'self'`); the network-log test proves no other
+      request, as `user-data.spec.ts` does for files.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 9: the market-data vendors.
+    pyeconomics. Phase 6. Step 9: the local app's key settings.
 
     Current state (post-Phase-6 Step 8):
 
-    - Step 7's framework is on `main`: credentials in parts,
-      aliases, session keys, plans, the usage ledger,
-      `quota-exceeded`, the terms notice, `cache_licensed`,
-      `scripts/byok_smoke.py`, the synthetic-recording contract
-      and the derived banned list; Step 8's settings page lists
-      keyed providers.
-    - No provider is classed `byok` yet. Phase 3 check 30 pins the
-      provider entry points to the 31-id source plan; this step's
-      first new entry point breaks it, so this step narrows it
-      (the Cross-phase verification rule).
-    - Vendor facts read 2026-11-30 (re-check each at kickoff, and
-      cite the date in the provider):
-      - Tiingo: `https://api.tiingo.com`, header
-        `Authorization: Token <key>` (or `?token=`). Starter,
-        free: 50 requests an hour, 1,000 a day, 500 unique symbols
-        a month, 30+ years of prices; Power, $30 a month: 10,000
-        an hour, 100,000 a day; internal commercial use $50; every
-        plan "Internal Use Only". Terms of 2026-11-05
-        (`https://app.tiingo.com/tos/`): free and trial plans may
-        keep data only in a temporary, non-persistent cache
-        deleted before the process or session ends (no disk,
-        database, file system or log), paid plans store while
-        active and delete on ending or downgrading; the Developer
-        Program admits software in which each user supplies their
-        own token, without permission, and forbids collecting or
-        logging users' API-usage metadata unless disclosed and
-        opt-in; no training; section 1.7(b) permits giving Tiingo
-        data to a model "in a prompt, file, retrieval step, or tool
-        call" on every plan when the model runs at an approved
-        inference provider (zero retention or training off) and no
-        output to third parties holds the data; section 1.7(c) lets
-        only Power plans create or operate predictive (statistical,
-        econometric) models; section 1.7(d)(ii)'s Enterprise licence
-        is for an AI developer serving its own users (re-read
-        2026-12-01 through the Internet Archive's capture of
-        2026-11-11, because the site answers 403 to automated
-        reads; ADR-0014 decisions 2 and 6); "Tiingo must be clearly
-        attributed as the data source." No documented rate-limit
-        status or headers.
-      - Massive: `https://api.massive.com` (`api.polygon.io` still
-        answers), header `Authorization: Bearer <key>` (or
-        `?apiKey=`). Stocks Basic, free: 5 calls a minute, 2
-        years, end of day; Starter, $29: unlimited calls, 5 years,
-        15-minute delay; paid plans "Individual use only";
-        business plans from $2,499. Terms of 2026-11-24 and
-        2026-11-03: personal, non-commercial and non-business use,
-        "build and run your own personal applications",
-        credentials usable "in systems you control"; storage
-        allowed, deleted within 30 days after the licence ends; no
-        training, and AI tools "may process the Information only
-        on your behalf"; the individual licence does not cover
-        developing or providing an application to other users; no
-        attribution clause. HTTP 429 with a JSON error, no quota
-        headers. Massive states it is not a broker-dealer or
-        adviser.
-      - Alpaca: `https://data.alpaca.markets` (`/v2` stocks,
-        `/v1beta3` crypto), headers `APCA-API-KEY-ID` and
-        `APCA-API-SECRET-KEY` (or HTTP Basic); historical crypto
-        needs no key. Basic, free: IEX in real time, SIP older
-        than 15 minutes, history from 2016, 200 calls a minute;
-        Algo Trader Plus, $99: 10,000 a minute. Terms (the 2021
-        PDF its market-data spec links): personal, non-commercial
-        use; 30 days' advance written notice before making its
-        services available through "your own application"; no
-        republication or public display without consent. HTTP 429
-        with `X-RateLimit-Limit`, `-Remaining` and `-Reset`.
-        Alpaca Securities LLC is a FINRA broker-dealer (CRD
-        288202), so it gets no referral link.
-      - Twelve Data (deferred): its terms of 2026-11-28 allow
-        non-display use (feeding a model) "only as permitted by your
-        subscription tier", and its pricing grants it only on the
-        free Basic plan, which is not licensed for commercial use,
-        and on Ultra, from $329 a month; Grow (from $29) and Pro
-        grant internal display only (re-read 2026-12-01, ADR-0014
-        decision 1).
+    - `src/pyeconomics/server/site.py` mounts the
+      `pyeconomics-app` site after every API route in local mode
+      only; the app answers only loopback hosts unless
+      `ServerSettings` says otherwise; `GET /version` reports the
+      mode, which `web/src/lib/series-request.ts serverMode()`
+      reads. Server logs carry route templates and problem records
+      only (`server.logs`).
+    - Step 8 added credentials in parts, `keys set`'s prompts for
+      each, `key_source` per part, plans, the usage ledger and
+      `cache_licensed`; `store_key` and `delete_key` write the
+      keyring only, under the `keyring` extra.
+    - `SITE_FLAVOUR=app` builds carry no analytics, error tracking
+      or sign-up form (`web/csp.config.ts`, `scripts/headers.ts`);
+      `web/released-pages.json` ledgers production's pages;
+      `npm run e2e:local` drives `web/tests/local/` against
+      `tests/web/e2e_api.py --local` (port 8798).
+    - `docs/design/dogfooding.md` holds the personas and tasks; a
+      phase that adds a page type adds its task first (ROADMAP §5
+      "Design & UX quality").
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Data layer and Premium data rules);
-      `docs/adr/0014-premium-data.md` (decisions 1 to 9);
-      `docs/data/writing-a-provider.md` ("A paid provider").
-    - `src/pyeconomics/data/providers/base.py`, a recent HTTPS
-      provider of similar shape (`openfigi.py` for header keys,
-      `bls.py` for limits),
-      `src/pyeconomics/data/transport/http.py`, `cassette.py`.
-    - `tests/providers/provider_contract.py`,
-      `test_provider_contract.py`, `test_notices.py`,
-      `test_export_notices.py`; `scripts/record_cassettes.py`;
-      `scripts/byok_smoke.py`.
-    - `scripts/verify-phase03.sh` (check 30) and the end of
-      `docs/roadmap/phase03-roadmap.md`.
+    - `AGENTS.md` (Surface rules, Web rules from Steps 3 to 19,
+      Design rules, Premium data rules) and
+      `docs/adr/0014-premium-data.md` (decision 17).
+    - `src/pyeconomics/server/app.py`, `site.py`, `settings.py`,
+      `logs.py`; `src/pyeconomics/surfaces/problems.py`;
+      `src/pyeconomics/data/credentials/`;
+      `src/pyeconomics/data/usage/`.
+    - `web/csp.config.ts`, `web/scripts/headers.ts`,
+      `web/scripts/indexing.ts`, `web/src/lib/pages.ts`,
+      `web/src/lib/series-request.ts`,
+      `web/src/layouts/Base.astro`, an existing island
+      (`web/src/components/explorer/SeriesExplorer.tsx`),
+      `web/tests/local/`, `web/tests/e2e/user-data.spec.ts`,
+      `tests/web/e2e_api.py`.
+    - `tests/server/server_support.py`,
+      `tests/server/test_server_user_data.py`;
+      `docs/design/dogfooding.md`; `docs/how-to/local-app.md`.
   </context>
 
   <goal>
-    Tiingo, Massive and Alpaca work on a user's own keys on every
-    local surface, within their plans and terms, refused by hosted
-    mode, proven by the contract suite and the maintainer's owner
-    smoke.
+    A local user stores and deletes their keys from the app's
+    settings page and sees each provider's key status, plan, usage
+    and terms, while no other origin, log, URL, storage or hosted
+    surface ever sees a key or reaches the routes.
   </goal>
 
   <requirements>
-    <requirement>
-      Keys at Step 2's kickoff (ADR-0014, "More information"): held for
-      Alpaca, whose 30-day notice went by email on 2026-12-02 (UTC), so
-      its provider merges on or after 2027-01-01 (Alpaca Support's
-      answer the same day: a library each user runs with their own
-      credentials for their own analysis fits personal, non-commercial
-      use; a multi-user or public app needs its written approval), and
-      to be held
-      for Tiingo before this step starts; not held for Massive, so
-      Massive is deferred to its own issue with its research, as Twelve
-      Data is. Before building a held vendor, read the terms of the plan
-      behind the maintainer's key and confirm with the maintainer that
-      it permits testing an open-source integration; stop for them if it
-      does not.
-    </requirement>
-
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer: confirm for
-      each vendor the plan ADR-0014 recorded as permitting their
-      testing, and store each key with
-      `pyeconomics keys set <provider>` (every part), never in
-      chat; confirm the date Alpaca's notice was sent (Alpaca
-      merges in this step only if 30 days have passed, otherwise
-      it moves to Step 10's kickoff, or Step 13's); approve the
-      merge. Record which plans were used, never a value, in the
-      PR.
+      Routes (`src/pyeconomics/server/local_keys.py`, imported
+      only by a local-mode app): `GET /local/keys` answers, per
+      provider with a key, its id, name, class, parts (name, set
+      or not, source), plan, the day's and month's counts and
+      limits, terms page and whether `cache_licensed` is on —
+      never a value; `PUT /local/keys/{provider}` takes a JSON
+      object whose `parts` member maps each part's name to its
+      value, validates the provider and part names, stores each
+      part through `store_key` and answers 204;
+      `DELETE /local/keys/{provider}` removes every part and
+      answers 204. A missing `keyring` extra answers a
+      `missing-extra` problem naming the extra.
+      `include_in_schema=False`, outside `/v1/`, not in
+      `openapi.json`, not in `docs/public-api.md` beyond one line
+      saying the local app's routes are not public API.
     </requirement>
 
     <requirement>
-      For each vendor, re-read its terms, pricing, rate-limit and
-      authentication pages and record them in the provider: class
-      (`byok` unless the terms say otherwise, which stops the step
-      for the maintainer), `llm_use` by ADR-0014 decision 2
-      (never `allowed`; Tiingo's is `unclear`, because its section
-      1.7(b) permits tool calls to a model at an approved inference
-      provider), cache policy from the storage clause and each
-      plan's own storage and model rules (Tiingo's Starter plan
-      forbids storage and feeding a model, sections 1.6(a) and
-      1.7(c)), `usage_opt_in` for Tiingo, attribution and
-      notice where the terms require one, `never_paid` where
-      commercial use is barred, `automated_collection` from the
-      terms, plans (the free tier first, then the cheapest paid
-      plan, with their limits), aliases, hosts and the
-      authentication slot. A term that cannot be read is recorded
-      as TBD in the provider's docstring and the PR, and the
-      provider ships only if its class is certain.
+      Guards, before any body is read: loopback Host, `Origin`
+      equal to the server's origin, `Sec-Fetch-Site: same-origin`,
+      `X-Pyeconomics-Local: 1`, `Content-Type: application/json`
+      for `PUT`, a body cap of 4 KiB; any failure answers a
+      problem through the guard, with no detail that quotes the
+      request. Tests in `tests/server/test_local_keys.py`
+      (`LOOPBACK_ONLY`) for each refusal, a hosted-mode app with
+      no such route, the OpenAPI document without them, and
+      LeakCheck over the log and every problem.
     </requirement>
 
     <requirement>
-      Each provider: a `Query` subclass where tickers or pairs
-      need it; `build_fetch` and `parse_fetch` for daily bars as a
-      table (open, high, low, close, volume, an adjusted close
-      with the vendor's adjustment basis in the frame's notes) and
-      for FX and crypto daily series, with units declared
-      (currency per share, count); `build_search`/`parse_search`
-      where the vendor has symbol search; error classification
-      (bad key, unknown symbol, plan-gated endpoint as
-      `credential-refused` with a message naming the plan, 429
-      with `Retry-After`); the body kinds Step 4 added; `cases`
-      covering success, not found, invalid key, a plan-gated call,
-      `simulate=429`, `simulate=503`, an empty window and each
-      body-kind mismatch.
+      The page: `web/src/pages/settings/index.astro` exists only
+      in the `app` flavour (the indexing and released-pages checks
+      know it; production and staging builds omit it, under a dist
+      test per flavour), renders a static shell, and hydrates
+      `web/src/components/settings/KeySettings.tsx`, which reads
+      `GET /local/keys` with the custom header, shows each
+      provider's parts as `type="password"` fields with
+      `autocomplete="off"`, sends one `PUT` per provider, clears
+      the fields on any answer, and says plainly where the key
+      went (the OS keyring) and what was refused. Plans and
+      `cache_licensed` show read-only with the command or setting
+      that changes them. Under the one policy; the reduced-motion
+      and contrast rules hold; the island is
+      `data-pagefind-ignore`.
     </requirement>
 
     <requirement>
-      Cassettes: the agent runs `uv run --no-config python
-      scripts/record_cassettes.py <provider>` with the
-      maintainer's keys in the keyring (it writes synthetic values
-      and prints none), checks each file is marked synthetic and
-      holds no observed number or free text, and commits them;
-      `scripts/byok_smoke.py <provider>` passes for each, its
-      summary lines in the PR.
+      Playwright, in `web/tests/local/` against
+      `tests/web/e2e_api.py --local`: storing and deleting a key
+      through the page; the network log (only same-origin
+      requests, the key only in one `PUT` body); the canary scan
+      of the DOM, storage, URLs, the server log and problems; axe
+      in light and dark; and a cross-origin page on another
+      loopback port whose `fetch` to the routes fails.
     </requirement>
 
     <requirement>
-      Registration and records: entry points in `pyproject.toml`;
-      `PURE_MODULES` in the layering test; rows in
-      `tests/providers/test_notices.py` and
-      `test_export_notices.py`; `docs/data/keys.md`'s table (every
-      part and alias); the generated reference pages;
-      `docs/public-api.md` (the new ids, their variables) with the
-      fingerprint in `CHANGELOG.md`; a changelog entry. Narrow
-      Phase 3 check 30 as the Cross-phase verification rule says,
-      with its addendum line.
+      `docs/design/dogfooding.md`: a dated protocol change adding
+      the local app's settings task to the persona whose tasks
+      include the local app (and the harness's local run for it),
+      for Step 18's round. `docs/how-to/local-app.md` and
+      `docs/data/keys.md` describe the page.
     </requirement>
 
     <requirement>
       Filepath comment: every new Python file gets the three-line
-      header (CPY001).
+      header (CPY001); TypeScript and Astro files follow their
+      siblings.
     </requirement>
   </requirements>
 </task>
@@ -5944,55 +5974,60 @@ conversation per phase-boundary hygiene.
 
 ### Step 9 acceptance criteria
 
-- `tiingo`, `massive` and `alpaca` (or the subset ADR-0014 admits, Alpaca after
-  its notice period) register, pass `pyeconomics.data.registry.validate()` and
-  the shared contract suite over synthetic cassettes, and appear in
-  `data sources`, the keys guide and their generated pages; Twelve Data's
-  deferral issue is open.
-- Each records its terms, class, `llm_use`, cache policy, plans (with their
-  storage rules) and aliases as read at this step, with dates; Tiingo's free
-  plan stores nothing even under `cache_licensed`, and its usage is counted only
-  after the user opts in; plan-gated calls and rate limits map to the taxonomy.
-- Each passed the maintainer's owner smoke, recorded as pass or fail only; no
-  cassette holds an observed number, free text or credential.
-- Phase 3 check 30 is narrowed with its addendum line, and every earlier phase's
-  `--fast` stays green.
+- The app's `/settings/` page lists every keyed provider's status, plan, usage
+  and terms, and stores and deletes keys in the OS keyring, under unit, server
+  and Playwright tests.
+- Every guard refuses its case before reading a body; a page on another origin
+  cannot read or write the routes; the routes are absent from hosted mode and
+  the OpenAPI document.
+- A planted key appears in no DOM after submit, storage, URL, server log or
+  problem; the page's only requests go to its own origin; axe passes in both
+  themes.
+- The production and staging builds have no `/settings/` page, under a dist test
+  per flavour; the dogfooding protocol carries the page's task, dated.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
-  commit succeeded, and through the edge with the Access service token, a series
-  request naming each provider this step shipped answers 403 `licence-refused`
-  before any request, while `/version` reports the merge commit's SHA.
+  commit succeeded, and through the edge with the Access service token,
+  `https://staging.pyeconomics.dev/settings/` answers the site's 404 and
+  `GET /local/keys` answers 404, while `/version` reports the merge commit's
+  SHA.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean — LeakCheck covers every provider's keys, the cassette
-  scan finds no credential, and no live answer reached the agent's session.
+  dependency audit clean, `npm audit` clean in `web/` — the routes refuse every
+  cross-origin and non-loopback request under test, and no key reaches a log, a
+  problem, the page's state, storage or a URL.
 
-## Step 10 — Fundamentals and Dataset Vendors
+## Step 10 — Market-Data Vendors
 
 **Status:** Not started
 
-> **Goal:** Add the rest of batch 1 (ROADMAP §4 6.3; ADR-0014 decisions 1 and
-> 2), each a `byok` `DataProvider` over HTTPS on Step 7's framework with no
-> vendor client: `fmp` (Financial Modeling Prep: company statements and prices),
-> `eodhd` (EODHD: global end-of-day prices, fundamentals, dividends and splits),
-> `finnhub` (prices, reported financials and estimates), `alpha_vantage`
-> (equities, FX, crypto and fundamentals) and `nasdaq_data_link` (Nasdaq Data
-> Link's tables, Sharadar and other datasets on the user's subscriptions).
-> Statements answer as tables indexed by fiscal period end, one column per line
-> item under the vendor's own names, with the period basis (annual or quarterly,
-> as reported or restated) in the frame's notes; prices answer as Step 9's daily
-> tables do; a dataset table answers as the vendor's columns. Each records its
-> terms as read here, its credential parts and aliases, its plans, its hosts and
-> its errors, and carries synthetic cassettes, notices rows, docs and the
-> maintainer's owner smoke. Normalizing line items across vendors, and joining
-> any of them to a catalog concept, is Step 14's decision under the
-> identical-definition rule, not this step's. Parent: ROADMAP §4 6.3; §5 "Data
-> licensing policy"; ADR-0011 decisions 7 to 10 and 17; ADR-0014 decisions 1 to
+> **Goal:** Add the first paid providers, the market-data vendors of batch 1
+> that ADR-0014 admits (ROADMAP §4 6.3; ADR-0014 decisions 1 and 2), each a
+> `byok` `DataProvider` over HTTPS through the existing transport and Step 8's
+> framework, with no vendor client: `tiingo` (end-of-day equities and funds, FX
+> and crypto), `massive` (Massive, formerly Polygon: US stocks, indices, FX and
+> crypto aggregates) and `alpaca` (Alpaca's market data: US stock and crypto
+> bars, with its key in two parts), Alpaca only once 30 days have passed since
+> the notice its terms ask (sent at Step 2); Twelve Data stays deferred. Each
+> declares its terms as read at this step (class, terms page and date,
+> attribution, notice, `llm_use`, cache policy), its credential parts and the
+> vendor's own variable names as aliases, its hosts, its plans with their limits
+> and their storage rules (Tiingo's free plan keeps no persistent copy), whether
+> usage counting needs the user's opt-in (Tiingo's), and its capabilities;
+> answers daily bars as a table indexed by date (open, high, low, close, volume
+> and, where the vendor gives one, an adjusted close and its basis), FX and
+> crypto as series, and symbol search where the vendor offers it; maps the
+> vendor's errors to the taxonomy; and carries synthetic cassettes recorded with
+> the maintainer's permitted key, a row in the notices tests and a generated
+> reference page. The maintainer's owner smoke (`scripts/byok_smoke.py`) passes
+> for each, recorded as pass or fail only. Intraday bars and streaming stay out
+> (ADR-0014 decision 11; ROADMAP §6). Parent: ROADMAP §4 6.3; §5 "Data licensing
+> policy"; ADR-0005; ADR-0011 decisions 7 to 10 and 17; ADR-0014 decisions 1 to
 > 9.
 
-**Branch:** `feature/phase06-step10-vendors-fundamentals`
+**Branch:** `feature/phase06-step10-vendors-market`
 
 **Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
-registers the five providers and refuses them; users get them with the next
+registers the step's providers and refuses them; users get them with the next
 release.
 
 |               |          | Cost                | Balanced           | Quality            |
@@ -6019,16 +6054,18 @@ from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: five providers
-on the framework Step 9 exercised, with statement tables whose shapes differ by
-vendor and terms that each need reading. Complexity is High for the same reason
-as Step 9 — a licence class decides where data may flow — and because statements
-carry period bases that must be recorded rather than guessed; it is not novel.
-On the step alone, the Balanced Pick fits best: Gemini 4 Argon on Antigravity at
-High. The Cost Pick risks a misread term or a mislabelled period, and the
-Quality Pick (Opus 5.5 at XHigh) adds depth that Step 9's pattern and the
-per-provider checklist already supply. New conversation per phase-boundary
-hygiene.
+**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: three providers
+on a fixed framework, each with its own authentication, limits, response shapes
+and errors, and each classified from its terms. Complexity is High because a
+provider's licence class, `llm_use` and plan-level storage rule decide where its
+data may flow and how long it may stay, and a wrong one is a High defect under
+ROADMAP §5 rule 7, while the scope runs from the provider to the notices, docs,
+cassettes and contract suite; it is not novel, since Phase 3 built thirty-one
+providers this way and Step 8 fixed the paid ones' contract. On the step alone,
+the Balanced Pick fits best: Gemini 4 Argon on Antigravity at High. The Cost
+Pick saves money at the risk of a misread term, and the Quality Pick (Opus 5.5
+at XHigh) adds depth that a per-provider terms checklist makes unnecessary. New
+conversation per phase-boundary hygiene.
 
 ```xml
 <task>
@@ -6045,7 +6082,7 @@ hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step10-vendors-fundamentals`
+       feature/phase06-step10-vendors-market`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -6269,144 +6306,142 @@ hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Keys as in Step 9: header placement where the vendor accepts
-      it, query placement scrubbed everywhere else, LeakCheck with
-      `canary()` keys for all five, no credential in any cassette.
-    - Licensed data as in Step 9: synthetic cassettes with no
-      observed number or free text (company names and descriptions
-      replaced), the owner smoke printing only outcomes and
-      shapes, nothing live in the agent's session.
-    - Nasdaq Data Link's terms bar software-as-a-service use and
-      incorporation in a database: its cache policy is
-      `forbidden`, its notice and guide say the data stays on the
-      subscriber's machine, and hosted mode refuses it like every
-      `byok` source.
-    - Alpha Vantage answers a limit with HTTP 200 and an
-      `Information` or `Note` member that may repeat the request's
-      key: the provider maps it to `upstream-rate-limited` without
-      quoting the body, and the recorder's scrub of registered
-      secrets covers response bodies, under a test with a planted
-      key echoed in a body.
+    - Keys: each provider's credential parts are read only through
+      the chain; the transport places them in the vendor's header
+      where the vendor accepts one, and in a query parameter only
+      where it accepts nothing else, scrubbed from every URL a
+      log, error or cassette could hold; LeakCheck with `canary()`
+      keys covers every provider, and the contract suite's
+      cassette scan finds no credential.
+    - Licensed data (the Licensed-data rule): the agent reads no
+      live answer; cassettes are recorded by
+      `scripts/record_cassettes.py` through each provider's
+      `synthesize()` (no observed number, no free text) and marked
+      synthetic; the owner smoke prints only pass or fail, counts
+      and types.
+    - Hosted mode refuses each provider before any request; the
+      snapshot set is unchanged; no vendor key enters GitHub.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 10: the fundamentals and dataset
-    vendors.
+    pyeconomics. Phase 6. Step 10: the market-data vendors.
 
     Current state (post-Phase-6 Step 9):
 
-    - `tiingo`, `massive`, `alpaca` and `twelve_data` are on
-      `main` as `byok` providers, with synthetic cassettes,
-      notices rows, docs and owner-smoke records; Phase 3 check 30
-      is narrowed.
-    - SEC EDGAR (`sec_edgar`) is the hosted-safe originator of US
-      company facts (`records` and frames); the catalog has no
-      company-fundamentals concept that a vendor could join yet.
+    - Step 8's framework is on `main`: credentials in parts,
+      aliases, session keys, plans, the usage ledger,
+      `quota-exceeded`, the terms notice, `cache_licensed`,
+      `scripts/byok_smoke.py`, the synthetic-recording contract
+      and the derived banned list; Step 9's settings page lists
+      keyed providers.
+    - No provider is classed `byok` yet. Phase 3 check 30 pins the
+      provider entry points to the 31-id source plan; this step's
+      first new entry point breaks it, so this step narrows it
+      (the Cross-phase verification rule).
     - Vendor facts read 2026-11-30 (re-check each at kickoff, and
-      cite the date in the provider). ADR-0014's re-read of
-      2026-12-01 confirmed EODHD's, Finnhub's and Alpha Vantage's
-      (Alpha Vantage publishes no way to apply for its open-source
-      offer) but could not read two: FMP's site answers 403 to
-      automated reads (its newest archived terms are of
-      2023-08-01), and Nasdaq Data Link's terms page answers 404.
-      Read both before writing their providers: if the agent cannot,
-      ask the maintainer to save each page as a PDF and fetch it
-      with paperlock's `route.ps1 -Fetch` (a vendor's terms hold no
-      client data); never guess a term. Nasdaq's own client sends
-      the key in an `x-api-token` header and reads
-      `NASDAQ_DATA_LINK_API_KEY`, the alias to declare.
-      - Financial Modeling Prep:
-        `https://financialmodelingprep.com/stable/`, header
-        `apikey: <key>` (or `?apikey=`). Basic, free: 250 calls a
-        day, 5 years, end of day, 500 MB a month, many endpoints
-        limited to about 87 symbols; Starter: $29 billed monthly
-        ($19 billed yearly), 300 calls a minute. Terms of
-        2026-11-17: personal, non-business and non-commercial use;
-        no caching "with the effect of creating" a standalone copy
-        that substitutes for access, and copies deleted at
-        termination; keys usable with "an Official FMP
-        Integration" (FMP's own list); its AI Use Policy allows
-        personal use with AI assistants, bars training, bars
-        giving data to an AI provider that may train on it unless
-        that is turned off, and bars relaying a key to any
-        third-party AI platform or system. HTTP 429, no quota
-        headers. It runs an affiliate programme (recurring
-        commissions).
-      - EODHD: `https://eodhd.com/api/`, `?api_token=` only. Free:
-        20 calls a day, 1 year; EOD Historical, $19.99: 100,000
-        calls a day, 1,000 a minute; commercial internal use $399.
-        Terms (undated): non-professional users may store and
-        analyze data for private, non-commercial purposes; no
-        sharing access, redistribution or display; no AI or
-        attribution clause. Every answer carries
-        `X-RateLimit-Limit` and `X-RateLimit-Remaining`; HTTP 429
-        with `Retry-After` per minute; HTTP 402 when the day's
-        calls run out; `/api/user` reports usage at no cost. It
-        runs an affiliate programme (15%).
-      - Finnhub: `https://finnhub.io/api/v1`, header
-        `X-Finnhub-Token` (or `?token=`). Free: 60 calls a minute
-        (US); market data from $49.99 billed quarterly (150 a
-        minute); every plan "Personal Use". Terms (undated):
-        personal plans are not for any business without written
-        approval, nor for registered securities professionals;
-        data deleted when a subscription ends; no redistribution
-        of data or derived results without approval; no AI or
-        attribution clause. HTTP 429, and 30 calls a second on
-        every plan.
-      - Alpha Vantage: `https://www.alphavantage.co/query`,
-        `?apikey=` only (no header). Free: 25 requests a day;
-        $49.99 for 75 a minute; its support page offers "unlimited
-        API requests for verified open-source or educational
-        projects". Terms (2026-08-27): personal, non-commercial
-        use, with an affiliation to an adviser or broker-dealer
-        counting as commercial; no storage, AI or attribution
-        clause; open-source wrappers allowed if they preserve
-        response content; the economic-indicator and commodity
-        endpoints "use the FRED® API" under FRED's terms. Limits
-        are undocumented; users report HTTP 200 with an
-        `Information` or `Note` member, which newer notices fill
-        with the request's key.
-      - Nasdaq Data Link: `https://data.nasdaq.com/api/v3/`,
-        `?api_key=` (Nasdaq's own client sends an `x-api-token`
-        header). Terms (undated): internal business use; may
-        receive, use, process and store; no use in
-        "software-as-a-service, cloud or other technology
-        service"; no redistribution, including incorporation in a
-        database; deletion on termination; no AI clause. Limits
-        unverified (old docs: 300 per 10 seconds, 2,000 per 10
-        minutes, 50,000 a day with a key); the free datasets and
-        Sharadar's price on Data Link were not readable
-        (Sharadar's own store: $19 to $69 a month).
+      cite the date in the provider):
+      - Tiingo: `https://api.tiingo.com`, header
+        `Authorization: Token <key>` (or `?token=`). Starter,
+        free: 50 requests an hour, 1,000 a day, 500 unique symbols
+        a month, 30+ years of prices; Power, $30 a month: 10,000
+        an hour, 100,000 a day; internal commercial use $50; every
+        plan "Internal Use Only". Terms of 2026-11-05
+        (`https://app.tiingo.com/tos/`): free and trial plans may
+        keep data only in a temporary, non-persistent cache
+        deleted before the process or session ends (no disk,
+        database, file system or log), paid plans store while
+        active and delete on ending or downgrading; the Developer
+        Program admits software in which each user supplies their
+        own token, without permission, and forbids collecting or
+        logging users' API-usage metadata unless disclosed and
+        opt-in; no training; section 1.7(b) permits giving Tiingo
+        data to a model "in a prompt, file, retrieval step, or tool
+        call" on every plan when the model runs at an approved
+        inference provider (zero retention or training off) and no
+        output to third parties holds the data; section 1.7(c) lets
+        only Power plans create or operate predictive (statistical,
+        econometric) models; section 1.7(d)(ii)'s Enterprise licence
+        is for an AI developer serving its own users (re-read
+        2026-12-01 through the Internet Archive's capture of
+        2026-11-11, because the site answers 403 to automated
+        reads; ADR-0014 decisions 2 and 6); "Tiingo must be clearly
+        attributed as the data source." No documented rate-limit
+        status or headers.
+      - Massive: `https://api.massive.com` (`api.polygon.io` still
+        answers), header `Authorization: Bearer <key>` (or
+        `?apiKey=`). Stocks Basic, free: 5 calls a minute, 2
+        years, end of day; Starter, $29: unlimited calls, 5 years,
+        15-minute delay; paid plans "Individual use only";
+        business plans from $2,499. Terms of 2026-11-24 and
+        2026-11-03: personal, non-commercial and non-business use,
+        "build and run your own personal applications",
+        credentials usable "in systems you control"; storage
+        allowed, deleted within 30 days after the licence ends; no
+        training, and AI tools "may process the Information only
+        on your behalf"; the individual licence does not cover
+        developing or providing an application to other users; no
+        attribution clause. HTTP 429 with a JSON error, no quota
+        headers. Massive states it is not a broker-dealer or
+        adviser.
+      - Alpaca: `https://data.alpaca.markets` (`/v2` stocks,
+        `/v1beta3` crypto), headers `APCA-API-KEY-ID` and
+        `APCA-API-SECRET-KEY` (or HTTP Basic); historical crypto
+        needs no key. Basic, free: IEX in real time, SIP older
+        than 15 minutes, history from 2016, 200 calls a minute;
+        Algo Trader Plus, $99: 10,000 a minute. Terms (the 2021
+        PDF its market-data spec links): personal, non-commercial
+        use; 30 days' advance written notice before making its
+        services available through "your own application"; no
+        republication or public display without consent. HTTP 429
+        with `X-RateLimit-Limit`, `-Remaining` and `-Reset`.
+        Alpaca Securities LLC is a FINRA broker-dealer (CRD
+        288202), so it gets no referral link.
+      - Twelve Data (deferred): its terms of 2026-11-28 allow
+        non-display use (feeding a model) "only as permitted by your
+        subscription tier", and its pricing grants it only on the
+        free Basic plan, which is not licensed for commercial use,
+        and on Ultra, from $329 a month; Grow (from $29) and Pro
+        grant internal display only (re-read 2026-12-01, ADR-0014
+        decision 1).
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Data layer and Premium data rules);
-      `docs/adr/0014-premium-data.md` (decisions 1 to 9).
-    - Step 9's providers and tests (the pattern to follow),
-      `src/pyeconomics/data/providers/sec_edgar.py` (statements
-      and periods), `src/pyeconomics/data/types.py` (tables,
-      notes, units).
-    - `tests/providers/provider_contract.py`, `test_notices.py`,
+      `docs/adr/0014-premium-data.md` (decisions 1 to 9);
+      `docs/data/writing-a-provider.md` ("A paid provider").
+    - `src/pyeconomics/data/providers/base.py`, a recent HTTPS
+      provider of similar shape (`openfigi.py` for header keys,
+      `bls.py` for limits),
+      `src/pyeconomics/data/transport/http.py`, `cassette.py`.
+    - `tests/providers/provider_contract.py`,
+      `test_provider_contract.py`, `test_notices.py`,
       `test_export_notices.py`; `scripts/record_cassettes.py`;
       `scripts/byok_smoke.py`.
+    - `scripts/verify-phase03.sh` (check 30) and the end of
+      `docs/roadmap/phase03-roadmap.md`.
   </context>
 
   <goal>
-    Financial Modeling Prep, EODHD, Finnhub, Alpha Vantage and
-    Nasdaq Data Link work on a user's own keys on every local
-    surface, with statements labelled by period and basis, refused
-    by hosted mode, proven by the contract suite and the owner
+    Tiingo, Massive and Alpaca work on a user's own keys on every
+    local surface, within their plans and terms, refused by hosted
+    mode, proven by the contract suite and the maintainer's owner
     smoke.
   </goal>
 
   <requirements>
     <requirement>
       Keys at Step 2's kickoff (ADR-0014, "More information"): held for
-      EODHD, Financial Modeling Prep and Nasdaq Data Link; not held for
-      Finnhub and Alpha Vantage, so each is deferred to its own issue
-      with its research. Before building a held vendor, read the terms
-      of the plan behind the maintainer's key and confirm with the
-      maintainer that it permits testing an open-source integration;
-      stop for them if it does not.
+      Alpaca, whose 30-day notice went by email on 2026-12-02 (UTC), so
+      its provider merges on or after 2027-01-01 (Alpaca Support's
+      answer the same day: a library each user runs with their own
+      credentials for their own analysis fits personal, non-commercial
+      use; a multi-user or public app needs its written approval), and
+      to be held
+      for Tiingo before this step starts; not held for Massive, so
+      Massive is deferred to its own issue with its research, as Twelve
+      Data is. Before building a held vendor, read the terms of the plan
+      behind the maintainer's key and confirm with the maintainer that
+      it permits testing an open-source integration; stop for them if it
+      does not.
     </requirement>
 
     <requirement>
@@ -6416,56 +6451,71 @@ hygiene.
     <requirement>
       Kickoff, ONE batched request to the maintainer: confirm for
       each vendor the plan ADR-0014 recorded as permitting their
-      testing (Alpha Vantage's open-source access among the
-      options), store each key with
-      `pyeconomics keys set <provider>`, take Alpaca from Step 9
-      if its notice period ended after Step 9 ran, and approve the
-      merge.
+      testing, and store each key with
+      `pyeconomics keys set <provider>` (every part), never in
+      chat; confirm the date Alpaca's notice was sent (Alpaca
+      merges in this step only if 30 days have passed, otherwise
+      it moves to Step 11's kickoff, or Step 14's); approve the
+      merge. Record which plans were used, never a value, in the
+      PR.
     </requirement>
 
     <requirement>
       For each vendor, re-read its terms, pricing, rate-limit and
-      authentication pages and record them in the provider exactly
-      as Step 9 does (class, `llm_use`, cache policy, attribution,
-      notice, `never_paid`, `automated_collection`, plans,
-      aliases, hosts, the authentication slot); a provider whose
-      class is not certain does not ship.
+      authentication pages and record them in the provider: class
+      (`byok` unless the terms say otherwise, which stops the step
+      for the maintainer), `llm_use` by ADR-0014 decision 2
+      (never `allowed`; Tiingo's is `unclear`, because its section
+      1.7(b) permits tool calls to a model at an approved inference
+      provider), cache policy from the storage clause and each
+      plan's own storage and model rules (Tiingo's Starter plan
+      forbids storage and feeding a model, sections 1.6(a) and
+      1.7(c)), `usage_opt_in` for Tiingo, attribution and
+      notice where the terms require one, `never_paid` where
+      commercial use is barred, `automated_collection` from the
+      terms, plans (the free tier first, then the cheapest paid
+      plan, with their limits), aliases, hosts and the
+      authentication slot. A term that cannot be read is recorded
+      as TBD in the provider's docstring and the PR, and the
+      provider ships only if its class is certain.
     </requirement>
 
     <requirement>
-      Vendor specifics: FMP caches only under `cache_licensed`
-      with a time to live of at most a day, so no copy substitutes
-      for continued access; EODHD's HTTP 402 maps to
-      `upstream-rate-limited` naming the day's limit; Alpha
-      Vantage's economic-indicator and commodity endpoints are
-      left out (they carry FRED's terms, and pyeconomics reaches
-      FRED directly), recorded in its docstring; Nasdaq Data
-      Link's cache policy is `forbidden`. Each provider:
-      statements as tables indexed by fiscal period end with the
-      vendor's line-item names, the period (annual or quarterly)
-      and basis (as reported or restated) in the frame's notes,
-      and the reporting currency as the unit; prices as Step 9's
-      tables; dividends and splits where the vendor gives them, as
-      tables; estimates (Finnhub) as a table by period with the
-      estimate's date; Nasdaq Data Link's tables API answering the
-      requested table's columns with its filters as query options;
-      search where offered; error classification including
-      plan-gated endpoints; `cases` as Step 9's, plus a statement
-      and a dataset table.
+      Each provider: a `Query` subclass where tickers or pairs
+      need it; `build_fetch` and `parse_fetch` for daily bars as a
+      table (open, high, low, close, volume, an adjusted close
+      with the vendor's adjustment basis in the frame's notes) and
+      for FX and crypto daily series, with units declared
+      (currency per share, count); `build_search`/`parse_search`
+      where the vendor has symbol search; error classification
+      (bad key, unknown symbol, plan-gated endpoint as
+      `credential-refused` with a message naming the plan, 429
+      with `Retry-After`); the body kinds Step 4 added; `cases`
+      covering success, not found, invalid key, a plan-gated call,
+      `simulate=429`, `simulate=503`, an empty window and each
+      body-kind mismatch.
     </requirement>
 
     <requirement>
-      Cassettes and smoke: recorded synthetic by the agent with
-      the maintainer's keys, checked and committed;
-      `scripts/byok_smoke.py` passes for each, its summary lines
-      in the PR.
+      Cassettes: the agent runs `uv run --no-config python
+      scripts/record_cassettes.py <provider>` with the
+      maintainer's keys in the keyring (it writes synthetic values
+      and prints none), checks each file is marked synthetic and
+      holds no observed number or free text, and commits them;
+      `scripts/byok_smoke.py <provider>` passes for each, its
+      summary lines in the PR.
     </requirement>
 
     <requirement>
-      Registration and records as in Step 9: entry points,
-      `PURE_MODULES`, notices rows, `docs/data/keys.md`, generated
-      pages, `docs/public-api.md` with the fingerprint in
-      `CHANGELOG.md`, a changelog entry.
+      Registration and records: entry points in `pyproject.toml`;
+      `PURE_MODULES` in the layering test; rows in
+      `tests/providers/test_notices.py` and
+      `test_export_notices.py`; `docs/data/keys.md`'s table (every
+      part and alias); the generated reference pages;
+      `docs/public-api.md` (the new ids, their variables) with the
+      fingerprint in `CHANGELOG.md`; a changelog entry. Narrow
+      Phase 3 check 30 as the Cross-phase verification rule says,
+      with its addendum line.
     </requirement>
 
     <requirement>
@@ -6478,97 +6528,91 @@ hygiene.
 
 ### Step 10 acceptance criteria
 
-- `fmp`, `eodhd`, `finnhub`, `alpha_vantage` and `nasdaq_data_link` register,
-  pass the registry's validation and the shared contract suite over synthetic
-  cassettes, and appear in `data sources`, the keys guide and their generated
-  pages.
-- Statements carry their period, basis and currency; each provider records its
-  terms, class, `llm_use`, cache policy, plans and aliases with dates.
+- `tiingo`, `massive` and `alpaca` (or the subset ADR-0014 admits, Alpaca after
+  its notice period) register, pass `pyeconomics.data.registry.validate()` and
+  the shared contract suite over synthetic cassettes, and appear in
+  `data sources`, the keys guide and their generated pages; Twelve Data's
+  deferral issue is open.
+- Each records its terms, class, `llm_use`, cache policy, plans (with their
+  storage rules) and aliases as read at this step, with dates; Tiingo's free
+  plan stores nothing even under `cache_licensed`, and its usage is counted only
+  after the user opts in; plan-gated calls and rate limits map to the taxonomy.
 - Each passed the maintainer's owner smoke, recorded as pass or fail only; no
   cassette holds an observed number, free text or credential.
+- Phase 3 check 30 is narrowed with its addendum line, and every earlier phase's
+  `--fast` stays green.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token, a series
-  request naming each of the five providers answers 403 `licence-refused` before
-  any request, while `/version` reports the merge commit's SHA.
+  request naming each provider this step shipped answers 403 `licence-refused`
+  before any request, while `/version` reports the merge commit's SHA.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
   dependency audit clean — LeakCheck covers every provider's keys, the cassette
   scan finds no credential, and no live answer reached the agent's session.
 
-## Step 11 — Bloomberg Provider: Session, Requests and Budget
+## Step 11 — Fundamentals and Dataset Vendors
 
-**Status:** Deferred — ADR-0014 decision 1, issue #444 (2026-12-01)
+**Status:** Not started
 
-> **Goal:** Add the `bloomberg` provider over the Desktop API (ROADMAP §4 6.2;
-> ADR-0014 decisions 10 to 13 and 15), turning the Phase 3 spike into the real
-> thing. `src/pyeconomics/data/transport/bloomberg.py` defines the
-> `BloombergTransport` protocol and its two backends, each importing its client
-> only inside a function: `blpapi` when it imports, else xbbg, else a
-> `missing-extra` problem naming both install paths. The session is
-> `localhost:8194`, a constant; a refused connection fails fast with a problem
-> saying no Terminal answers on this machine. The provider is `premium-local`,
-> `forbidden` for language models, Windows-only
-> (`platforms=(Platform.WINDOWS,)`), never paid, cached only under
-> `cache_licensed`, and carries Bloomberg's trademark and non-affiliation notice
-> on every frame. It answers historical data through `fetch` as date-indexed
-> series; reference data — single and bulk fields, with overrides — through
-> `records`, with new record types; and field search and field info through
-> `search` and `describe`. Before every request it counts hits (securities times
-> fields) and new unique securities against the daily and monthly budgets in the
-> usage ledger, de-duplicates and batches within the API's request sizes,
-> refuses an over-budget request with `quota-exceeded` unless inside
-> `quota.override()`, and never retries a `LIMIT` error. `[bloomberg]` carries
-> xbbg and never `blpapi`. The spike's fake session drives the provider's tests,
-> xbbg's mock engine tests its adapter, and a separate `bloomberg-sdk` CI job
-> tests the `blpapi` adapter with `blpapi.test`. The maintainer runs
-> `scripts/bloomberg_smoke.py` on a Terminal machine, which reports reference
-> and historical requests as pass or fail with counts and types only. Parent:
-> ROADMAP §4 6.2; §5 "Data licensing policy" (`premium-local`); ADR-0002;
-> ADR-0005; ADR-0011 decisions 9 and 17; ADR-0014 decisions 10 to 13 and 15.
+> **Goal:** Add the rest of batch 1 (ROADMAP §4 6.3; ADR-0014 decisions 1 and
+> 2), each a `byok` `DataProvider` over HTTPS on Step 8's framework with no
+> vendor client: `fmp` (Financial Modeling Prep: company statements and prices),
+> `eodhd` (EODHD: global end-of-day prices, fundamentals, dividends and splits),
+> `finnhub` (prices, reported financials and estimates), `alpha_vantage`
+> (equities, FX, crypto and fundamentals) and `nasdaq_data_link` (Nasdaq Data
+> Link's tables, Sharadar and other datasets on the user's subscriptions).
+> Statements answer as tables indexed by fiscal period end, one column per line
+> item under the vendor's own names, with the period basis (annual or quarterly,
+> as reported or restated) in the frame's notes; prices answer as Step 10's
+> daily tables do; a dataset table answers as the vendor's columns. Each records
+> its terms as read here, its credential parts and aliases, its plans, its hosts
+> and its errors, and carries synthetic cassettes, notices rows, docs and the
+> maintainer's owner smoke. Normalizing line items across vendors, and joining
+> any of them to a catalog concept, is Step 15's decision under the
+> identical-definition rule, not this step's. Parent: ROADMAP §4 6.3; §5 "Data
+> licensing policy"; ADR-0011 decisions 7 to 10 and 17; ADR-0014 decisions 1 to
+> 9.
 
-**Branch:** `feature/phase06-step11-bloomberg-session`
+**Branch:** `feature/phase06-step11-vendors-fundamentals`
 
 **Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
-registers the provider and refuses it; the provider reaches users with the next
+registers the five providers and refuses them; users get them with the next
 release.
 
-|               |          | Cost               | Balanced           | Quality            |
-| ------------- | -------- | ------------------ | ------------------ | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Argon** | **Opus 5.5**       | **Opus 5.5**       |
-|               | Platform | Antigravity        | Claude Code        | Claude Code        |
-|               | Level    | High               | High               | XHigh              |
-|               | AA       | 52.6               | 53.6               | 56                 |
-|               | Price    | $6.13/1M           | $6.76/1M           | $8.29/1M           |
-| **Runner‑up** | Model    | **Opus 5.5**       | **Gemini 4 Argon** | **Gemini 4 Argon** |
-|               | Platform | Claude Code        | Antigravity        | Antigravity        |
-|               | Level    | Medium             | Medium             | High               |
-|               | AA       | 51.2               | ≈49.8              | 52.6               |
-|               | Price    | $6.39/1M           | $2.37/1M           | $6.13/1M           |
-| **Backup**    | Model    | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
-|               | Platform | Codex              | Codex              | Codex              |
-|               | Level    | Medium             | High               | XHigh              |
-|               | AA       | ≈49.8              | ≈52.2              | ≈53                |
-|               | Price    | $2.36/1M           | $2.69/1M           | $3.23/1M           |
+|               |          | Cost                | Balanced           | Quality            |
+| ------------- | -------- | ------------------- | ------------------ | ------------------ |
+| **Pick**      | Model    | **Gemini 4 Carbon** | **Gemini 4 Argon** | **Opus 5.5**       |
+|               | Platform | Antigravity         | Antigravity        | Claude Code        |
+|               | Level    | Low                 | High               | XHigh              |
+|               | AA       | ≈46.2               | 52.6               | 56                 |
+|               | Price    | $2.34/1M            | $6.13/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**       | **Gemini 4 Argon** |
+|               | Platform | Codex               | Claude Code        | Antigravity        |
+|               | Level    | High                | High               | High               |
+|               | AA       | ≈52.2               | 53.6               | 52.6               |
+|               | Price    | $2.69/1M            | $6.76/1M           | $6.13/1M           |
+| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
+|               | Platform | Claude Code         | Codex              | Codex              |
+|               | Level    | XHigh               | High               | XHigh              |
+|               | AA       | 51.9                | ≈52.2              | ≈53                |
+|               | Price    | $3.72/1M            | $2.69/1M           | $3.23/1M           |
 
-Ranked for coding, high complexity, novel. Price: list $ per 1M tokens (3 in : 1
-out), the output part scaled by the tokens the model writes at that level. ≈
-estimated from the model's measured levels or its previous version's.
+Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
+the output part scaled by the tokens the model writes at that level. ≈ estimated
+from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: a session
-provider with two backends behind one protocol, record types, a hit budget on
-the usage ledger, three test harnesses (a fake session, xbbg's mock engine,
-`blpapi.test` in its own job) and an owner smoke that must print no value.
-Complexity is High and the work is novel: no Terminal is available to CI or to
-the agent, so every behaviour is built against a documented protocol and proven
-by harnesses that stand in for it, and Bloomberg's limits are a hard external
-constraint with real consequences for the user. On the step alone, the Balanced
-Pick fits best: Opus 5.5 on Claude Code at High, strong at designing against a
-protocol it cannot run. The Cost Pick (Gemini 4 Argon at High) trades some of
-that care for price, and the Quality Pick (the same Opus at XHigh) adds depth
-the spike and the official examples already supply. New conversation per
-phase-boundary hygiene.
+**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: five providers
+on the framework Step 10 exercised, with statement tables whose shapes differ by
+vendor and terms that each need reading. Complexity is High for the same reason
+as Step 10 — a licence class decides where data may flow — and because
+statements carry period bases that must be recorded rather than guessed; it is
+not novel. On the step alone, the Balanced Pick fits best: Gemini 4 Argon on
+Antigravity at High. The Cost Pick risks a misread term or a mislabelled period,
+and the Quality Pick (Opus 5.5 at XHigh) adds depth that Step 10's pattern and
+the per-provider checklist already supply. New conversation per phase-boundary
+hygiene.
 
 ```xml
 <task>
@@ -6585,7 +6629,7 @@ phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step11-bloomberg-session`
+       feature/phase06-step11-vendors-fundamentals`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -6809,231 +6853,208 @@ phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Bloomberg data reaches no agent session (the Licensed-data
-      rule): the agent never runs a live request; the maintainer
-      runs the smoke and the recorder on the Terminal machine, and
-      both print only case names, pass or fail, counts, field
-      names, value types and problem slugs, under a test over the
-      fake session with planted values.
-    - The session's host and port are constants: no setting,
-      variable or argument changes them, a test proves a
-      configured value is refused, and nothing opens 8194 to
-      another host.
-    - `blpapi` is imported only inside a function in
-      `data/transport/bloomberg.py`, never at module level, and
-      named in no published metadata, `pyproject.toml`, `uv.lock`
-      or tracked file beyond the docs' install commands and the
-      `bloomberg-sdk` job's pinned constraints; the job installs
-      it pinned by version and SHA-256 from Bloomberg's index,
-      with harden-runner allowing only that index's hosts.
-    - Hosted mode refuses the provider before any session opens;
-      the derived banned list holds `blpapi` and xbbg; the cache
-      stores its frames only under `cache_licensed`.
+    - Keys as in Step 10: header placement where the vendor accepts
+      it, query placement scrubbed everywhere else, LeakCheck with
+      `canary()` keys for all five, no credential in any cassette.
+    - Licensed data as in Step 10: synthetic cassettes with no
+      observed number or free text (company names and descriptions
+      replaced), the owner smoke printing only outcomes and
+      shapes, nothing live in the agent's session.
+    - Nasdaq Data Link's terms bar software-as-a-service use and
+      incorporation in a database: its cache policy is
+      `forbidden`, its notice and guide say the data stays on the
+      subscriber's machine, and hosted mode refuses it like every
+      `byok` source.
+    - Alpha Vantage answers a limit with HTTP 200 and an
+      `Information` or `Note` member that may repeat the request's
+      key: the provider maps it to `upstream-rate-limited` without
+      quoting the body, and the recorder's scrub of registered
+      secrets covers response bodies, under a test with a planted
+      key echoed in a body.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 11: the Bloomberg provider's
-    session, requests and budget.
+    pyeconomics. Phase 6. Step 11: the fundamentals and dataset
+    vendors.
 
     Current state (post-Phase-6 Step 10):
 
-    - `tests/providers/test_bloomberg_spike.py` runs a
-      premium-local, Windows-only provider with a hit budget over
-      a fake session (`access=Access.SESSION`, no hosts, an
-      `exchange()` override, a `*.localhost` request host, a
-      `Query` subclass that admits tickers with spaces, session
-      failures reported as the statuses the taxonomy maps);
-      `docs/data/writing-a-provider.md` "Sources that are not
-      HTTP" records it. Step 7 added the usage ledger,
-      `quota-exceeded`, `quota.override()`, `cache_licensed`, the
-      terms notice and the derived banned list.
-    - Facts read 2026-11-30 (re-check at kickoff): `blpapi`
-      3.26.10.1 (2026-11-10) is absent from PyPI and served by
-      `https://blpapi.bloomberg.com/repository/releases/python/simple/`
-      (now through Cloudsmith) and by conda-forge (with
-      `libblpapi`); its wheels are `py3-none` for win_amd64,
-      win32, macosx_11_0_arm64 and manylinux2014_x86_64, bundle
-      the C++ runtime, declare
-      `License :: Other/Proprietary License` (copies allowed,
-      modification forbidden), and carry a small helper built for
-      one CPython. `blpapi.test` (present in 3.26.10.1; the
-      version that added it is TBD) offers
-      `createEvent`, `appendMessage` (a `MessageFormatter`),
-      `deserializeService`, `serializeService`, `createTopic` and
-      `getAdminMessageDefinition`; the sdist's
-      `examples/unittests/` shows their use. ADR-0014's re-read of
-      2026-12-01 gives the SHA-256 of the win_amd64 and
-      manylinux2014_x86_64 wheels for the `bloomberg-sdk` job's pin
-      (ADR-0014 [S18]). xbbg 1.8.1
-      (2026-11-04, Apache-2.0, `github.com/underloam/xbbg`) has
-      wheels for cp311 to cp315 (and free-threaded 3.14t and
-      3.15t) on Windows x86-64, Linux x86-64 and macOS universal2,
-      needs only Bloomberg's runtime library (not `blpapi`),
-      connects to `localhost:8194` by default and ships
-      `xbbg.testing` (`create_mock_response`, `mock_engine`). It
-      provisions a runtime into its own cache only when a source is
-      configured (`XBBG_SDK_SOURCE`, `provision_sdk`), which
-      pyeconomics never does, and writes field-cache snapshots to
-      disk, which the provider turns off (ADR-0014 decisions 8 and
-      15).
-    - The Desktop API (Bloomberg's Core Developer Guide):
-      `//blp/refdata` (ReferenceDataRequest,
-      HistoricalDataRequest, IntradayBarRequest,
-      IntradayTickRequest), `//blp/apiflds` (FieldInfoRequest,
-      FieldSearchRequest, CategorizedFieldSearchRequest,
-      FieldListRequest), `//blp/instruments` (Step 12); at most
-      400 fields per reference request and 25 per historical
-      request; hits are securities times fields per request; a
-      limit answers a `ResponseError` of category `LIMIT`
-      (`DAILY_LIMIT_REACHED`, `MONTHLY_LIMIT_REACHED`). Intraday
-      requests are deferred (ADR-0014 decision 11).
-    - Bloomberg's trial terms (the full Terminal agreement is not
-      public): internal business purposes only, no storing for
-      access by another computer, no use in a non-user,
-      non-display application, no redistribution. Bloomberg's
-      Trademark Notice lists BLOOMBERG, BLOOMBERG ANYWHERE and
-      BLOOMBERG TERMINAL among its marks.
+    - `tiingo`, `massive`, `alpaca` and `twelve_data` are on
+      `main` as `byok` providers, with synthetic cassettes,
+      notices rows, docs and owner-smoke records; Phase 3 check 30
+      is narrowed.
+    - SEC EDGAR (`sec_edgar`) is the hosted-safe originator of US
+      company facts (`records` and frames); the catalog has no
+      company-fundamentals concept that a vendor could join yet.
+    - Vendor facts read 2026-11-30 (re-check each at kickoff, and
+      cite the date in the provider). ADR-0014's re-read of
+      2026-12-01 confirmed EODHD's, Finnhub's and Alpha Vantage's
+      (Alpha Vantage publishes no way to apply for its open-source
+      offer) but could not read two: FMP's site answers 403 to
+      automated reads (its newest archived terms are of
+      2023-08-01), and Nasdaq Data Link's terms page answers 404.
+      Read both before writing their providers: if the agent cannot,
+      ask the maintainer to save each page as a PDF and fetch it
+      with paperlock's `route.ps1 -Fetch` (a vendor's terms hold no
+      client data); never guess a term. Nasdaq's own client sends
+      the key in an `x-api-token` header and reads
+      `NASDAQ_DATA_LINK_API_KEY`, the alias to declare.
+      - Financial Modeling Prep:
+        `https://financialmodelingprep.com/stable/`, header
+        `apikey: <key>` (or `?apikey=`). Basic, free: 250 calls a
+        day, 5 years, end of day, 500 MB a month, many endpoints
+        limited to about 87 symbols; Starter: $29 billed monthly
+        ($19 billed yearly), 300 calls a minute. Terms of
+        2026-11-17: personal, non-business and non-commercial use;
+        no caching "with the effect of creating" a standalone copy
+        that substitutes for access, and copies deleted at
+        termination; keys usable with "an Official FMP
+        Integration" (FMP's own list); its AI Use Policy allows
+        personal use with AI assistants, bars training, bars
+        giving data to an AI provider that may train on it unless
+        that is turned off, and bars relaying a key to any
+        third-party AI platform or system. HTTP 429, no quota
+        headers. It runs an affiliate programme (recurring
+        commissions).
+      - EODHD: `https://eodhd.com/api/`, `?api_token=` only. Free:
+        20 calls a day, 1 year; EOD Historical, $19.99: 100,000
+        calls a day, 1,000 a minute; commercial internal use $399.
+        Terms (undated): non-professional users may store and
+        analyze data for private, non-commercial purposes; no
+        sharing access, redistribution or display; no AI or
+        attribution clause. Every answer carries
+        `X-RateLimit-Limit` and `X-RateLimit-Remaining`; HTTP 429
+        with `Retry-After` per minute; HTTP 402 when the day's
+        calls run out; `/api/user` reports usage at no cost. It
+        runs an affiliate programme (15%).
+      - Finnhub: `https://finnhub.io/api/v1`, header
+        `X-Finnhub-Token` (or `?token=`). Free: 60 calls a minute
+        (US); market data from $49.99 billed quarterly (150 a
+        minute); every plan "Personal Use". Terms (undated):
+        personal plans are not for any business without written
+        approval, nor for registered securities professionals;
+        data deleted when a subscription ends; no redistribution
+        of data or derived results without approval; no AI or
+        attribution clause. HTTP 429, and 30 calls a second on
+        every plan.
+      - Alpha Vantage: `https://www.alphavantage.co/query`,
+        `?apikey=` only (no header). Free: 25 requests a day;
+        $49.99 for 75 a minute; its support page offers "unlimited
+        API requests for verified open-source or educational
+        projects". Terms (2026-08-27): personal, non-commercial
+        use, with an affiliation to an adviser or broker-dealer
+        counting as commercial; no storage, AI or attribution
+        clause; open-source wrappers allowed if they preserve
+        response content; the economic-indicator and commodity
+        endpoints "use the FRED® API" under FRED's terms. Limits
+        are undocumented; users report HTTP 200 with an
+        `Information` or `Note` member, which newer notices fill
+        with the request's key.
+      - Nasdaq Data Link: `https://data.nasdaq.com/api/v3/`,
+        `?api_key=` (Nasdaq's own client sends an `x-api-token`
+        header). Terms (undated): internal business use; may
+        receive, use, process and store; no use in
+        "software-as-a-service, cloud or other technology
+        service"; no redistribution, including incorporation in a
+        database; deletion on termination; no AI clause. Limits
+        unverified (old docs: 300 per 10 seconds, 2,000 per 10
+        minutes, 50,000 a day with a key); the free datasets and
+        Sharadar's price on Data Link were not readable
+        (Sharadar's own store: $19 to $69 a month).
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Data layer and Premium data rules);
-      `docs/adr/0014-premium-data.md` (decisions 10 to 13 and 15);
-      ADR-0002; ADR-0005.
-    - `tests/providers/test_bloomberg_spike.py`,
-      `docs/data/writing-a-provider.md`,
-      `src/pyeconomics/data/providers/base.py`,
-      `src/pyeconomics/data/records.py`,
-      `src/pyeconomics/data/usage/`,
-      `src/pyeconomics/data/transport/` (the session modules
-      `sdmx.py` and `yahoo.py` as precedents),
-      `tests/data/test_layering.py`.
-    - `scripts/verify-phase03.sh` (check 19) and the end of
-      `docs/roadmap/phase03-roadmap.md`.
-    - ci.yml (the jobs, the aggregate, harden-runner's egress
-      lists), `tests/server/test_container.py`.
+      `docs/adr/0014-premium-data.md` (decisions 1 to 9).
+    - Step 10's providers and tests (the pattern to follow),
+      `src/pyeconomics/data/providers/sec_edgar.py` (statements
+      and periods), `src/pyeconomics/data/types.py` (tables,
+      notes, units).
+    - `tests/providers/provider_contract.py`, `test_notices.py`,
+      `test_export_notices.py`; `scripts/record_cassettes.py`;
+      `scripts/byok_smoke.py`.
   </context>
 
   <goal>
-    On a Terminal machine, `pip install "pyeconomics[bloomberg]"`
-    (or `blpapi` from Bloomberg) gives a provider that reads
-    historical and reference data and Bloomberg's field catalogue
-    within the user's budget; everywhere else it refuses clearly;
-    and nothing it reads can reach an agent session, the
-    repository or a pyeconomics host.
+    Financial Modeling Prep, EODHD, Finnhub, Alpha Vantage and
+    Nasdaq Data Link work on a user's own keys on every local
+    surface, with statements labelled by period and basis, refused
+    by hosted mode, proven by the contract suite and the owner
+    smoke.
   </goal>
 
   <requirements>
+    <requirement>
+      Keys at Step 2's kickoff (ADR-0014, "More information"): held for
+      EODHD, Financial Modeling Prep and Nasdaq Data Link; not held for
+      Finnhub and Alpha Vantage, so each is deferred to its own issue
+      with its research. Before building a held vendor, read the terms
+      of the plan behind the maintainer's key and confirm with the
+      maintainer that it permits testing an open-source integration;
+      stop for them if it does not.
+    </requirement>
+
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer: approve the
-      merge and the new `bloomberg-sdk` job; on the Terminal
-      machine, install the environment the step prints
-      (pyeconomics from this branch with `[bloomberg]`, and
-      `blpapi` from Bloomberg's index named on the command line
-      only) and run `scripts/bloomberg_smoke.py` when the step
-      asks, reporting its summary lines; confirm the default
-      budgets ADR-0014 recorded. Record what was run, never a
-      value, in the PR.
+      Kickoff, ONE batched request to the maintainer: confirm for
+      each vendor the plan ADR-0014 recorded as permitting their
+      testing (Alpha Vantage's open-source access among the
+      options), store each key with
+      `pyeconomics keys set <provider>`, take Alpaca from Step 10
+      if its notice period ended after Step 10 ran, and approve the
+      merge.
     </requirement>
 
     <requirement>
-      The transport (`data/transport/bloomberg.py`, on
-      `IO_MODULES`): `BloombergTransport` (open, send a request to
-      a service, iterate its events within a timeout, close);
-      `BlpapiSession` and `XbbgSession`, each importing its client
-      inside its functions; `XbbgSession` configures xbbg with no
-      persistent field cache, sets no `XBBG_SDK_SOURCE` and calls
-      no `provision_sdk`, and a test proves both (ADR-0014
-      decisions 8 and 15); host `localhost` and port 8194 as
-      module constants; a refused or timed-out connection raises
-      `TransportError` whose problem says no Terminal answers on
-      this machine; a `LIMIT` response maps to
-      `QuotaExceededError` without a retry; an unknown security
-      maps to `SeriesNotFoundError`. Narrow Phase 3 check 19 as
-      the Cross-phase verification rule says, with the addendum
-      line in `docs/roadmap/phase03-roadmap.md`.
+      For each vendor, re-read its terms, pricing, rate-limit and
+      authentication pages and record them in the provider exactly
+      as Step 10 does (class, `llm_use`, cache policy, attribution,
+      notice, `never_paid`, `automated_collection`, plans,
+      aliases, hosts, the authentication slot); a provider whose
+      class is not certain does not ship.
     </requirement>
 
     <requirement>
-      The provider (`data/providers/bloomberg.py`, on
-      `PURE_MODULES`): `ProviderInfo` with id `bloomberg`,
-      `access=Access.SESSION`, no hosts,
-      `platforms=(Platform.WINDOWS,)`, `extra="bloomberg"`, terms
-      (class `premium-local`, Bloomberg's terms page as the URL
-      the step can read and cite, the date read, an attribution, a
-      notice carrying Bloomberg's trademark line and "pyeconomics
-      is not affiliated with, endorsed by or sponsored by
-      Bloomberg Finance L.P.", `llm_use` `forbidden`, cache
-      `allowed` so `cache_licensed` governs), `never_paid=True`,
-      capabilities `fetch`, `records`, `search`, `describe`; a
-      `Query` subclass admitting securities with spaces and
-      Bloomberg's yellow keys; historical requests with fields,
-      periodicity, overrides and the date window; reference
-      requests (single and bulk fields, overrides) answering new
-      record types in `data/records.py`; field search and field
-      info. Its plans are the budgets of decision 12.
+      Vendor specifics: FMP caches only under `cache_licensed`
+      with a time to live of at most a day, so no copy substitutes
+      for continued access; EODHD's HTTP 402 maps to
+      `upstream-rate-limited` naming the day's limit; Alpha
+      Vantage's economic-indicator and commodity endpoints are
+      left out (they carry FRED's terms, and pyeconomics reaches
+      FRED directly), recorded in its docstring; Nasdaq Data
+      Link's cache policy is `forbidden`. Each provider:
+      statements as tables indexed by fiscal period end with the
+      vendor's line-item names, the period (annual or quarterly)
+      and basis (as reported or restated) in the frame's notes,
+      and the reporting currency as the unit; prices as Step 10's
+      tables; dividends and splits where the vendor gives them, as
+      tables; estimates (Finnhub) as a table by period with the
+      estimate's date; Nasdaq Data Link's tables API answering the
+      requested table's columns with its filters as query options;
+      search where offered; error classification including
+      plan-gated endpoints; `cases` as Step 10's, plus a statement
+      and a dataset table.
     </requirement>
 
     <requirement>
-      The budget: before each request, count its hits and its
-      securities not yet seen this month, check both against the
-      ledger's daily and monthly budgets (the `[plans] bloomberg`
-      entry or its defaults), de-duplicate securities and fields,
-      split into requests within 400 reference fields or 25
-      historical fields, and refuse an over-budget request unless
-      inside `quota.override()`; record the counts after each
-      answered request. Tests over the fake session: an exact
-      count, a refusal, an override, a `LIMIT` answer not retried,
-      two processes sharing the ledger.
+      Cassettes and smoke: recorded synthetic by the agent with
+      the maintainer's keys, checked and committed;
+      `scripts/byok_smoke.py` passes for each, its summary lines
+      in the PR.
     </requirement>
 
     <requirement>
-      Tests and CI: the provider's suite over the spike's fake
-      session (moved into `tests/providers/bloomberg/`); xbbg's
-      adapter over `xbbg.testing` in the main suite (xbbg joins
-      the `test` group; the licence check covers its closure); the
-      `blpapi` adapter over `blpapi.test` under a `blpapi` marker,
-      run only by a new `bloomberg-sdk` job in ci.yml (Ubuntu and
-      Windows, Python versions the wheels serve, `blpapi` pinned
-      by version and SHA-256 in
-      `scripts/bloomberg/constraints.txt`, harden-runner allowing
-      Bloomberg's index hosts), outside the `test` aggregate, with
-      a weekly schedule that opens an issue on failure; tests
-      write their own minimal service schemas and commit no
-      Bloomberg schema text. Synthetic cassettes for the contract
-      suite come from the fake session, marked synthetic.
-    </requirement>
-
-    <requirement>
-      Owner tools: `scripts/bloomberg_smoke.py` (needs
-      `PYECONOMICS_BBG_LIVE=1` and a Terminal; runs one historical
-      and one reference request on public index securities and one
-      field search, each within a tiny budget, and prints pass or
-      fail, counts, field names and value types only);
-      `scripts/bloomberg_record.py` writing raw recordings only to
-      a git-ignored folder on the Terminal machine, and
-      `scripts/bloomberg_scrub.py` turning a recording into a
-      synthetic cassette with every value replaced; a test runs
-      all three over the fake session with planted values and
-      finds none in their output or cassettes.
-    </requirement>
-
-    <requirement>
-      Packaging and docs: `[bloomberg] = ["xbbg>=1.8"]` (outside
-      `[all]`, per ADR-0002), published metadata naming no index
-      (a test reads the built wheel's and sdist's metadata and
-      `pyproject.toml`); the generated reference page;
-      `docs/data/writing-a-provider.md` pointing to the real
-      provider; `docs/public-api.md` (the provider id, the extra,
-      the record types, the setting names) with the fingerprint in
-      `CHANGELOG.md`; a changelog entry.
+      Registration and records as in Step 10: entry points,
+      `PURE_MODULES`, notices rows, `docs/data/keys.md`, generated
+      pages, `docs/public-api.md` with the fingerprint in
+      `CHANGELOG.md`, a changelog entry.
     </requirement>
 
     <requirement>
       Filepath comment: every new Python file gets the three-line
-      header (CPY001); YAML starts with `# <path>`.
+      header (CPY001).
     </requirement>
   </requirements>
 </task>
@@ -7041,103 +7062,97 @@ phase-boundary hygiene.
 
 ### Step 11 acceptance criteria
 
-- The `bloomberg` provider answers historical data, reference data (single and
-  bulk fields, with overrides), field search and field info over the fake
-  session, under the contract suite with synthetic cassettes.
-- It runs only on Windows, only in local mode, refuses an over-budget request
-  with `quota-exceeded` unless overridden, never retries a `LIMIT` error, and
-  fails fast with no Terminal, under tests.
-- Its host and port cannot be configured; `blpapi` is imported only inside the
-  transport's functions (Phase 3 check 19 narrowed, with its addendum); no
-  published metadata names `blpapi` or Bloomberg's index; `[bloomberg]` installs
-  xbbg.
-- The xbbg adapter passes in the main suite and the `blpapi` adapter in the
-  `bloomberg-sdk` job, whose weekly run opens an issue on failure.
-- The maintainer's smoke on a Terminal machine passed for a historical request,
-  a reference request and a field search, recorded in the PR as pass or fail
-  with counts only; the smoke, recorder and scrubber print and keep no value
-  under the planted-value test.
+- `fmp`, `eodhd`, `finnhub`, `alpha_vantage` and `nasdaq_data_link` register,
+  pass the registry's validation and the shared contract suite over synthetic
+  cassettes, and appear in `data sources`, the keys guide and their generated
+  pages.
+- Statements carry their period, basis and currency; each provider records its
+  terms, class, `llm_use`, cache policy, plans and aliases with dates.
+- Each passed the maintainer's owner smoke, recorded as pass or fail only; no
+  cassette holds an observed number, free text or credential.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
-  commit succeeded; through the edge with the Access service token,
-  `GET /v1/series/bloomberg:<security>` answers 403 `licence-refused` before any
-  session opens, and ci.yml's `container` job shows neither `blpapi` nor xbbg in
-  the image.
+  commit succeeded, and through the edge with the Access service token, a series
+  request naming each of the five providers answers 403 `licence-refused` before
+  any request, while `/version` reports the merge commit's SHA.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean, xbbg's closure within the licence allowlist — no
-  Bloomberg value reached the agent's session, the repository or a pyeconomics
-  host, and the `bloomberg-sdk` job installs `blpapi` only by pinned hash from
-  Bloomberg's index.
+  dependency audit clean — LeakCheck covers every provider's keys, the cassette
+  scan finds no credential, and no live answer reached the agent's session.
 
-## Step 12 — Bloomberg Provider: Mappings, Lookup and Consensus
+## Step 12 — Bloomberg Provider: Session, Requests and Budget
 
 **Status:** Deferred — ADR-0014 decision 1, issue #444 (2026-12-01)
 
-> **Goal:** Make the Bloomberg provider useful to the models (ROADMAP §4 6.2
-> "Mapping" and "0.2.x work"; ADR-0014 decisions 11 and 14). Premium catalog
-> candidates (`tier=premium`) join the concepts where a Bloomberg security and
-> field carry the concept's exact definition — the parent's table names CPI
-> (`CPURNSA Index`), the Treasury curve (`USGG*`), corporate spreads and FX
-> among them, each checked on its definition — and each is listed in a ledger in
-> `src/pyeconomics/data/catalog/premium.py` with the date and the Terminal
-> function (FLDS for the field, SECF for the security) the maintainer verified
-> it with; a test refuses an unverified premium candidate. Instrument lookup
-> (`//blp/instruments`: security, curve and government lookups) answers
-> `search`; an ISIN, CUSIP or FIGI resolves through the existing `openfigi`
-> provider to the security a request names, without spending a hit; raw
-> securities and fields still pass straight through. BQL (`//blp/bqlsvc`)
-> answers as an experimental opt-in behind `bloomberg_bql = true`, outside the
-> public-API promise. The 0.2.x consensus forecasts return: concepts for the
-> consensus forecast of core PCE inflation and of the unemployment rate for a
-> target quarter, whose candidates are the Bloomberg economic-forecast
-> securities the archived code read (`ECCCUS Qnyy Index`, `ECUPUS Qnyy Index`,
-> verified on a Terminal before they ship), and a `us_consensus` profile of
-> `macro.policy_rule` that binds them beside the realized neutral rate and
-> policy rate. Parent: ROADMAP §4 6.2; §4 3.6 (the monetary-policy suite);
-> ADR-0011 decisions 15 and 16; ADR-0014 decisions 11 and 14.
+> **Goal:** Add the `bloomberg` provider over the Desktop API (ROADMAP §4 6.2;
+> ADR-0014 decisions 10 to 13 and 15), turning the Phase 3 spike into the real
+> thing. `src/pyeconomics/data/transport/bloomberg.py` defines the
+> `BloombergTransport` protocol and its two backends, each importing its client
+> only inside a function: `blpapi` when it imports, else xbbg, else a
+> `missing-extra` problem naming both install paths. The session is
+> `localhost:8194`, a constant; a refused connection fails fast with a problem
+> saying no Terminal answers on this machine. The provider is `premium-local`,
+> `forbidden` for language models, Windows-only
+> (`platforms=(Platform.WINDOWS,)`), never paid, cached only under
+> `cache_licensed`, and carries Bloomberg's trademark and non-affiliation notice
+> on every frame. It answers historical data through `fetch` as date-indexed
+> series; reference data — single and bulk fields, with overrides — through
+> `records`, with new record types; and field search and field info through
+> `search` and `describe`. Before every request it counts hits (securities times
+> fields) and new unique securities against the daily and monthly budgets in the
+> usage ledger, de-duplicates and batches within the API's request sizes,
+> refuses an over-budget request with `quota-exceeded` unless inside
+> `quota.override()`, and never retries a `LIMIT` error. `[bloomberg]` carries
+> xbbg and never `blpapi`. The spike's fake session drives the provider's tests,
+> xbbg's mock engine tests its adapter, and a separate `bloomberg-sdk` CI job
+> tests the `blpapi` adapter with `blpapi.test`. The maintainer runs
+> `scripts/bloomberg_smoke.py` on a Terminal machine, which reports reference
+> and historical requests as pass or fail with counts and types only. Parent:
+> ROADMAP §4 6.2; §5 "Data licensing policy" (`premium-local`); ADR-0002;
+> ADR-0005; ADR-0011 decisions 9 and 17; ADR-0014 decisions 10 to 13 and 15.
 
-**Branch:** `feature/phase06-step12-bloomberg-mappings`
+**Branch:** `feature/phase06-step12-bloomberg-session`
 
-**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API whose
-catalog holds the premium candidates and the new profile, which hosted mode
-never resolves; users get them with the next release.
+**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
+registers the provider and refuses it; the provider reaches users with the next
+release.
 
-|               |          | Cost                | Balanced           | Quality            |
-| ------------- | -------- | ------------------- | ------------------ | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Carbon** | **Gemini 4 Argon** | **Opus 5.5**       |
-|               | Platform | Antigravity         | Antigravity        | Claude Code        |
-|               | Level    | Low                 | High               | XHigh              |
-|               | AA       | ≈46.2               | 52.6               | 56                 |
-|               | Price    | $2.34/1M            | $6.13/1M           | $8.29/1M           |
-| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**       | **Gemini 4 Argon** |
-|               | Platform | Codex               | Claude Code        | Antigravity        |
-|               | Level    | High                | High               | High               |
-|               | AA       | ≈52.2               | 53.6               | 52.6               |
-|               | Price    | $2.69/1M            | $6.76/1M           | $6.13/1M           |
-| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
-|               | Platform | Claude Code         | Codex              | Codex              |
-|               | Level    | XHigh               | High               | XHigh              |
-|               | AA       | 51.9                | ≈52.2              | ≈53                |
-|               | Price    | $3.72/1M            | $2.69/1M           | $3.23/1M           |
+|               |          | Cost               | Balanced           | Quality            |
+| ------------- | -------- | ------------------ | ------------------ | ------------------ |
+| **Pick**      | Model    | **Gemini 4 Argon** | **Opus 5.5**       | **Opus 5.5**       |
+|               | Platform | Antigravity        | Claude Code        | Claude Code        |
+|               | Level    | High               | High               | XHigh              |
+|               | AA       | 52.6               | 53.6               | 56                 |
+|               | Price    | $6.13/1M           | $6.76/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **Opus 5.5**       | **Gemini 4 Argon** | **Gemini 4 Argon** |
+|               | Platform | Claude Code        | Antigravity        | Antigravity        |
+|               | Level    | Medium             | Medium             | High               |
+|               | AA       | 51.2               | ≈49.8              | 52.6               |
+|               | Price    | $6.39/1M           | $2.37/1M           | $6.13/1M           |
+| **Backup**    | Model    | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
+|               | Platform | Codex              | Codex              | Codex              |
+|               | Level    | Medium             | High               | XHigh              |
+|               | AA       | ≈49.8              | ≈52.2              | ≈53                |
+|               | Price    | $2.36/1M           | $2.69/1M           | $3.23/1M           |
 
-Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
-the output part scaled by the tokens the model writes at that level. ≈ estimated
-from the model's measured levels or its previous version's.
+Ranked for coding, high complexity, novel. Price: list $ per 1M tokens (3 in : 1
+out), the output part scaled by the tokens the model writes at that level. ≈
+estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: catalog
-candidates whose definitions must match exactly, a verification ledger the
-maintainer fills from a Terminal, an identifier path through an existing
-provider, an experimental query path, and a new binding profile on a published
-model. Complexity is High because a premium candidate that merely resembles its
-concept silently changes a model's input, and the profile touches a headline
-model's MCP tool; it is not novel, since Step 11 built the provider and the
-catalog's rules are fixed. On the step alone, the Balanced Pick fits best:
-Gemini 4 Argon on Antigravity at High. The Cost Pick risks a loose definition
-check, and the Quality Pick (Opus 5.5 at XHigh) adds depth that the ledger's
-per-candidate verification already enforces. New conversation per phase-boundary
-hygiene.
+**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: a session
+provider with two backends behind one protocol, record types, a hit budget on
+the usage ledger, three test harnesses (a fake session, xbbg's mock engine,
+`blpapi.test` in its own job) and an owner smoke that must print no value.
+Complexity is High and the work is novel: no Terminal is available to CI or to
+the agent, so every behaviour is built against a documented protocol and proven
+by harnesses that stand in for it, and Bloomberg's limits are a hard external
+constraint with real consequences for the user. On the step alone, the Balanced
+Pick fits best: Opus 5.5 on Claude Code at High, strong at designing against a
+protocol it cannot run. The Cost Pick (Gemini 4 Argon at High) trades some of
+that care for price, and the Quality Pick (the same Opus at XHigh) adds depth
+the spike and the official examples already supply. New conversation per
+phase-boundary hygiene.
 
 ```xml
 <task>
@@ -7154,7 +7169,7 @@ hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step12-bloomberg-mappings`
+       feature/phase06-step12-bloomberg-session`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -7378,72 +7393,116 @@ hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - The verification ledger records a security, a field, a date
-      and a Terminal function — never a value read on the Terminal
-      — and the maintainer reports each check as verified or not;
-      no screen, value or screenshot from the Terminal reaches the
-      agent (the Licensed-data rule).
-    - The consensus concepts and the new profile resolve only on
-      the user's machine: hosted mode refuses them before any
-      request, the snapshot set is unchanged, and the hosted site
-      offers no live data for the profile (`surfaces.json`'s
-      profiles), under tests.
-    - BQL's opt-in is a setting only (never an argument a surface
-      passes), and its query text is held to the provider's id
-      pattern and length; no query reaches a log.
+    - Bloomberg data reaches no agent session (the Licensed-data
+      rule): the agent never runs a live request; the maintainer
+      runs the smoke and the recorder on the Terminal machine, and
+      both print only case names, pass or fail, counts, field
+      names, value types and problem slugs, under a test over the
+      fake session with planted values.
+    - The session's host and port are constants: no setting,
+      variable or argument changes them, a test proves a
+      configured value is refused, and nothing opens 8194 to
+      another host.
+    - `blpapi` is imported only inside a function in
+      `data/transport/bloomberg.py`, never at module level, and
+      named in no published metadata, `pyproject.toml`, `uv.lock`
+      or tracked file beyond the docs' install commands and the
+      `bloomberg-sdk` job's pinned constraints; the job installs
+      it pinned by version and SHA-256 from Bloomberg's index,
+      with harden-runner allowing only that index's hosts.
+    - Hosted mode refuses the provider before any session opens;
+      the derived banned list holds `blpapi` and xbbg; the cache
+      stores its frames only under `cache_licensed`.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 12: Bloomberg mappings, lookup and
-    consensus.
+    pyeconomics. Phase 6. Step 12: the Bloomberg provider's
+    session, requests and budget.
 
     Current state (post-Phase-6 Step 11):
 
-    - The `bloomberg` provider answers historical data, reference
-      data, field search and field info within the hit budget,
-      Windows-only and local-only; `Tier.PREMIUM` exists with no
-      candidate.
-    - `openfigi` is a hosted-safe `records` provider
-      (`/v3/mapping`, `/v3/search`, `/v3/filter`; 25 mapping
-      requests a minute without a key and 250 with
-      `X-OPENFIGI-APIKEY`, read 2026-11-30); its terms dedicate
-      FIGI identifiers to the public domain.
-    - `macro.policy_rule` binds realized data (`default`),
-      `us_output_gap`, `us_sep`, `us_spf`, `ea`, `gb` and `ca`; a
-      parameterized concept (`us.sep.*` by meeting) fills
-      `{parameter}` placeholders in a candidate's series key. The
-      archived `archive/0.2-dev-wip` branch's
-      `pyeconomics/utils/utils.py` built `ECCCUS Q<q><yy> INDEX`
-      (core PCE, year over year) and `ECUPUS Q<q><yy> INDEX`
-      (unemployment) for a target quarter. Secondary sources (read
-      2026-11-30) show Bloomberg's economic-forecast securities
-      named `EC` + indicator + country (`ECGDUS`, `ECPIUS`);
-      `ECCCUS` and `ECUPUS` were not confirmed off a Terminal.
-    - Concept ids are permanent once released (the
-      `released-concept` rule); a new profile on a headline model
-      may change its MCP tool's schema, which reruns the agent
-      evaluation.
+    - `tests/providers/test_bloomberg_spike.py` runs a
+      premium-local, Windows-only provider with a hit budget over
+      a fake session (`access=Access.SESSION`, no hosts, an
+      `exchange()` override, a `*.localhost` request host, a
+      `Query` subclass that admits tickers with spaces, session
+      failures reported as the statuses the taxonomy maps);
+      `docs/data/writing-a-provider.md` "Sources that are not
+      HTTP" records it. Step 8 added the usage ledger,
+      `quota-exceeded`, `quota.override()`, `cache_licensed`, the
+      terms notice and the derived banned list.
+    - Facts read 2026-11-30 (re-check at kickoff): `blpapi`
+      3.26.10.1 (2026-11-10) is absent from PyPI and served by
+      `https://blpapi.bloomberg.com/repository/releases/python/simple/`
+      (now through Cloudsmith) and by conda-forge (with
+      `libblpapi`); its wheels are `py3-none` for win_amd64,
+      win32, macosx_11_0_arm64 and manylinux2014_x86_64, bundle
+      the C++ runtime, declare
+      `License :: Other/Proprietary License` (copies allowed,
+      modification forbidden), and carry a small helper built for
+      one CPython. `blpapi.test` (present in 3.26.10.1; the
+      version that added it is TBD) offers
+      `createEvent`, `appendMessage` (a `MessageFormatter`),
+      `deserializeService`, `serializeService`, `createTopic` and
+      `getAdminMessageDefinition`; the sdist's
+      `examples/unittests/` shows their use. ADR-0014's re-read of
+      2026-12-01 gives the SHA-256 of the win_amd64 and
+      manylinux2014_x86_64 wheels for the `bloomberg-sdk` job's pin
+      (ADR-0014 [S18]). xbbg 1.8.1
+      (2026-11-04, Apache-2.0, `github.com/underloam/xbbg`) has
+      wheels for cp311 to cp315 (and free-threaded 3.14t and
+      3.15t) on Windows x86-64, Linux x86-64 and macOS universal2,
+      needs only Bloomberg's runtime library (not `blpapi`),
+      connects to `localhost:8194` by default and ships
+      `xbbg.testing` (`create_mock_response`, `mock_engine`). It
+      provisions a runtime into its own cache only when a source is
+      configured (`XBBG_SDK_SOURCE`, `provision_sdk`), which
+      pyeconomics never does, and writes field-cache snapshots to
+      disk, which the provider turns off (ADR-0014 decisions 8 and
+      15).
+    - The Desktop API (Bloomberg's Core Developer Guide):
+      `//blp/refdata` (ReferenceDataRequest,
+      HistoricalDataRequest, IntradayBarRequest,
+      IntradayTickRequest), `//blp/apiflds` (FieldInfoRequest,
+      FieldSearchRequest, CategorizedFieldSearchRequest,
+      FieldListRequest), `//blp/instruments` (Step 13); at most
+      400 fields per reference request and 25 per historical
+      request; hits are securities times fields per request; a
+      limit answers a `ResponseError` of category `LIMIT`
+      (`DAILY_LIMIT_REACHED`, `MONTHLY_LIMIT_REACHED`). Intraday
+      requests are deferred (ADR-0014 decision 11).
+    - Bloomberg's trial terms (the full Terminal agreement is not
+      public): internal business purposes only, no storing for
+      access by another computer, no use in a non-user,
+      non-display application, no redistribution. Bloomberg's
+      Trademark Notice lists BLOOMBERG, BLOOMBERG ANYWHERE and
+      BLOOMBERG TERMINAL among its marks.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Catalog, Bindings, MCP and Premium data rules);
-      `docs/adr/0014-premium-data.md` (decisions 11 and 14);
-      ADR-0011 decisions 15 and 16.
-    - `src/pyeconomics/data/providers/bloomberg.py`,
-      `src/pyeconomics/data/transport/bloomberg.py`,
-      `src/pyeconomics/data/providers/openfigi.py`,
-      `src/pyeconomics/data/catalog/` (definitions, the topic
-      modules, `checks.py`),
-      `src/pyeconomics/models/macro/policy_rule.py` and its tests,
-      `tests/parity/parity_world.py`,
-      `scripts/mcp/agent_tasks.py`.
+    - `AGENTS.md` (Data layer and Premium data rules);
+      `docs/adr/0014-premium-data.md` (decisions 10 to 13 and 15);
+      ADR-0002; ADR-0005.
+    - `tests/providers/test_bloomberg_spike.py`,
+      `docs/data/writing-a-provider.md`,
+      `src/pyeconomics/data/providers/base.py`,
+      `src/pyeconomics/data/records.py`,
+      `src/pyeconomics/data/usage/`,
+      `src/pyeconomics/data/transport/` (the session modules
+      `sdmx.py` and `yahoo.py` as precedents),
+      `tests/data/test_layering.py`.
+    - `scripts/verify-phase03.sh` (check 19) and the end of
+      `docs/roadmap/phase03-roadmap.md`.
+    - ci.yml (the jobs, the aggregate, harden-runner's egress
+      lists), `tests/server/test_container.py`.
   </context>
 
   <goal>
-    Models can bind Bloomberg data through verified catalog
-    candidates and the consensus profile; users find securities by
-    name or identifier without spending hits; BQL is available to
-    those who opt in; and nothing unverified or hosted ever
-    touches it.
+    On a Terminal machine, `pip install "pyeconomics[bloomberg]"`
+    (or `blpapi` from Bloomberg) gives a provider that reads
+    historical and reference data and Bloomberg's field catalogue
+    within the user's budget; everywhere else it refuses clearly;
+    and nothing it reads can reach an agent session, the
+    repository or a pyeconomics host.
   </goal>
 
   <requirements>
@@ -7452,74 +7511,113 @@ hygiene.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer: on the
-      Terminal, check each proposed candidate's security (SECF)
-      and field (FLDS) and the consensus securities for two target
-      quarters, reporting each as verified or not with the date
-      (no value); approve the merge and the MCP agent evaluation
-      if the profile changes `macro.policy_rule`'s tool schema.
+      Kickoff, ONE batched request to the maintainer: approve the
+      merge and the new `bloomberg-sdk` job; on the Terminal
+      machine, install the environment the step prints
+      (pyeconomics from this branch with `[bloomberg]`, and
+      `blpapi` from Bloomberg's index named on the command line
+      only) and run `scripts/bloomberg_smoke.py` when the step
+      asks, reporting its summary lines; confirm the default
+      budgets ADR-0014 recorded. Record what was run, never a
+      value, in the PR.
     </requirement>
 
     <requirement>
-      Premium candidates: for each row of ROADMAP §4 6.5's table
-      with a Bloomberg column, compare the Bloomberg security and
-      field with the concept's definition (measure, unit,
-      frequency, seasonal adjustment, timing); a match becomes a
-      `tier=premium` candidate with the definition in its note and
-      a row in `data/catalog/premium.py`'s ledger once the
-      maintainer reports it verified; a mismatch is recorded for
-      Step 14 to decide (its own concept or omitted).
-      `registry.validate()` gains a rule (`premium-verified`)
-      refusing a premium candidate the ledger lacks.
+      The transport (`data/transport/bloomberg.py`, on
+      `IO_MODULES`): `BloombergTransport` (open, send a request to
+      a service, iterate its events within a timeout, close);
+      `BlpapiSession` and `XbbgSession`, each importing its client
+      inside its functions; `XbbgSession` configures xbbg with no
+      persistent field cache, sets no `XBBG_SDK_SOURCE` and calls
+      no `provision_sdk`, and a test proves both (ADR-0014
+      decisions 8 and 15); host `localhost` and port 8194 as
+      module constants; a refused or timed-out connection raises
+      `TransportError` whose problem says no Terminal answers on
+      this machine; a `LIMIT` response maps to
+      `QuotaExceededError` without a retry; an unknown security
+      maps to `SeriesNotFoundError`. Narrow Phase 3 check 19 as
+      the Cross-phase verification rule says, with the addendum
+      line in `docs/roadmap/phase03-roadmap.md`.
     </requirement>
 
     <requirement>
-      Lookup and identifiers: `//blp/instruments`' security, curve
-      and government lookups answer the provider's `search` (with
-      the request's type as a query option); an ISIN, CUSIP or
-      FIGI given in a Bloomberg query resolves first through
-      `openfigi` (the user's OpenFIGI key if any, else keyless
-      within its limits) to the security sent, recorded in the
-      result's `DataSource`; tests over the fake session and
-      `openfigi`'s cassettes.
+      The provider (`data/providers/bloomberg.py`, on
+      `PURE_MODULES`): `ProviderInfo` with id `bloomberg`,
+      `access=Access.SESSION`, no hosts,
+      `platforms=(Platform.WINDOWS,)`, `extra="bloomberg"`, terms
+      (class `premium-local`, Bloomberg's terms page as the URL
+      the step can read and cite, the date read, an attribution, a
+      notice carrying Bloomberg's trademark line and "pyeconomics
+      is not affiliated with, endorsed by or sponsored by
+      Bloomberg Finance L.P.", `llm_use` `forbidden`, cache
+      `allowed` so `cache_licensed` governs), `never_paid=True`,
+      capabilities `fetch`, `records`, `search`, `describe`; a
+      `Query` subclass admitting securities with spaces and
+      Bloomberg's yellow keys; historical requests with fields,
+      periodicity, overrides and the date window; reference
+      requests (single and bulk fields, overrides) answering new
+      record types in `data/records.py`; field search and field
+      info. Its plans are the budgets of decision 12.
     </requirement>
 
     <requirement>
-      BQL: with `bloomberg_bql = true`, a Bloomberg series whose
-      key starts `bql:` sends the query to `//blp/bqlsvc` and
-      answers a table; without the setting it is refused with
-      `invalid-configuration` naming it; the docs and
-      `docs/public-api.md` mark it experimental and outside the
-      promise; tests over the fake session with a minimal schema
-      of the test's own.
+      The budget: before each request, count its hits and its
+      securities not yet seen this month, check both against the
+      ledger's daily and monthly budgets (the `[plans] bloomberg`
+      entry or its defaults), de-duplicate securities and fields,
+      split into requests within 400 reference fields or 25
+      historical fields, and refuse an over-budget request unless
+      inside `quota.override()`; record the counts after each
+      answered request. Tests over the fake session: an exact
+      count, a refusal, an override, a `LIMIT` answer not retried,
+      two processes sharing the ledger.
     </requirement>
 
     <requirement>
-      Consensus: concepts `us.consensus.core_pce_inflation` and
-      `us.consensus.unemployment` (a `quarter` parameter, the
-      target quarter as `YYYYQn`; ids permanent once released),
-      each with its verified Bloomberg candidate (`tier=premium`)
-      and its note; `macro.policy_rule` gains a `us_consensus`
-      profile binding `inflation` and `unemployment` to them, with
-      `natural_unemployment`, `neutral_real_rate` and
-      `previous_rate` as `us_spf` binds them; the card describes
-      the profile and its source; the model's version does not
-      move (outputs for given inputs are unchanged);
-      `parity_world.GIVEN` and the stand-in world serve the
-      profile in tests; rerun `scripts/mcp_agent_eval.py` and
-      commit `docs/mcp-evaluations.md` if the tool schema changed.
+      Tests and CI: the provider's suite over the spike's fake
+      session (moved into `tests/providers/bloomberg/`); xbbg's
+      adapter over `xbbg.testing` in the main suite (xbbg joins
+      the `test` group; the licence check covers its closure); the
+      `blpapi` adapter over `blpapi.test` under a `blpapi` marker,
+      run only by a new `bloomberg-sdk` job in ci.yml (Ubuntu and
+      Windows, Python versions the wheels serve, `blpapi` pinned
+      by version and SHA-256 in
+      `scripts/bloomberg/constraints.txt`, harden-runner allowing
+      Bloomberg's index hosts), outside the `test` aggregate, with
+      a weekly schedule that opens an issue on failure; tests
+      write their own minimal service schemas and commit no
+      Bloomberg schema text. Synthetic cassettes for the contract
+      suite come from the fake session, marked synthetic.
     </requirement>
 
     <requirement>
-      Docs and records: concept pages generate from the catalog;
-      `docs/public-api.md` lists the new concept ids, the profile
-      and the setting, with the fingerprint in `CHANGELOG.md`; a
-      changelog entry.
+      Owner tools: `scripts/bloomberg_smoke.py` (needs
+      `PYECONOMICS_BBG_LIVE=1` and a Terminal; runs one historical
+      and one reference request on public index securities and one
+      field search, each within a tiny budget, and prints pass or
+      fail, counts, field names and value types only);
+      `scripts/bloomberg_record.py` writing raw recordings only to
+      a git-ignored folder on the Terminal machine, and
+      `scripts/bloomberg_scrub.py` turning a recording into a
+      synthetic cassette with every value replaced; a test runs
+      all three over the fake session with planted values and
+      finds none in their output or cassettes.
+    </requirement>
+
+    <requirement>
+      Packaging and docs: `[bloomberg] = ["xbbg>=1.8"]` (outside
+      `[all]`, per ADR-0002), published metadata naming no index
+      (a test reads the built wheel's and sdist's metadata and
+      `pyproject.toml`); the generated reference page;
+      `docs/data/writing-a-provider.md` pointing to the real
+      provider; `docs/public-api.md` (the provider id, the extra,
+      the record types, the setting names) with the fingerprint in
+      `CHANGELOG.md`; a changelog entry.
     </requirement>
 
     <requirement>
       Filepath comment: every new Python file gets the three-line
-      header (CPY001).
+      header (CPY001); YAML starts with `# <path>`.
     </requirement>
   </requirements>
 </task>
@@ -7527,62 +7625,66 @@ hygiene.
 
 ### Step 12 acceptance criteria
 
-- Every premium candidate matches its concept's definition and appears in the
-  verification ledger with the maintainer's date and Terminal function;
-  `registry.validate()` refuses an unverified one.
-- Security, curve and government lookups answer `search`; an ISIN, CUSIP or FIGI
-  resolves through `openfigi` without a Bloomberg hit, under tests.
-- BQL answers only with `bloomberg_bql = true`, documented as experimental and
-  outside the promise.
-- The consensus concepts and `macro.policy_rule`'s `us_consensus` profile bind
-  on the user's machine, under tests with the stand-in world; hosted mode
-  refuses them and the site offers no live data for the profile; the MCP
-  evaluation is rerun if the tool changed.
+- The `bloomberg` provider answers historical data, reference data (single and
+  bulk fields, with overrides), field search and field info over the fake
+  session, under the contract suite with synthetic cassettes.
+- It runs only on Windows, only in local mode, refuses an over-budget request
+  with `quota-exceeded` unless overridden, never retries a `LIMIT` error, and
+  fails fast with no Terminal, under tests.
+- Its host and port cannot be configured; `blpapi` is imported only inside the
+  transport's functions (Phase 3 check 19 narrowed, with its addendum); no
+  published metadata names `blpapi` or Bloomberg's index; `[bloomberg]` installs
+  xbbg.
+- The xbbg adapter passes in the main suite and the `blpapi` adapter in the
+  `bloomberg-sdk` job, whose weekly run opens an issue on failure.
+- The maintainer's smoke on a Terminal machine passed for a historical request,
+  a reference request and a field search, recorded in the PR as pass or fail
+  with counts only; the smoke, recorder and scrubber print and keep no value
+  under the planted-value test.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
-  commit succeeded; through the edge with the Access service token, a staging
-  run of `macro.policy_rule` with `?profile=us_consensus` is refused with
-  `licence-refused` before any request, while its default profile still answers
-  200, and `/version` reports the merge commit's SHA.
+  commit succeeded; through the edge with the Access service token,
+  `GET /v1/series/bloomberg:<security>` answers 403 `licence-refused` before any
+  session opens, and ci.yml's `container` job shows neither `blpapi` nor xbbg in
+  the image.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean — the ledger holds no Terminal value, and hosted mode
-  refuses every premium candidate and the new profile under tests.
+  dependency audit clean, xbbg's closure within the licence allowlist — no
+  Bloomberg value reached the agent's session, the repository or a pyeconomics
+  host, and the `bloomberg-sdk` job installs `blpapi` only by pinned hash from
+  Bloomberg's index.
 
-## Step 13 — Institutional and SDK Vendors
+## Step 13 — Bloomberg Provider: Mappings, Lookup and Consensus
 
-**Status:** Not started
+**Status:** Deferred — ADR-0014 decision 1, issue #444 (2026-12-01)
 
-> **Goal:** Add the batch-2 vendors ADR-0014 decision 1 admits — those of
-> Databento, Interactive Brokers, Trading Economics and FactSet for which the
-> maintainer holds an account or a trial (ROADMAP §4 6.3; ADR-0014 decisions 1,
-> 2 and 5). Databento, Trading Economics and FactSet are read over their
-> documented HTTPS APIs through the existing transport, as batch 1 is, and
-> Interactive Brokers through a session transport to the user's own TWS or IB
-> Gateway on loopback, with `ib_async` as its client. An HTTPS vendor's provider
-> declares its hosts and its credential parts (Databento's key; Trading
-> Economics' key in its `Authorization` header; FactSet's OAuth client
-> credentials or its username-serial and key) like any batch-1 provider;
-> Interactive Brokers gets a module in `src/pyeconomics/data/transport/ibkr.py`
-> that imports `ib_async` lazily, a provider declaring `access=Access.SESSION`,
-> no hosts and the `[ibkr]` extra; each records its class and `llm_use` from its
-> terms, its plans and its errors; the client's closure passes the licence
-> allowlist, and a client without a wheel for a CI cell joins its extra only
-> under the Wheel rule. Each carries synthetic cassettes the maintainer records
-> from their own account, notices rows, docs and an owner smoke. Each batch-2
-> vendor not admitted — LSEG Workspace, WRDS, Macrobond and Morningstar Direct
-> in every case, and any of the four candidates without an account — gets its
-> own issue, labelled for a later phase, holding the research this roadmap and
-> ADR-0014 recorded (client, licence, pins, authentication, terms), so it can be
-> built when its blocker lifts. Interactive Brokers, a broker-dealer, is
-> documented without a referral link. Parent: ROADMAP §4 6.3; §5 "Dependency
-> licences", "No securities referrals"; ADR-0002; ADR-0004; ADR-0014 decisions
-> 1, 2 and 5.
+> **Goal:** Make the Bloomberg provider useful to the models (ROADMAP §4 6.2
+> "Mapping" and "0.2.x work"; ADR-0014 decisions 11 and 14). Premium catalog
+> candidates (`tier=premium`) join the concepts where a Bloomberg security and
+> field carry the concept's exact definition — the parent's table names CPI
+> (`CPURNSA Index`), the Treasury curve (`USGG*`), corporate spreads and FX
+> among them, each checked on its definition — and each is listed in a ledger in
+> `src/pyeconomics/data/catalog/premium.py` with the date and the Terminal
+> function (FLDS for the field, SECF for the security) the maintainer verified
+> it with; a test refuses an unverified premium candidate. Instrument lookup
+> (`//blp/instruments`: security, curve and government lookups) answers
+> `search`; an ISIN, CUSIP or FIGI resolves through the existing `openfigi`
+> provider to the security a request names, without spending a hit; raw
+> securities and fields still pass straight through. BQL (`//blp/bqlsvc`)
+> answers as an experimental opt-in behind `bloomberg_bql = true`, outside the
+> public-API promise. The 0.2.x consensus forecasts return: concepts for the
+> consensus forecast of core PCE inflation and of the unemployment rate for a
+> target quarter, whose candidates are the Bloomberg economic-forecast
+> securities the archived code read (`ECCCUS Qnyy Index`, `ECUPUS Qnyy Index`,
+> verified on a Terminal before they ship), and a `us_consensus` profile of
+> `macro.policy_rule` that binds them beside the realized neutral rate and
+> policy rate. Parent: ROADMAP §4 6.2; §4 3.6 (the monetary-policy suite);
+> ADR-0011 decisions 15 and 16; ADR-0014 decisions 11 and 14.
 
-**Branch:** `feature/phase06-step13-vendors-sdk`
+**Branch:** `feature/phase06-step13-bloomberg-mappings`
 
-**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
-registers each admitted provider and refuses it, and an image whose derived
-banned list holds each new client; users get them with the next release.
+**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API whose
+catalog holds the premium candidates and the new profile, which hosted mode
+never resolves; users get them with the next release.
 
 |               |          | Cost                | Balanced           | Quality            |
 | ------------- | -------- | ------------------- | ------------------ | ------------------ |
@@ -7608,18 +7710,18 @@ from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: up to three
-HTTPS providers with institutional authentication (OAuth client credentials
-among them) and one socket client to a desktop application, each with its own
-licence and terms, plus the licence check on the one client's closure and the
-deferral issues. Complexity is High because the one client is a new dependency
-with its own sockets, which the session-transport rule must contain, and each
-class decides where the data may flow; it is not novel, because Step 11 proved
-the session transport and Steps 9 and 10 the paid-provider pattern. On the step
-alone, the Balanced Pick fits best: Gemini 4 Argon on Antigravity at High. The
-Cost Pick risks a dependency or terms mistake, and the Quality Pick (Opus 5.5 at
-XHigh) adds depth that the per-vendor checklist already demands. New
-conversation per phase-boundary hygiene.
+**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: catalog
+candidates whose definitions must match exactly, a verification ledger the
+maintainer fills from a Terminal, an identifier path through an existing
+provider, an experimental query path, and a new binding profile on a published
+model. Complexity is High because a premium candidate that merely resembles its
+concept silently changes a model's input, and the profile touches a headline
+model's MCP tool; it is not novel, since Step 12 built the provider and the
+catalog's rules are fixed. On the step alone, the Balanced Pick fits best:
+Gemini 4 Argon on Antigravity at High. The Cost Pick risks a loose definition
+check, and the Quality Pick (Opus 5.5 at XHigh) adds depth that the ledger's
+per-candidate verification already enforces. New conversation per phase-boundary
+hygiene.
 
 ```xml
 <task>
@@ -7636,7 +7738,7 @@ conversation per phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step13-vendors-sdk`
+       feature/phase06-step13-bloomberg-mappings`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -7860,179 +7962,142 @@ conversation per phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - `ib_async` is imported only inside
-      `data/transport/ibkr.py`'s functions; no model, surface or
-      `core/` module imports it (the layering test); it connects
-      only to a loopback host; an OAuth secret or key reaches the
-      transport only from the chain (the `secret-reveal` rule) and
-      never a log, which the transport configures to keep
-      credentials and account identifiers out.
-    - Each new extra's closure passes pip-audit and the licence
-      allowlist (MIT, BSD, Apache-2.0, ISC, NCSA, PSF; a reviewed
-      exception only with the maintainer's approval and a record
-      in `scripts/checks/licence_exceptions.toml`); none is AGPL
-      or GPL.
-    - Licensed data as in Steps 9 to 11: synthetic cassettes only,
-      owner smokes printing outcomes and shapes, nothing live in
-      the agent's session; Interactive Brokers' terms forbid
-      disseminating its data to third parties, so its guide says
-      the data stays with the account holder.
+    - The verification ledger records a security, a field, a date
+      and a Terminal function — never a value read on the Terminal
+      — and the maintainer reports each check as verified or not;
+      no screen, value or screenshot from the Terminal reaches the
+      agent (the Licensed-data rule).
+    - The consensus concepts and the new profile resolve only on
+      the user's machine: hosted mode refuses them before any
+      request, the snapshot set is unchanged, and the hosted site
+      offers no live data for the profile (`surfaces.json`'s
+      profiles), under tests.
+    - BQL's opt-in is a setting only (never an argument a surface
+      passes), and its query text is held to the provider's id
+      pattern and length; no query reaches a log.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 13: the institutional and SDK
-    vendors.
+    pyeconomics. Phase 6. Step 13: Bloomberg mappings, lookup and
+    consensus.
 
     Current state (post-Phase-6 Step 12):
 
-    - ADR-0014 decision 1 lists the batch-2 vendors the maintainer
-      holds accounts or trials for (recorded at Step 2); the
-      others are deferred by issue here.
-    - Step 11's `data/transport/bloomberg.py` is the
-      session-transport precedent; Steps 9 and 10 the
-      paid-provider pattern; Step 7 the framework (credentials in
-      parts suit a username and a key, or a client id and a
-      secret).
-    - Facts read 2026-11-30 (Step 2 records them in ADR-0014;
-      re-check each at kickoff):
-      - Databento: historical data at `https://hist.databento.com`
-        with the user's key (32 characters, starting `db-`;
-        `DATABENTO_API_KEY` is the vendor's variable); live data
-        on `{dataset}.lsg.databento.com:13000`, out of scope; new
-        users get $125 of historical credits for six months, and
-        the Standard plan is $199 a month; historical (T+1) data
-        needs no exchange licence unless redistributed; its legal
-        page did not render, so its storage and AI clauses are
-        TBD. Client `databento` 0.91.0 (Apache-2.0) with
-        `databento-dbn` 0.75.0, not needed over HTTPS.
-      - Interactive Brokers: a socket to the user's TWS (7496
-        live, 7497 paper) or IB Gateway (4001, 4002) on 127.0.0.1
-        with a client id, after "Enable ActiveX and Socket
-        Clients"; data needs an account and its market-data
-        subscriptions; its API page forbids disseminating data to
-        third parties without written approval. IB's own API ships
-        only as a download (`ibapi` on PyPI is a 2020 source
-        release under a non-commercial licence); `ib_async` 2.1.0
-        implements the protocol itself (BSD-2-Clause in its
-        repository, "Other/Proprietary License" in its wheel's
-        classifiers, `tzdata` pinned below 2026). Interactive
-        Brokers is a broker-dealer: no referral link.
-      - Trading Economics: `https://api.tradingeconomics.com` with
-        the key in an `Authorization` header (or a `c` parameter);
-        a paid, non-refundable trial limited to 100 requests and
-        100,000 data points; terms grant "a limited, personal,
-        nontransferable, revocable license to analyse data", with
-        no storage, redistribution or AI clause; it runs its own
-        MCP server for assistants. Client `tradingeconomics`
-        4.5.11 (MIT), not needed over HTTPS.
-      - FactSet: `https://api.factset.com/content` with OAuth 2.0
-        client credentials from its Developer Portal, or HTTP
-        Basic with a username-serial and an API key; prices and
-        API terms are contractual and were not readable. Clients
-        `fds.sdk.*` (Apache-2.0), not needed over HTTPS.
-      - Deferred whatever the accounts: LSEG (`lseg-data` 2.1.1
-        pins pandas below 3; a developer's licence for anyone
-        passing on an app built on it), WRDS (`wrds` 3.5.0 pins
-        pandas below 2.3 and needs LGPL `psycopg2-binary`;
-        academic, non-commercial use only; its AI policy bars
-        loading its data into language models), Macrobond (its
-        Master Subscription Licence Agreement of 2026-02-03, section
-        2.1(x), bars automated downloading through third-party
-        software outside its Data Feed Service, and 2.1(xiii) any AI
-        system its AI policy does not permit; its trial agreement of
-        2026-10-13 counts an agent or MCP client as an AI system)
-        and Morningstar Direct (`morningstar-data` 1.13.0
-        pins pandas below 3; a distribution licence for anyone
-        distributing applications built on it).
-      - ADR-0014's re-read of 2026-12-01 confirmed the client pins
-        above, Databento's key format and variable, `ib_async`'s
-        classifier and `tzdata` pin, and Trading Economics' licence
-        and trial. It could not read Databento's terms (the page
-        rendered no text), prices or hosts, Interactive Brokers' API
-        page (403), Trading Economics' prices and authentication, or
-        FactSet's authentication: read each at the kickoff of this
-        step, never guess. `databento` 0.91.0 now asks Python 3.11 or
-        later; it stays unneeded while the HTTPS API serves the data.
+    - The `bloomberg` provider answers historical data, reference
+      data, field search and field info within the hit budget,
+      Windows-only and local-only; `Tier.PREMIUM` exists with no
+      candidate.
+    - `openfigi` is a hosted-safe `records` provider
+      (`/v3/mapping`, `/v3/search`, `/v3/filter`; 25 mapping
+      requests a minute without a key and 250 with
+      `X-OPENFIGI-APIKEY`, read 2026-11-30); its terms dedicate
+      FIGI identifiers to the public domain.
+    - `macro.policy_rule` binds realized data (`default`),
+      `us_output_gap`, `us_sep`, `us_spf`, `ea`, `gb` and `ca`; a
+      parameterized concept (`us.sep.*` by meeting) fills
+      `{parameter}` placeholders in a candidate's series key. The
+      archived `archive/0.2-dev-wip` branch's
+      `pyeconomics/utils/utils.py` built `ECCCUS Q<q><yy> INDEX`
+      (core PCE, year over year) and `ECUPUS Q<q><yy> INDEX`
+      (unemployment) for a target quarter. Secondary sources (read
+      2026-11-30) show Bloomberg's economic-forecast securities
+      named `EC` + indicator + country (`ECGDUS`, `ECPIUS`);
+      `ECCCUS` and `ECUPUS` were not confirmed off a Terminal.
+    - Concept ids are permanent once released (the
+      `released-concept` rule); a new profile on a headline model
+      may change its MCP tool's schema, which reruns the agent
+      evaluation.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Data layer and Premium data rules, the Wheel
-      rule); `docs/adr/0014-premium-data.md` (decisions 1, 2 and
-      5).
-    - `src/pyeconomics/data/transport/bloomberg.py`,
-      `src/pyeconomics/data/providers/bloomberg.py`, one of Step
-      9's providers; `tests/data/test_layering.py`;
-      `scripts/checks/licences.py`, `licence_exceptions.toml`;
-      `tests/extra_gaps.py`.
+    - `AGENTS.md` (Catalog, Bindings, MCP and Premium data rules);
+      `docs/adr/0014-premium-data.md` (decisions 11 and 14);
+      ADR-0011 decisions 15 and 16.
+    - `src/pyeconomics/data/providers/bloomberg.py`,
+      `src/pyeconomics/data/transport/bloomberg.py`,
+      `src/pyeconomics/data/providers/openfigi.py`,
+      `src/pyeconomics/data/catalog/` (definitions, the topic
+      modules, `checks.py`),
+      `src/pyeconomics/models/macro/policy_rule.py` and its tests,
+      `tests/parity/parity_world.py`,
+      `scripts/mcp/agent_tasks.py`.
   </context>
 
   <goal>
-    Every batch-2 vendor the maintainer can test works on the
-    user's own account through its own client on every local
-    surface, contained by its session transport and refused by
-    hosted mode; every other one has an issue a later phase can
-    build from.
+    Models can bind Bloomberg data through verified catalog
+    candidates and the consensus profile; users find securities by
+    name or identifier without spending hits; BQL is available to
+    those who opt in; and nothing unverified or hosted ever
+    touches it.
   </goal>
 
   <requirements>
-    <requirement>
-      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
-      and 12 read Deferred). Skip every item below that needs the
-      Bloomberg provider, its session transport, its catalog candidates,
-      its consensus profile or a Terminal, build nothing for it, keep
-      `blpapi` and xbbg in the derived banned list, and list what was
-      skipped in the pull request. Batch 2 is Databento alone, the
-      maintainer's answer at Step 2: read it over its documented HTTPS
-      API, and defer Interactive Brokers, Trading Economics and FactSet
-      to their own issues, so this step builds no vendor client and no
-      session transport.
-    </requirement>
-
     <requirement>
       Read all files listed in context before making any changes.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer: confirm the
-      admitted vendors and that each account's credentials are in
-      the keyring (`pyeconomics keys set <provider>`, every part)
-      or, for Interactive Brokers, that IB Gateway or TWS runs on
-      their machine with socket clients enabled when the recorder
-      and the smoke run; approve `ib_async`'s licence exception
-      and extra if Interactive Brokers is admitted, and the merge.
+      Kickoff, ONE batched request to the maintainer: on the
+      Terminal, check each proposed candidate's security (SECF)
+      and field (FLDS) and the consensus securities for two target
+      quarters, reporting each as verified or not with the date
+      (no value); approve the merge and the MCP agent evaluation
+      if the profile changes `macro.policy_rule`'s tool schema.
     </requirement>
 
     <requirement>
-      For each admitted vendor: re-read its terms (and, for
-      Interactive Brokers, `ib_async`'s licence, version, Python
-      support, wheels and its `tzdata` pin against the core's
-      resolution, deferring the vendor if they conflict); for an
-      HTTPS vendor, the provider as Steps 9 and 10 build one; for
-      Interactive Brokers, the extra with
-      `uv add --no-config --optional ibkr` (pip-audit and the
-      licence allowlist with its reviewed exception) and the
-      session transport (lazy import, loopback host and the user's
-      port as settings, timeouts, errors mapped to the taxonomy,
-      the client's logging kept free of account identifiers); the
-      provider (class, `llm_use`, cache policy, plans, parts,
-      aliases, capabilities, `cases`); synthetic cassettes
-      recorded from the maintainer's account; notices rows; docs;
-      the owner smoke's summary in the PR.
+      Premium candidates: for each row of ROADMAP §4 6.5's table
+      with a Bloomberg column, compare the Bloomberg security and
+      field with the concept's definition (measure, unit,
+      frequency, seasonal adjustment, timing); a match becomes a
+      `tier=premium` candidate with the definition in its note and
+      a row in `data/catalog/premium.py`'s ledger once the
+      maintainer reports it verified; a mismatch is recorded for
+      Step 15 to decide (its own concept or omitted).
+      `registry.validate()` gains a rule (`premium-verified`)
+      refusing a premium candidate the ledger lacks.
     </requirement>
 
     <requirement>
-      For each vendor not admitted: an issue titled
-      `Provider: <vendor> (deferred from Phase 6)` with the class
-      it would take, its client, licence and version, its
-      authentication, the terms clauses that bind it, and what an
-      account would let a later phase record; listed in this
-      roadmap's Not-in-scope section.
+      Lookup and identifiers: `//blp/instruments`' security, curve
+      and government lookups answer the provider's `search` (with
+      the request's type as a query option); an ISIN, CUSIP or
+      FIGI given in a Bloomberg query resolves first through
+      `openfigi` (the user's OpenFIGI key if any, else keyless
+      within its limits) to the security sent, recorded in the
+      result's `DataSource`; tests over the fake session and
+      `openfigi`'s cassettes.
     </requirement>
 
     <requirement>
-      Records: entry points; the layering test's module lists; the
-      derived banned list proven to hold each new client by the
-      container job; `docs/public-api.md` (the ids, extras,
-      variables) with the fingerprint in `CHANGELOG.md`; a
+      BQL: with `bloomberg_bql = true`, a Bloomberg series whose
+      key starts `bql:` sends the query to `//blp/bqlsvc` and
+      answers a table; without the setting it is refused with
+      `invalid-configuration` naming it; the docs and
+      `docs/public-api.md` mark it experimental and outside the
+      promise; tests over the fake session with a minimal schema
+      of the test's own.
+    </requirement>
+
+    <requirement>
+      Consensus: concepts `us.consensus.core_pce_inflation` and
+      `us.consensus.unemployment` (a `quarter` parameter, the
+      target quarter as `YYYYQn`; ids permanent once released),
+      each with its verified Bloomberg candidate (`tier=premium`)
+      and its note; `macro.policy_rule` gains a `us_consensus`
+      profile binding `inflation` and `unemployment` to them, with
+      `natural_unemployment`, `neutral_real_rate` and
+      `previous_rate` as `us_spf` binds them; the card describes
+      the profile and its source; the model's version does not
+      move (outputs for given inputs are unchanged);
+      `parity_world.GIVEN` and the stand-in world serve the
+      profile in tests; rerun `scripts/mcp_agent_eval.py` and
+      commit `docs/mcp-evaluations.md` if the tool schema changed.
+    </requirement>
+
+    <requirement>
+      Docs and records: concept pages generate from the catalog;
+      `docs/public-api.md` lists the new concept ids, the profile
+      and the setting, with the fingerprint in `CHANGELOG.md`; a
       changelog entry.
     </requirement>
 
@@ -8046,53 +8111,62 @@ conversation per phase-boundary hygiene.
 
 ### Step 13 acceptance criteria
 
-- Every admitted batch-2 vendor registers, passes the registry's validation and
-  the contract suite over synthetic cassettes, and passed its owner smoke,
-  recorded as pass or fail only.
-- Each client is imported only inside its session transport, each extra's
-  closure passes pip-audit and the licence allowlist, and any wheel gap is a
-  marker with its issue and asserted gap.
-- Each vendor not admitted has its issue with the recorded research, listed in
-  Not-in-scope.
+- Every premium candidate matches its concept's definition and appears in the
+  verification ledger with the maintainer's date and Terminal function;
+  `registry.validate()` refuses an unverified one.
+- Security, curve and government lookups answer `search`; an ISIN, CUSIP or FIGI
+  resolves through `openfigi` without a Bloomberg hit, under tests.
+- BQL answers only with `bloomberg_bql = true`, documented as experimental and
+  outside the promise.
+- The consensus concepts and `macro.policy_rule`'s `us_consensus` profile bind
+  on the user's machine, under tests with the stand-in world; hosted mode
+  refuses them and the site offers no live data for the profile; the MCP
+  evaluation is rerun if the tool changed.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
-  commit succeeded; through the edge with the Access service token, a series
-  request naming each admitted provider answers 403 `licence-refused`, and
-  ci.yml's `container` job shows none of the new clients in the image.
+  commit succeeded; through the edge with the Access service token, a staging
+  run of `macro.policy_rule` with `?profile=us_consensus` is refused with
+  `licence-refused` before any request, while its default profile still answers
+  200, and `/version` reports the merge commit's SHA.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean, every new closure within the licence allowlist — and
-  no credential or live answer reached a log, a cassette or the agent's session.
+  dependency audit clean — the ledger holds no Terminal value, and hosted mode
+  refuses every premium candidate and the new profile under tests.
 
-## Step 14 — Fallback Policy and Premium-Only Datasets
+## Step 14 — Institutional and SDK Vendors
 
 **Status:** Not started
 
-> **Goal:** Wire the paid providers into the catalog under one fallback policy
-> (ROADMAP §4 6.5; ADR-0014 decision 16). `catalog.definitions.Tier` gains
-> `vendor` (a commercial source on the user's own paid key) between `aggregator`
-> and `premium`, and `registry.validate()` gains a rule that a concept's
-> candidates run originator, then aggregator, then vendor, then premium. The
-> parent's table becomes catalog entries under the rule Phase 3 fixed — the
-> resolver fails over only between identical definitions: a vendor or Bloomberg
-> series joins a concept as a candidate only where its definition is the
-> concept's (the same measure, unit, frequency, seasonal adjustment and timing,
-> checked against the vendor's own documentation and recorded in the candidate's
-> note); a series that differs (a generic Bloomberg yield against Treasury's par
-> curve, a vendor's FX close against the ECB's 14:15 CET reference rate, an
-> ETF's adjusted close against an index's total return) becomes a premium-only
-> or vendor-only concept of its own, with a permanent id. `strict` joins
-> `surfaces/series.py SERIES_OPTIONS`, so the CLI, the REST API and MCP's
-> `get_series` take it as `data.get` does, and `pyeconomics.bind` gains
-> `strict=`; every `DataSource` keeps the chain tried, now through the vendor
-> and premium tiers. `docs/data/fallback.md` publishes the policy and the table,
-> and the MCP agent evaluation is rerun for the changed tool. Parent: ROADMAP §4
-> 6.5; §5 "Data licensing policy" rule 3; ADR-0011 decisions 15 and 16; ADR-0014
-> decision 16.
+> **Goal:** Add the batch-2 vendors ADR-0014 decision 1 admits — those of
+> Databento, Interactive Brokers, Trading Economics and FactSet for which the
+> maintainer holds an account or a trial (ROADMAP §4 6.3; ADR-0014 decisions 1,
+> 2 and 5). Databento, Trading Economics and FactSet are read over their
+> documented HTTPS APIs through the existing transport, as batch 1 is, and
+> Interactive Brokers through a session transport to the user's own TWS or IB
+> Gateway on loopback, with `ib_async` as its client. An HTTPS vendor's provider
+> declares its hosts and its credential parts (Databento's key; Trading
+> Economics' key in its `Authorization` header; FactSet's OAuth client
+> credentials or its username-serial and key) like any batch-1 provider;
+> Interactive Brokers gets a module in `src/pyeconomics/data/transport/ibkr.py`
+> that imports `ib_async` lazily, a provider declaring `access=Access.SESSION`,
+> no hosts and the `[ibkr]` extra; each records its class and `llm_use` from its
+> terms, its plans and its errors; the client's closure passes the licence
+> allowlist, and a client without a wheel for a CI cell joins its extra only
+> under the Wheel rule. Each carries synthetic cassettes the maintainer records
+> from their own account, notices rows, docs and an owner smoke. Each batch-2
+> vendor not admitted — LSEG Workspace, WRDS, Macrobond and Morningstar Direct
+> in every case, and any of the four candidates without an account — gets its
+> own issue, labelled for a later phase, holding the research this roadmap and
+> ADR-0014 recorded (client, licence, pins, authentication, terms), so it can be
+> built when its blocker lifts. Interactive Brokers, a broker-dealer, is
+> documented without a referral link. Parent: ROADMAP §4 6.3; §5 "Dependency
+> licences", "No securities referrals"; ADR-0002; ADR-0004; ADR-0014 decisions
+> 1, 2 and 5.
 
-**Branch:** `feature/phase06-step14-fallback`
+**Branch:** `feature/phase06-step14-vendors-sdk`
 
-**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API and
-MCP endpoint whose series routes take `strict`; production at the next release.
+**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
+registers each admitted provider and refuses it, and an image whose derived
+banned list holds each new client; users get them with the next release.
 
 |               |          | Cost                | Balanced           | Quality            |
 | ------------- | -------- | ------------------- | ------------------ | ------------------ |
@@ -8118,17 +8192,18 @@ from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: a tier and its
-validation rule, catalog entries that each need a definition checked against a
-vendor's documentation, a contract addition on four surfaces with its snapshots
-and parity, and the MCP evaluation. Complexity is High because a candidate whose
-definition only resembles the concept's would silently change a model's input,
-and the surface change touches every series route; it is not novel, since Phase
-3 built the rule and Phase 5 added a series option the same way. On the step
+**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: up to three
+HTTPS providers with institutional authentication (OAuth client credentials
+among them) and one socket client to a desktop application, each with its own
+licence and terms, plus the licence check on the one client's closure and the
+deferral issues. Complexity is High because the one client is a new dependency
+with its own sockets, which the session-transport rule must contain, and each
+class decides where the data may flow; it is not novel, because Step 12 proved
+the session transport and Steps 10 and 11 the paid-provider pattern. On the step
 alone, the Balanced Pick fits best: Gemini 4 Argon on Antigravity at High. The
-Cost Pick risks a loose definition check, and the Quality Pick (Opus 5.5 at
-XHigh) adds depth a per-candidate checklist already enforces. New conversation
-per phase-boundary hygiene.
+Cost Pick risks a dependency or terms mistake, and the Quality Pick (Opus 5.5 at
+XHigh) adds depth that the per-vendor checklist already demands. New
+conversation per phase-boundary hygiene.
 
 ```xml
 <task>
@@ -8145,7 +8220,7 @@ per phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step14-fallback`
+       feature/phase06-step14-vendors-sdk`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -8369,88 +8444,131 @@ per phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Hosted mode still resolves only originators: a test proves
-      no `vendor` or `premium` candidate is tried in hosted mode,
-      `strict` or not, and the snapshot set's size is unchanged
-      (`tests/data/snapshots/test_snapshot_set.py`).
-    - The chain in a `DataSource` names provider ids and skip
-      reasons only — never a key, a plan, a usage count or a URL —
-      under LeakCheck with planted keys for every paid provider.
-    - The MCP gate still withholds `forbidden` data and asks the
-      opt-in for `unclear` data whatever tier answers; Bloomberg's
-      `forbidden` data never reaches a tool's answer, under a
-      test.
+    - `ib_async` is imported only inside
+      `data/transport/ibkr.py`'s functions; no model, surface or
+      `core/` module imports it (the layering test); it connects
+      only to a loopback host; an OAuth secret or key reaches the
+      transport only from the chain (the `secret-reveal` rule) and
+      never a log, which the transport configures to keep
+      credentials and account identifiers out.
+    - Each new extra's closure passes pip-audit and the licence
+      allowlist (MIT, BSD, Apache-2.0, ISC, NCSA, PSF; a reviewed
+      exception only with the maintainer's approval and a record
+      in `scripts/checks/licence_exceptions.toml`); none is AGPL
+      or GPL.
+    - Licensed data as in Steps 10 to 12: synthetic cassettes only,
+      owner smokes printing outcomes and shapes, nothing live in
+      the agent's session; Interactive Brokers' terms forbid
+      disseminating its data to third parties, so its guide says
+      the data stays with the account holder.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 14: the fallback policy and
-    premium-only datasets.
+    pyeconomics. Phase 6. Step 14: the institutional and SDK
+    vendors.
 
     Current state (post-Phase-6 Step 13):
 
-    - The resolver walks a concept's candidates in order, skips
-      each with its reason (`key_missing`, `extra_missing`,
-      `licence_refused`, `llm_use`, `definition_mismatch`, ...),
-      fails over only between identical definitions, honours
-      `strict=True` in the Python API, and records
-      `fallback_chain` in every `DataSource`. `Tier` has
-      `originator`, `aggregator` and `premium`; Step 12 added
-      Bloomberg's verified `premium` candidates to the concepts
-      its ledger maps, and the consensus-forecast concepts.
-    - Steps 9, 10 and 13 added the `byok` providers (batch 1:
-      Tiingo, Massive, Alpaca, FMP, EODHD, Finnhub, Alpha Vantage
-      and Nasdaq Data Link, as ADR-0014 decision 1 admitted them;
-      batch 2 likewise), each with synthetic cassettes, owner
-      smoke runs and no catalog candidates yet.
-    - `SERIES_OPTIONS` is `start`, `end`, `as_of`, `vintage`,
-      `provider`, `transform`;
-      `tests/surfaces/test_series_options.py` holds the OpenAPI
-      parameters, MCP's input schema and the CLI signature to it;
-      `tests/parity/test_parity_series.py` holds one concept's
-      bytes equal on four surfaces.
-    - ROADMAP §4 6.5's table (US CPI, the Treasury curve,
-      corporate spreads, company fundamentals, equity prices, the
-      S&P 500's total return, options and implied volatility, FX
-      rates) lists candidate sources per column; whether each is
-      an identical definition was never checked.
+    - ADR-0014 decision 1 lists the batch-2 vendors the maintainer
+      holds accounts or trials for (recorded at Step 2); the
+      others are deferred by issue here.
+    - Step 12's `data/transport/bloomberg.py` is the
+      session-transport precedent; Steps 10 and 11 the
+      paid-provider pattern; Step 8 the framework (credentials in
+      parts suit a username and a key, or a client id and a
+      secret).
+    - Facts read 2026-11-30 (Step 2 records them in ADR-0014;
+      re-check each at kickoff):
+      - Databento: historical data at `https://hist.databento.com`
+        with the user's key (32 characters, starting `db-`;
+        `DATABENTO_API_KEY` is the vendor's variable); live data
+        on `{dataset}.lsg.databento.com:13000`, out of scope; new
+        users get $125 of historical credits for six months, and
+        the Standard plan is $199 a month; historical (T+1) data
+        needs no exchange licence unless redistributed; its legal
+        page did not render, so its storage and AI clauses are
+        TBD. Client `databento` 0.91.0 (Apache-2.0) with
+        `databento-dbn` 0.75.0, not needed over HTTPS.
+      - Interactive Brokers: a socket to the user's TWS (7496
+        live, 7497 paper) or IB Gateway (4001, 4002) on 127.0.0.1
+        with a client id, after "Enable ActiveX and Socket
+        Clients"; data needs an account and its market-data
+        subscriptions; its API page forbids disseminating data to
+        third parties without written approval. IB's own API ships
+        only as a download (`ibapi` on PyPI is a 2020 source
+        release under a non-commercial licence); `ib_async` 2.1.0
+        implements the protocol itself (BSD-2-Clause in its
+        repository, "Other/Proprietary License" in its wheel's
+        classifiers, `tzdata` pinned below 2026). Interactive
+        Brokers is a broker-dealer: no referral link.
+      - Trading Economics: `https://api.tradingeconomics.com` with
+        the key in an `Authorization` header (or a `c` parameter);
+        a paid, non-refundable trial limited to 100 requests and
+        100,000 data points; terms grant "a limited, personal,
+        nontransferable, revocable license to analyse data", with
+        no storage, redistribution or AI clause; it runs its own
+        MCP server for assistants. Client `tradingeconomics`
+        4.5.11 (MIT), not needed over HTTPS.
+      - FactSet: `https://api.factset.com/content` with OAuth 2.0
+        client credentials from its Developer Portal, or HTTP
+        Basic with a username-serial and an API key; prices and
+        API terms are contractual and were not readable. Clients
+        `fds.sdk.*` (Apache-2.0), not needed over HTTPS.
+      - Deferred whatever the accounts: LSEG (`lseg-data` 2.1.1
+        pins pandas below 3; a developer's licence for anyone
+        passing on an app built on it), WRDS (`wrds` 3.5.0 pins
+        pandas below 2.3 and needs LGPL `psycopg2-binary`;
+        academic, non-commercial use only; its AI policy bars
+        loading its data into language models), Macrobond (its
+        Master Subscription Licence Agreement of 2026-02-03, section
+        2.1(x), bars automated downloading through third-party
+        software outside its Data Feed Service, and 2.1(xiii) any AI
+        system its AI policy does not permit; its trial agreement of
+        2026-10-13 counts an agent or MCP client as an AI system)
+        and Morningstar Direct (`morningstar-data` 1.13.0
+        pins pandas below 3; a distribution licence for anyone
+        distributing applications built on it).
+      - ADR-0014's re-read of 2026-12-01 confirmed the client pins
+        above, Databento's key format and variable, `ib_async`'s
+        classifier and `tzdata` pin, and Trading Economics' licence
+        and trial. It could not read Databento's terms (the page
+        rendered no text), prices or hosts, Interactive Brokers' API
+        page (403), Trading Economics' prices and authentication, or
+        FactSet's authentication: read each at the kickoff of this
+        step, never guess. `databento` 0.91.0 now asks Python 3.11 or
+        later; it stays unneeded while the HTTPS API serves the data.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Catalog, Bindings, Surface, MCP, Parity and
-      Premium data rules); `docs/adr/0014-premium-data.md`
-      (decision 16); ADR-0011 decisions 15 and 16.
-    - `src/pyeconomics/data/catalog/definitions.py`, `checks.py`,
-      the topic modules the table touches (`prices.py`,
-      `rates.py`, `markets.py`, `international.py`, `factors.py`),
-      `src/pyeconomics/data/resolver.py`, `bindings.py`, `api.py`.
-    - `src/pyeconomics/surfaces/series.py`,
-      `src/pyeconomics/server/`, `src/pyeconomics/mcp/tools.py`,
-      `src/pyeconomics/cli/data_commands.py`;
-      `tests/surfaces/test_series_options.py`;
-      `tests/parity/test_parity_series.py`.
-    - Every paid provider's module and its docs;
-      `scripts/mcp/agent_tasks.py`, `scripts/mcp_agent_eval.py`,
-      `docs/mcp-evaluations.md`.
+    - `AGENTS.md` (Data layer and Premium data rules, the Wheel
+      rule); `docs/adr/0014-premium-data.md` (decisions 1, 2 and
+      5).
+    - `src/pyeconomics/data/transport/bloomberg.py`,
+      `src/pyeconomics/data/providers/bloomberg.py`, one of Step
+      10's providers; `tests/data/test_layering.py`;
+      `scripts/checks/licences.py`, `licence_exceptions.toml`;
+      `tests/extra_gaps.py`.
   </context>
 
   <goal>
-    Every paid source is reachable through the catalog exactly
-    where it is a true substitute, and as its own concept where it
-    is not; fallback runs free, then the user's key, then premium,
-    with `strict` on every surface and the chain in every
-    manifest.
+    Every batch-2 vendor the maintainer can test works on the
+    user's own account through its own client on every local
+    surface, contained by its session transport and refused by
+    hosted mode; every other one has an issue a later phase can
+    build from.
   </goal>
 
   <requirements>
     <requirement>
-      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
-      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 12
+      and 13 read Deferred). Skip every item below that needs the
       Bloomberg provider, its session transport, its catalog candidates,
       its consensus profile or a Terminal, build nothing for it, keep
       `blpapi` and xbbg in the derived banned list, and list what was
-      skipped in the pull request. No `premium` candidate exists in this
-      phase: the 6.5 table's premium-only column is recorded as waiting
-      for issue #444, and the `premium` tier keeps its place in the
-      order.
+      skipped in the pull request. Batch 2 is Databento alone, the
+      maintainer's answer at Step 2: read it over its documented HTTPS
+      API, and defer Interactive Brokers, Trading Economics and FactSet
+      to their own issues, so this step builds no vendor client and no
+      session transport.
     </requirement>
 
     <requirement>
@@ -8458,67 +8576,48 @@ per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer: approve the
-      merge, and schedule the MCP agent evaluation on their
-      machine (`scripts/mcp_agent_eval.py`, its cost recorded in
-      the PR).
+      Kickoff, ONE batched request to the maintainer: confirm the
+      admitted vendors and that each account's credentials are in
+      the keyring (`pyeconomics keys set <provider>`, every part)
+      or, for Interactive Brokers, that IB Gateway or TWS runs on
+      their machine with socket clients enabled when the recorder
+      and the smoke run; approve `ib_async`'s licence exception
+      and extra if Interactive Brokers is admitted, and the merge.
     </requirement>
 
     <requirement>
-      `Tier.VENDOR` with its docstring; a `registry.validate()`
-      rule (`tier-order`) that a concept's candidates do not go
-      back to an earlier tier; the site data's `concepts.json` and
-      the concept pages show a candidate's tier by name (no web
-      code beyond the label table, which a test holds to the
-      enum).
+      For each admitted vendor: re-read its terms (and, for
+      Interactive Brokers, `ib_async`'s licence, version, Python
+      support, wheels and its `tzdata` pin against the core's
+      resolution, deferring the vendor if they conflict); for an
+      HTTPS vendor, the provider as Steps 10 and 11 build one; for
+      Interactive Brokers, the extra with
+      `uv add --no-config --optional ibkr` (pip-audit and the
+      licence allowlist with its reviewed exception) and the
+      session transport (lazy import, loopback host and the user's
+      port as settings, timeouts, errors mapped to the taxonomy,
+      the client's logging kept free of account identifiers); the
+      provider (class, `llm_use`, cache policy, plans, parts,
+      aliases, capabilities, `cases`); synthetic cassettes
+      recorded from the maintainer's account; notices rows; docs;
+      the owner smoke's summary in the PR.
     </requirement>
 
     <requirement>
-      The table: for each row of ROADMAP §4 6.5, a checklist in
-      `docs/data/fallback.md` names each candidate, the
-      documentation page that defines it, and whether it matches
-      the concept on measure, unit, frequency, seasonal adjustment
-      and timing. A match becomes a candidate (`tier=vendor` or
-      `premium`) with the definition in its note; a mismatch
-      becomes a concept of its own (a permanent dotted id under
-      ADR-0011 decision 15, `vendor` or `premium` candidates only)
-      or is left out with the reason. Every new candidate is
-      answered once by its provider's owner smoke
-      (`scripts/byok_smoke.py`, or the Bloomberg smoke on the
-      Terminal machine) through `data.get(concept, provider=...)`,
-      recorded as pass or fail only.
+      For each vendor not admitted: an issue titled
+      `Provider: <vendor> (deferred from Phase 6)` with the class
+      it would take, its client, licence and version, its
+      authentication, the terms clauses that bind it, and what an
+      account would let a later phase record; listed in this
+      roadmap's Not-in-scope section.
     </requirement>
 
     <requirement>
-      `strict`: `SERIES_OPTIONS` gains `strict` (a boolean,
-      `false` by default; `?strict=true` on REST, `--strict` on
-      the CLI, a boolean in `get_series`' schema);
-      `pyeconomics.bind` and `bind_model` take `strict=` and pass
-      it to every field's resolution;
-      `tests/surfaces/test_series_options.py`, the OpenAPI and MCP
-      snapshots (reviewed) and
-      `tests/parity/test_parity_series.py` (a concept with and
-      without `strict`) move with it.
-    </requirement>
-
-    <requirement>
-      Tests: resolution order across the four tiers with scripted
-      providers (a missing key skips to the next tier with
-      `key_missing`, a refused licence in hosted mode never
-      reaches a vendor, `strict` stops at the first); the chain in
-      a bound model's manifest lists every tier it tried; the MCP
-      gate over a `premium` answer; and the stand-in world's
-      concepts unchanged for every existing parity case.
-    </requirement>
-
-    <requirement>
-      Docs and records: `docs/data/fallback.md` (the policy, the
-      tiers, `strict`, the checklist and its outcomes) joined to
-      the data index; `docs/data/index.md`'s overview;
-      `docs/public-api.md` (the option, the tier value, `bind`'s
-      argument, the new concept ids) with the fingerprint in
-      `CHANGELOG.md`; rerun `scripts/mcp_agent_eval.py` and commit
-      `docs/mcp-evaluations.md`.
+      Records: entry points; the layering test's module lists; the
+      derived banned list proven to hold each new client by the
+      container job; `docs/public-api.md` (the ids, extras,
+      variables) with the fingerprint in `CHANGELOG.md`; a
+      changelog entry.
     </requirement>
 
     <requirement>
@@ -8531,59 +8630,53 @@ per phase-boundary hygiene.
 
 ### Step 14 acceptance criteria
 
-- `Tier.VENDOR` exists, and `registry.validate()` refuses a concept whose
-  candidates go back a tier.
-- Every row of ROADMAP §4 6.5 has a recorded checklist; every vendor and premium
-  candidate in the catalog matches its concept's definition, and every mismatch
-  is its own concept or a recorded omission; each new candidate passed its owner
-  smoke once, recorded as pass or fail only.
-- `strict` works on the CLI, the REST API, MCP and `bind`, held equal by the
-  series-options test and the parity suite; every manifest's chain lists the
-  tiers tried.
-- Hosted mode never tries a vendor or premium candidate, and the snapshot set is
-  unchanged, under tests.
-- `docs/data/fallback.md`, `docs/public-api.md` (fingerprint in `CHANGELOG.md`)
-  and `docs/mcp-evaluations.md` are updated.
+- Every admitted batch-2 vendor registers, passes the registry's validation and
+  the contract suite over synthetic cassettes, and passed its owner smoke,
+  recorded as pass or fail only.
+- Each client is imported only inside its session transport, each extra's
+  closure passes pip-audit and the licence allowlist, and any wheel gap is a
+  marker with its issue and asserted gap.
+- Each vendor not admitted has its issue with the recorded research, listed in
+  Not-in-scope.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
-  commit succeeded; through the edge with the Access service token,
-  `GET /v1/series/us.prices.cpi?strict=true` answers 200 from BLS's snapshot
-  with a chain of one, a series request naming a `byok` provider answers 403
-  `licence-refused`, and `tools/list` on staging's `/mcp` shows `strict` in
-  `get_series`' input schema.
+  commit succeeded; through the edge with the Access service token, a series
+  request naming each admitted provider answers 403 `licence-refused`, and
+  ci.yml's `container` job shows none of the new clients in the image.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean — no chain or manifest holds a key, plan or URL under
-  LeakCheck, and the MCP gate withholds every `forbidden` answer whatever its
-  tier.
+  dependency audit clean, every new closure within the licence allowlist — and
+  no credential or live answer reached a log, a cassette or the agent's session.
 
-## Step 15 — OpenBB Bridge
+## Step 15 — Fallback Policy and Premium-Only Datasets
 
 **Status:** Not started
 
-> **Goal:** Integrate with OpenBB's platform in both directions (ROADMAP §4 6.4;
-> ADR-0001; ADR-0014 decision 18), never as a hard or AGPL dependency. An
-> `openbb` extra carries `openbb-core` and nothing AGPL. The `openbb` provider
-> is a meta-provider: through a session transport in `data/transport/openbb.py`,
-> which imports OpenBB lazily, it reaches the providers the user has configured
-> in OpenBB (with OpenBB's own credentials, which pyeconomics never reads), and
-> each series takes the class and `llm_use` of the OpenBB provider behind it
-> from a declared table, an unlisted one counting as `byok` with `llm_use`
-> `unclear`; hosted mode refuses it, and it joins no catalog concept. In the
-> other direction, pyeconomics models reach OpenBB users as an OpenBB extension
-> registered as an `openbb_core_extension` entry point named `pyeconomics` that
-> resolves to a constructed OpenBB `Router`, so `obb.pyeconomics` lists,
-> describes and runs any registered model through `surfaces.invoke` and returns
-> its canonical result; the extension imports OpenBB only when OpenBB loads it.
-> A CI job installs OpenBB 5.x beside pyeconomics on Python 3.12 to 3.14 and
-> runs a model from OpenBB's Python API. Parent: ROADMAP §4 6.4; §5 "Dependency
-> licences", "Risks & mitigations" (ecosystem churn); ADR-0001; ADR-0004;
-> ADR-0014 decision 18.
+> **Goal:** Wire the paid providers into the catalog under one fallback policy
+> (ROADMAP §4 6.5; ADR-0014 decision 16). `catalog.definitions.Tier` gains
+> `vendor` (a commercial source on the user's own paid key) between `aggregator`
+> and `premium`, and `registry.validate()` gains a rule that a concept's
+> candidates run originator, then aggregator, then vendor, then premium. The
+> parent's table becomes catalog entries under the rule Phase 3 fixed — the
+> resolver fails over only between identical definitions: a vendor or Bloomberg
+> series joins a concept as a candidate only where its definition is the
+> concept's (the same measure, unit, frequency, seasonal adjustment and timing,
+> checked against the vendor's own documentation and recorded in the candidate's
+> note); a series that differs (a generic Bloomberg yield against Treasury's par
+> curve, a vendor's FX close against the ECB's 14:15 CET reference rate, an
+> ETF's adjusted close against an index's total return) becomes a premium-only
+> or vendor-only concept of its own, with a permanent id. `strict` joins
+> `surfaces/series.py SERIES_OPTIONS`, so the CLI, the REST API and MCP's
+> `get_series` take it as `data.get` does, and `pyeconomics.bind` gains
+> `strict=`; every `DataSource` keeps the chain tried, now through the vendor
+> and premium tiers. `docs/data/fallback.md` publishes the policy and the table,
+> and the MCP agent evaluation is rerun for the changed tool. Parent: ROADMAP §4
+> 6.5; §5 "Data licensing policy" rule 3; ADR-0011 decisions 15 and 16; ADR-0014
+> decision 16.
 
-**Branch:** `feature/phase06-step15-openbb`
+**Branch:** `feature/phase06-step15-fallback`
 
-**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
-registers the `openbb` provider and refuses it, and an image without OpenBB;
-users get the bridge with the next release.
+**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API and
+MCP endpoint whose series routes take `strict`; production at the next release.
 
 |               |          | Cost                | Balanced           | Quality            |
 | ------------- | -------- | ------------------- | ------------------ | ------------------ |
@@ -8609,16 +8702,16 @@ from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: a meta-provider
-whose licence class varies by the source behind it, an extension written to
-another platform's mechanism, and a CI job that pins that platform's moving
-versions. Complexity is High because the bridge must never let an AGPL package,
-a key of OpenBB's or a licensed value cross into pyeconomics' metadata, logs or
-hosted service, and OpenBB's governance changed in 2026; it is not novel, since
-the session transport exists and OpenBB documents its extension points. On the
-step alone, the Balanced Pick fits best: Gemini 4 Argon on Antigravity at High.
-The Cost Pick risks a licensing slip, and the Quality Pick (Opus 5.5 at XHigh)
-adds depth that the class table and the CI job already enforce. New conversation
+**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: a tier and its
+validation rule, catalog entries that each need a definition checked against a
+vendor's documentation, a contract addition on four surfaces with its snapshots
+and parity, and the MCP evaluation. Complexity is High because a candidate whose
+definition only resembles the concept's would silently change a model's input,
+and the surface change touches every series route; it is not novel, since Phase
+3 built the rule and Phase 5 added a series option the same way. On the step
+alone, the Balanced Pick fits best: Gemini 4 Argon on Antigravity at High. The
+Cost Pick risks a loose definition check, and the Quality Pick (Opus 5.5 at
+XHigh) adds depth a per-candidate checklist already enforces. New conversation
 per phase-boundary hygiene.
 
 ```xml
@@ -8636,7 +8729,7 @@ per phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step15-openbb`
+       feature/phase06-step15-fallback`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -8860,109 +8953,88 @@ per phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Licences: the `openbb` extra's closure passes pip-audit and
-      the licence allowlist and names no AGPL package; a test
-      reads its resolved closure from `uv.lock` and fails on AGPL
-      or GPL metadata; the docs tell users that installing an AGPL
-      OpenBB provider extension is their own choice, outside
-      pyeconomics.
-    - Credentials: pyeconomics reads none of OpenBB's credentials
-      or its user settings file; the meta-provider asks OpenBB to
-      fetch, and LeakCheck proves no OpenBB credential (planted
-      through OpenBB's own mechanism in the test) reaches a
-      pyeconomics log, problem, manifest or cassette.
-    - The extension runs models only through `surfaces.invoke`,
-      takes inputs as a model's schema allows (no code, no URL),
-      and returns canonical results; a hostile input reaches the
-      model's own validation, under a test.
+    - Hosted mode still resolves only originators: a test proves
+      no `vendor` or `premium` candidate is tried in hosted mode,
+      `strict` or not, and the snapshot set's size is unchanged
+      (`tests/data/snapshots/test_snapshot_set.py`).
+    - The chain in a `DataSource` names provider ids and skip
+      reasons only — never a key, a plan, a usage count or a URL —
+      under LeakCheck with planted keys for every paid provider.
+    - The MCP gate still withholds `forbidden` data and asks the
+      opt-in for `unclear` data whatever tier answers; Bloomberg's
+      `forbidden` data never reaches a tool's answer, under a
+      test.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 15: the OpenBB bridge.
+    pyeconomics. Phase 6. Step 15: the fallback policy and
+    premium-only datasets.
 
     Current state (post-Phase-6 Step 14):
 
-    - ADR-0001 chose "integrate": OpenBB as an optional
-      meta-provider and pyeconomics as an OpenBB extension, never
-      a hard dependency and never an AGPL extension; ADR-0004
-      records OpenBB's move to Apache-2.0 at `openbb-v5.0.0`
-      (2026-09-30) and the provider extensions still AGPL then.
-    - Every paid provider is in the catalog through Step 14's
-      tiers; `surfaces.invoke` is the one way a surface runs a
-      model.
-    - OpenBB facts read 2026-11-30 (re-check at kickoff): `openbb`
-      5.0.0 (2026-09-29, a metadata-only wheel) and `openbb-core`
-      2.0.1 (2026-09-28, which ships the importable `openbb`
-      package) are Apache-2.0, `>=3.10,<4`; Apache-2.0 provider
-      extensions at 2.0.x cover BLS, Cboe, the CFTC, Deribit, the
-      ECB, Fama and French, the Federal Reserve, FINRA, FRED, the
-      US government, the IMF, JODI, Nasdaq, the OECD, the SEC, TMX
-      and the EIA; the AGPL-3.0-only extensions (FMP, Intrinio,
-      Tiingo, Polygon, Alpha Vantage, Trading Economics and
-      others) pin `openbb-core` below 2.0, and `openbb-yfinance`
-      2.1.0 is AGPL-3.0-only on `openbb-core` 2.0.1.
-      `openbb-core`, `openbb-platform-api` and the FRED and
-      economy extensions resolve on Python 3.15; the full `openbb`
-      bundle does not (its `pywry` dependency stops at 3.14), and
-      its README targets 3.11 to 3.14. Extension groups:
-      `openbb_core_extension` (routers: the entry point resolves
-      to a constructed `openbb_core.app.router.Router`, its name
-      becomes the `obb.<name>` namespace and `/api/v1/<name>/`,
-      commands are `@router.command(model=...)`),
-      `openbb_provider_extension` (a `Provider` with fetchers) and
-      `openbb_obbject_extension`. Importing `openbb` compares its
-      recorded extensions with the installed entry points and
-      rebuilds its static package into site-packages when they
-      differ (`OPENBB_AUTO_BUILD=false` stops it; `openbb-build`
-      runs it), while `openbb-api` (127.0.0.1:6900) reads entry
-      points at every launch and serves `/widgets.json` to
-      Workspace-style clients. `openbb-core` 2.0.1 requires
-      `fastapi>=0.137.2`, `pydantic>=2.12.3,<3`,
-      `uvicorn>=0.48.0`, `requests`, `aiohttp`, `websockets` and
-      `ruff>=0.15` at run time, and resolves with this package's
-      floors. Stewardship passed to the OpenBQ Foundation (funded
-      by BrightQuery) in 2026; the repository moved to
-      `github.com/openbq-org/OpenBB`; no `openbb` or `openbb-core`
-      release has followed 5.0.0; `pro.openbb.co` now redirects to
-      BrightQuery's Workspace, and the Workspace code is to be
-      stewarded by FINOS (a plan, not a release, on ADR-0014's
-      re-read of 2026-12-01). That re-read confirmed from the
-      `openbb-core` 2.0.1 wheel that `openbb_core_extension`
-      accepts a `Router`, a FastAPI app or an `APIRouter`, that
-      `OPENBB_AUTO_BUILD` defaults to true and that `openbb-build`
-      is its console script; the `openbb-api` port and
-      `/widgets.json` were not re-read (they live in
-      `openbb-platform-api`). The core's `develop` branch already
-      asks Python 3.11.5 or later.
+    - The resolver walks a concept's candidates in order, skips
+      each with its reason (`key_missing`, `extra_missing`,
+      `licence_refused`, `llm_use`, `definition_mismatch`, ...),
+      fails over only between identical definitions, honours
+      `strict=True` in the Python API, and records
+      `fallback_chain` in every `DataSource`. `Tier` has
+      `originator`, `aggregator` and `premium`; Step 13 added
+      Bloomberg's verified `premium` candidates to the concepts
+      its ledger maps, and the consensus-forecast concepts.
+    - Steps 10, 11 and 14 added the `byok` providers (batch 1:
+      Tiingo, Massive, Alpaca, FMP, EODHD, Finnhub, Alpha Vantage
+      and Nasdaq Data Link, as ADR-0014 decision 1 admitted them;
+      batch 2 likewise), each with synthetic cassettes, owner
+      smoke runs and no catalog candidates yet.
+    - `SERIES_OPTIONS` is `start`, `end`, `as_of`, `vintage`,
+      `provider`, `transform`;
+      `tests/surfaces/test_series_options.py` holds the OpenAPI
+      parameters, MCP's input schema and the CLI signature to it;
+      `tests/parity/test_parity_series.py` holds one concept's
+      bytes equal on four surfaces.
+    - ROADMAP §4 6.5's table (US CPI, the Treasury curve,
+      corporate spreads, company fundamentals, equity prices, the
+      S&P 500's total return, options and implied volatility, FX
+      rates) lists candidate sources per column; whether each is
+      an identical definition was never checked.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Surface, Data layer and Premium data rules);
-      `docs/adr/0014-premium-data.md` (decision 18); ADR-0001;
-      ADR-0004.
-    - `src/pyeconomics/surfaces/invoke.py`, `registry_export.py`;
-      `src/pyeconomics/data/transport/bloomberg.py` (the session
-      pattern); `scripts/checks/licences.py`.
-    - OpenBB's extension documentation and template, at the URLs
-      ADR-0014 cites.
+    - `AGENTS.md` (Catalog, Bindings, Surface, MCP, Parity and
+      Premium data rules); `docs/adr/0014-premium-data.md`
+      (decision 16); ADR-0011 decisions 15 and 16.
+    - `src/pyeconomics/data/catalog/definitions.py`, `checks.py`,
+      the topic modules the table touches (`prices.py`,
+      `rates.py`, `markets.py`, `international.py`, `factors.py`),
+      `src/pyeconomics/data/resolver.py`, `bindings.py`, `api.py`.
+    - `src/pyeconomics/surfaces/series.py`,
+      `src/pyeconomics/server/`, `src/pyeconomics/mcp/tools.py`,
+      `src/pyeconomics/cli/data_commands.py`;
+      `tests/surfaces/test_series_options.py`;
+      `tests/parity/test_parity_series.py`.
+    - Every paid provider's module and its docs;
+      `scripts/mcp/agent_tasks.py`, `scripts/mcp_agent_eval.py`,
+      `docs/mcp-evaluations.md`.
   </context>
 
   <goal>
-    OpenBB users reach their configured providers through
-    pyeconomics bindings and run any pyeconomics model from `obb`,
-    with no AGPL package, OpenBB credential or licensed value
-    crossing into pyeconomics' metadata or hosted service.
+    Every paid source is reachable through the catalog exactly
+    where it is a true substitute, and as its own concept where it
+    is not; fallback runs free, then the user's key, then premium,
+    with `strict` on every surface and the chain in every
+    manifest.
   </goal>
 
   <requirements>
     <requirement>
-      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
-      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 12
+      and 13 read Deferred). Skip every item below that needs the
       Bloomberg provider, its session transport, its catalog candidates,
       its consensus profile or a Terminal, build nothing for it, keep
       `blpapi` and xbbg in the derived banned list, and list what was
-      skipped in the pull request. OpenBB's meta-provider builds this
-      phase's first session transport, with no Bloomberg transport to
-      follow.
+      skipped in the pull request. No `premium` candidate exists in this
+      phase: the 6.5 table's premium-only column is recorded as waiting
+      for issue #444, and the `premium` tier keeps its place in the
+      order.
     </requirement>
 
     <requirement>
@@ -8971,55 +9043,66 @@ per phase-boundary hygiene.
 
     <requirement>
       Kickoff, ONE batched request to the maintainer: approve the
-      `openbb` extra's dependency after its licence review, the
-      new CI job, and the merge.
+      merge, and schedule the MCP agent evaluation on their
+      machine (`scripts/mcp_agent_eval.py`, its cost recorded in
+      the PR).
     </requirement>
 
     <requirement>
-      The meta-provider: `data/transport/openbb.py` (lazy import;
-      calls OpenBB's Python API for a provider and a command the
-      query names; maps OpenBB's errors to the taxonomy);
-      `data/providers/openbb.py` (`access=Access.SESSION`,
-      `extra="openbb"`, a class table mapping OpenBB provider
-      names to pyeconomics classes and `llm_use` values from each
-      source's terms, unlisted ones `byok` and `unclear`, each
-      series' terms overridden from that table as ADR-0011
-      decision 7 allows); no catalog candidate; synthetic
-      cassettes from a scripted OpenBB in tests.
+      `Tier.VENDOR` with its docstring; a `registry.validate()`
+      rule (`tier-order`) that a concept's candidates do not go
+      back to an earlier tier; the site data's `concepts.json` and
+      the concept pages show a candidate's tier by name (no web
+      code beyond the label table, which a test holds to the
+      enum).
     </requirement>
 
     <requirement>
-      The extension: a module in
-      `src/pyeconomics/integrations/openbb/` (outside `core/`,
-      `data/` and `models/`) registered as
-      `[project.entry-points."openbb_core_extension"] pyeconomics
-      = "pyeconomics.integrations.openbb.router:router"` in
-      `pyproject.toml`; when the installed `openbb-core` is a
-      major version the module does not support, it registers an
-      empty router and warns, so OpenBB's import and rebuild never
-      fail on it; exposing commands that list models, describe a
-      model and run one through `surfaces.invoke`, returning the
-      canonical JSON as OpenBB's result object; it imports OpenBB
-      only when OpenBB loads it, and installing pyeconomics
-      without OpenBB loads nothing of it (a fresh-interpreter
-      test).
+      The table: for each row of ROADMAP §4 6.5, a checklist in
+      `docs/data/fallback.md` names each candidate, the
+      documentation page that defines it, and whether it matches
+      the concept on measure, unit, frequency, seasonal adjustment
+      and timing. A match becomes a candidate (`tier=vendor` or
+      `premium`) with the definition in its note; a mismatch
+      becomes a concept of its own (a permanent dotted id under
+      ADR-0011 decision 15, `vendor` or `premium` candidates only)
+      or is left out with the reason. Every new candidate is
+      answered once by its provider's owner smoke
+      (`scripts/byok_smoke.py`, or the Bloomberg smoke on the
+      Terminal machine) through `data.get(concept, provider=...)`,
+      recorded as pass or fail only.
     </requirement>
 
     <requirement>
-      CI: a job in ci.yml (not in the `test` aggregate, alarmed
-      weekly, as `bloomberg-sdk` is) that installs pyeconomics
-      with `[openbb]` and OpenBB's own package at its newest 5.x,
-      rebuilds OpenBB's static assets if its mechanism needs that,
-      and runs a model from `obb` and the meta-provider over a
-      keyless OpenBB source, on Python 3.12 to 3.14 (the versions
-      the full bundle resolves on), and starts `openbb-api` once
-      to read the pyeconomics commands from `/widgets.json`.
+      `strict`: `SERIES_OPTIONS` gains `strict` (a boolean,
+      `false` by default; `?strict=true` on REST, `--strict` on
+      the CLI, a boolean in `get_series`' schema);
+      `pyeconomics.bind` and `bind_model` take `strict=` and pass
+      it to every field's resolution;
+      `tests/surfaces/test_series_options.py`, the OpenAPI and MCP
+      snapshots (reviewed) and
+      `tests/parity/test_parity_series.py` (a concept with and
+      without `strict`) move with it.
     </requirement>
 
     <requirement>
-      Records: the generated reference page; `docs/public-api.md`
-      (the provider id, the extra, the entry point) with the
-      fingerprint in `CHANGELOG.md`; a changelog entry.
+      Tests: resolution order across the four tiers with scripted
+      providers (a missing key skips to the next tier with
+      `key_missing`, a refused licence in hosted mode never
+      reaches a vendor, `strict` stops at the first); the chain in
+      a bound model's manifest lists every tier it tried; the MCP
+      gate over a `premium` answer; and the stand-in world's
+      concepts unchanged for every existing parity case.
+    </requirement>
+
+    <requirement>
+      Docs and records: `docs/data/fallback.md` (the policy, the
+      tiers, `strict`, the checklist and its outcomes) joined to
+      the data index; `docs/data/index.md`'s overview;
+      `docs/public-api.md` (the option, the tier value, `bind`'s
+      argument, the new concept ids) with the fingerprint in
+      `CHANGELOG.md`; rerun `scripts/mcp_agent_eval.py` and commit
+      `docs/mcp-evaluations.md`.
     </requirement>
 
     <requirement>
@@ -9032,88 +9115,95 @@ per phase-boundary hygiene.
 
 ### Step 15 acceptance criteria
 
-- The `openbb` meta-provider fetches through OpenBB with each series classed
-  from the declared table, refused by hosted mode, joined to no concept, under
-  tests.
-- The extension installs beside OpenBB 5.x and runs a pyeconomics model from
-  OpenBB's Python API in the new CI job; pyeconomics without OpenBB loads none
-  of it.
-- The `openbb` extra's closure holds no AGPL or GPL package, under a test.
+- `Tier.VENDOR` exists, and `registry.validate()` refuses a concept whose
+  candidates go back a tier.
+- Every row of ROADMAP §4 6.5 has a recorded checklist; every vendor and premium
+  candidate in the catalog matches its concept's definition, and every mismatch
+  is its own concept or a recorded omission; each new candidate passed its owner
+  smoke once, recorded as pass or fail only.
+- `strict` works on the CLI, the REST API, MCP and `bind`, held equal by the
+  series-options test and the parity suite; every manifest's chain lists the
+  tiers tried.
+- Hosted mode never tries a vendor or premium candidate, and the snapshot set is
+  unchanged, under tests.
+- `docs/data/fallback.md`, `docs/public-api.md` (fingerprint in `CHANGELOG.md`)
+  and `docs/mcp-evaluations.md` are updated.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
-  commit succeeded; through the edge with the Access service token, a series
-  request naming the `openbb` provider answers 403 `licence-refused`, and
-  ci.yml's `container` job shows no OpenBB package in the image.
+  commit succeeded; through the edge with the Access service token,
+  `GET /v1/series/us.prices.cpi?strict=true` answers 200 from BLS's snapshot
+  with a chain of one, a series request naming a `byok` provider answers 403
+  `licence-refused`, and `tools/list` on staging's `/mcp` shows `strict` in
+  `get_series`' input schema.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean, the extra's closure within the licence allowlist — and
-  no OpenBB credential or licensed value reached a pyeconomics log, problem,
-  manifest or cassette.
+  dependency audit clean — no chain or manifest holds a key, plan or URL under
+  LeakCheck, and the MCP gate withholds every `forbidden` answer whatever its
+  tier.
 
-## Step 16 — Premium-Data Guides and Referral Links
+## Step 16 — OpenBB Bridge
 
 **Status:** Not started
 
-> **Goal:** Document what Phase 6 built, for the user who pays for data (ROADMAP
-> §4 6.6; ADR-0014 decision 19). `docs/data/premium/` holds one guide per paid
-> provider — Bloomberg, each batch-1 vendor, each batch-2 vendor Step 13
-> shipped, and the OpenBB bridge — in one shape: what it covers and which
-> concepts it can answer, how to install and set its key (every part, the
-> aliases, the keyring), its plans and how to name yours, the usage ledger and
-> what happens at a limit, the terms that bind you (class, `llm_use`, storage,
-> display, attribution, the terms page and the date it was read), and what never
-> leaves your machine. `docs/data/premium/index.md` adds the capability matrix,
-> generated at build time from every provider's metadata (class, capabilities,
-> credential parts, plans and limits, platforms, extra, `llm_use`, cache policy,
-> terms page and date), and joins `docs/data/fallback.md` and the keys guide in
-> the data section. Referral links come from one file,
-> `docs/data/referrals.toml` (provider, URL, category `data` or `software`),
-> whose `enabled` switch ships `false`; when on, each guide shows its link
-> labelled "referral link" beside it, and a test refuses any entry for a
-> broker-dealer, an investment adviser or an issuer of securities, any other
-> category, or any label missing from the built page. Parent: ROADMAP §4 6.1
-> (the matrix) and 6.6 (the guides); §5 "Affiliate disclosure", "No securities
-> referrals", "Monetization strategy" (affiliate links); ADR-0007; ADR-0014
-> decision 19.
+> **Goal:** Integrate with OpenBB's platform in both directions (ROADMAP §4 6.4;
+> ADR-0001; ADR-0014 decision 18), never as a hard or AGPL dependency. An
+> `openbb` extra carries `openbb-core` and nothing AGPL. The `openbb` provider
+> is a meta-provider: through a session transport in `data/transport/openbb.py`,
+> which imports OpenBB lazily, it reaches the providers the user has configured
+> in OpenBB (with OpenBB's own credentials, which pyeconomics never reads), and
+> each series takes the class and `llm_use` of the OpenBB provider behind it
+> from a declared table, an unlisted one counting as `byok` with `llm_use`
+> `unclear`; hosted mode refuses it, and it joins no catalog concept. In the
+> other direction, pyeconomics models reach OpenBB users as an OpenBB extension
+> registered as an `openbb_core_extension` entry point named `pyeconomics` that
+> resolves to a constructed OpenBB `Router`, so `obb.pyeconomics` lists,
+> describes and runs any registered model through `surfaces.invoke` and returns
+> its canonical result; the extension imports OpenBB only when OpenBB loads it.
+> A CI job installs OpenBB 5.x beside pyeconomics on Python 3.12 to 3.14 and
+> runs a model from OpenBB's Python API. Parent: ROADMAP §4 6.4; §5 "Dependency
+> licences", "Risks & mitigations" (ecosystem churn); ADR-0001; ADR-0004;
+> ADR-0014 decision 18.
 
-**Branch:** `feature/phase06-step16-guides`
+**Branch:** `feature/phase06-step16-openbb`
 
-**Deploys:** documentation → Read the Docs `latest` on merge; `stable` serves
-the guides from Step 17's release.
+**Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
+registers the `openbb` provider and refuses it, and an image without OpenBB;
+users get the bridge with the next release.
 
-|               |          | Cost                 | Balanced           | Quality            |
-| ------------- | -------- | -------------------- | ------------------ | ------------------ |
-| **Pick**      | Model    | **Haiku 5.5**        | **Gemini 4 Argon** | **Opus 5.5**       |
-|               | Platform | Claude Code          | Antigravity        | Claude Code        |
-|               | Level    | High                 | High               | XHigh              |
-|               | AA       | 37.8                 | 52.6               | 56                 |
-|               | Price    | $0.26/1M             | $6.13/1M           | $8.29/1M           |
-| **Runner‑up** | Model    | **GPT-6.1 Terra**    | **Opus 5.5**       | **Gemini 4 Argon** |
-|               | Platform | Codex                | Claude Code        | Antigravity        |
-|               | Level    | High                 | High               | High               |
-|               | AA       | ≈38.8                | 53.6               | 52.6               |
-|               | Price    | $1.18/1M             | $6.76/1M           | $6.13/1M           |
-| **Backup**    | Model    | **Gemini 3.8 Flash** | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
-|               | Platform | Antigravity          | Codex              | Codex              |
-|               | Level    | Low                  | High               | XHigh              |
-|               | AA       | 33.5                 | ≈52.2              | ≈53                |
-|               | Price    | $0.98/1M             | $2.69/1M           | $3.23/1M           |
+|               |          | Cost                | Balanced           | Quality            |
+| ------------- | -------- | ------------------- | ------------------ | ------------------ |
+| **Pick**      | Model    | **Gemini 4 Carbon** | **Gemini 4 Argon** | **Opus 5.5**       |
+|               | Platform | Antigravity         | Antigravity        | Claude Code        |
+|               | Level    | Low                 | High               | XHigh              |
+|               | AA       | ≈46.2               | 52.6               | 56                 |
+|               | Price    | $2.34/1M            | $6.13/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Opus 5.5**       | **Gemini 4 Argon** |
+|               | Platform | Codex               | Claude Code        | Antigravity        |
+|               | Level    | High                | High               | High               |
+|               | AA       | ≈52.2               | 53.6               | 52.6               |
+|               | Price    | $2.69/1M            | $6.76/1M           | $6.13/1M           |
+| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
+|               | Platform | Claude Code         | Codex              | Codex              |
+|               | Level    | XHigh               | High               | XHigh              |
+|               | AA       | 51.9                | ≈52.2              | ≈53                |
+|               | Price    | $3.72/1M            | $2.69/1M           | $3.23/1M           |
 
-Ranked for knowledge, medium complexity. Price: list $ per 1M tokens (3 in : 1
-out), the output part scaled by the tokens the model writes at that level. ≈
-estimated from the model's measured levels or its previous version's.
+Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
+the output part scaled by the tokens the model writes at that level. ≈ estimated
+from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Knowledge is PRIMARY and coding SECONDARY: guides that must
-state each vendor's terms, limits and data flows exactly, a matrix generated
-from metadata, and a small guarded data file with its tests. Complexity is
-Medium — the shape is fixed and each fact comes from a provider's metadata or
-its terms page — and nothing is novel. On the step alone, the Balanced Pick fits
-best: Gemini 4 Argon on Antigravity at High, accurate on factual, cited prose.
-The Cost Pick risks a misstated term on pages users rely on to stay within their
-licence, and the Quality Pick (Opus 5.5 at XHigh) adds depth that the generated
-matrix and the per-guide checklist make unnecessary. New conversation per
-phase-boundary hygiene.
+**Model rationale:** Coding is PRIMARY and knowledge SECONDARY: a meta-provider
+whose licence class varies by the source behind it, an extension written to
+another platform's mechanism, and a CI job that pins that platform's moving
+versions. Complexity is High because the bridge must never let an AGPL package,
+a key of OpenBB's or a licensed value cross into pyeconomics' metadata, logs or
+hosted service, and OpenBB's governance changed in 2026; it is not novel, since
+the session transport exists and OpenBB documents its extension points. On the
+step alone, the Balanced Pick fits best: Gemini 4 Argon on Antigravity at High.
+The Cost Pick risks a licensing slip, and the Quality Pick (Opus 5.5 at XHigh)
+adds depth that the class table and the CI job already enforce. New conversation
+per phase-boundary hygiene.
 
 ```xml
 <task>
@@ -9130,7 +9220,7 @@ phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step16-guides`
+       feature/phase06-step16-openbb`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -9354,72 +9444,109 @@ phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - No guide, example or doctest holds a key, a licensed value
-      or a real response: examples use `session_key` with a
-      `Secret` read from a prompt, and every shown result is
-      invented and labelled so, or a shape without values (the
-      Licensed-data rule).
-    - A referral link goes only to a data or software company and
-      is labelled beside it; the test reads the built HTML, not
-      only the source.
-    - The docs build stays offline (sockets blocked); the matrix
-      reads metadata only.
+    - Licences: the `openbb` extra's closure passes pip-audit and
+      the licence allowlist and names no AGPL package; a test
+      reads its resolved closure from `uv.lock` and fails on AGPL
+      or GPL metadata; the docs tell users that installing an AGPL
+      OpenBB provider extension is their own choice, outside
+      pyeconomics.
+    - Credentials: pyeconomics reads none of OpenBB's credentials
+      or its user settings file; the meta-provider asks OpenBB to
+      fetch, and LeakCheck proves no OpenBB credential (planted
+      through OpenBB's own mechanism in the test) reaches a
+      pyeconomics log, problem, manifest or cassette.
+    - The extension runs models only through `surfaces.invoke`,
+      takes inputs as a model's schema allows (no code, no URL),
+      and returns canonical results; a hostile input reaches the
+      model's own validation, under a test.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 16: premium-data guides and
-    referral links.
+    pyeconomics. Phase 6. Step 16: the OpenBB bridge.
 
     Current state (post-Phase-6 Step 15):
 
-    - `docs/_ext/provider_pages.py` generates one reference page
-      per provider; `docs/data/keys.md` covers the chain, the
-      keyring and leaks; `docs/data/fallback.md` (Step 14) covers
-      the tiers and `strict`; `docs/how-to/local-app.md` covers
-      the settings page (Step 8); `AGENTS.md`'s Documentation
-      rules govern executed examples (a `python` block runs, a
-      `shell` block must stop at the data with exit 7 offline).
-    - Every paid provider carries its terms, plans, credential
-      parts, aliases and capabilities in its `ProviderInfo` (Steps
-      7 to 15); the Bloomberg trademark and non-affiliation notice
-      is the provider's own (Step 12).
-    - ROADMAP §5 "No securities referrals" bars referral links to
-      a broker-dealer, an investment adviser or an issuer of
-      securities; Alpaca (a FINRA broker-dealer) and Interactive
-      Brokers are documented without one. Read 2026-11-30:
-      Financial Modeling Prep (recurring commissions) and EODHD
-      (15% of referred payments) run cash referral programmes;
-      Twelve Data's gives account credits only; none was found for
-      Tiingo, Massive, Alpha Vantage, Finnhub or Nasdaq Data Link.
+    - ADR-0001 chose "integrate": OpenBB as an optional
+      meta-provider and pyeconomics as an OpenBB extension, never
+      a hard dependency and never an AGPL extension; ADR-0004
+      records OpenBB's move to Apache-2.0 at `openbb-v5.0.0`
+      (2026-09-30) and the provider extensions still AGPL then.
+    - Every paid provider is in the catalog through Step 15's
+      tiers; `surfaces.invoke` is the one way a surface runs a
+      model.
+    - OpenBB facts read 2026-11-30 (re-check at kickoff): `openbb`
+      5.0.0 (2026-09-29, a metadata-only wheel) and `openbb-core`
+      2.0.1 (2026-09-28, which ships the importable `openbb`
+      package) are Apache-2.0, `>=3.10,<4`; Apache-2.0 provider
+      extensions at 2.0.x cover BLS, Cboe, the CFTC, Deribit, the
+      ECB, Fama and French, the Federal Reserve, FINRA, FRED, the
+      US government, the IMF, JODI, Nasdaq, the OECD, the SEC, TMX
+      and the EIA; the AGPL-3.0-only extensions (FMP, Intrinio,
+      Tiingo, Polygon, Alpha Vantage, Trading Economics and
+      others) pin `openbb-core` below 2.0, and `openbb-yfinance`
+      2.1.0 is AGPL-3.0-only on `openbb-core` 2.0.1.
+      `openbb-core`, `openbb-platform-api` and the FRED and
+      economy extensions resolve on Python 3.15; the full `openbb`
+      bundle does not (its `pywry` dependency stops at 3.14), and
+      its README targets 3.11 to 3.14. Extension groups:
+      `openbb_core_extension` (routers: the entry point resolves
+      to a constructed `openbb_core.app.router.Router`, its name
+      becomes the `obb.<name>` namespace and `/api/v1/<name>/`,
+      commands are `@router.command(model=...)`),
+      `openbb_provider_extension` (a `Provider` with fetchers) and
+      `openbb_obbject_extension`. Importing `openbb` compares its
+      recorded extensions with the installed entry points and
+      rebuilds its static package into site-packages when they
+      differ (`OPENBB_AUTO_BUILD=false` stops it; `openbb-build`
+      runs it), while `openbb-api` (127.0.0.1:6900) reads entry
+      points at every launch and serves `/widgets.json` to
+      Workspace-style clients. `openbb-core` 2.0.1 requires
+      `fastapi>=0.137.2`, `pydantic>=2.12.3,<3`,
+      `uvicorn>=0.48.0`, `requests`, `aiohttp`, `websockets` and
+      `ruff>=0.15` at run time, and resolves with this package's
+      floors. Stewardship passed to the OpenBQ Foundation (funded
+      by BrightQuery) in 2026; the repository moved to
+      `github.com/openbq-org/OpenBB`; no `openbb` or `openbb-core`
+      release has followed 5.0.0; `pro.openbb.co` now redirects to
+      BrightQuery's Workspace, and the Workspace code is to be
+      stewarded by FINOS (a plan, not a release, on ADR-0014's
+      re-read of 2026-12-01). That re-read confirmed from the
+      `openbb-core` 2.0.1 wheel that `openbb_core_extension`
+      accepts a `Router`, a FastAPI app or an `APIRouter`, that
+      `OPENBB_AUTO_BUILD` defaults to true and that `openbb-build`
+      is its console script; the `openbb-api` port and
+      `/widgets.json` were not re-read (they live in
+      `openbb-platform-api`). The core's `develop` branch already
+      asks Python 3.11.5 or later.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Documentation rules, Premium data rules);
-      `docs/adr/0014-premium-data.md` (decision 19); ADR-0007.
-    - `docs/_ext/provider_pages.py`, `docs/conf.py`,
-      `docs/data/index.md`, `docs/data/keys.md`,
-      `docs/data/fallback.md`, `docs/how-to/local-app.md`,
-      `docs/notices.md`.
-    - Every paid provider's module and its tests; `tests/docs/`
-      (the guide and cross-link tests).
+    - `AGENTS.md` (Surface, Data layer and Premium data rules);
+      `docs/adr/0014-premium-data.md` (decision 18); ADR-0001;
+      ADR-0004.
+    - `src/pyeconomics/surfaces/invoke.py`, `registry_export.py`;
+      `src/pyeconomics/data/transport/bloomberg.py` (the session
+      pattern); `scripts/checks/licences.py`.
+    - OpenBB's extension documentation and template, at the URLs
+      ADR-0014 cites.
   </context>
 
   <goal>
-    Every paid provider has a guide that tells a user how to use
-    it within their licence and what stays on their machine; the
-    capability matrix compares them all from metadata; referral
-    links exist, labelled and guarded, switched off.
+    OpenBB users reach their configured providers through
+    pyeconomics bindings and run any pyeconomics model from `obb`,
+    with no AGPL package, OpenBB credential or licensed value
+    crossing into pyeconomics' metadata or hosted service.
   </goal>
 
   <requirements>
     <requirement>
-      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
-      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 12
+      and 13 read Deferred). Skip every item below that needs the
       Bloomberg provider, its session transport, its catalog candidates,
       its consensus profile or a Terminal, build nothing for it, keep
       `blpapi` and xbbg in the derived banned list, and list what was
-      skipped in the pull request. No Bloomberg guide is written, and
-      the capability matrix lists the Bloomberg provider only once it
-      exists.
+      skipped in the pull request. OpenBB's meta-provider builds this
+      phase's first session transport, with no Bloomberg transport to
+      follow.
     </requirement>
 
     <requirement>
@@ -9427,43 +9554,61 @@ phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Guides: `docs/data/premium/<provider>.md` for every paid
-      provider, in the shape the goal names, each joined to
-      `docs/data/premium/index.md`'s toctree and to
-      `tests/docs/`'s lists; every terms statement carries the
-      provider's terms page and the date its metadata records, and
-      a test holds each guide's class, `llm_use` and storage lines
-      to the metadata.
+      Kickoff, ONE batched request to the maintainer: approve the
+      `openbb` extra's dependency after its licence review, the
+      new CI job, and the merge.
     </requirement>
 
     <requirement>
-      The matrix: a Sphinx extension (or `provider_pages.py`'s
-      index) generates the capability matrix from every installed
-      provider's metadata at build time, offline; a test fails
-      when a provider's metadata and its row differ.
+      The meta-provider: `data/transport/openbb.py` (lazy import;
+      calls OpenBB's Python API for a provider and a command the
+      query names; maps OpenBB's errors to the taxonomy);
+      `data/providers/openbb.py` (`access=Access.SESSION`,
+      `extra="openbb"`, a class table mapping OpenBB provider
+      names to pyeconomics classes and `llm_use` values from each
+      source's terms, unlisted ones `byok` and `unclear`, each
+      series' terms overridden from that table as ADR-0011
+      decision 7 allows); no catalog candidate; synthetic
+      cassettes from a scripted OpenBB in tests.
     </requirement>
 
     <requirement>
-      Referral links: `docs/data/referrals.toml` with
-      `enabled = false` and one entry per vendor that runs a
-      referral programme and is a data or software company; a docs
-      extension renders an entry, when enabled, as a link followed
-      by "(referral link)"; `tests/docs/test_referrals.py` refuses
-      an entry whose provider is on the declared list of
-      broker-dealers, investment advisers and issuers (Alpaca and
-      Interactive Brokers among them), any category but `data` or
-      `software`, and, with the switch on in a test build, any
-      rendered link without its label.
+      The extension: a module in
+      `src/pyeconomics/integrations/openbb/` (outside `core/`,
+      `data/` and `models/`) registered as
+      `[project.entry-points."openbb_core_extension"] pyeconomics
+      = "pyeconomics.integrations.openbb.router:router"` in
+      `pyproject.toml`; when the installed `openbb-core` is a
+      major version the module does not support, it registers an
+      empty router and warns, so OpenBB's import and rebuild never
+      fail on it; exposing commands that list models, describe a
+      model and run one through `surfaces.invoke`, returning the
+      canonical JSON as OpenBB's result object; it imports OpenBB
+      only when OpenBB loads it, and installing pyeconomics
+      without OpenBB loads nothing of it (a fresh-interpreter
+      test).
     </requirement>
 
     <requirement>
-      `docs/data/index.md` and the README's data section point to
-      the premium guides; a changelog entry under `[Unreleased]`.
+      CI: a job in ci.yml (not in the `test` aggregate, alarmed
+      weekly, as `bloomberg-sdk` is) that installs pyeconomics
+      with `[openbb]` and OpenBB's own package at its newest 5.x,
+      rebuilds OpenBB's static assets if its mechanism needs that,
+      and runs a model from `obb` and the meta-provider over a
+      keyless OpenBB source, on Python 3.12 to 3.14 (the versions
+      the full bundle resolves on), and starts `openbb-api` once
+      to read the pyeconomics commands from `/widgets.json`.
+    </requirement>
+
+    <requirement>
+      Records: the generated reference page; `docs/public-api.md`
+      (the provider id, the extra, the entry point) with the
+      fingerprint in `CHANGELOG.md`; a changelog entry.
     </requirement>
 
     <requirement>
       Filepath comment: every new Python file gets the three-line
-      header (CPY001); TOML starts with `# <path>`.
+      header (CPY001).
     </requirement>
   </requirements>
 </task>
@@ -9471,87 +9616,88 @@ phase-boundary hygiene.
 
 ### Step 16 acceptance criteria
 
-- Every paid provider has a guide in the shared shape, held to its metadata by a
-  test, and the documentation builds with warnings as errors.
-- The capability matrix is generated from metadata and fails its test when a row
-  and its provider differ.
-- `docs/data/referrals.toml` ships with `enabled = false`; its test refuses a
-  broker-dealer, adviser or issuer, any other category and any unlabelled link.
-- **Deployed & verified:** Read the Docs' build of `latest` for this step's
-  merge commit passed, and `https://docs.pyeconomics.dev/en/latest/` serves the
-  premium index, the matrix and one guide per paid provider, with no referral
-  link on any page.
+- The `openbb` meta-provider fetches through OpenBB with each series classed
+  from the declared table, refused by hosted mode, joined to no concept, under
+  tests.
+- The extension installs beside OpenBB 5.x and runs a pyeconomics model from
+  OpenBB's Python API in the new CI job; pyeconomics without OpenBB loads none
+  of it.
+- The `openbb` extra's closure holds no AGPL or GPL package, under a test.
+- **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
+  commit succeeded; through the edge with the Access service token, a series
+  request naming the `openbb` provider answers 403 `licence-refused`, and
+  ci.yml's `container` job shows no OpenBB package in the image.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean — and no guide, example or doctest holds a key or a
-  licensed value.
+  dependency audit clean, the extra's closure within the licence allowlist — and
+  no OpenBB credential or licensed value reached a pyeconomics log, problem,
+  manifest or cassette.
 
-## Step 17 — Release: the Next Minor
+## Step 17 — Premium-Data Guides and Referral Links
 
 **Status:** Not started
 
-> **Goal:** Ship Phase 6 as the next free minor release, expected `1.1.0`
-> (ROADMAP §4 6.6; §5 "Release & tagging"; ADR-0014 decision 21): `1.1.0` if no
-> Phase 7 batch release has taken it, otherwise the next unused minor, which
-> this roadmap calls `1.Y.0`. Run one dogfooding round on staging and the local
-> app, with the settings page's task, to the protocol's rules (no open Blocker
-> or High, no drop in the median against the last recorded round). Run every
-> batch-1 provider's owner smoke with the maintainer's test keys and the
-> Bloomberg owner smoke on the Terminal machine, recording pass or fail only.
-> Rehearse the exact candidate as `v1.Y.0.devN` on TestPyPI, with clean installs
-> of each provider extra; then set `1.Y.0`, write `docs/releases/1.Y.0.md` and
-> the dated changelog section, regenerate the released-id ledgers, tag `v1.Y.0`,
-> and verify both distributions on PyPI with attestations, the GitHub release,
-> the MCP Registry, Read the Docs `stable` with the premium-data guides, and
-> production — whose deploy promotes staging's image through data, API and site,
-> whose `/version` reports `1.Y.0`, and whose image holds no vendor SDK.
-> Production also gets the carried changes of Steps 3 to 6, which this step
-> verifies there. Parent: ROADMAP §4 6.6; §5 "Release & deployment strategy",
-> "Design & UX quality"; ADR-0003; ADR-0013 decisions 4 and 18; ADR-0014
-> decision 21.
+> **Goal:** Document what Phase 6 built, for the user who pays for data (ROADMAP
+> §4 6.6; ADR-0014 decision 19). `docs/data/premium/` holds one guide per paid
+> provider — Bloomberg, each batch-1 vendor, each batch-2 vendor Step 14
+> shipped, and the OpenBB bridge — in one shape: what it covers and which
+> concepts it can answer, how to install and set its key (every part, the
+> aliases, the keyring), its plans and how to name yours, the usage ledger and
+> what happens at a limit, the terms that bind you (class, `llm_use`, storage,
+> display, attribution, the terms page and the date it was read), and what never
+> leaves your machine. `docs/data/premium/index.md` adds the capability matrix,
+> generated at build time from every provider's metadata (class, capabilities,
+> credential parts, plans and limits, platforms, extra, `llm_use`, cache policy,
+> terms page and date), and joins `docs/data/fallback.md` and the keys guide in
+> the data section. Referral links come from one file,
+> `docs/data/referrals.toml` (provider, URL, category `data` or `software`),
+> whose `enabled` switch ships `false`; when on, each guide shows its link
+> labelled "referral link" beside it, and a test refuses any entry for a
+> broker-dealer, an investment adviser or an issuer of securities, any other
+> category, or any label missing from the built page. Parent: ROADMAP §4 6.1
+> (the matrix) and 6.6 (the guides); §5 "Affiliate disclosure", "No securities
+> referrals", "Monetization strategy" (affiliate links); ADR-0007; ADR-0014
+> decision 19.
 
-**Branch:** `feature/phase06-step17-release`
+**Branch:** `feature/phase06-step17-guides`
 
-**Deploys:** PyPI (`pyeconomics` and `pyeconomics-app` `1.Y.0`, with
-`v1.Y.0.devN` on TestPyPI first), the GitHub release, the MCP Registry entry,
-Read the Docs `stable`, and production (API, snapshot job and site) through
-`deploy-production.yml` on the tag — every one verified below.
+**Deploys:** documentation → Read the Docs `latest` on merge; `stable` serves
+the guides from Step 18's release.
 
-|               |          | Cost                | Balanced           | Quality            |
-| ------------- | -------- | ------------------- | ------------------ | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Carbon** | **Sonnet 5.5**     | **Opus 5.5**       |
-|               | Platform | Antigravity         | Claude Code        | Claude Code        |
-|               | Level    | Low                 | XHigh              | XHigh              |
-|               | AA       | ≈46.2               | 51.9               | 56                 |
-|               | Price    | $2.34/1M            | $3.72/1M           | $8.29/1M           |
-| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Gemini 4 Argon** | **GPT-6.2 Astra**  |
-|               | Platform | Codex               | Antigravity        | Codex              |
-|               | Level    | Medium              | High               | XHigh              |
-|               | AA       | ≈49.8               | 52.6               | ≈54.7              |
-|               | Price    | $2.36/1M            | $6.13/1M           | $11.45/1M          |
-| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **Gemini 4 Argon** |
-|               | Platform | Claude Code         | Codex              | Antigravity        |
-|               | Level    | High                | XHigh              | High               |
-|               | AA       | 46.8                | ≈53                | 52.6               |
-|               | Price    | $3.40/1M            | $3.23/1M           | $6.13/1M           |
+|               |          | Cost                 | Balanced           | Quality            |
+| ------------- | -------- | -------------------- | ------------------ | ------------------ |
+| **Pick**      | Model    | **Haiku 5.5**        | **Gemini 4 Argon** | **Opus 5.5**       |
+|               | Platform | Claude Code          | Antigravity        | Claude Code        |
+|               | Level    | High                 | High               | XHigh              |
+|               | AA       | 37.8                 | 52.6               | 56                 |
+|               | Price    | $0.26/1M             | $6.13/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **GPT-6.1 Terra**    | **Opus 5.5**       | **Gemini 4 Argon** |
+|               | Platform | Codex                | Claude Code        | Antigravity        |
+|               | Level    | High                 | High               | High               |
+|               | AA       | ≈38.8                | 53.6               | 52.6               |
+|               | Price    | $1.18/1M             | $6.76/1M           | $6.13/1M           |
+| **Backup**    | Model    | **Gemini 3.8 Flash** | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
+|               | Platform | Antigravity          | Codex              | Codex              |
+|               | Level    | Low                  | High               | XHigh              |
+|               | AA       | 33.5                 | ≈52.2              | ≈53                |
+|               | Price    | $0.98/1M             | $2.69/1M           | $3.23/1M           |
 
-Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
-the output part scaled by the tokens the model writes at that level. ≈ estimated
-from the model's measured levels or its previous version's.
+Ranked for knowledge, medium complexity. Price: list $ per 1M tokens (3 in : 1
+out), the output part scaled by the tokens the model writes at that level. ≈
+estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Agentic is PRIMARY and knowledge SECONDARY: a release run
-across TestPyPI, PyPI, GitHub, the MCP Registry, Read the Docs and production, a
-dogfooding round with fresh evaluators, owner smoke runs and release notes.
-Complexity is High because a PyPI upload is permanent and production changes for
-everyone, and the evidence spans every surface; it is not novel, since Phase 5
-ran the same pipeline three times. On the step alone, the Balanced Pick fits
-best: Sonnet 5.5 on Claude Code at XHigh, steady across a long, approval-gated
-tool run with careful checks at each stage. The Cost Pick trades verification
-depth for price on an irreversible step, and the Quality Pick (Opus 5.5 at
-XHigh) adds reasoning the release's checklists make unnecessary. New
-conversation per phase-boundary hygiene.
+**Model rationale:** Knowledge is PRIMARY and coding SECONDARY: guides that must
+state each vendor's terms, limits and data flows exactly, a matrix generated
+from metadata, and a small guarded data file with its tests. Complexity is
+Medium — the shape is fixed and each fact comes from a provider's metadata or
+its terms page — and nothing is novel. On the step alone, the Balanced Pick fits
+best: Gemini 4 Argon on Antigravity at High, accurate on factual, cited prose.
+The Cost Pick risks a misstated term on pages users rely on to stay within their
+licence, and the Quality Pick (Opus 5.5 at XHigh) adds depth that the generated
+matrix and the per-guide checklist make unnecessary. New conversation per
+phase-boundary hygiene.
 
 ```xml
 <task>
@@ -9568,7 +9714,7 @@ conversation per phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step17-release`
+       feature/phase06-step17-guides`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -9792,105 +9938,72 @@ conversation per phase-boundary hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Publishing stays OIDC Trusted Publishing with attestations
-      from the protected `testpypi` and `pypi` environments; no
-      token is created or stored.
-    - The owner smoke runs print no value (decision 9):
-      `scripts/byok_smoke.py` with the maintainer's keys from the
-      keyring, and the Bloomberg smoke on the Terminal machine,
-      report case names, pass or fail, counts and types only; the
-      PR records only that.
-    - Image inspection: the production image's installed
-      distributions hold none of the banned list Step 7 derives
-      (every non-hosted provider's client, `blpapi` included),
-      checked on the digest production runs.
-    - Through production, a series request naming each `byok` or
-      `premium-local` provider answers 403 `licence-refused`
-      before any request.
-    - The dogfooding harness sends no credential to any origin but
-      the site's (#407's pattern), and no evaluator reads a
-      picture outside the allowed folders.
+    - No guide, example or doctest holds a key, a licensed value
+      or a real response: examples use `session_key` with a
+      `Secret` read from a prompt, and every shown result is
+      invented and labelled so, or a shape without values (the
+      Licensed-data rule).
+    - A referral link goes only to a data or software company and
+      is labelled beside it; the test reads the built HTML, not
+      only the source.
+    - The docs build stays offline (sockets blocked); the matrix
+      reads metadata only.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 17: the release.
+    pyeconomics. Phase 6. Step 17: premium-data guides and
+    referral links.
 
     Current state (post-Phase-6 Step 16):
 
-    - `main` is at `1.Y.0.devN` (Step 1 moved it to `1.1.0.dev1`;
-      a Phase 7 batch release moves it on). Every Phase 6 step has
-      left `main` releasable: changelog entries under
-      `[Unreleased]`, `docs/public-api.md` and its fingerprint
-      current.
-    - `release.yml` publishes both distributions on a `v*` tag
-      (`.devN` to TestPyPI); `deploy-production.yml` runs on a
-      `v*` tag that is not `.devN` (four jobs in the protected
-      `production` environment, which the maintainer approves, or
-      which the agent approves through the API after the
-      maintainer says "deploy" in chat); `mcp-registry.yml` runs
-      on the published release; Read the Docs builds `stable` from
-      the greatest stable tag.
-    - Production runs `1.0.0` (or a Phase 7 release); Steps 3 to 6
-      changed the snapshot writer, the New York Fed disclaimer,
-      the privacy page's switch, the providers and the transport,
-      verified on staging only.
-    - The last recorded dogfooding round is in
-      `docs/design/rounds/` (Phase 5's production round, median
-      7.38, or a later one); Step 8 added the settings page's task
-      to `docs/design/dogfooding.md`.
-    - Safe TestPyPI installs use `--find-links` for the
-      rehearsal's files and PyPI for dependencies, never TestPyPI
-      as an index for everything.
+    - `docs/_ext/provider_pages.py` generates one reference page
+      per provider; `docs/data/keys.md` covers the chain, the
+      keyring and leaks; `docs/data/fallback.md` (Step 15) covers
+      the tiers and `strict`; `docs/how-to/local-app.md` covers
+      the settings page (Step 9); `AGENTS.md`'s Documentation
+      rules govern executed examples (a `python` block runs, a
+      `shell` block must stop at the data with exit 7 offline).
+    - Every paid provider carries its terms, plans, credential
+      parts, aliases and capabilities in its `ProviderInfo` (Steps
+      8 to 16); the Bloomberg trademark and non-affiliation notice
+      is the provider's own (Step 13).
+    - ROADMAP §5 "No securities referrals" bars referral links to
+      a broker-dealer, an investment adviser or an issuer of
+      securities; Alpaca (a FINRA broker-dealer) and Interactive
+      Brokers are documented without one. Read 2026-11-30:
+      Financial Modeling Prep (recurring commissions) and EODHD
+      (15% of referred payments) run cash referral programmes;
+      Twelve Data's gives account credits only; none was found for
+      Tiingo, Massive, Alpha Vantage, Finnhub or Nasdaq Data Link.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (the step lifecycle, Premium data rules, Design
-      rules); `docs/adr/0014-premium-data.md` (decision 21);
-      ADR-0003.
-    - `docs/releases/1.0.0.md`, `docs/releases/1.0.0-readiness.md`
-      (shape only), `CHANGELOG.md`, `docs/public-api.md`.
-    - `.github/workflows/release.yml`, `deploy-production.yml`,
-      `mcp-registry.yml`, `release-smoke.yml`;
-      `docs/operations/production.md`.
-    - `scripts/release_ledger.py`,
-      `src/pyeconomics/data/_released.py`,
-      `src/pyeconomics/core/_released.py`.
-    - `docs/design/dogfooding.md`,
-      `docs/design/rounds/summary.md`, `web/tests/dogfood/`.
-    - `scripts/byok_smoke.py`, the Bloomberg smoke script (Step
-      11), `scripts/verify_launch.py` (checks to reuse).
+    - `AGENTS.md` (Documentation rules, Premium data rules);
+      `docs/adr/0014-premium-data.md` (decision 19); ADR-0007.
+    - `docs/_ext/provider_pages.py`, `docs/conf.py`,
+      `docs/data/index.md`, `docs/data/keys.md`,
+      `docs/data/fallback.md`, `docs/how-to/local-app.md`,
+      `docs/notices.md`.
+    - Every paid provider's module and its tests; `tests/docs/`
+      (the guide and cross-link tests).
   </context>
 
   <goal>
-    `1.Y.0` of both distributions is on PyPI and is what
-    `pip install pyeconomics` gives, with every provider extra
-    installing cleanly; production, the MCP Registry and Read the
-    Docs serve it; every paid provider passed its owner smoke; the
-    site passed its dogfooding round; and no vendor SDK or
-    licensed value reached anything pyeconomics hosts.
+    Every paid provider has a guide that tells a user how to use
+    it within their licence and what stays on their machine; the
+    capability matrix compares them all from metadata; referral
+    links exist, labelled and guarded, switched off.
   </goal>
 
   <requirements>
     <requirement>
-      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
-      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 12
+      and 13 read Deferred). Skip every item below that needs the
       Bloomberg provider, its session transport, its catalog candidates,
       its consensus profile or a Terminal, build nothing for it, keep
       `blpapi` and xbbg in the derived banned list, and list what was
-      skipped in the pull request. No Bloomberg owner smoke runs, and
-      the release notes say the Bloomberg provider is deferred to issue
-      #444.
-    </requirement>
-
-    <requirement>
-      Carried from Step 5 (#158): the release notes' upgrade notes say
-      that `econometrics.time_series`'s default profile now binds US
-      headline and core PCE inflation (`us.inflation.pce.yoy`,
-      `us.inflation.pce_core.yoy`), whose window may span October 2025,
-      and that the former default, CPI inflation and the unemployment
-      rate, is the `us_cpi_unemployment` profile: a script that binds
-      the default profile now reads other series, and one that wants
-      the old pair passes `profile="us_cpi_unemployment"`. The model's
-      version did not move.
+      skipped in the pull request. No Bloomberg guide is written, and
+      the capability matrix lists the Bloomberg provider only once it
+      exists.
     </requirement>
 
     <requirement>
@@ -9898,81 +10011,43 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer with each
-      action and its effect, in order: run the Bloomberg owner
-      smoke on the Terminal machine and report its summary lines;
-      confirm the batch-1 test keys are in the keyring for
-      `scripts/byok_smoke.py`; approve the merge; push
-      `v1.Y.0.devN` and then `v1.Y.0`; approve `testpypi`, `pypi`,
-      production's four jobs (or say "deploy" so the agent
-      approves them) and `mcp-registry`; publish the GitHub
-      release; and decide whether referral links stay off
-      (ADR-0014 decision 19; off unless the maintainer says
-      otherwise). Record the approvals, never a value, in the PR.
+      Guides: `docs/data/premium/<provider>.md` for every paid
+      provider, in the shape the goal names, each joined to
+      `docs/data/premium/index.md`'s toctree and to
+      `tests/docs/`'s lists; every terms statement carries the
+      provider's terms page and the date its metadata records, and
+      a test holds each guide's class, `llm_use` and storage lines
+      to the metadata.
     </requirement>
 
     <requirement>
-      Owner smoke: `scripts/byok_smoke.py` for every batch-1
-      provider (and each batch-2 provider Step 13 shipped) with
-      the maintainer's test keys, and the Bloomberg smoke on the
-      Terminal machine; the PR records a table of provider, cases
-      and pass or fail. A failure is a bug fixed on its own branch
-      before the tag, never waived.
+      The matrix: a Sphinx extension (or `provider_pages.py`'s
+      index) generates the capability matrix from every installed
+      provider's metadata at build time, offline; a test fails
+      when a provider's metadata and its row differ.
     </requirement>
 
     <requirement>
-      Dogfooding: run the harness on staging and against the local
-      app (`npm run dogfood`, the protocol unchanged except for
-      Step 8's dated addition), then one round of fresh evaluators
-      to `docs/design/dogfooding.md`'s rules, recorded in
-      `docs/design/rounds/phase06.md` and the summary. A Blocker
-      or High is fixed before the tag; Medium and Low findings
-      become issues; the median may not drop below the last
-      recorded round's.
+      Referral links: `docs/data/referrals.toml` with
+      `enabled = false` and one entry per vendor that runs a
+      referral programme and is a data or software company; a docs
+      extension renders an entry, when enabled, as a link followed
+      by "(referral link)"; `tests/docs/test_referrals.py` refuses
+      an entry whose provider is on the declared list of
+      broker-dealers, investment advisers and issuers (Alpaca and
+      Interactive Brokers among them), any category but `data` or
+      `software`, and, with the switch on in a test build, any
+      rendered link without its label.
     </requirement>
 
     <requirement>
-      Version and records: set every version file to `1.Y.0.devN`
-      for the rehearsal and `1.Y.0` for the release
-      (`tests/unit/test_app_version.py`); `docs/releases/1.Y.0.md`
-      (premium data first: the providers, the framework,
-      Bloomberg, the fallback policy, OpenBB, the carried fixes;
-      what never leaves the user's machine; upgrade notes);
-      `CHANGELOG.md` `[1.Y.0] - <date>`;
-      `scripts/release_ledger.py` adds every new provider and
-      concept id with `1.Y.0`; `docs/public-api.md`'s fingerprint
-      in the changelog. Phase 7's merged work since the last
-      release is listed under its own heading.
+      `docs/data/index.md` and the README's data section point to
+      the premium guides; a changelog entry under `[Unreleased]`.
     </requirement>
 
     <requirement>
-      Rehearsal, before this step's pull request merges: with
-      `main`'s head at `1.Y.0.devN` (the dogfooding and smoke
-      fixes merged), tag it `v1.Y.0.devN`, so the rehearsal
-      differs from the release only in the version and the
-      records; TestPyPI holds both files with attestations; in
-      fresh virtual environments on Windows and Linux, install
-      from the rehearsal's files with `--find-links` and PyPI for
-      dependencies, once plain and once with each provider extra
-      (`[bloomberg]`, each batch-2 extra, `[openbb]`), run
-      `pyeconomics --version`, a model, `pyeconomics data sources`
-      and `pip show` on each extra, and confirm `[bloomberg]`
-      installs no `blpapi` and no file names Bloomberg's index. A
-      failure is a NO-GO: fix it on a `fix/` branch, move to the
-      next `.devN`, rehearse again.
-    </requirement>
-
-    <requirement>
-      Release: tag `v1.Y.0`; after `release.yml`, compare PyPI's
-      files with the local builds; approve production's jobs;
-      publish the GitHub release (which runs `mcp-registry.yml`);
-      confirm Read the Docs `stable` serves `1.Y.0` with the
-      premium-data guides.
-    </requirement>
-
-    <requirement>
-      Filepath comment: every new file gets its repo-relative path
-      as the first line where the type allows.
+      Filepath comment: every new Python file gets the three-line
+      header (CPY001); TOML starts with `# <path>`.
     </requirement>
   </requirements>
 </task>
@@ -9980,90 +10055,86 @@ conversation per phase-boundary hygiene.
 
 ### Step 17 acceptance criteria
 
-- Every batch-1 provider, each batch-2 provider Step 13 shipped and the
-  Bloomberg provider passed its owner smoke, recorded as pass or fail only.
-- One dogfooding round on staging and the local app found no open Blocker or
-  High, held the median at or above the last round's, and is recorded with its
-  issues.
-- The `v1.Y.0.devN` rehearsal installed cleanly from TestPyPI with each provider
-  extra on Windows and Linux, and `[bloomberg]` brought no `blpapi` and named no
-  index.
-- `docs/releases/1.Y.0.md`, the dated changelog section, the regenerated ledgers
-  and `docs/public-api.md` are on `main`.
-- **Deployed & verified:** `pip install pyeconomics` in a fresh environment
-  gives `1.Y.0` with attestations on both files, and each provider extra
-  installs from PyPI; production's `/version` reports `1.Y.0` and the tag's SHA;
-  the production image's distributions hold nothing on the derived banned list;
-  through production, a series naming each paid provider answers 403
-  `licence-refused`, the New York Fed concept page shows its disclaimer as
-  static HTML, the privacy page carries the switch, and the first scheduled
-  snapshot run after the deploy succeeded; the MCP Registry lists `1.Y.0`; Read
-  the Docs `stable` serves `1.Y.0` and the premium-data guides.
+- Every paid provider has a guide in the shared shape, held to its metadata by a
+  test, and the documentation builds with warnings as errors.
+- The capability matrix is generated from metadata and fails its test when a row
+  and its provider differ.
+- `docs/data/referrals.toml` ships with `enabled = false`; its test refuses a
+  broker-dealer, adviser or issuer, any other category and any unlabelled link.
+- **Deployed & verified:** Read the Docs' build of `latest` for this step's
+  merge commit passed, and `https://docs.pyeconomics.dev/en/latest/` serves the
+  premium index, the matrix and one guide per paid provider, with no referral
+  link on any page.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
-  dependency audit clean — both distributions carry attestations from Trusted
-  Publishing, no owner smoke printed a value, and no vendor SDK is in the
-  production image.
+  dependency audit clean — and no guide, example or doctest holds a key or a
+  licensed value.
 
-## Step 18 — QA and Verification Script
+## Step 18 — Release: the Next Minor
 
 **Status:** Not started
 
-> **Goal:** Package the phase's verification into `scripts/verify-phase06.sh`,
-> with its twin `scripts/verify_phase06_live.py` and
-> `tests/repo/test_phase06.py`, in the eight modes Phase 5's script defines
-> (`--fast`, `--python`, `--node`, `--container`, `--security`, `--live`,
-> `--all`, `--post`): about 70 static checks across Steps 1 to 17, five
-> self-checks and the V1–V18 matrix. Write `docs/phase06-qa-findings.md` (every
-> finding, its class, its guard and its destination; the acceptance audit
-> against ROADMAP §4 Phase 6; the pre-ship owners for Phase 7, Phase 8 or
-> later). Add `06` to both jobs of `.github/workflows/phase-verify.yml`, make
-> them required (preserving Phase 7's `07` if it is there), dispatch a
-> providers-live run inside the eight-day window, run the canonical `--post`
-> (which nests `verify-phase05.sh --post`, and through it every earlier
-> phase's), and mark Phase 6 complete here and in the parent roadmap. Parent:
-> ROADMAP §5 "Defect handling & triage", "Operations & observability strategy";
-> the template's QA step.
+> **Goal:** Ship Phase 6 as the next free minor release, expected `1.1.0`
+> (ROADMAP §4 6.6; §5 "Release & tagging"; ADR-0014 decision 21): `1.1.0` if no
+> Phase 7 batch release has taken it, otherwise the next unused minor, which
+> this roadmap calls `1.Y.0`. Run one dogfooding round on staging and the local
+> app, with the settings page's task, to the protocol's rules (no open Blocker
+> or High, no drop in the median against the last recorded round). Run every
+> batch-1 provider's owner smoke with the maintainer's test keys and the
+> Bloomberg owner smoke on the Terminal machine, recording pass or fail only.
+> Rehearse the exact candidate as `v1.Y.0.devN` on TestPyPI, with clean installs
+> of each provider extra; then set `1.Y.0`, write `docs/releases/1.Y.0.md` and
+> the dated changelog section, regenerate the released-id ledgers, tag `v1.Y.0`,
+> and verify both distributions on PyPI with attestations, the GitHub release,
+> the MCP Registry, Read the Docs `stable` with the premium-data guides, and
+> production — whose deploy promotes staging's image through data, API and site,
+> whose `/version` reports `1.Y.0`, and whose image holds no vendor SDK.
+> Production also gets the carried changes of Steps 3 to 6, which this step
+> verifies there. Parent: ROADMAP §4 6.6; §5 "Release & deployment strategy",
+> "Design & UX quality"; ADR-0003; ADR-0013 decisions 4 and 18; ADR-0014
+> decision 21.
 
-**Branch:** `feature/phase06-step18-verify`
+**Branch:** `feature/phase06-step18-release`
 
-**Deploys:** nothing beyond merge — the CI matrix entry is live on merge, and
-the branch protection change makes it required.
+**Deploys:** PyPI (`pyeconomics` and `pyeconomics-app` `1.Y.0`, with
+`v1.Y.0.devN` on TestPyPI first), the GitHub release, the MCP Registry entry,
+Read the Docs `stable`, and production (API, snapshot job and site) through
+`deploy-production.yml` on the tag — every one verified below.
 
-|               |          | Cost                 | Balanced            | Quality            |
-| ------------- | -------- | -------------------- | ------------------- | ------------------ |
-| **Pick**      | Model    | **Gemini 3.8 Flash** | **Gemini 4 Carbon** | **Gemini 4 Argon** |
-|               | Platform | Antigravity          | Antigravity         | Antigravity        |
-|               | Level    | Medium               | Low                 | High               |
-|               | AA       | 39.8                 | ≈46.2               | 52.6               |
-|               | Price    | $1.99/1M             | $2.34/1M            | $6.13/1M           |
-| **Runner‑up** | Model    | **GPT-6.2 Sol**      | **Opus 5.5**        | **Opus 5.5**       |
-|               | Platform | Codex                | Claude Code         | Claude Code        |
-|               | Level    | Low                  | Medium              | High               |
-|               | AA       | ≈44.1                | 51.2                | 53.6               |
-|               | Price    | $2.20/1M             | $6.39/1M            | $6.76/1M           |
-| **Backup**    | Model    | **Sonnet 5.5**       | **GPT-6.2 Sol**     | **GPT-6.2 Sol**    |
-|               | Platform | Claude Code          | Codex               | Codex              |
-|               | Level    | Medium               | Medium              | High               |
-|               | AA       | 40.8                 | ≈49.8               | ≈52.2              |
-|               | Price    | $3.18/1M             | $2.36/1M            | $2.69/1M           |
+|               |          | Cost                | Balanced           | Quality            |
+| ------------- | -------- | ------------------- | ------------------ | ------------------ |
+| **Pick**      | Model    | **Gemini 4 Carbon** | **Sonnet 5.5**     | **Opus 5.5**       |
+|               | Platform | Antigravity         | Claude Code        | Claude Code        |
+|               | Level    | Low                 | XHigh              | XHigh              |
+|               | AA       | ≈46.2               | 51.9               | 56                 |
+|               | Price    | $2.34/1M            | $3.72/1M           | $8.29/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**     | **Gemini 4 Argon** | **GPT-6.2 Astra**  |
+|               | Platform | Codex               | Antigravity        | Codex              |
+|               | Level    | Medium              | High               | XHigh              |
+|               | AA       | ≈49.8               | 52.6               | ≈54.7              |
+|               | Price    | $2.36/1M            | $6.13/1M           | $11.45/1M          |
+| **Backup**    | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol**    | **Gemini 4 Argon** |
+|               | Platform | Claude Code         | Codex              | Antigravity        |
+|               | Level    | High                | XHigh              | High               |
+|               | AA       | 46.8                | ≈53                | 52.6               |
+|               | Price    | $3.40/1M            | $3.23/1M           | $6.13/1M           |
 
-Ranked for coding, medium complexity. Price: list $ per 1M tokens (3 in : 1
-out), the output part scaled by the tokens the model writes at that level. ≈
-estimated from the model's measured levels or its previous version's.
+Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
+the output part scaled by the tokens the model writes at that level. ≈ estimated
+from the model's measured levels or its previous version's.
 
 **Conversation:** New
 
-**Model rationale:** Coding is PRIMARY and agentic SECONDARY: the mechanical
-translation of `verify-phase05.sh` into this phase's deliverables, a findings
-rollup, a matrix entry and a branch-protection change, then a canonical `--post`
-that runs every earlier phase's verification. Complexity is Medium — the pattern
-is fixed and each check is a grep or a test — and nothing is novel. On the step
-alone, the Quality Pick fits best: Gemini 4 Argon on Antigravity at High,
-because Phase 5's canonical `--post` found a real defect in each of its first
-five runs, and diagnosing a failure across five phases' checks needs more depth
-than the Balanced Pick's Low setting. The Balanced Pick (Gemini 4 Carbon at Low)
-suits the translation itself, and the Cost Pick suits nothing beyond it. New
+**Model rationale:** Agentic is PRIMARY and knowledge SECONDARY: a release run
+across TestPyPI, PyPI, GitHub, the MCP Registry, Read the Docs and production, a
+dogfooding round with fresh evaluators, owner smoke runs and release notes.
+Complexity is High because a PyPI upload is permanent and production changes for
+everyone, and the evidence spans every surface; it is not novel, since Phase 5
+ran the same pipeline three times. On the step alone, the Balanced Pick fits
+best: Sonnet 5.5 on Claude Code at XHigh, steady across a long, approval-gated
+tool run with careful checks at each stage. The Cost Pick trades verification
+depth for price on an irreversible step, and the Quality Pick (Opus 5.5 at
+XHigh) adds reasoning the release's checklists make unnecessary. New
 conversation per phase-boundary hygiene.
 
 ```xml
@@ -10081,7 +10152,7 @@ conversation per phase-boundary hygiene.
     1. CREATE THE BRANCH. Before
        any Read / Edit / Bash, run
        `git checkout -b
-       feature/phase06-step18-verify`
+       feature/phase06-step18-release`
        from a clean, up-to-date
        `main`. The exact branch
        name is in this step's
@@ -10220,6 +10291,519 @@ conversation per phase-boundary hygiene.
        explicit, unhedged
        completion line — verbatim
        shape "Step 18 is
+       complete. You can now move
+       on to Step 19." That
+       line is the LAST line of
+       the response. NOTHING
+       follows it — no "Follow-ups
+       (non-blocking)", "Notes",
+       "Next", "worth a glance",
+       or suggested improvements.
+       A short ledger may PRECEDE
+       it, one entry per finding
+       naming its destination
+       (issue #, file edited, PR
+       body) — never an open item.
+       If any criterion is unmet
+       or any finding has no
+       destination, state plainly
+       that the step is NOT
+       complete, name what is
+       outstanding, and omit the
+       completion line. "Done"
+       means done. Then, for
+       phase-boundary hygiene, the
+       operator closes this
+       session and opens a fresh
+       one before Step 19.
+  </lifecycle>
+
+  <security>
+    Security is a gate on THIS
+    step, not a later phase. It is
+    AS BINDING as any
+    `<requirement>` below. Before
+    the Stage-2 commit, this
+    step's work MUST pass the
+    local, fail-closed security
+    gate — the SAME gate wired
+    into the pre-commit hook and
+    re-run in CI:
+
+    1. SECRET / PII SCAN. No
+       credentials, API keys,
+       tokens, or real PII in the
+       diff (gitleaks /
+       detect-secrets or the
+       project's equivalent).
+       Secrets go in the secrets
+       manager, never in source or
+       committed env files.
+
+    2. SAST. No new injection,
+       unsafe deserialization,
+       weak crypto, path
+       traversal, or unsafe-eval
+       pattern (bandit / semgrep /
+       eslint-plugin-security per
+       the stack). Suppress a
+       finding ONLY with an inline
+       justification comment.
+
+    3. DEPENDENCY AUDIT. Any new
+       or bumped dependency passes
+       the audit (pip-audit / npm
+       audit / osv-scanner); no
+       known-vulnerable, yanked,
+       or typo-squatted package.
+
+    4. SENSITIVE-DATA REVIEW.
+       Whatever this step touches
+       stays least-privilege,
+       encrypted in transit + at
+       rest, and out of logs and
+       client bundles. If the step
+       adds a data path, name how
+       PII/secrets are protected.
+
+    A finding blocks the commit —
+    fix it in this step, do not
+    defer. Do not declare the step
+    complete until the gate is
+    clean. This is the safety net
+    that stops a security issue
+    from reaching the branch, the
+    PR, or `main`.
+
+    THIS STEP ALSO:
+    - Publishing stays OIDC Trusted Publishing with attestations
+      from the protected `testpypi` and `pypi` environments; no
+      token is created or stored.
+    - The owner smoke runs print no value (decision 9):
+      `scripts/byok_smoke.py` with the maintainer's keys from the
+      keyring, and the Bloomberg smoke on the Terminal machine,
+      report case names, pass or fail, counts and types only; the
+      PR records only that.
+    - Image inspection: the production image's installed
+      distributions hold none of the banned list Step 8 derives
+      (every non-hosted provider's client, `blpapi` included),
+      checked on the digest production runs.
+    - Through production, a series request naming each `byok` or
+      `premium-local` provider answers 403 `licence-refused`
+      before any request.
+    - The dogfooding harness sends no credential to any origin but
+      the site's (#407's pattern), and no evaluator reads a
+      picture outside the allowed folders.
+  </security>
+
+  <context>
+    pyeconomics. Phase 6. Step 18: the release.
+
+    Current state (post-Phase-6 Step 17):
+
+    - `main` is at `1.Y.0.devN` (Step 1 moved it to `1.1.0.dev1`;
+      a Phase 7 batch release moves it on). Every Phase 6 step has
+      left `main` releasable: changelog entries under
+      `[Unreleased]`, `docs/public-api.md` and its fingerprint
+      current.
+    - `release.yml` publishes both distributions on a `v*` tag
+      (`.devN` to TestPyPI); `deploy-production.yml` runs on a
+      `v*` tag that is not `.devN` (four jobs in the protected
+      `production` environment, which the maintainer approves, or
+      which the agent approves through the API after the
+      maintainer says "deploy" in chat); `mcp-registry.yml` runs
+      on the published release; Read the Docs builds `stable` from
+      the greatest stable tag.
+    - Production runs `1.0.0` (or a Phase 7 release); Steps 3 to 6
+      changed the snapshot writer, the New York Fed disclaimer,
+      the privacy page's switch, the providers and the transport,
+      verified on staging only.
+    - The last recorded dogfooding round is in
+      `docs/design/rounds/` (Phase 5's production round, median
+      7.38, or a later one); Step 9 added the settings page's task
+      to `docs/design/dogfooding.md`.
+    - Safe TestPyPI installs use `--find-links` for the
+      rehearsal's files and PyPI for dependencies, never TestPyPI
+      as an index for everything.
+
+    Files to read (every file before drafting):
+    - `AGENTS.md` (the step lifecycle, Premium data rules, Design
+      rules); `docs/adr/0014-premium-data.md` (decision 21);
+      ADR-0003.
+    - `docs/releases/1.0.0.md`, `docs/releases/1.0.0-readiness.md`
+      (shape only), `CHANGELOG.md`, `docs/public-api.md`.
+    - `.github/workflows/release.yml`, `deploy-production.yml`,
+      `mcp-registry.yml`, `release-smoke.yml`;
+      `docs/operations/production.md`.
+    - `scripts/release_ledger.py`,
+      `src/pyeconomics/data/_released.py`,
+      `src/pyeconomics/core/_released.py`.
+    - `docs/design/dogfooding.md`,
+      `docs/design/rounds/summary.md`, `web/tests/dogfood/`.
+    - `scripts/byok_smoke.py`, the Bloomberg smoke script (Step
+      12), `scripts/verify_launch.py` (checks to reuse).
+  </context>
+
+  <goal>
+    `1.Y.0` of both distributions is on PyPI and is what
+    `pip install pyeconomics` gives, with every provider extra
+    installing cleanly; production, the MCP Registry and Read the
+    Docs serve it; every paid provider passed its owner smoke; the
+    site passed its dogfooding round; and no vendor SDK or
+    licensed value reached anything pyeconomics hosts.
+  </goal>
+
+  <requirements>
+    <requirement>
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 12
+      and 13 read Deferred). Skip every item below that needs the
+      Bloomberg provider, its session transport, its catalog candidates,
+      its consensus profile or a Terminal, build nothing for it, keep
+      `blpapi` and xbbg in the derived banned list, and list what was
+      skipped in the pull request. No Bloomberg owner smoke runs, and
+      the release notes say the Bloomberg provider is deferred to issue
+      #444.
+    </requirement>
+
+    <requirement>
+      Carried from Step 5 (#158): the release notes' upgrade notes say
+      that `econometrics.time_series`'s default profile now binds US
+      headline and core PCE inflation (`us.inflation.pce.yoy`,
+      `us.inflation.pce_core.yoy`), whose window may span October 2025,
+      and that the former default, CPI inflation and the unemployment
+      rate, is the `us_cpi_unemployment` profile: a script that binds
+      the default profile now reads other series, and one that wants
+      the old pair passes `profile="us_cpi_unemployment"`. The model's
+      version did not move.
+    </requirement>
+
+    <requirement>
+      Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Kickoff, ONE batched request to the maintainer with each
+      action and its effect, in order: run the Bloomberg owner
+      smoke on the Terminal machine and report its summary lines;
+      confirm the batch-1 test keys are in the keyring for
+      `scripts/byok_smoke.py`; approve the merge; push
+      `v1.Y.0.devN` and then `v1.Y.0`; approve `testpypi`, `pypi`,
+      production's four jobs (or say "deploy" so the agent
+      approves them) and `mcp-registry`; publish the GitHub
+      release; and decide whether referral links stay off
+      (ADR-0014 decision 19; off unless the maintainer says
+      otherwise). Record the approvals, never a value, in the PR.
+    </requirement>
+
+    <requirement>
+      Owner smoke: `scripts/byok_smoke.py` for every batch-1
+      provider (and each batch-2 provider Step 14 shipped) with
+      the maintainer's test keys, and the Bloomberg smoke on the
+      Terminal machine; the PR records a table of provider, cases
+      and pass or fail. A failure is a bug fixed on its own branch
+      before the tag, never waived.
+    </requirement>
+
+    <requirement>
+      Dogfooding: run the harness on staging and against the local
+      app (`npm run dogfood`, the protocol unchanged except for
+      Step 9's dated addition), then one round of fresh evaluators
+      to `docs/design/dogfooding.md`'s rules, recorded in
+      `docs/design/rounds/phase06.md` and the summary. A Blocker
+      or High is fixed before the tag; Medium and Low findings
+      become issues; the median may not drop below the last
+      recorded round's.
+    </requirement>
+
+    <requirement>
+      Version and records: set every version file to `1.Y.0.devN`
+      for the rehearsal and `1.Y.0` for the release
+      (`tests/unit/test_app_version.py`); `docs/releases/1.Y.0.md`
+      (premium data first: the providers, the framework,
+      Bloomberg, the fallback policy, OpenBB, the carried fixes;
+      what never leaves the user's machine; upgrade notes);
+      `CHANGELOG.md` `[1.Y.0] - <date>`;
+      `scripts/release_ledger.py` adds every new provider and
+      concept id with `1.Y.0`; `docs/public-api.md`'s fingerprint
+      in the changelog. Phase 7's merged work since the last
+      release is listed under its own heading.
+    </requirement>
+
+    <requirement>
+      Rehearsal, before this step's pull request merges: with
+      `main`'s head at `1.Y.0.devN` (the dogfooding and smoke
+      fixes merged), tag it `v1.Y.0.devN`, so the rehearsal
+      differs from the release only in the version and the
+      records; TestPyPI holds both files with attestations; in
+      fresh virtual environments on Windows and Linux, install
+      from the rehearsal's files with `--find-links` and PyPI for
+      dependencies, once plain and once with each provider extra
+      (`[bloomberg]`, each batch-2 extra, `[openbb]`), run
+      `pyeconomics --version`, a model, `pyeconomics data sources`
+      and `pip show` on each extra, and confirm `[bloomberg]`
+      installs no `blpapi` and no file names Bloomberg's index. A
+      failure is a NO-GO: fix it on a `fix/` branch, move to the
+      next `.devN`, rehearse again.
+    </requirement>
+
+    <requirement>
+      Release: tag `v1.Y.0`; after `release.yml`, compare PyPI's
+      files with the local builds; approve production's jobs;
+      publish the GitHub release (which runs `mcp-registry.yml`);
+      confirm Read the Docs `stable` serves `1.Y.0` with the
+      premium-data guides.
+    </requirement>
+
+    <requirement>
+      Filepath comment: every new file gets its repo-relative path
+      as the first line where the type allows.
+    </requirement>
+  </requirements>
+</task>
+```
+
+### Step 18 acceptance criteria
+
+- Every batch-1 provider, each batch-2 provider Step 14 shipped and the
+  Bloomberg provider passed its owner smoke, recorded as pass or fail only.
+- One dogfooding round on staging and the local app found no open Blocker or
+  High, held the median at or above the last round's, and is recorded with its
+  issues.
+- The `v1.Y.0.devN` rehearsal installed cleanly from TestPyPI with each provider
+  extra on Windows and Linux, and `[bloomberg]` brought no `blpapi` and named no
+  index.
+- `docs/releases/1.Y.0.md`, the dated changelog section, the regenerated ledgers
+  and `docs/public-api.md` are on `main`.
+- **Deployed & verified:** `pip install pyeconomics` in a fresh environment
+  gives `1.Y.0` with attestations on both files, and each provider extra
+  installs from PyPI; production's `/version` reports `1.Y.0` and the tag's SHA;
+  the production image's distributions hold nothing on the derived banned list;
+  through production, a series naming each paid provider answers 403
+  `licence-refused`, the New York Fed concept page shows its disclaimer as
+  static HTML, the privacy page carries the switch, and the first scheduled
+  snapshot run after the deploy succeeded; the MCP Registry lists `1.Y.0`; Read
+  the Docs `stable` serves `1.Y.0` and the premium-data guides.
+- **Security gate clean** (always the final criterion): the pre-commit security
+  gate passed on this step's diff — secret/PII scan clean, SAST clean,
+  dependency audit clean — both distributions carry attestations from Trusted
+  Publishing, no owner smoke printed a value, and no vendor SDK is in the
+  production image.
+
+## Step 19 — QA and Verification Script
+
+**Status:** Not started
+
+> **Goal:** Package the phase's verification into `scripts/verify-phase06.sh`,
+> with its twin `scripts/verify_phase06_live.py` and
+> `tests/repo/test_phase06.py`, in the eight modes Phase 5's script defines
+> (`--fast`, `--python`, `--node`, `--container`, `--security`, `--live`,
+> `--all`, `--post`): about 70 static checks across Steps 1 to 18, five
+> self-checks and the V1–V19 matrix. Write `docs/phase06-qa-findings.md` (every
+> finding, its class, its guard and its destination; the acceptance audit
+> against ROADMAP §4 Phase 6; the pre-ship owners for Phase 7, Phase 8 or
+> later). Add `06` to both jobs of `.github/workflows/phase-verify.yml`, make
+> them required (preserving Phase 7's `07` if it is there), dispatch a
+> providers-live run inside the eight-day window, run the canonical `--post`
+> (which nests `verify-phase05.sh --post`, and through it every earlier
+> phase's), and mark Phase 6 complete here and in the parent roadmap. Parent:
+> ROADMAP §5 "Defect handling & triage", "Operations & observability strategy";
+> the template's QA step.
+
+**Branch:** `feature/phase06-step19-verify`
+
+**Deploys:** nothing beyond merge — the CI matrix entry is live on merge, and
+the branch protection change makes it required.
+
+|               |          | Cost                 | Balanced            | Quality            |
+| ------------- | -------- | -------------------- | ------------------- | ------------------ |
+| **Pick**      | Model    | **Gemini 3.8 Flash** | **Gemini 4 Carbon** | **Gemini 4 Argon** |
+|               | Platform | Antigravity          | Antigravity         | Antigravity        |
+|               | Level    | Medium               | Low                 | High               |
+|               | AA       | 39.8                 | ≈46.2               | 52.6               |
+|               | Price    | $1.99/1M             | $2.34/1M            | $6.13/1M           |
+| **Runner‑up** | Model    | **GPT-6.2 Sol**      | **Opus 5.5**        | **Opus 5.5**       |
+|               | Platform | Codex                | Claude Code         | Claude Code        |
+|               | Level    | Low                  | Medium              | High               |
+|               | AA       | ≈44.1                | 51.2                | 53.6               |
+|               | Price    | $2.20/1M             | $6.39/1M            | $6.76/1M           |
+| **Backup**    | Model    | **Sonnet 5.5**       | **GPT-6.2 Sol**     | **GPT-6.2 Sol**    |
+|               | Platform | Claude Code          | Codex               | Codex              |
+|               | Level    | Medium               | Medium              | High               |
+|               | AA       | 40.8                 | ≈49.8               | ≈52.2              |
+|               | Price    | $3.18/1M             | $2.36/1M            | $2.69/1M           |
+
+Ranked for coding, medium complexity. Price: list $ per 1M tokens (3 in : 1
+out), the output part scaled by the tokens the model writes at that level. ≈
+estimated from the model's measured levels or its previous version's.
+
+**Conversation:** New
+
+**Model rationale:** Coding is PRIMARY and agentic SECONDARY: the mechanical
+translation of `verify-phase05.sh` into this phase's deliverables, a findings
+rollup, a matrix entry and a branch-protection change, then a canonical `--post`
+that runs every earlier phase's verification. Complexity is Medium — the pattern
+is fixed and each check is a grep or a test — and nothing is novel. On the step
+alone, the Quality Pick fits best: Gemini 4 Argon on Antigravity at High,
+because Phase 5's canonical `--post` found a real defect in each of its first
+five runs, and diagnosing a failure across five phases' checks needs more depth
+than the Balanced Pick's Low setting. The Balanced Pick (Gemini 4 Carbon at Low)
+suits the translation itself, and the Cost Pick suits nothing beyond it. New
+conversation per phase-boundary hygiene.
+
+```xml
+<task>
+  <lifecycle>
+    This step MUST follow all six
+    stages, in order. Stages 1, 3,
+    4, 5, 6 are AS BINDING as any
+    `<requirement>` below. Do not
+    emit the Stage 6 completion
+    line until the PR is merged and
+    every acceptance criterion for
+    this step is affirmatively met.
+
+    1. CREATE THE BRANCH. Before
+       any Read / Edit / Bash, run
+       `git checkout -b
+       feature/phase06-step19-verify`
+       from a clean, up-to-date
+       `main`. The exact branch
+       name is in this step's
+       `**Branch:**` line above.
+       If the Worktree rule
+       applies, use `git fetch
+       origin && git worktree add
+       -b <branch> <path>
+       origin/main` instead, then
+       bootstrap the worktree.
+
+    2. WORK ON THE BRANCH. All
+       commits land here. `main`
+       is protected with
+       `enforce_admins: true` —
+       direct pushes will be
+       rejected.
+
+    3. OPEN THE PR, THEN MARK THE
+       STEP. `gh pr create --base
+       main --head <branch>` with a
+       Conventional Commits title
+       and a body that references
+       this roadmap step and its
+       acceptance criteria. One PR
+       per step. Then, in this
+       roadmap file: set this
+       step's `**Status:**` line
+       (directly under its heading)
+       to `Complete — PR #<n>
+       (<YYYY-MM-DD>)`, append ` ✅`
+       to the step's `## Step`
+       heading, and set its
+       Summary Table Status cell to
+       `Complete — PR #<n>`. If a
+       sibling parallel PR merged
+       first, rebase onto
+       `origin/main` preserving
+       other steps' marks. Commit
+       that edit on the step
+       branch and push — the PR
+       carries its own completion
+       mark, so the roadmap on
+       `main` marks this step
+       complete exactly when the PR
+       merges (Status rule). Same
+       commit: on the phase's first
+       step (while still `Not
+       started`), set this roadmap's
+       phase-level `**Status:**`
+       (under its title) and the
+       parent project roadmap's
+       Phase 6 `**Status:**` to
+       `In progress`; on the final
+       step (all siblings Complete
+       on `origin/main`), both to
+       `Complete`, with ` ✅`
+       appended to this roadmap's
+       `# ` title and to the
+       parent's `### Phase 6`
+       heading.
+
+    4. WAIT FOR GREEN CHECKS, THEN
+       SQUASH-MERGE. Every required
+       check must pass. If the PR
+       falls behind main, refresh
+       with `gh pr update-branch
+       --rebase` — never merge main
+       into the branch
+       (`required_linear_history:
+       true`). Once green:
+       `gh pr merge <PR> --squash
+       --delete-branch` (in a
+       linked worktree, omit
+       `--delete-branch` so git does
+       not try to check out `main`).
+       If this step's `**Deploys:**`
+       line names a surface, the
+       merge is not the finish
+       line: run the Deployed &
+       verified check against the
+       target environment before
+       declaring the step complete.
+
+    5. RETIRE THE BRANCH. Sync
+       local: `git switch main &&
+       git pull --ff-only origin
+       main && git fetch --prune
+       origin`. Prune any local
+       `[gone]` branches. If the
+       step ran in a worktree,
+       remove ONLY this worktree
+       from outside it FIRST (`git
+       worktree remove <path>`),
+       leaving sibling worktrees
+       untouched, then bring the
+       primary tree to
+       `origin/main` when it has
+       no uncommitted edits and is
+       on `main` (`pull --ff-only`)
+       or detached at a commit
+       `origin/main` contains
+       (`checkout --quiet --detach
+       origin/main`); otherwise
+       leave it and say so before
+       the completion line.
+
+    6. DISPOSE OF EVERY FINDING,
+       DECLARE COMPLETION, THEN
+       NEW CONVERSATION. First
+       send every finding this
+       step surfaced to its
+       destination (Triage rule):
+       a note for a later step →
+       edit that step's <task>
+       block now; spec rot → edit
+       this roadmap now; a bug →
+       fixed in-step or an issue
+       number; a judgement call in
+       the diff → the PR body; a
+       process lesson → written
+       where the next conversation
+       reads it. A finding you can
+       only describe is NOT
+       disposed of, and counts as
+       an unmet criterion. Only
+       once the PR is merged — and
+       `main` therefore carries
+       this step's `Complete`
+       Status line — every
+       acceptance criterion is
+       affirmatively met, and every
+       finding has a destination,
+       say so plainly: end your
+       final response with an
+       explicit, unhedged
+       completion line — verbatim
+       shape "Step 19 is
        complete. Phase 6 is
        complete. You can now move
        on to Phase 7." That
@@ -10318,7 +10902,7 @@ conversation per phase-boundary hygiene.
   </security>
 
   <context>
-    pyeconomics. Phase 6. Step 18: QA and the verification script.
+    pyeconomics. Phase 6. Step 19: QA and the verification script.
 
     Steps 1 through 17 have been implemented: `1.Y.0` is on PyPI
     and in production. Now create the verification script, the QA
@@ -10333,7 +10917,7 @@ conversation per phase-boundary hygiene.
     - `scripts/verify-phase04.sh` (secondary reference).
 
     Phase 6 deliverables to verify (about 70 static checks across
-    Steps 1 to 17, plus 5 self-checks):
+    Steps 1 to 18, plus 5 self-checks):
 
     Step 1 (baseline) — this roadmap and the kit tracked; one
     `setup-uv` version and its test; the gitleaks credential-URL
@@ -10356,31 +10940,31 @@ conversation per phase-boundary hygiene.
     start; the time-series profile's record. Step 6 (proxies and
     Pyodide) — the transport's proxy path and its loopback tests;
     the `proxy` setting; the Pyodide refusal script in the
-    `pyodide` job. Step 7 (framework) — credentials in parts,
+    `pyodide` job. Step 8 (framework) — credentials in parts,
     session keys and aliases; plans and `data/usage/` on
     `IO_MODULES`; the `quota-exceeded` row and guide; the terms
     notice; `cache_licensed`; `scripts/byok_smoke.py`; the derived
     banned list; providers-live's class skip; `AGENTS.md`'s
-    Premium data rules. Step 8 (settings) — `server/local_keys.py`
+    Premium data rules. Step 9 (settings) — `server/local_keys.py`
     and its guards' tests; the app-only page and the flavour dist
     tests; the network-log and canary tests; the protocol's dated
-    task. Steps 9 and 10 (batch 1) — each provider's entry point,
+    task. Steps 10 and 11 (batch 1) — each provider's entry point,
     class, terms, notice row, synthetic cassettes, docs page and
-    owner-smoke record. Steps 11 and 12 (Bloomberg) — the session
+    owner-smoke record. Steps 12 and 13 (Bloomberg) — the session
     transport's lazy import only in `data/transport/bloomberg.py`;
     Windows-only platforms; `premium-local` and `forbidden`; the
     budget's refusal test; the `bloomberg-sdk` job; the mapping
     ledger; the consensus profile; no index in any metadata. Step
-    13 (batch 2) — each shipped provider as for batch 1, each
-    deferred one's issue. Step 14 (fallback) — `Tier.VENDOR` and
+    14 (batch 2) — each shipped provider as for batch 1, each
+    deferred one's issue. Step 15 (fallback) — `Tier.VENDOR` and
     the order rule; `strict` in `SERIES_OPTIONS`;
-    `docs/data/fallback.md`; the MCP evaluation page. Step 15
+    `docs/data/fallback.md`; the MCP evaluation page. Step 16
     (OpenBB) — the meta-provider and its class table; the
-    extension's entry point; the OpenBB CI job. Step 16 (guides) —
+    extension's entry point; the OpenBB CI job. Step 17 (guides) —
     a guide per provider; the capability matrix;
-    `docs/data/referrals.toml` off and its test. Step 17 (release)
+    `docs/data/referrals.toml` off and its test. Step 18 (release)
     — `v1.Y.0` on `main`; the dated changelog; the release notes;
-    the regenerated ledgers; the dogfooding record. Step 18
+    the regenerated ledgers; the dogfooding record. Step 19
     self-checks — `verify-phase06.sh` executable and indexed;
     `docs/phase06-qa-findings.md`; this roadmap; both matrices
     include `06`; the credential backstop and the licensed-data
@@ -10392,12 +10976,12 @@ conversation per phase-boundary hygiene.
       `tests/repo/test_phase05.py`.
     - `docs/phase05-qa-findings.md` (the rollup's shape) and every
       Phase 6 pull request body (the findings to roll up).
-    - All Phase 6 implementation files from Steps 1 to 17.
+    - All Phase 6 implementation files from Steps 1 to 18.
   </context>
 
   <goal>
     Create `scripts/verify-phase06.sh` with about 70 static
-    deliverable checks, 5 self-checks and the V1–V18 matrix in
+    deliverable checks, 5 self-checks and the V1–V19 matrix in
     eight modes; its twin and live helper;
     `docs/phase06-qa-findings.md`; matrix entry `06`, required;
     and the phase marked complete.
@@ -10405,15 +10989,15 @@ conversation per phase-boundary hygiene.
 
   <requirements>
     <requirement>
-      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 11
-      and 12 read Deferred). Skip every item below that needs the
+      Bloomberg is deferred (ADR-0014 decision 1, issue #444; Steps 12
+      and 13 read Deferred). Skip every item below that needs the
       Bloomberg provider, its session transport, its catalog candidates,
       its consensus profile or a Terminal, build nothing for it, keep
       `blpapi` and xbbg in the derived banned list, and list what was
       skipped in the pull request. `scripts/verify-phase06.sh` keeps
       only the Bloomberg checks that hold without the provider (no
       `blpapi` or extra index in published metadata, the banned list in
-      the image), and V11 and V12 read deferred.
+      the image), and V12 and V13 read deferred.
     </requirement>
 
     <requirement>
@@ -10453,9 +11037,9 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      The V-matrix: V1–V17, one per step (static checks, the
+      The V-matrix: V1–V18, one per step (static checks, the
       step's suite slice, its live check where it deployed), and
-      V18 — CI integration and security: `--fast` green on Ubuntu;
+      V19 — CI integration and security: `--fast` green on Ubuntu;
       the matrix includes `06`; every static check passes;
       `--security` exits 0; Phases 1–5 green and their `--post`
       passing; `main`'s required checks; the environments hold no
@@ -10491,7 +11075,7 @@ conversation per phase-boundary hygiene.
       the header `> **Status:**` line names Phase 6 as shipped and
       the phase or phases next (Phase 7 if it is still running;
       Phase 8 behind Gate G3), and Phase 6's acceptance criteria
-      there match this roadmap's V1–V18 with ADR-0014's
+      there match this roadmap's V1–V19 with ADR-0014's
       amendments; in this roadmap, the phase-level Status line
       reads `Complete — <YYYY-MM-DD>`, the title and every step
       heading end in ✅, and every Summary Table Status cell reads
@@ -10512,10 +11096,10 @@ conversation per phase-boundary hygiene.
 </task>
 ```
 
-### Step 18 acceptance criteria
+### Step 19 acceptance criteria
 
 - `scripts/verify-phase06.sh` exists, is executable, and passes on a clean tree
-  post-implementation, with about 70 static checks, 5 self-checks and the V1–V18
+  post-implementation, with about 70 static checks, 5 self-checks and the V1–V19
   matrix in all eight modes.
 - `--fast` runs in under 30 seconds on Ubuntu CI, and `--post` passes on the
   maintainer's machine with every live check and published install green,
@@ -10526,7 +11110,7 @@ conversation per phase-boundary hygiene.
   every PR, and `main` requires them, strictly.
 - `--security` exists and exits 0 (secret/PII scan, SAST, dependency audit for
   Python and both Node projects, licences for Python and the bundle, the
-  cassette scan and the headers check clean over the phase's surface); V18.4 is
+  cassette scan and the headers check clean over the phase's surface); V19.4 is
   green.
 - Branch protection still passes on the resulting PR.
 - **Operations:** this phase added no runtime surface; the alarm it added — Step
@@ -10545,7 +11129,7 @@ conversation per phase-boundary hygiene.
   `Complete` under a ✅ title, and the parent project roadmap's Phase 6 entry
   (under a ✅ heading), its summary-table row, and its header status line say
   `Complete` — all landed in this step's PR. This step's final response ends
-  with two lines and nothing after them: "Step 18 is complete. Phase 6 is
+  with two lines and nothing after them: "Step 19 is complete. Phase 6 is
   complete. You can now move on to Phase 7." — same Stage 6 rule: no
   "Follow-ups", no trailer.
 
@@ -10553,27 +11137,27 @@ conversation per phase-boundary hygiene.
 
 ## Post-Implementation Verification
 
-Every V1–V18 check below runs **automatically in CI** on every push and pull
+Every V1–V19 check below runs **automatically in CI** on every push and pull
 request — no manual invocation required — except the live and post checks, which
 need the maintainer's machine: `--live` reads GitHub, staging and production
 through their edges, PyPI, the MCP Registry and Read the Docs; `--post` adds
 clean installs of the release with each provider extra and the nested
 `verify-phase05.sh --post`. Three kinds of evidence are operator wall-clock work
 by design and are recorded, never automated: the owner smoke runs of every paid
-provider (Steps 9 to 13 and 17), which use the maintainer's own keys and print
-no value; the Bloomberg owner smoke on a Terminal machine (Steps 11, 12 and 17);
-and the dogfooding round's fresh evaluators (Step 17).
+provider (Steps 10 to 14 and 18), which use the maintainer's own keys and print
+no value; the Bloomberg owner smoke on a Terminal machine (Steps 12, 13 and 18);
+and the dogfooding round's fresh evaluators (Step 18).
 
 | Mode          | Run by                      | Coverage                     |
 | ------------- | --------------------------- | ---------------------------- |
-| `--fast`      | `phase-verify.yml`, `06`    | Static checks; V1.1–V17.1    |
-| `--security`  | `phase-verify.yml`, `06`    | V18.4                        |
-| `--python`    | local; ci.yml on every PR   | Suite slices behind V3–V16   |
-| `--node`      | local; ci.yml's `web` job   | V3, V8, V16 site and app     |
-| `--container` | local; ci.yml's `container` | V7.3, V17.3 image checks     |
-| `--live`      | the maintainer's machine    | Live rows of V1–V18          |
+| `--fast`      | `phase-verify.yml`, `06`    | Static checks; V1.1–V18.1    |
+| `--security`  | `phase-verify.yml`, `06`    | V19.4                        |
+| `--python`    | local; ci.yml on every PR   | Suite slices behind V3–V17   |
+| `--node`      | local; ci.yml's `web` job   | V3, V9, V17 site and app     |
+| `--container` | local; ci.yml's `container` | V8.3, V18.3 image checks     |
+| `--live`      | the maintainer's machine    | Live rows of V1–V19          |
 | `--all`       | local                       | All above but `--live`       |
-| `--post`      | the maintainer's machine    | All, live, installs, V18.5–6 |
+| `--post`      | the maintainer's machine    | All, live, installs, V19.5–6 |
 
 Local invocations remain available for ad-hoc runs and pre-release sweeps:
 
@@ -10660,39 +11244,41 @@ workflow above maps directly to the corresponding row below.
 | V6.1 | Step 6's static checks pass                       | `--fast`   |
 | V6.2 | Proxy, leak and Pyodide refusal tests             | `--python` |
 
-### V7 — Bring-your-own-key framework
+### V7 — Pyeconomics LLC
 
-> **Automated in CI.** `phase-verify.yml` → V7.1; `--python` → V7.2;
-> `--container` → V7.3.
-
-| ID   | Check                                             | Run by        |
-| ---- | ------------------------------------------------- | ------------- |
-| V7.1 | Step 7's static checks pass                       | `--fast`      |
-| V7.2 | Parts, ledger, quota, notice, opt-in cache tests  | `--python`    |
-| V7.3 | The image holds nothing on the derived list       | `--container` |
-
-### V8 — Local app key settings
-
-> **Automated in CI.** `phase-verify.yml` → V8.1; `--python` and `--node` →
-> V8.2; `--live` → V8.3.
+> **Automated in CI.** `phase-verify.yml` → V7.1; `--python` → V7.2; `--node` →
+> V7.3; `--live` → V7.4.
 
 | ID   | Check                                             | Run by     |
 | ---- | ------------------------------------------------- | ---------- |
-| V8.1 | Step 8's static checks pass                       | `--fast`   |
-| V8.2 | Guard, canary and network-log tests               | `--node`   |
-| V8.3 | Staging has no settings page and no key route     | `--live`   |
+| V7.1 | LLC in NOTICE, legal.ts, funding.json, ADR-0009   | `--fast`   |
+| V7.2 | Header test and Python legal-page tests           | `--python` |
+| V7.3 | Legal unit and dist tests name the LLC            | `--node`   |
+| V7.4 | Staging pages name the LLC; application on file   | `--live`   |
 
-### V9 — Market-data vendors
+### V8 — Bring-your-own-key framework
 
-> **Automated in CI.** `phase-verify.yml` → V9.1; `--python` → V9.2.
+> **Automated in CI.** `phase-verify.yml` → V8.1; `--python` → V8.2;
+> `--container` → V8.3.
+
+| ID   | Check                                             | Run by        |
+| ---- | ------------------------------------------------- | ------------- |
+| V8.1 | Step 8's static checks pass                       | `--fast`      |
+| V8.2 | Parts, ledger, quota, notice, opt-in cache tests  | `--python`    |
+| V8.3 | The image holds nothing on the derived list       | `--container` |
+
+### V9 — Local app key settings
+
+> **Automated in CI.** `phase-verify.yml` → V9.1; `--python` and `--node` →
+> V9.2; `--live` → V9.3.
 
 | ID   | Check                                             | Run by     |
 | ---- | ------------------------------------------------- | ---------- |
 | V9.1 | Step 9's static checks pass                       | `--fast`   |
-| V9.2 | Contract suite over synthetic cassettes           | `--python` |
-| V9.3 | Owner smoke recorded in the step's pull request   | `--live`   |
+| V9.2 | Guard, canary and network-log tests               | `--node`   |
+| V9.3 | Staging has no settings page and no key route     | `--live`   |
 
-### V10 — Fundamentals and dataset vendors
+### V10 — Market-data vendors
 
 > **Automated in CI.** `phase-verify.yml` → V10.1; `--python` → V10.2.
 
@@ -10702,92 +11288,102 @@ workflow above maps directly to the corresponding row below.
 | V10.2 | Contract suite over synthetic cassettes          | `--python` |
 | V10.3 | Owner smoke recorded in the step's pull request  | `--live`   |
 
-### V11 — Bloomberg: session, requests and budget
+### V11 — Fundamentals and dataset vendors
 
-> **Automated in CI.** `phase-verify.yml` → V11.1; `--python` → V11.2; ci.yml's
-> `bloomberg-sdk` job → V11.3.
+> **Automated in CI.** `phase-verify.yml` → V11.1; `--python` → V11.2.
 
 | ID    | Check                                            | Run by     |
 | ----- | ------------------------------------------------ | ---------- |
 | V11.1 | Step 11's static checks pass                     | `--fast`   |
-| V11.2 | Fake-session, budget and platform tests          | `--python` |
-| V11.3 | `bloomberg-sdk` job green on its newest run      | `--live`   |
-| V11.4 | Owner smoke on a Terminal recorded               | `--live`   |
+| V11.2 | Contract suite over synthetic cassettes          | `--python` |
+| V11.3 | Owner smoke recorded in the step's pull request  | `--live`   |
 
-### V12 — Bloomberg: mappings, lookup and consensus
+### V12 — Bloomberg: session, requests and budget
 
-> **Automated in CI.** `phase-verify.yml` → V12.1; `--python` → V12.2.
+> **Automated in CI.** `phase-verify.yml` → V12.1; `--python` → V12.2; ci.yml's
+> `bloomberg-sdk` job → V12.3.
 
 | ID    | Check                                            | Run by     |
 | ----- | ------------------------------------------------ | ---------- |
 | V12.1 | Step 12's static checks pass                     | `--fast`   |
-| V12.2 | Ledger, lookup, BQL opt-in, profile tests        | `--python` |
+| V12.2 | Fake-session, budget and platform tests          | `--python` |
+| V12.3 | `bloomberg-sdk` job green on its newest run      | `--live`   |
+| V12.4 | Owner smoke on a Terminal recorded               | `--live`   |
 
-### V13 — Institutional and SDK vendors
+### V13 — Bloomberg: mappings, lookup and consensus
 
 > **Automated in CI.** `phase-verify.yml` → V13.1; `--python` → V13.2.
 
 | ID    | Check                                            | Run by     |
 | ----- | ------------------------------------------------ | ---------- |
 | V13.1 | Step 13's static checks pass                     | `--fast`   |
-| V13.2 | Each shipped provider's contract suite           | `--python` |
-| V13.3 | Each deferred provider's issue is open           | `--live`   |
+| V13.2 | Ledger, lookup, BQL opt-in, profile tests        | `--python` |
 
-### V14 — Fallback policy and premium-only datasets
+### V14 — Institutional and SDK vendors
 
-> **Automated in CI.** `phase-verify.yml` → V14.1; `--python` → V14.2; `--live`
-> → V14.3.
+> **Automated in CI.** `phase-verify.yml` → V14.1; `--python` → V14.2.
 
 | ID    | Check                                            | Run by     |
 | ----- | ------------------------------------------------ | ---------- |
 | V14.1 | Step 14's static checks pass                     | `--fast`   |
-| V14.2 | Tier order, strict parity, series-option tests   | `--python` |
-| V14.3 | Production takes `strict`; paid providers 403    | `--live`   |
+| V14.2 | Each shipped provider's contract suite           | `--python` |
+| V14.3 | Each deferred provider's issue is open           | `--live`   |
 
-### V15 — OpenBB bridge
+### V15 — Fallback policy and premium-only datasets
 
-> **Automated in CI.** `phase-verify.yml` → V15.1; ci.yml's OpenBB job → V15.2.
+> **Automated in CI.** `phase-verify.yml` → V15.1; `--python` → V15.2; `--live`
+> → V15.3.
 
 | ID    | Check                                            | Run by     |
 | ----- | ------------------------------------------------ | ---------- |
 | V15.1 | Step 15's static checks pass                     | `--fast`   |
-| V15.2 | OpenBB job green: extension runs a model         | `--live`   |
+| V15.2 | Tier order, strict parity, series-option tests   | `--python` |
+| V15.3 | Production takes `strict`; paid providers 403    | `--live`   |
 
-### V16 — Premium-data guides and referral links
+### V16 — OpenBB bridge
 
-> **Automated in CI.** `phase-verify.yml` → V16.1; `--python` (docs build) →
-> V16.2.
+> **Automated in CI.** `phase-verify.yml` → V16.1; ci.yml's OpenBB job → V16.2.
 
 | ID    | Check                                            | Run by     |
 | ----- | ------------------------------------------------ | ---------- |
 | V16.1 | Step 16's static checks pass                     | `--fast`   |
-| V16.2 | Guides build; referral test; matrix generated    | `--python` |
+| V16.2 | OpenBB job green: extension runs a model         | `--live`   |
 
-### V17 — Release
+### V17 — Premium-data guides and referral links
 
-> **Automated in CI.** `phase-verify.yml` → V17.1; `--live` → V17.2; `--post` →
-> V17.3.
+> **Automated in CI.** `phase-verify.yml` → V17.1; `--python` (docs build) →
+> V17.2.
 
 | ID    | Check                                            | Run by     |
 | ----- | ------------------------------------------------ | ---------- |
 | V17.1 | Step 17's static checks pass                     | `--fast`   |
-| V17.2 | 1.Y.0 on PyPI, registry, RTD; production version | `--live`   |
-| V17.3 | Clean installs with each extra; image inspected  | `--post`   |
+| V17.2 | Guides build; referral test; matrix generated    | `--python` |
 
-### V18 — CI integration + security
+### V18 — Release
 
-> **Automated in CI.** `phase-verify.yml` → V18.1 through V18.4 on every
-> push/PR; `--post` → V18.5 and V18.6; `--live` → V18.7.
+> **Automated in CI.** `phase-verify.yml` → V18.1; `--live` → V18.2; `--post` →
+> V18.3.
+
+| ID    | Check                                            | Run by     |
+| ----- | ------------------------------------------------ | ---------- |
+| V18.1 | Step 18's static checks pass                     | `--fast`   |
+| V18.2 | 1.Y.0 on PyPI, registry, RTD; production version | `--live`   |
+| V18.3 | Clean installs with each extra; image inspected  | `--post`   |
+
+### V19 — CI integration + security
+
+> **Automated in CI.** `phase-verify.yml` → V19.1 through V19.4 on every
+> push/PR; `--post` → V19.5 and V19.6; `--live` → V19.7.
 
 | ID    | Check                                            | Run by       |
 | ----- | ------------------------------------------------ | ------------ |
-| V18.1 | `verify-phase06.sh --fast` exits 0 on Ubuntu CI  | `--fast`     |
-| V18.2 | `phase-verify.yml` matrix includes `06`          | `--fast`     |
-| V18.3 | All static checks pass                           | `--fast`     |
-| V18.4 | `--security` exits 0                             | `--security` |
-| V18.5 | The monitor's alarm proof recorded               | `--post`     |
-| V18.6 | Phases 1–5 green; their `--post` passes          | `--post`     |
-| V18.7 | Required checks; no vendor key in any env        | `--live`     |
+| V19.1 | `verify-phase06.sh --fast` exits 0 on Ubuntu CI  | `--fast`     |
+| V19.2 | `phase-verify.yml` matrix includes `06`          | `--fast`     |
+| V19.3 | All static checks pass                           | `--fast`     |
+| V19.4 | `--security` exits 0                             | `--security` |
+| V19.5 | The monitor's alarm proof recorded               | `--post`     |
+| V19.6 | Phases 1–5 green; their `--post` passes          | `--post`     |
+| V19.7 | Required checks; no vendor key in any env        | `--live`     |
 
 ---
 
@@ -10801,36 +11397,38 @@ workflow above maps directly to the corresponding row below.
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Complete — PR #451 |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Complete — PR #453 |
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Complete — PR #455 |
-| 7    | BYOK framework                 | Opus 5.5       | Not started        |
-| 8    | Local app key settings         | Opus 5.5       | Not started        |
-| 9    | Market-data vendors            | Gemini 4 Argon | Not started        |
-| 10   | Fundamentals + dataset vendors | Gemini 4 Argon | Not started        |
-| 11   | Bloomberg: session + budget    | Opus 5.5       | Deferred — #444    |
-| 12   | Bloomberg: mappings, consensus | Gemini 4 Argon | Deferred — #444    |
-| 13   | Institutional + SDK vendors    | Gemini 4 Argon | Not started        |
-| 14   | Fallback + premium datasets    | Gemini 4 Argon | Not started        |
-| 15   | OpenBB bridge                  | Gemini 4 Argon | Not started        |
-| 16   | Guides + referral links        | Gemini 4 Argon | Not started        |
-| 17   | Release: the next minor        | Sonnet 5.5     | Not started        |
-| 18   | QA + verify-phase06.sh         | Gemini 4 Argon | Not started        |
+| 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Not started        |
+| 8    | BYOK framework                 | Opus 5.5       | Not started        |
+| 9    | Local app key settings         | Opus 5.5       | Not started        |
+| 10   | Market-data vendors            | Gemini 4 Argon | Not started        |
+| 11   | Fundamentals + dataset vendors | Gemini 4 Argon | Not started        |
+| 12   | Bloomberg: session + budget    | Opus 5.5       | Deferred — #444    |
+| 13   | Bloomberg: mappings, consensus | Gemini 4 Argon | Deferred — #444    |
+| 14   | Institutional + SDK vendors    | Gemini 4 Argon | Not started        |
+| 15   | Fallback + premium datasets    | Gemini 4 Argon | Not started        |
+| 16   | OpenBB bridge                  | Gemini 4 Argon | Not started        |
+| 17   | Guides + referral links        | Gemini 4 Argon | Not started        |
+| 18   | Release: the next minor        | Sonnet 5.5     | Not started        |
+| 19   | QA + verify-phase06.sh         | Gemini 4 Argon | Not started        |
 | V1   | Baseline + process fixes       | CI             | --                 |
 | V2   | ADR-0014                       | CI             | --                 |
 | V3   | Operations + legal             | CI             | --                 |
 | V4   | Provider + cache hardening     | CI             | --                 |
 | V5   | Long histories + binds         | CI             | --                 |
 | V6   | Proxies + Pyodide              | CI             | --                 |
-| V7   | BYOK framework                 | CI             | --                 |
-| V8   | Local key settings             | CI             | --                 |
-| V9   | Market-data vendors            | CI             | --                 |
-| V10  | Fundamentals vendors           | CI             | --                 |
-| V11  | Bloomberg session              | CI             | --                 |
-| V12  | Bloomberg mappings             | CI             | --                 |
-| V13  | Batch-2 vendors                | CI             | --                 |
-| V14  | Fallback + strict              | CI             | --                 |
-| V15  | OpenBB bridge                  | CI             | --                 |
-| V16  | Guides + referrals             | CI             | --                 |
-| V17  | Release                        | CI             | --                 |
-| V18  | CI integration                 | CI             | --                 |
+| V7   | Pyeconomics LLC                | CI             | --                 |
+| V8   | BYOK framework                 | CI             | --                 |
+| V9   | Local key settings             | CI             | --                 |
+| V10   | Market-data vendors            | CI             | --                 |
+| V11  | Fundamentals vendors           | CI             | --                 |
+| V12  | Bloomberg session              | CI             | --                 |
+| V13  | Bloomberg mappings             | CI             | --                 |
+| V14  | Batch-2 vendors                | CI             | --                 |
+| V15  | Fallback + strict              | CI             | --                 |
+| V16  | OpenBB bridge                  | CI             | --                 |
+| V17  | Guides + referrals             | CI             | --                 |
+| V18  | Release                        | CI             | --                 |
+| V19  | CI integration                 | CI             | --                 |
 
 ---
 
@@ -10915,7 +11513,21 @@ browser refusal proven in Pyodide. PICK: the ladder's Balanced Pick for
 coding at High (AA Intelligence Index 52.6). EFFORT: High with thinking on,
 for a new secret path under every provider.
 
-PROMPT: Step 7 — Bring-Your-Own-Key Framework
+PROMPT: Step 7 — Pyeconomics LLC: IP Assignment, Operator Switch and Trademark
+MODEL: Opus 5.5
+BACKUP: GPT-6.2 Astra — Codex · Intelligence High
+PLATFORM: Claude Code
+EFFORT: High
+ORCHESTRATION: None
+CONVERSATION: New
+RATIONALE: TASK: agentic, knowledge secondary — the maintainer's signing,
+tax, bank and payout steps, the operator and copyright switch across the site
+and every file, and a trademark application from the USPTO's rules. PICK: the
+ladder's Quality Pick for agentic at Medium (AA Intelligence Index 53.6).
+EFFORT: High, the ladder's value, because an application under the wrong
+owner is void and its fee is lost.
+
+PROMPT: Step 8 — Bring-Your-Own-Key Framework
 MODEL: Opus 5.5
 BACKUP: GPT-6.2 Sol — Codex · Intelligence XHigh
 PLATFORM: Claude Code
@@ -10928,7 +11540,7 @@ guards. PICK: the ladder's Quality Pick for coding at High (AA Intelligence
 Index 56). EFFORT: XHigh, the ladder's value, because every later provider
 inherits these shapes.
 
-PROMPT: Step 8 — Local App Key Settings
+PROMPT: Step 9 — Local App Key Settings
 MODEL: Opus 5.5
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Claude Code
@@ -10940,7 +11552,7 @@ loopback routes guarded against other origins. PICK: the ladder's Balanced
 Pick for coding at High, novel (AA Intelligence Index 53.6). EFFORT: High,
 the ladder's value, for a security design with no precedent here.
 
-PROMPT: Step 9 — Market-Data Vendors
+PROMPT: Step 10 — Market-Data Vendors
 MODEL: Gemini 4 Argon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Antigravity
@@ -10952,7 +11564,7 @@ new framework, each classified from its terms. PICK: the ladder's Balanced
 Pick for coding at High (AA Intelligence Index 52.6). EFFORT: High with
 thinking on, because a wrong licence class is a High defect.
 
-PROMPT: Step 10 — Fundamentals and Dataset Vendors
+PROMPT: Step 11 — Fundamentals and Dataset Vendors
 MODEL: Gemini 4 Argon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Antigravity
@@ -10962,9 +11574,9 @@ CONVERSATION: New
 RATIONALE: TASK: coding, knowledge secondary — five HTTPS providers,
 records and tables, each classified from its terms. PICK: the ladder's
 Balanced Pick for coding at High (AA Intelligence Index 52.6). EFFORT: High
-with thinking on, for the same reason as Step 9.
+with thinking on, for the same reason as Step 10.
 
-PROMPT: Step 11 — Bloomberg Provider: Session, Requests and Budget
+PROMPT: Step 12 — Bloomberg Provider: Session, Requests and Budget
 MODEL: Opus 5.5
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Claude Code
@@ -10976,7 +11588,7 @@ provider, a hit budget and an SDK test harness without a Terminal in CI.
 PICK: the ladder's Balanced Pick for coding at High, novel (AA Intelligence
 Index 53.6). EFFORT: High, the ladder's value.
 
-PROMPT: Step 12 — Bloomberg Provider: Mappings, Lookup and Consensus
+PROMPT: Step 13 — Bloomberg Provider: Mappings, Lookup and Consensus
 MODEL: Gemini 4 Argon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Antigravity
@@ -10988,7 +11600,7 @@ candidates, identifier lookup, an experimental BQL path and a policy-rule
 profile. PICK: the ladder's Balanced Pick for coding at High (AA
 Intelligence Index 52.6). EFFORT: High with thinking on.
 
-PROMPT: Step 13 — Institutional and SDK Vendors
+PROMPT: Step 14 — Institutional and SDK Vendors
 MODEL: Gemini 4 Argon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Antigravity
@@ -11001,7 +11613,7 @@ terms. PICK: the
 ladder's Balanced Pick for coding at High (AA Intelligence Index 52.6).
 EFFORT: High with thinking on.
 
-PROMPT: Step 14 — Fallback Policy and Premium-Only Datasets
+PROMPT: Step 15 — Fallback Policy and Premium-Only Datasets
 MODEL: Gemini 4 Argon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Antigravity
@@ -11013,7 +11625,7 @@ per candidate and `strict` on four surfaces. PICK: the ladder's Balanced
 Pick for coding at High (AA Intelligence Index 52.6). EFFORT: High with
 thinking on, because a loose definition silently changes a model's input.
 
-PROMPT: Step 15 — OpenBB Bridge
+PROMPT: Step 16 — OpenBB Bridge
 MODEL: Gemini 4 Argon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Antigravity
@@ -11025,7 +11637,7 @@ OpenBB's platform and an OpenBB extension, tested beside OpenBB 5.x. PICK:
 the ladder's Balanced Pick for coding at High (AA Intelligence Index 52.6).
 EFFORT: High with thinking on.
 
-PROMPT: Step 16 — Premium-Data Guides and Referral Links
+PROMPT: Step 17 — Premium-Data Guides and Referral Links
 MODEL: Gemini 4 Argon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Antigravity
@@ -11037,7 +11649,7 @@ its terms and limits, a generated matrix and a guarded referral file.
 PICK: the ladder's Balanced Pick for knowledge at Medium (AA Intelligence
 Index 52.6). EFFORT: High, the ladder's value.
 
-PROMPT: Step 17 — Release: the Next Minor
+PROMPT: Step 18 — Release: the Next Minor
 MODEL: Sonnet 5.5
 BACKUP: GPT-6.2 Sol — Codex · Intelligence XHigh
 PLATFORM: Claude Code
@@ -11049,7 +11661,7 @@ smokes, a rehearsal, the release and production. PICK: the ladder's
 Balanced Pick for agentic at High (AA Intelligence Index 51.9). EFFORT:
 XHigh, the ladder's value, for an irreversible upload.
 
-PROMPT: Step 18 — QA + verify-phase06.sh
+PROMPT: Step 19 — QA + verify-phase06.sh
 MODEL: Gemini 4 Argon
 BACKUP: GPT-6.2 Sol — Codex · Intelligence High
 PLATFORM: Antigravity
@@ -11088,14 +11700,14 @@ of Scope" ([`docs/roadmap/ROADMAP.md`](ROADMAP.md)):
 - A hosted pass-through of a user's own key, which only Tiingo's terms allow:
   Phase 8, behind Gate G3 (ADR-0005; 6.3's table).
 - New models: Phase 7 owns them. This phase adds one binding profile to
-  `macro.policy_rule` (the consensus forecasts, Step 12) and changes a default
+  `macro.policy_rule` (the consensus forecasts, Step 13) and changes a default
   profile (Step 5), neither a new model id.
 - Accounts, API keys, quotas for the hosted service, paid plans and remote MCP
   with OAuth: Phase 8, behind Gate G3.
 
 Additionally not in scope for this phase:
 
-- The Bloomberg provider (Steps 11 and 12): deferred by ADR-0014 decision 1 to
+- The Bloomberg provider (Steps 12 and 13): deferred by ADR-0014 decision 1 to
   issue #444, because the Terminal permission its owner smoke needs is not held
   (Step 2's kickoff). ADR-0014 decisions 10 to 15 keep its design for the phase
   that builds it.
@@ -11114,7 +11726,7 @@ Additionally not in scope for this phase:
   dependency, and Macrobond's licence bars automated downloads through
   third-party software and agents without its data feed; and any of Databento,
   Interactive Brokers, Trading Economics and FactSet for which the maintainer
-  holds no account at Step 13. Each keeps its research in its own issue for a
+  holds no account at Step 14. Each keeps its research in its own issue for a
   later phase.
 - OpenBB Workspace and FINOS Workspace: OpenBB's hosted Workspace now redirects
   to BrightQuery's product and FINOS's stewardship of the Workspace code is
@@ -11123,13 +11735,9 @@ Additionally not in scope for this phase:
   client unchanged.
 - OpenBB's AGPL provider extensions and any AGPL OpenBB package (ADR-0001,
   ADR-0004): the bridge depends on Apache-2.0 packages only.
-- Turning referral links on: Step 16 ships them switched off, and turning them
+- Turning referral links on: Step 17 ships them switched off, and turning them
   on is the maintainer's decision in a pull request of its own, after this
   phase's release.
-- The operator switch to Pyeconomics LLC (the site's operator, the terms, the
-  privacy policy's controller, `funding.json` and the copyright line): the
-  maintainer's decision, with its own pull request, outside this roadmap's
-  steps.
 - Phase 7's share of Phase 5's open findings (#112, #137, #139, #143, #149,
   #151, #152, #155, #156, #174, #197, #234, #245, #256, #348, #359, #371–#377,
   #408, #409, #416), as `docs/phase05-qa-findings.md` assigns them; #298 (the
@@ -11154,11 +11762,16 @@ whatever is still open here.
     was closed by PR #436.
 - From Phase 5's Not-in-scope list: the bring-your-own-key vendors, the
   Bloomberg provider, the OpenBB bridge, the local app's key settings page and
-  the referral links in the provider documentation — Steps 7 to 16.
+  the referral links in the provider documentation — Steps 8 to 17.
 - From Step 2 (ADR-0014's kickoff, 2026-12-01): the Bloomberg provider deferred
-  to #444, Steps 11 and 12 marked Deferred, and Steps 13 to 18 told what to skip;
-  the keys held recorded in Steps 9 and 10; batch 2 narrowed to Databento in
-  Step 13.
+  to #444, Steps 12 and 13 marked Deferred, and Steps 14 to 19 told what to
+  skip; the keys held recorded in Steps 10 and 11; batch 2 narrowed to Databento
+  in Step 14.
+- From the maintainer (2026-12-03): the operator switch to Pyeconomics LLC,
+  which this roadmap had listed as outside its steps, together with the
+  assignment of the project's intellectual property and the trademark filing —
+  Step 7, inserted by amendment; Steps 7 to 18 became Steps 8 to 19, and
+  ADR-0014's step numbers moved with them.
 - Contract additions under the contract-change rule: none yet; each step that
   makes one records it here with the step that owns it.
 
