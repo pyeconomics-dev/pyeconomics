@@ -204,6 +204,9 @@ test = [
     "redis>=6.0",
     "uvicorn>=0.54",
     "mcp>=2.3",
+    # cryptography: the proxy tests' loopback certificate authority
+    # (tests/providers/proxy_support.py; issue #113).
+    "cryptography>=50.0",
     # httpx2: Starlette's TestClient (tests/server); Starlette 1.10 deprecates
     # httpx there.
     "httpx2>=2.16.0",
@@ -323,6 +326,7 @@ convention = "numpy"
 "scripts/checks/*.py" = ["T201"]
 "scripts/docs/*.py" = ["T201"]
 "scripts/smoke.py" = ["T201"]
+"scripts/browser_boundary.py" = ["T201"]
 "scripts/new_model.py" = ["T201"]
 # A gallery script's docstring is the top of its page, in reStructuredText, and
 # what it prints is the page's output.

@@ -42,9 +42,31 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   CBO's record marked revised instead of failing (issue #195).
 - `econometrics.time_series` gains the `us_cpi_unemployment` profile: CPI
   inflation and the unemployment rate, its default profile until now.
+- Proxies (issue #113). The HTTPS transport reads `HTTPS_PROXY`, then
+  `ALL_PROXY`, and `NO_PROXY`, in upper or lower case under the standard
+  library's rules, at each request, and tunnels through the proxy with `CONNECT`
+  only, so TLS still ends at the source and the proxy sees the host and the port
+  alone. A provider still reaches only its declared hosts, checked before the
+  tunnel opens. A user name and password in the variable's address are held as a
+  secret, sent only on the `CONNECT` request and scrubbed from every log, warning
+  and error; a password shorter than 8 characters is refused. A proxy that
+  refuses them (407) is `CredentialError`, the `credential-unavailable` problem.
+  The new `proxy` setting (`pyeconomics.toml`, `PYECONOMICS_PROXY`,
+  `configure(proxy=...)`) names a proxy where no variable does and refuses user
+  information. `docs/data/networks.md` describes both. Public API inventory:
+  `sha256:b98aa483374be72f`.
+- `BrowserFetchError`, a `TransportError` with its own problem,
+  `browser-cannot-fetch` (HTTP 501, exit code 7), and `BrowserStoreError` in
+  `pyeconomics.data.cache.store`.
 
 ### Changed
 
+- In a browser, through Pyodide, the HTTPS transport refuses before it sends
+  anything, with `BrowserFetchError`, whose message gives the browser's limits
+  (the cross-origin rules, no proxy) and the local app's command, and the cache
+  stays closed: nothing is read or written and no file or directory is made.
+  Models run as before. ci.yml's `pyodide` job proves both in Pyodide itself
+  (issues #114 and #116).
 - A cache entry records the pyeconomics version that wrote it (cache schema 2),
   and an entry another version wrote is deleted when read and reported as
   `cache_entry_discarded`, whatever its age and in offline mode too: a parser fix

@@ -193,6 +193,13 @@ ROWS: Final = (
         7,
     ),
     Row(
+        f"{_DATA}.BrowserFetchError",
+        "browser-cannot-fetch",
+        "A browser cannot fetch from the data sources",
+        501,
+        7,
+    ),
+    Row(
         f"{_DATA}.ResponseError",
         "upstream-invalid-response",
         "The data source sent a response that could not be read",

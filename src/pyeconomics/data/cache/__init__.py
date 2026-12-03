@@ -31,6 +31,11 @@ exception for a source that may not be stored: within its ``with`` block a
 repeated fetch is served from memory, which is not storage because it never
 outlives the block.
 
+In a browser (Pyodide) the cache is off: the store never opens, a fetch is never
+written and a lookup never reads, whether or not Pyodide's ``sqlite3`` package
+is loaded (issue #116), and :func:`info`, :func:`entries` and :func:`clear`
+answer as for a cache that does not exist.
+
 This package reads the clock, the settings and the file system; its
 :mod:`~pyeconomics.data.cache.policy` module is pure.
 
@@ -78,6 +83,7 @@ from pyeconomics.data.cache.store import (
     FILE_NAME,
     SCHEMA_VERSION,
     BadEntryError,
+    BrowserStoreError,
     EntryRow,
     NewerSchemaError,
     SqliteMissingError,
@@ -341,7 +347,9 @@ def _disabled() -> str | None:
 
 def _handle(error: StoreError) -> None:
     """Act on a store failure: report, disable, or let a busy database pass."""
-    if isinstance(error, SqliteMissingError):
+    if isinstance(error, BrowserStoreError):
+        _disable("cache_browser", "a browser keeps no cache", quiet=True)
+    elif isinstance(error, SqliteMissingError):
         _disable("cache_sqlite_missing", "sqlite3 is not available", quiet=True)
     elif isinstance(error, NewerSchemaError):
         _disable(

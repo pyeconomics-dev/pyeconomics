@@ -127,6 +127,7 @@ IO_MODULES = (
     SRC / "data" / "config.py",
     SRC / "data" / "credentials" / "chain.py",
     SRC / "data" / "transport" / "http.py",
+    SRC / "data" / "transport" / "proxy.py",
     SRC / "data" / "transport" / "sdmx.py",
     SRC / "data" / "transport" / "replay.py",
     SRC / "data" / "snapshots" / "reader.py",

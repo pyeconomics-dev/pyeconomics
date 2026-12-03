@@ -150,6 +150,14 @@ GUIDES: Final = {
         "a server error at the source.",
         _RETRY,
     ),
+    "browser-cannot-fetch": Guide(
+        "pyeconomics was asked to fetch data while running in a browser, through "
+        "Pyodide. A page may read another site only when that site allows it, "
+        "and no proxy can be set there, so no request was sent.",
+        "Pass the data in yourself, or fetch it with pyeconomics installed on your "
+        "own machine. The local app runs this site there: install it with pip "
+        'install "pyeconomics[app]" and start it with pyeconomics serve.',
+    ),
     "upstream-invalid-response": Guide(
         "The data source answered with something that could not be read, or "
         "that did not match the request.",

@@ -22,7 +22,8 @@ block from the code:
 - ``formats``: ``registry.json``'s format, the manifest schema, the export
   formats, the REST ``?format=`` values and a bundle's members;
 - ``settings``: the settings keys, the files, every environment variable the
-  package reads and every key variable;
+  package reads, the proxy variables the transport reads (issue #113) and
+  every key variable;
 - ``distribution``: the distributions, the extras, the console script and the
   entry-point groups;
 - ``pages``: web/released-pages.json, each generated family counted and every
@@ -353,10 +354,12 @@ def environment_variables() -> list[str]:
 def settings_lines() -> tuple[str, ...]:
     from pyeconomics.ai import PROVIDERS  # noqa: PLC0415
     from pyeconomics.data import config, registry  # noqa: PLC0415
+    from pyeconomics.data.transport.proxy import PROXY_VARIABLES  # noqa: PLC0415
 
     lines = [f"setting {name}" for name in sorted(config.Settings.model_fields)]
     lines.extend((f"file {config.CONFIG_FILE}", f"file {config.DOTENV_FILE}"))
     lines.extend(f"env {name}" for name in environment_variables())
+    lines.extend(f"proxy {name}" for name in PROXY_VARIABLES)
     keys = {registry.get(provider).info.key_variable for provider in registry.ids()} | {
         provider.info.key_variable for provider in PROVIDERS.values()
     }

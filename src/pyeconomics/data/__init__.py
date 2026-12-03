@@ -100,6 +100,7 @@ from pyeconomics.data.credentials import (
     resolve_key,
 )
 from pyeconomics.data.errors import (
+    BrowserFetchError,
     ConceptNotFoundError,
     ConfigError,
     CredentialError,
@@ -163,6 +164,7 @@ __all__ = [
     "Authentication",
     "Binding",
     "Bound",
+    "BrowserFetchError",
     "CachePolicy",
     "CandidateInfo",
     "Capability",

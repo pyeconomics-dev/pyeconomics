@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
@@ -3528,6 +3528,7 @@ clients = [
 ]
 dev = [
     { name = "arch" },
+    { name = "cryptography" },
     { name = "fastapi" },
     { name = "httpx2" },
     { name = "hypothesis" },
@@ -3594,6 +3595,7 @@ load = [
 ]
 test = [
     { name = "arch" },
+    { name = "cryptography" },
     { name = "fastapi" },
     { name = "httpx2" },
     { name = "hypothesis" },
@@ -3676,6 +3678,7 @@ provides-extras = ["server", "mcp", "ai", "econometrics", "plot", "keyring", "ap
 clients = [{ name = "openapi-python-client", specifier = ">=0.29" }]
 dev = [
     { name = "arch", specifier = ">=9.0" },
+    { name = "cryptography", specifier = ">=50.0" },
     { name = "fastapi", specifier = ">=0.162" },
     { name = "httpx2", specifier = ">=2.16.0" },
     { name = "hypothesis", specifier = ">=6.168.5" },
@@ -3737,6 +3740,7 @@ hosted = [
 load = [{ name = "locust", specifier = ">=2.47.0" }]
 test = [
     { name = "arch", specifier = ">=9.0" },
+    { name = "cryptography", specifier = ">=50.0" },
     { name = "fastapi", specifier = ">=0.162" },
     { name = "httpx2", specifier = ">=2.16.0" },
     { name = "hypothesis", specifier = ">=6.168.5" },

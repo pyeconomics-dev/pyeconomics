@@ -67,6 +67,10 @@ def test_the_local_app_command_is_the_guides() -> None:
     install, serve = match[1].split(" then ")
     guide = WEB.parent / "docs" / "how-to" / "local-app.md"
     assert f"```text\n{install}\n{serve}\n```" in guide.read_text(encoding="utf-8")
+    # A fetch refused in a browser points to the same command (issue #114).
+    from pyeconomics.data.errors import LOCAL_APP  # noqa: PLC0415
+
+    assert match[1] == LOCAL_APP
 
 
 def test_the_modes_are_the_servers() -> None:

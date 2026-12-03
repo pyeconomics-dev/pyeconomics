@@ -10,8 +10,9 @@ documentation example
 - ``PYECONOMICS_CONFIG_DIR`` and ``PYECONOMICS_CACHE_DIR`` name directories
   of its own, which do not exist until the test creates them, so no test
   reads the maintainer's ``pyeconomics.toml``, ``.env`` or cache;
-- every other ``PYECONOMICS_*`` variable and every ``*_API_KEY`` variable of
-  the real environment is removed for the test;
+- every other ``PYECONOMICS_*`` variable, every ``*_API_KEY`` variable and
+  every proxy variable (``HTTPS_PROXY``, ``NO_PROXY`` ...) of the real
+  environment is removed for the test;
 - an in-memory keyring backend stands in for the OS keyring, so no test
   reads a real keyring;
 - the redaction registry starts empty, the settings are reloaded, and the
@@ -137,7 +138,11 @@ def isolated_configuration(
     isolation = Isolation(root)
     if not keep_environment:
         for name in list(os.environ):
-            if name.startswith("PYECONOMICS_") or name.endswith("_API_KEY"):
+            if (
+                name.startswith("PYECONOMICS_")
+                or name.endswith("_API_KEY")
+                or name.lower().endswith("_proxy")
+            ):
                 monkeypatch.delenv(name)
         monkeypatch.setenv("PYECONOMICS_CONFIG_DIR", str(isolation.config_dir))
         try:

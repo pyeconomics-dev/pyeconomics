@@ -73,6 +73,7 @@ from pyeconomics.data import registry as provider_registry
 from pyeconomics.data.cache.policy import may_store
 from pyeconomics.data.config import HEARTBEAT_VARIABLE, settings, snapshot_heartbeat
 from pyeconomics.data.errors import (
+    BrowserFetchError,
     ConceptNotFoundError,
     ConfigError,
     CredentialError,
@@ -158,6 +159,7 @@ FAILURE_SLUGS: Final[Mapping[type[BaseException], str]] = {
     LicenceError: "licence-refused",
     CredentialError: "credential-unavailable",
     TransportError: "upstream-unavailable",
+    BrowserFetchError: "browser-cannot-fetch",
     ResponseError: "upstream-invalid-response",
     RateLimitError: "upstream-rate-limited",
     OfflineError: "offline-cache-miss",

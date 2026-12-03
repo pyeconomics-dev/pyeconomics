@@ -32,9 +32,13 @@ the page's text. It is part of the hosting, not of the examples, and what you ty
 is not sent to it.
 
 They use models that need no data: every input is a number you type, so these pages
-call no data source and hold no key. They run the published `pyeconomics` release
-named at the top of each notebook, which can be a little behind this documentation.
-To run a model on live data, {doc}`install the library </tutorials/install>`.
+call no data source and hold no key. In a browser pyeconomics fetches nothing and
+keeps no cache: a page may read another site only when that site allows it, and
+most data sources do not, so a fetch is refused before anything is sent
+({doc}`/data/networks`). They run the published `pyeconomics` release named at the
+top of each notebook, which can be a little behind this documentation. To run a
+model on live data, {doc}`install the library </tutorials/install>`, or run this
+site on your own machine with the {doc}`local app </how-to/local-app>`.
 
 The pages are [marimo](https://marimo.io) notebooks, and the source of each is in
 the repository's

@@ -196,6 +196,7 @@ PAGES: Final = Sybil(
         "bindings.md",
         "keys.md",
         "cache.md",
+        "networks.md",
         "writing-a-provider.md",
         "registry.md",
         "exports.md",

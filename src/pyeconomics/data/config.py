@@ -12,7 +12,7 @@ one before it, key by key:
 2. ``pyeconomics.toml`` in the working directory;
 3. the environment: ``PYECONOMICS_MODE``, ``PYECONOMICS_OFFLINE``,
    ``PYECONOMICS_CACHE_DIR``, ``PYECONOMICS_SNAPSHOT_DIR``,
-   ``PYECONOMICS_SEC_CONTACT``,
+   ``PYECONOMICS_SEC_CONTACT``, ``PYECONOMICS_PROXY``,
    ``PYECONOMICS_DISABLED_PROVIDERS`` (provider ids separated by commas or
    spaces), ``PYECONOMICS_ALLOW_UNCLEAR_LLM_USE``, ``PYECONOMICS_AI_ENABLED``,
    ``PYECONOMICS_AI_PROVIDER``, ``PYECONOMICS_AI_MODEL`` and
@@ -42,6 +42,12 @@ in: the job writes it, and in hosted mode every series fetch reads it
 refused before any cache read or request, and a concept fails over to its next
 candidate, so rolling a failing source back is a setting, not a release.
 
+``proxy`` names the proxy every HTTPS request goes through when no
+``HTTPS_PROXY`` or ``ALL_PROXY`` variable names one (issue #113;
+:mod:`pyeconomics.data.transport.proxy`). It is an address only: a value with a
+user name or password is refused, and the error quotes no part of it, because a
+proxy's credential comes only from those variables.
+
 ``allow_unclear_llm_use`` is the user's opt-in to data whose terms are unclear
 about language models (ADR-0012 decision 14): the MCP server reads it once, at
 start, as its :attr:`Settings.llm_use_policy`. It comes from the files or the
@@ -65,7 +71,7 @@ to :func:`settings`; :func:`reset` forgets them and every override.
 Examples
 --------
 >>> Settings(offline=True, ttl={"bls": 3600})
-Settings(mode='library', offline=True, enable_yfinance=False, cache_dir=None, snapshot_dir=None, ttl={'bls': 3600}, disabled_providers=(), allow_unclear_llm_use=False, ai_enabled=False, ai_provider=None, ai_model=None)
+Settings(mode='library', offline=True, enable_yfinance=False, cache_dir=None, snapshot_dir=None, ttl={'bls': 3600}, disabled_providers=(), proxy=None, allow_unclear_llm_use=False, ai_enabled=False, ai_provider=None, ai_model=None)
 >>> Settings(disabled_providers=["fred", "bls", "fred"]).disabled_providers
 ('bls', 'fred')
 
@@ -180,6 +186,11 @@ class Settings(BaseModel):
     disabled_providers
         Provider ids turned off: each is refused before any cache read or
         request, and the resolver passes over it. Sorted, each once.
+    proxy
+        The address of the proxy HTTPS requests go through when no
+        ``HTTPS_PROXY`` or ``ALL_PROXY`` variable names one: ``http://`` or
+        ``https://``, a host and an optional port, never a user name or
+        password. ``NO_PROXY`` still applies.
     allow_unclear_llm_use
         The user's opt-in to data whose terms are unclear about language
         models, for the MCP server and the AI narrative (:attr:`llm_use_policy`).
@@ -204,6 +215,7 @@ class Settings(BaseModel):
         default_factory=dict
     )
     disabled_providers: tuple[str, ...] = ()
+    proxy: str | None = None
     allow_unclear_llm_use: StrictBool = False
     ai_enabled: StrictBool = False
     ai_provider: str | None = None
@@ -254,6 +266,23 @@ class Settings(BaseModel):
             msg = "must include an email address"
             raise ValueError(msg)
         return text
+
+    @field_validator("proxy", mode="before")
+    @classmethod
+    def _proxy(cls, value: object) -> object:
+        if value is None:
+            return value
+        # The transport imports this module, so the proxy reader is imported here.
+        from pyeconomics.data.transport.proxy import (  # noqa: PLC0415
+            SETTING,
+            proxy_address,
+        )
+
+        try:
+            return proxy_address(value)
+        except ConfigError as error:
+            # The reason only: it names the setting, never the value.
+            raise ValueError(str(error).removeprefix(f"{SETTING} ")) from None
 
     @field_validator("ttl")
     @classmethod
@@ -429,6 +458,7 @@ _ENVIRONMENT: Final[dict[str, tuple[str, Callable[[str, str], object]]]] = {
     "CACHE_DIR": ("cache_dir", lambda _name, value: value),
     "SNAPSHOT_DIR": ("snapshot_dir", lambda _name, value: value),
     "SEC_CONTACT": ("sec_contact", lambda _name, value: value),
+    "PROXY": ("proxy", lambda _name, value: value),
     "DISABLED_PROVIDERS": ("disabled_providers", _names),
     "ALLOW_UNCLEAR_LLM_USE": ("allow_unclear_llm_use", _flag),
     "AI_ENABLED": ("ai_enabled", _flag),
@@ -575,6 +605,7 @@ def configure(  # noqa: PLR0913 - one argument per setting
     ai_enabled: bool | None = None,
     ai_provider: str | None = None,
     ai_model: str | None = None,
+    proxy: str | None = None,
 ) -> Settings:
     """Override settings for the rest of the process, and return the result.
 
@@ -599,6 +630,9 @@ def configure(  # noqa: PLR0913 - one argument per setting
         Whether the AI narrative may run; ``None`` leaves it as it is.
     ai_provider, ai_model
         The narrative's provider and model; ``None`` leaves each as it is.
+    proxy
+        The proxy to use where no proxy variable names one: an address with
+        no user name or password; ``None`` leaves it as it is.
 
     Raises
     ------
@@ -615,6 +649,7 @@ def configure(  # noqa: PLR0913 - one argument per setting
             ("ai_enabled", ai_enabled),
             ("ai_provider", ai_provider),
             ("ai_model", ai_model),
+            ("proxy", proxy),
         )
         if value is not None
     }

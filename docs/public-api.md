@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:cf34b33d0440ce8e`
+Inventory fingerprint: `sha256:b98aa483374be72f`
 
 ## What is public
 
@@ -132,11 +132,11 @@ MAX_DEPTH MAX_EXACT_INTEGER canonical_json canonical_sha256
 
 <!-- inventory: python pyeconomics.data -->
 ```text
-Access AsOf AuthKind Authentication Binding Bound CachePolicy CandidateInfo
-Capability Case ColumnMeta ConceptInfo ConceptNotFoundError ConfigError
-CredentialError DATA_DATE_BOUNDS DataError DataProvider DataSource DataWarning
-DateConvention Fetched FigiMapping Filing Hit KeyPlacement KeySlot KeySource
-LicenceClass LicenceError LlmUse LlmUseError LlmUsePolicy MAX_COLUMNS
+Access AsOf AuthKind Authentication Binding Bound BrowserFetchError CachePolicy
+CandidateInfo Capability Case ColumnMeta ConceptInfo ConceptNotFoundError
+ConfigError CredentialError DATA_DATE_BOUNDS DataError DataProvider DataSource
+DataWarning DateConvention Fetched FigiMapping Filing Hit KeyPlacement KeySlot
+KeySource LicenceClass LicenceError LlmUse LlmUseError LlmUsePolicy MAX_COLUMNS
 MAX_OBSERVATIONS Mode ObservationFrequency OfflineError Origin Platform
 ProviderInfo ProviderNotFoundError Query RateLimit RateLimitError
 RealtimePeriod Records Request Resolved Response ResponseError SearchHit
@@ -400,6 +400,7 @@ narrative-disabled 403 6
 narrative-not-hosted 403 6
 credential-unavailable 503 7
 upstream-unavailable 502 7
+browser-cannot-fetch 501 7
 upstream-invalid-response 502 7
 upstream-rate-limited 503 7
 offline-cache-miss 503 7
@@ -447,7 +448,9 @@ own variable, a `.env` file in the configuration directory or the system
 keyring. `PYECONOMICS_DEPLOYMENT`, `PYECONOMICS_EDGE_CREDENTIAL`,
 `PYECONOMICS_GIT_SHA`, `PYECONOMICS_OTLP_*`, `PYECONOMICS_RATELIMIT_URL`,
 `PYECONOMICS_SENTRY_DSN` and `PYECONOMICS_SNAPSHOT_HEARTBEAT` configure a
-hosted deployment.
+hosted deployment. The `proxy` lines are the variables the HTTPS transport reads
+for a proxy, in upper or lower case, under the standard library's rules; the
+`proxy` setting names one only when none of them does ({doc}`data/networks`).
 
 <!-- inventory: settings -->
 ```text
@@ -460,6 +463,7 @@ setting disabled_providers
 setting enable_yfinance
 setting mode
 setting offline
+setting proxy
 setting sec_contact
 setting snapshot_dir
 setting ttl
@@ -479,6 +483,7 @@ env PYECONOMICS_MODE
 env PYECONOMICS_OFFLINE
 env PYECONOMICS_OTLP_ENDPOINT
 env PYECONOMICS_OTLP_HEADERS
+env PYECONOMICS_PROXY
 env PYECONOMICS_RATELIMIT_URL
 env PYECONOMICS_SEC_CONTACT
 env PYECONOMICS_SENTRY_DSN
@@ -486,6 +491,10 @@ env PYECONOMICS_SNAPSHOT_DIR
 env PYECONOMICS_SNAPSHOT_HEARTBEAT
 env PYECONOMICS_TTL_<PROVIDER>
 env PYECONOMICS_WORKERS
+proxy HTTPS_PROXY
+proxy ALL_PROXY
+proxy HTTP_PROXY
+proxy NO_PROXY
 key ANTHROPIC_API_KEY
 key BEA_API_KEY
 key BLS_API_KEY

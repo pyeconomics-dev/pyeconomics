@@ -443,6 +443,16 @@ jobs:
           "$RUNNER_TEMP/pyodide-venv/bin/python" -c 'import numpy, pandas, pydantic, scipy; print("numpy", numpy.__version__, "scipy", scipy.__version__, "pandas", pandas.__version__, "pydantic", pydantic.VERSION)'
           "$RUNNER_TEMP/pyodide-venv/bin/python" smoke.py --min-domains 11
           "$RUNNER_TEMP/pyodide-venv/bin/python" -c 'from pyeconomics.data.transport.files import spreadsheet, workbook; assert spreadsheet(workbook({"data": ((1,),)}), "data", "smoke") == ((1,),)'
+      # Issues #114 and #116: in a browser the HTTPS transport refuses before
+      # any request, and the cache keeps nothing. The script attempts a fetch
+      # and a cache write and asserts each refusal; it exits 2 off Emscripten.
+      - name: Prove the browser boundary in Pyodide
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp scripts/browser_boundary.py "$RUNNER_TEMP/pyodide-smoke/"
+          cd "$RUNNER_TEMP/pyodide-smoke"
+          "$RUNNER_TEMP/pyodide-venv/bin/python" browser_boundary.py
       # ADR-0012 decision 1: pyeconomics.cli imports in Pyodide without
       # Cyclopts, then builds the command line and runs it in-process.
       - name: Build the command line in Pyodide
