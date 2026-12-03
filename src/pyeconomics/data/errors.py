@@ -18,6 +18,8 @@ exception a caller would expect:
 - :class:`RateLimitError` (``RuntimeError``): the source's limit held after
   retries;
 - :class:`TransportError` (``ConnectionError``): the request failed;
+- :class:`BrowserFetchError`, a ``TransportError``: pyeconomics runs in a browser
+  (Pyodide), which cannot reach the sources, so no request is sent;
 - :class:`OfflineError` (``ConnectionError``): offline mode has no cached
   copy;
 - :class:`SourceDisabledError` (``ConnectionError``): the ``disabled_providers``
@@ -63,6 +65,8 @@ if TYPE_CHECKING:
     from pyeconomics.core.provenance import LicenceClass, LlmUse
 
 __all__ = [
+    "LOCAL_APP",
+    "BrowserFetchError",
     "ConceptNotFoundError",
     "ConfigError",
     "CredentialError",
@@ -270,6 +274,44 @@ class RateLimitError(DataError, RuntimeError):
 
 class TransportError(DataError, ConnectionError):
     """A request to a source failed: a timeout, a refused connection or a 5xx."""
+
+
+#: The command that installs and starts the local app, as the site's data explorer
+#: gives it (``web/src/lib/explorer.ts`` ``LOCAL_APP``; a test holds them equal).
+LOCAL_APP: Final = 'pip install "pyeconomics[app]" then pyeconomics serve'
+
+
+class BrowserFetchError(TransportError):
+    """A fetch was asked of pyeconomics running in a browser (issues #114, #116).
+
+    Under Pyodide a page may read another site only where that site allows it
+    (the browser's cross-origin rules), and no proxy can be set, so the transport
+    refuses every fetch before it builds a request. The message points to the
+    local app, which fetches on the user's own machine.
+
+    Parameters
+    ----------
+    provider
+        The provider id whose fetch was refused.
+
+    Examples
+    --------
+    >>> error = BrowserFetchError("bls")
+    >>> isinstance(error, TransportError), error.provider
+    (True, 'bls')
+    >>> "cross-origin" in str(error) and LOCAL_APP in str(error)
+    True
+    """
+
+    def __init__(self, provider: str) -> None:
+        super().__init__(
+            f"{provider} cannot be fetched in a browser: pyeconomics is running in "
+            "Pyodide, where a page may read another site only when that site "
+            "allows it (the browser's cross-origin rules) and no proxy can be set. "
+            "Pass the data in yourself, or fetch it with pyeconomics on your own "
+            f"machine; the local app runs this site there: {LOCAL_APP}",
+            provider=provider,
+        )
 
 
 class OfflineError(DataError, ConnectionError):

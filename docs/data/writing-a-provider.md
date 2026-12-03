@@ -372,6 +372,27 @@ no change:
   Its hit budget (securities times fields, refused over budget unless forced)
   lives in the provider, because a session has no rate limits to declare.
 
+## Proxies and browsers
+
+A provider writes no network code, so it inherits both of these from the
+transport ({doc}`networks`):
+
+- **Behind a proxy**, the transport tunnels each request with `CONNECT` through
+  the proxy `HTTPS_PROXY`, `ALL_PROXY` or the `proxy` setting names, unless
+  `NO_PROXY` lists the host. The provider's declared hosts are checked before the
+  tunnel opens, as they are without a proxy, and a provider never adds the
+  proxy's host to them. `tests/providers/test_provider_proxy.py` runs every
+  HTTPS provider's first success case through a loopback proxy, so a new
+  provider is checked there as soon as it is registered.
+- **In a browser** (Pyodide), an HTTPS provider fetches nothing: a page may read
+  another site only when that site allows it, so `HttpTransport.send` refuses
+  with `BrowserFetchError` before any request, and the cache keeps nothing. An
+  HTTPS provider fetches only off the browser. Leave `Platform.PYODIDE` in its
+  `platforms` all the same: the refusal is the transport's, and the provider
+  still parses there from a transport a page supplies itself. Remove it only for
+  a source whose own code cannot run in Pyodide (a session, a native library),
+  and never check for a browser in the provider.
+
 ## A security checklist
 
 - The transport is the only code that opens a socket, builds a URL or reveals a

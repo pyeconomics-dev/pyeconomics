@@ -216,6 +216,9 @@ def test_no_new_page_path_carries_a_mark() -> None:
 def test_the_xlwings_guide_keeps_its_plain_statement() -> None:
     text = " ".join(_text(DOCS / "how-to" / "xlwings-lite.md").split())
     assert "Live data needs a local install" in text
+    # What a browser refuses, proven in ci.yml's pyodide job (issues #114, #116).
+    assert "`BrowserFetchError`, the `browser-cannot-fetch` problem" in text
+    assert "{doc}`../data/networks`" in text
     assert "/issues/114" in text
     assert "/issues/116" in text
     # A bare `pyeconomics` can resolve to 0.2.6, which micropip cannot install.

@@ -82,6 +82,7 @@ ACCEPTED = {
     "NarrativeHostedError": ("narrative-not-hosted", 403, 6),
     "CredentialError": ("credential-unavailable", 503, 7),
     "TransportError": ("upstream-unavailable", 502, 7),
+    "BrowserFetchError": ("browser-cannot-fetch", 501, 7),
     "ResponseError": ("upstream-invalid-response", 502, 7),
     "RateLimitError": ("upstream-rate-limited", 503, 7),
     "OfflineError": ("offline-cache-miss", 503, 7),

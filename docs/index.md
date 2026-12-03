@@ -66,6 +66,7 @@ data/index
 data/bindings
 data/keys
 data/cache
+data/networks
 data/international
 data/research
 data/research-finance

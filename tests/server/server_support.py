@@ -113,6 +113,7 @@ def _errors() -> dict[str, Callable[[str], BaseException]]:
         NarrativeHostedError,
     )
     from pyeconomics.data import (  # noqa: PLC0415 - the data layer's errors
+        BrowserFetchError,
         ConceptNotFoundError,
         ConfigError,
         CredentialError,
@@ -168,6 +169,7 @@ def _errors() -> dict[str, Callable[[str], BaseException]]:
         "NarrativeHostedError": lambda _text: NarrativeHostedError(),
         "CredentialError": lambda text: CredentialError(text, provider="toy"),
         "TransportError": lambda text: TransportError(text, provider="toy"),
+        "BrowserFetchError": lambda _text: BrowserFetchError("toy"),
         "ResponseError": lambda text: ResponseError(text, provider="toy"),
         "RateLimitError": lambda text: RateLimitError(
             text, provider="toy", retry_after=2.5

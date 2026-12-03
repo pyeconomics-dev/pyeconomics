@@ -158,6 +158,7 @@ bls = 86400
 | `ai_enabled` | `PYECONOMICS_AI_ENABLED` | Turn the optional AI narrative on ({doc}`../ai`); off by default |
 | `ai_provider` | `PYECONOMICS_AI_PROVIDER` | The narrative's provider: `openai` (the default), `anthropic`, `gemini` or `openrouter` |
 | `ai_model` | `PYECONOMICS_AI_MODEL` | The narrative's model at that provider; its recorded default when unset |
+| `proxy` | `PYECONOMICS_PROXY` | The proxy to fetch through where no `HTTPS_PROXY` or `ALL_PROXY` variable names one: an address only, never a user name or password ({doc}`networks`) |
 | | `PYECONOMICS_CONFIG_DIR` | Where `pyeconomics.toml` and `.env` are read from |
 
 The cache directory defaults to `~/.cache/pyeconomics` on Linux,

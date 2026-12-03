@@ -3811,9 +3811,9 @@ conversation per phase-boundary hygiene.
   dependency audit clean — and LeakCheck proves BLS's key reaches no error,
   warning or manifest across a windowed read.
 
-## Step 6 — Proxies and the Pyodide Boundary
+## Step 6 — Proxies and the Pyodide Boundary ✅
 
-**Status:** Not started
+**Status:** Complete — PR #455 (2026-12-03)
 
 > **Goal:** Let users behind a corporate proxy reach every HTTPS provider, and
 > stop promising browser support no test has proven. `HttpTransport` honours
@@ -3859,6 +3859,8 @@ test asserts for the image's environment.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-03: Quality Pick or Balanced Runner-up — Opus 5.5 · XHigh or High.
 
 **Conversation:** New
 
@@ -4219,9 +4221,15 @@ already enforce. New conversation per phase-boundary hygiene.
     <requirement>
       Proxies (#113): `HttpTransport` chooses a proxy per request
       from the environment with the standard library's rules
-      (`urllib.request.getproxies` and `proxy_bypass` semantics
-      for `NO_PROXY`, read once per transport), or from the
-      `proxy` setting when no variable is set; it sends through
+      (`urllib.request.getproxies_environment` and
+      `proxy_bypass_environment` semantics for `NO_PROXY`, read
+      at each request and parsed again only when they change), or
+      from the `proxy` setting when no variable is set (spec-rot
+      corrected by this step on 2026-12-03: the process shares one
+      transport, so "read once per transport" ignored a
+      `configure(proxy=...)` or a variable set after the first
+      fetch, and `getproxies` also reads the operating system's
+      settings, which are not the environment); it sends through
       `urllib3.ProxyManager` with CONNECT tunnelling only (an
       `http://` proxy URL is allowed because CONNECT carries TLS
       end to end; an HTTPS-to-proxy URL is allowed too), with the
@@ -4707,6 +4715,42 @@ phase-boundary hygiene.
   <requirements>
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Kickoff, ONE batched request to the maintainer: approve the
+      merge, together with any kickoff item an earlier step added
+      to this block (Step 6 carried the permission follow-ups due
+      2026-12-12).
+    </requirement>
+
+    <requirement>
+      Permission follow-ups (added by Step 3, which merged before
+      2026-12-12; carried unchanged by Step 5, which ran on
+      2026-12-02, and by Step 6, which ran on 2026-12-03): the
+      letters of 2026-11-12 to the IMF (#311),
+      the Atlanta Fed (#313), the Cleveland Fed (#314) and CFA
+      Institute (#315) had no answer on 2026-12-02 (the IMF's only
+      an automatic reply pointing to the Copyright Clearance
+      Center; CFA Institute's last was its question of 2026-11-13,
+      answered 2026-11-14). If today is before 2026-12-12, do
+      nothing here but copy this requirement, unchanged apart from
+      its "added by" line, into the next Phase 6 step's task block
+      in this step's pull request. On or after 2026-12-12: read the
+      maintainer's mail first (`python -I
+      C:\Users\Admin\.pyeconomics-mail\mail.py read <file>
+      --full-after 2026-12-02`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is its
+      own reclassification pull request, ADR-0005 rule 7). For each
+      letter still unanswered, draft one short, polite follow-up in
+      the same thread (by email, `in_reply_to` and `references` set
+      from the sent message; the Atlanta Fed's by its GDPNow inquiry
+      form, at most 512 characters, plain words, no punctuation the
+      form refuses and no domain name), show every draft in the
+      kickoff request, send each only on the maintainer's "send",
+      and record the date in `permissions.md` and the issue. Silence
+      30 days after the follow-up closes the issue as "no answer"
+      (each issue's own rule); the source stays library-only.
     </requirement>
 
     <requirement>
@@ -10756,7 +10800,7 @@ workflow above maps directly to the corresponding row below.
 | 3    | Operations + legal follow-ups  | Sonnet 5.5     | Complete — PR #449 |
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Complete — PR #451 |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Complete — PR #453 |
-| 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Not started        |
+| 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Complete — PR #455 |
 | 7    | BYOK framework                 | Opus 5.5       | Not started        |
 | 8    | Local app key settings         | Opus 5.5       | Not started        |
 | 9    | Market-data vendors            | Gemini 4 Argon | Not started        |

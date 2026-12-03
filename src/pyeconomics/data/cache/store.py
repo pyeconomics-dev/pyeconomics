@@ -31,6 +31,12 @@ damaged (:class:`StoreCorruptError`), a newer pyeconomics wrote it
 (:class:`NewerSchemaError`, which this code never modifies), or one entry's row is
 malformed (:class:`BadEntryError`). A missing ``sqlite3`` is
 :class:`SqliteMissingError`. No message holds a path.
+
+In a browser (Pyodide) the store never opens: every operation that would open
+the database raises :class:`BrowserStoreError` before ``sqlite3`` is imported or
+a directory or file is made, whether or not Pyodide's ``sqlite3`` package is
+loaded (issue #116). A page's file system lives in memory and is gone with the
+page, and a browser cannot fetch from the sources in the first place (#114).
 """
 
 from __future__ import annotations
@@ -39,6 +45,7 @@ import contextlib
 import datetime as dt
 import hashlib
 import os
+import sys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final, cast
 
@@ -56,6 +63,7 @@ __all__ = [
     "FILE_NAME",
     "SCHEMA_VERSION",
     "BadEntryError",
+    "BrowserStoreError",
     "EntryRow",
     "Listing",
     "NewerSchemaError",
@@ -83,6 +91,9 @@ BUSY_SECONDS: Final = 10.0
 #: Whether files can be made private to their owner here (not on Windows, where the
 #: user profile's permissions apply). A constant so a test can exercise both ways.
 _POSIX: Final = os.name == "posix"
+#: Whether this process runs in a browser, through Pyodide, where the store never
+#: opens. A constant so a test can exercise both ways.
+_BROWSER: Final = sys.platform == "emscripten"
 _OWNER_ONLY: Final = 0o600
 _PRIVATE_DIRECTORY: Final = 0o700
 _OTHERS: Final = 0o077
@@ -168,6 +179,10 @@ class StoreError(Exception):
 
 class SqliteMissingError(StoreError):
     """The ``sqlite3`` module is not available (Pyodide without its package)."""
+
+
+class BrowserStoreError(SqliteMissingError):
+    """The process runs in a browser (Pyodide), where the store never opens."""
 
 
 class StoreBusyError(StoreError):
@@ -326,8 +341,12 @@ class Store:
     def _session(self, *, create: bool) -> Generator[sqlite3.Connection | None]:
         """Open the database for one operation, or yield ``None`` if absent.
 
-        A read of a database that does not exist never imports ``sqlite3``.
+        A read of a database that does not exist never imports ``sqlite3``. In
+        a browser nothing opens, and nothing is made (:class:`BrowserStoreError`).
         """
+        if _BROWSER:
+            msg = "a browser keeps no cache"
+            raise BrowserStoreError(msg)
         if not create and not self.path.exists():
             yield None
             return

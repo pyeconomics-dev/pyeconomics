@@ -34,6 +34,7 @@ from pyeconomics.core import (
 )
 from pyeconomics.core.provenance import LicenceClass, LlmUse
 from pyeconomics.data import (
+    BrowserFetchError,
     ConceptNotFoundError,
     ConfigError,
     CredentialError,
@@ -124,6 +125,7 @@ def _errors(text: str) -> list[BaseException]:
         NarrativeHostedError(),
         CredentialError(text, provider="toy"),
         TransportError(text, provider="toy"),
+        BrowserFetchError(text),
         ResponseError(text, provider="toy"),
         RateLimitError(text, provider="toy", retry_after=1.0),
         OfflineError(text, provider="toy"),

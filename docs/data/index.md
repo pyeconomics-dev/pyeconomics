@@ -177,6 +177,14 @@ every process and never written to disk. Offline mode serves the cache only and
 raises `OfflineError` when it has nothing, which the resolver records and, for a
 concept, tries the next candidate on. See [The cache](cache.md).
 
+## Proxies and browsers
+
+Behind an office proxy, set `HTTPS_PROXY` (and `NO_PROXY` for the hosts reached
+directly), as for curl or pip; the `proxy` setting names one where no variable
+does. In a browser, through Pyodide, models run but nothing is fetched or cached:
+pass the data in yourself, or use the local app. See
+[Networks: proxies and browsers](networks.md).
+
 ## Vintages and real-time data
 
 Historical analysis should see the data as it was known. `as_of=` reads a source

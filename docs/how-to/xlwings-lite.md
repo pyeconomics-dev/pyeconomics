@@ -5,14 +5,16 @@ inside the workbook, with [Pyodide](https://pyodide.org/) (Python compiled to
 WebAssembly) and no local install. pyeconomics runs there too, so a cell can call
 a model, or a script can read values from a sheet and write results back.
 
-```{warning}
-**No live data in the add-in.** The data layer's network transport and its
-cache have not been proven under Pyodide
+```{note}
+**Models run in the add-in; fetching data does not.** A page may read another
+site only when that site allows it, and most data sources do not, so in Pyodide
+pyeconomics' transport refuses before it sends anything: a fetch raises
+`BrowserFetchError`, the `browser-cannot-fetch` problem, and the cache keeps
+nothing ({doc}`../data/networks`). CI proves both in Pyodide itself
 ([#114](https://github.com/pyeconomics-dev/pyeconomics/issues/114),
-[#116](https://github.com/pyeconomics-dev/pyeconomics/issues/116)). Until those
-close, use data-free models with values from the sheet. Live data needs a local
-install of pyeconomics: {doc}`pandas` and {doc}`excel` show how to get it into a
-workbook from there.
+[#116](https://github.com/pyeconomics-dev/pyeconomics/issues/116)). Use models
+with values from the sheet. Live data needs a local install of pyeconomics:
+{doc}`pandas` and {doc}`excel` show how to get it into a workbook from there.
 ```
 
 ## Install it

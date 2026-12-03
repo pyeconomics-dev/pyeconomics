@@ -250,6 +250,33 @@ def test_dockerfile_invariants() -> None:
         assert forbidden not in run_blocks
 
 
+#: A proxy variable the transport reads (issue #113), or the proxy setting's.
+PROXY_VARIABLE = re.compile(r"\b(?:https?|all|no|pyeconomics)_proxy\b", re.IGNORECASE)
+
+
+def test_the_image_and_its_deploys_set_no_proxy_variable() -> None:
+    """The hosted service reaches its sources directly (issue #113).
+
+    A proxy variable in the image or a deploy's environment would send every
+    source request, and its key, through a host the service never declared.
+    """
+    places = {
+        "Dockerfile": DOCKERFILE.read_text(encoding="utf-8"),
+        **{
+            name: (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+            for name in ("deploy-staging.yml", "deploy-production.yml")
+        },
+    }
+    found = {
+        name: PROXY_VARIABLE.findall(text)
+        for name, text in places.items()
+        if PROXY_VARIABLE.search(text)
+    }
+    assert found == {}
+    assert "--set-env-vars=" in places["deploy-staging.yml"]
+    assert "--set-env-vars=" in places["deploy-production.yml"]
+
+
 def test_resolve_mode_and_port_defaults_and_validates(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
