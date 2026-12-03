@@ -27,7 +27,12 @@ from typing import TYPE_CHECKING, Final
 
 from pyeconomics.core import _fields as f
 from pyeconomics.core.errors import InputError
-from pyeconomics.core.provenance import CONCEPT_ID_PATTERN, LicenceClass, LlmUse
+from pyeconomics.core.provenance import (
+    CONCEPT_ID_PATTERN,
+    DATA_DATE_BOUNDS,
+    LicenceClass,
+    LlmUse,
+)
 from pyeconomics.data.config import MAX_TTL_SECONDS
 from pyeconomics.data.providers.base import (
     Access,
@@ -355,6 +360,7 @@ def _check_capabilities(
         report.add("capabilities", "bulk is a way of fetching, so it requires fetch")
     if Capability.VINTAGES in caps and Capability.FETCH not in caps:
         report.add("capabilities", "vintages requires fetch")
+    _check_vintages_from(info, caps, report)
     for capability, hooks in _HOOKS.items():
         present = _hooks_overridden(provider, hooks)
         if capability in caps and len(present) != len(hooks):
@@ -369,6 +375,24 @@ def _check_capabilities(
                 f"overrides {', '.join(present)} but does not declare "
                 f"{capability.value}",
             )
+
+
+def _check_vintages_from(
+    info: ProviderInfo, caps: tuple[Capability, ...], report: _Report
+) -> None:
+    """Check where a provider says its vintages begin (issue #195)."""
+    since = _get(info, "vintages_from")
+    if since is None:
+        return
+    if not isinstance(since, dt.date) or isinstance(since, dt.datetime):
+        report.add("capabilities", "vintages_from must be a date")
+    elif not DATA_DATE_BOUNDS.contains(since):
+        report.add("capabilities", f"vintages_from {since} is out of bounds")
+    if Capability.VINTAGES not in caps:
+        report.add(
+            "capabilities",
+            "vintages_from says where vintages begin, so it requires vintages",
+        )
 
 
 def _check_key_auth(auth: Authentication, report: _Report) -> None:

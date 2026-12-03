@@ -155,6 +155,45 @@ def test_hosted_mode_reads_the_originator_and_labels_it_revised() -> None:
     assert bound.revised == ("unemployment",)
 
 
+# --- a source's vintages begin on a date (issue #195) --------------------------------
+
+
+#: The day FRED's stand-in archive begins in these tests.
+ARCHIVE_BEGINS = dt.date(2024, 4, 1)
+
+
+def test_a_bind_before_a_sources_first_vintage_is_revised_data_never_real_time() -> (
+    None
+):
+    bound = bind_model(
+        bs.unemployment,
+        as_of=PAST,
+        registry=bs.world(bs.bls(), bs.fred(vintages_from=ARCHIVE_BEGINS)),
+    )
+    (record,) = bound.sources
+    # No source kept a vintage on 2024-03-20, so the bind reads the originator's
+    # revised data and says so, rather than passing it off as what was known.
+    assert record.provider == "bls"
+    assert record.vintage == "latest"
+    assert record.realtime is None
+    assert "revised_data" in record.warnings
+    assert bound.revised == ("unemployment",)
+    assert bound.values["unemployment"] == 0.040
+
+
+def test_a_bind_on_or_after_a_sources_first_vintage_is_real_time() -> None:
+    bound = bind_model(
+        bs.unemployment,
+        as_of=APRIL,
+        registry=bs.world(bs.bls(), bs.fred(vintages_from=ARCHIVE_BEGINS)),
+    )
+    (record,) = bound.sources
+    assert (record.provider, record.vintage) == ("fred", "as_of:2024-04-10")
+    assert record.realtime is not None
+    assert bound.revised == ()
+    assert bound.values["unemployment"] == 0.038
+
+
 def test_a_missing_key_is_not_turned_into_revised_data() -> None:
     # A source that could answer in real time but cannot is an error to fix, not
     # a reason to quietly read revised data.

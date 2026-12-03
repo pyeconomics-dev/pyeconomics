@@ -290,14 +290,19 @@ From Phase 5 Step 8, which builds the hosted data plane (ADR-0013 decision 6):
   declared `SEP_MEETINGS` and `HISTORY_STARTS` (a source that serves a series
   only by window). `tests/data/snapshots/test_snapshot_set.py` pins its size.
 - A source that answers a read without dates with less than its history is
-  read by window too: BLS gives its latest three years, so each BLS series has
-  its first year in `HISTORY_STARTS` (checked against the source), and
+  read by window too: BLS answers its latest three years, so `bls` names the
+  years of every request, from the series' first year in `bls.FIRST_YEARS`
+  (checked against the source; `HISTORY_STARTS` reads the same table), and
   `HISTORY_SPANS` says how far one run reaches where one request serves more
   than the writer's year. A hosted-safe source joins the snapshot only after
   its whole-history read has been compared with the history its own site shows.
-- The writer joins the parts of a windowed history by what its numbers are
-  (`writer._shape`), never by its terms: a notice may carry the day of the read
-  (BLS's does), and a history that restarts keeps only its last 45 days. Before
+- The parts of a history read apart are joined by what their numbers are
+  (`data/history.py`: `shape`, `alike`, `splice`, which the writer and `bls`'s
+  windows share), never by their terms: a notice may carry the day of the read
+  (BLS's does), and a history that restarts keeps only its last 45 days. A table
+  part whose columns are some of the newest part's joins it with `None` where a
+  column did not yet exist (a Treasury tenor before its first day, issue #447);
+  one with a column the newest lacks is another shape. Before
   a source is first read by window, rehearse the writer against the source
   itself into a temporary directory: a run as the series is held now, then two
   by window, with the observation counts in the pull request. Unit tests with
@@ -349,7 +354,13 @@ decision 15):
 - A candidate a vintage-keeping provider serves without that series' vintages
   (FRED's daily rates, which ALFRED does not hold) is `vintages=False`: a
   vintage request skips it and a binding reads it as revised data. Probe a new
-  FRED candidate as of a past date before you add it. A candidate's `column`
+  FRED candidate as of a past date before you add it. A provider whose archive
+  begins on a date declares it, `ProviderInfo.vintages_from` (CBO's first
+  report, 2024-02-07; issue #195): a vintage before it is skipped as
+  `vintage_unsupported` and a bind as of an earlier date reads revised data,
+  labelled, through the same path, so a vintage never archived is never asked
+  for and revised data is never passed off as real-time. The stand-in world
+  (`catalog_world.py`) honours the declaration. A candidate's `column`
   takes `{parameter}` placeholders as its series key does.
 - The resolver reads no clock and does no I/O; providers fetch. Concept pages
   and the sources summary are generated from metadata at documentation build

@@ -3340,6 +3340,8 @@ Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
 
+> Ran 2026-12-02: Quality Pick or Balanced Runner-up — Opus 5.5 · XHigh or High.
+
 **Conversation:** New
 
 **Model rationale:** Coding is PRIMARY and knowledge SECONDARY: two providers'
@@ -3717,6 +3719,11 @@ conversation per phase-boundary hygiene.
       joins them by their numbers as `writer._shape` does; a
       series' first year comes from `HISTORY_STARTS` where the
       snapshot set declares it, else from the source's catalogue.
+      (Spec rot, 2026-12-02: BLS's catalog gives no first year, so
+      the first years live in `bls.FIRST_YEARS`, which
+      `HISTORY_STARTS` reads, and an undeclared series starts at
+      1913, the earliest year BLS holds; `writer._shape` moved to
+      `data/history.py`, which the writer and `bls` share.)
       Tests over a scripted BLS: a 240-month window, a keyless
       read, a window that crosses a year with no data, and a
       restarted history.
@@ -3736,7 +3743,10 @@ conversation per phase-boundary hygiene.
       before it as the `vintages=False` path, so a bind reads the
       latest data and records `revised_data` in the field's
       `DataSource` and the result's warnings. `cbo` declares
-      2024-02-01; `catalog_world.py` honours declared starts, so
+      2024-02-01 (spec rot, 2026-12-02: it declares 2024-02-07,
+      its first report's release day, since the provider never
+      reads a month label as its first day); `catalog_world.py`
+      honours declared starts, so
       `tests/mcp/test_mcp_agent_tasks.py`'s past-date Taylor task
       now records revised data instead of a vintage that does not
       exist.
@@ -4169,6 +4179,41 @@ already enforce. New conversation per phase-boundary hygiene.
   <requirements>
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Kickoff, ONE batched request to the maintainer: approve the
+      merge, together with any kickoff item an earlier step added
+      to this block (Step 5 carried the permission follow-ups due
+      2026-12-12).
+    </requirement>
+
+    <requirement>
+      Permission follow-ups (added by Step 3, which merged before
+      2026-12-12; carried unchanged by Step 5, which ran on
+      2026-12-02): the letters of 2026-11-12 to the IMF (#311),
+      the Atlanta Fed (#313), the Cleveland Fed (#314) and CFA
+      Institute (#315) had no answer on 2026-12-02 (the IMF's only
+      an automatic reply pointing to the Copyright Clearance
+      Center; CFA Institute's last was its question of 2026-11-13,
+      answered 2026-11-14). If today is before 2026-12-12, do
+      nothing here but copy this requirement, unchanged apart from
+      its "added by" line, into the next Phase 6 step's task block
+      in this step's pull request. On or after 2026-12-12: read the
+      maintainer's mail first (`python -I
+      C:\Users\Admin\.pyeconomics-mail\mail.py read <file>
+      --full-after 2026-12-02`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is its
+      own reclassification pull request, ADR-0005 rule 7). For each
+      letter still unanswered, draft one short, polite follow-up in
+      the same thread (by email, `in_reply_to` and `references` set
+      from the sent message; the Atlanta Fed's by its GDPNow inquiry
+      form, at most 512 characters, plain words, no punctuation the
+      form refuses and no domain name), show every draft in the
+      kickoff request, send each only on the maintainer's "send",
+      and record the date in `permissions.md` and the issue. Silence
+      30 days after the follow-up closes the issue as "no answer"
+      (each issue's own rule); the source stays library-only.
     </requirement>
 
     <requirement>
@@ -9790,6 +9835,18 @@ conversation per phase-boundary hygiene.
       skipped in the pull request. No Bloomberg owner smoke runs, and
       the release notes say the Bloomberg provider is deferred to issue
       #444.
+    </requirement>
+
+    <requirement>
+      Carried from Step 5 (#158): the release notes' upgrade notes say
+      that `econometrics.time_series`'s default profile now binds US
+      headline and core PCE inflation (`us.inflation.pce.yoy`,
+      `us.inflation.pce_core.yoy`), whose window may span October 2025,
+      and that the former default, CPI inflation and the unemployment
+      rate, is the `us_cpi_unemployment` profile: a script that binds
+      the default profile now reads other series, and one that wants
+      the old pair passes `profile="us_cpi_unemployment"`. The model's
+      version did not move.
     </requirement>
 
     <requirement>

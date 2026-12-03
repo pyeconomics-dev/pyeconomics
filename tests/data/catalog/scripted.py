@@ -58,6 +58,7 @@ def scripted(  # noqa: PLR0913, C901 - a provider with every optional capability
     hits: Sequence[SearchHit] | Exception = (),
     described: SeriesMeta | None = None,
     changed: Sequence[dt.date] = (),
+    vintages_from: dt.date | None = None,
 ) -> type[DataProvider]:
     """Build a provider class that answers from ``script``.
 
@@ -76,6 +77,7 @@ def scripted(  # noqa: PLR0913, C901 - a provider with every optional capability
         else Authentication(),
         hosts=("api.example.org",),
         extra=extra,
+        vintages_from=vintages_from,
     )
     calls: list[Query] = []
 

@@ -1,7 +1,7 @@
 # tests/providers/test_provider_bls.py
 # Copyright 2026 Nathan Ramos, CFA
 # SPDX-License-Identifier: Apache-2.0
-"""BLS's quirks, offline: keyed v2 and keyless v1, chunks, periods, footnotes, errors.
+"""BLS's quirks, offline: keyed v2 and keyless v1, chunks, windows, periods, errors.
 
 The bodies are BLS-shaped with invented numbers. The keyed and keyless paths
 go through the real HTTPS transport over a fake pool, so the tests see which
@@ -11,11 +11,12 @@ API was asked and that the key travelled in the body, and only there.
 from __future__ import annotations
 
 import datetime as dt
+import itertools
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
-from canned import Canned, http, ok, rounded
+from canned import NOW, Canned, http, ok, rounded
 from fakes import FakePool, FakeRaw
 from leakcheck import LeakCheck, canary
 
@@ -31,6 +32,8 @@ from pyeconomics.data import (
 from pyeconomics.data.credentials import withheld
 from pyeconomics.data.providers.bls import (
     BLS_NOTICE,
+    EARLIEST_YEAR,
+    FIRST_YEARS,
     KEYED_LIMITS,
     KEYLESS_LIMITS,
     V1_PATH,
@@ -40,6 +43,11 @@ from pyeconomics.data.providers.bls import (
 )
 from pyeconomics.data.transport.base import Request
 from pyeconomics.data.types import ObservationFrequency, SeasonalAdjustment, Series
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from pyeconomics.data.transport.base import Response
 
 CATALOG = {
     "series_title": "(Seas) Unemployment Rate",
@@ -179,20 +187,247 @@ def test_a_large_query_is_split_into_chunks_bls_accepts(
     }
 
 
-def test_without_dates_bls_chooses_its_latest_years() -> None:
-    transport = Canned(
-        lambda request: ok(body(entry("LNS14000000", [point("2025", "M01", "4.0")])))
+# --- windows (issue #141) -------------------------------------------------------------
+
+#: BLS's refusal of a window that starts in a year it has not reached.
+FUTURE = body(
+    status="REQUEST_FAILED_INVALID_PARAMETERS", message=["startyear is invalid."]
+)
+#: The first year of the windows the restarted history's older series answers.
+RESTART = 1988
+
+
+def monthly(
+    request: Request,
+    *,
+    catalog: dict[str, Any] | None = None,
+    older: dict[str, Any] | None = None,
+    empty: Iterable[int] = (),
+    last: tuple[int, int] = (2026, 9),
+) -> Response:
+    """Answer a window as BLS does: its months, newest first, for the years asked.
+
+    ``older`` is the catalog a window before :data:`RESTART` carries, for a
+    restarted history; ``empty`` the years BLS holds nothing for.
+    """
+    start, end = int(request.body["startyear"]), int(request.body["endyear"])
+    if start > NOW.year:
+        return ok(FUTURE)
+    skipped = set(empty)
+    rows = [
+        point(str(year), f"M{month:02d}", f"{year % 7 + month / 10:.1f}")
+        for year in range(end, start - 1, -1)
+        if year >= FIRST_YEARS["LNS14000000"] and year not in skipped
+        for month in range(12, 0, -1)
+        if (year, month) <= last
+    ]
+    shown = older if older is not None and end < RESTART else catalog
+    return ok(body(entry("LNS14000000", rows, shown)))
+
+
+def windows(transport: Canned) -> list[tuple[str, str]]:
+    return [
+        (request.body["startyear"], request.body["endyear"])
+        for request in transport.sent
+    ]
+
+
+def month_ends(series: Series) -> bool:
+    """Say whether a series' days are consecutive month ends."""
+    return all(
+        (later.year * 12 + later.month) - (earlier.year * 12 + earlier.month) == 1
+        for earlier, later in itertools.pairwise(series.index)
     )
-    Bls().fetch(Query(series=("LNS14000000",)), transport=transport)
-    assert "startyear" not in transport.sent[0].body
-    start_only = Canned(lambda request: ok(body(entry("LNS14000000", []))))
+
+
+@pytest.mark.parametrize(
+    ("keyed", "sent"),
+    [
+        (True, [("2005", "2024"), ("2025", "2025")]),
+        (False, [("2005", "2014"), ("2015", "2024"), ("2025", "2025")]),
+    ],
+)
+def test_a_240_month_window_is_read_in_windows_and_joined(
+    keyed: bool,  # noqa: FBT001 - a parametrized flag
+    sent: list[tuple[str, str]],
+) -> None:
+    shown = CATALOG if keyed else None  # v1 answers no catalog
+    transport = Canned(lambda request: monthly(request, catalog=shown))
+    query = Query(
+        series=("LNS14000000",),
+        start=dt.date(2005, 10, 1),
+        end=dt.date(2025, 9, 30),
+        max_observations=240,
+    )
+    series = Bls().fetch(query, key="k" * 32 if keyed else None, transport=transport)
+    assert isinstance(series, Series)
+    assert windows(transport) == sent
+    assert len(series.index) == 240
+    assert (series.index[0], series.index[-1]) == (
+        dt.date(2005, 10, 31),
+        dt.date(2025, 9, 30),
+    )
+    assert month_ends(series)
+    assert None not in series.values
+    assert not any(note.startswith("bls_restarted") for note in series.meta.notes)
+    keyless = any(note.startswith("bls_keyless") for note in series.meta.notes)
+    assert keyless is not keyed
+
+
+@pytest.mark.parametrize(
+    ("keyed", "sent"),
+    [
+        (
+            True,
+            [("1948", "1967"), ("1968", "1987"), ("1988", "2007"), ("2008", "2027")],
+        ),
+        (False, [(str(year), str(year + 9)) for year in range(1948, 2019, 10)]),
+    ],
+)
+def test_a_read_with_no_dates_runs_from_the_first_year_to_the_present(
+    keyed: bool,  # noqa: FBT001 - a parametrized flag
+    sent: list[tuple[str, str]],
+) -> None:
+    transport = Canned(lambda request: monthly(request, catalog=CATALOG))
+    series = Bls().fetch(
+        Query(series=("LNS14000000",)),
+        key="k" * 32 if keyed else None,
+        transport=transport,
+    )
+    assert isinstance(series, Series)
+    assert windows(transport) == sent, "no window that starts after the present"
+    assert (series.index[0], series.index[-1]) == (
+        dt.date(1948, 1, 31),
+        dt.date(2026, 9, 30),
+    )
+    assert len(series.index) == (2026 - 1948) * 12 + 9
+    assert month_ends(series)
+
+
+def test_a_series_without_a_declared_first_year_is_read_from_1913() -> None:
+    transport = Canned(lambda request: ok(body(entry("WPU00000000", []))))
     Bls().fetch(
-        Query(series=("LNS14000000",), start=dt.date(2020, 1, 1)), transport=start_only
+        Query(series=("WPU00000000",), end=dt.date(1940, 12, 31)),
+        key="k" * 32,
+        transport=transport,
     )
-    assert (
-        start_only.sent[0].body["startyear"],
-        start_only.sent[0].body["endyear"],
-    ) == ("2020", "2029")
+    assert windows(transport) == [("1913", "1932"), ("1933", "1940")]
+    assert FIRST_YEARS["LNS14000000"] == 1948
+    assert EARLIEST_YEAR == 1913
+
+
+def test_a_start_alone_reads_to_the_present_and_an_end_alone_from_the_first_year() -> (
+    None
+):
+    start_only = Canned(lambda request: monthly(request, catalog=CATALOG))
+    Bls().fetch(
+        Query(series=("LNS14000000",), start=dt.date(2020, 1, 1)),
+        key="k" * 32,
+        transport=start_only,
+    )
+    assert windows(start_only) == [("2020", "2039")]
+    end_only = Canned(lambda request: monthly(request, catalog=CATALOG))
+    Bls().fetch(
+        Query(series=("LNS14000000",), end=dt.date(1960, 12, 31)),
+        key="k" * 32,
+        transport=end_only,
+    )
+    assert windows(end_only) == [("1948", "1960")]
+
+
+def test_a_window_across_a_year_with_no_data_joins_the_windows_either_side() -> None:
+    transport = Canned(
+        lambda request: monthly(request, catalog=CATALOG, empty=range(2000, 2010))
+    )
+    query = Query(
+        series=("LNS14000000",), start=dt.date(1990, 1, 1), end=dt.date(2019, 12, 31)
+    )
+    with withheld("bls"):
+        series = Bls().fetch(query, transport=transport)
+    assert isinstance(series, Series)
+    assert windows(transport) == [("1990", "1999"), ("2000", "2009"), ("2010", "2019")]
+    assert len(series.index) == 240
+    assert series.index[0] == dt.date(1990, 1, 31)
+    assert dt.date(1999, 12, 31) in series.index
+    assert dt.date(2000, 1, 31) not in series.index
+    assert not any(note.startswith("bls_restarted") for note in series.meta.notes)
+
+
+def test_a_restarted_history_keeps_the_newest_run_of_one_series_and_says_so() -> None:
+    renamed = CATALOG | {"seasonality": "Not Seasonally Adjusted"}
+    transport = Canned(lambda request: monthly(request, catalog=CATALOG, older=renamed))
+    query = Query(
+        series=("LNS14000000",), start=dt.date(1968, 1, 1), end=dt.date(2007, 12, 31)
+    )
+    series = Bls().fetch(query, key="k" * 32, transport=transport)
+    assert isinstance(series, Series)
+    assert windows(transport) == [("1968", "1987"), ("1988", "2007")]
+    assert series.index[0] == dt.date(RESTART, 1, 31), "the older series is left out"
+    assert len(series.index) == 240
+    assert series.meta.seasonal_adjustment is SeasonalAdjustment.SEASONALLY_ADJUSTED
+    (note,) = [n for n in series.meta.notes if n.startswith("bls_restarted")]
+    assert note.startswith(f"bls_restarted: before {RESTART} ")
+
+
+def test_a_window_after_the_present_is_an_empty_frame_and_a_past_refusal_is_not() -> (
+    None
+):
+    transport = Canned(lambda request: ok(FUTURE))
+    series = Bls().fetch(
+        Query(
+            series=("LNS14000000",),
+            start=dt.date(2028, 1, 1),
+            end=dt.date(2028, 12, 31),
+        ),
+        key="k" * 32,
+        transport=transport,
+    )
+    assert isinstance(series, Series)
+    assert series.index == ()
+    assert not any(note.startswith("bls_keyless") for note in series.meta.notes)
+    with pytest.raises(ResponseError, match="did not process"):
+        Bls().fetch(QUERY, key="k" * 32, transport=Canned(lambda request: ok(FUTURE)))
+
+
+def test_no_window_carries_the_key_into_a_result_or_a_failure() -> None:
+    held = canary("bls")
+    query = Query(
+        series=("LNS14000000",), start=dt.date(2005, 10, 1), end=dt.date(2025, 9, 30)
+    )
+
+    def answer(start: str, end: str) -> FakeRaw:
+        request = Request(
+            host="api.bls.gov",
+            path=V2_PATH,
+            method="POST",
+            body={"seriesid": ["LNS14000000"], "startyear": start, "endyear": end},
+            expects="json",
+        )
+        return raw(json.loads(monthly(request, catalog=CATALOG).body))
+
+    check = LeakCheck(held)
+    pool = FakePool(answer("2005", "2024"), answer("2025", "2025"))
+    series = check.run(lambda: Bls().fetch(query, key=held.value, transport=http(pool)))
+    assert isinstance(series, Series)
+    assert len(pool.calls) == 2
+    assert all(
+        json.loads(call.body or b"{}")["registrationkey"] == held.value
+        for call in pool.calls
+    )
+    check.add("series", series.canonical_json())
+    refusal = body(
+        status="REQUEST_NOT_PROCESSED",
+        message=[f"The key:{held.value} provided by the User is invalid."],
+    )
+    # Another window, so the cache the first read filled does not answer it.
+    other = Query(
+        series=("LNS14000000",), start=dt.date(2004, 1, 1), end=dt.date(2024, 12, 31)
+    )
+    failing = FakePool(answer("2004", "2023"), raw(refusal))
+    check.run(lambda: Bls().fetch(other, key=held.value, transport=http(failing)))
+    assert len(failing.calls) == 2, "the second window met the refusal"
+    assert any(name == "exception:CredentialError" for name in check.sinks)
+    check.assert_clean()
 
 
 # --- periods, missing values and footnotes --------------------------------------------

@@ -25,6 +25,16 @@ _BEA_NOTE: Final = (
     "BEA's API serves current estimates only, so a run on it records revised_data."
 )
 
+#: Which of a CBO report's files serves which quarters (issue #142), and where
+#: its vintages begin (issue #195): the provider's own docstring says the same.
+_CBO_NOTE: Final = (
+    "Each CBO report is a vintage, from its first, 2024-02-07; a run as of an "
+    "earlier date reads the latest report, labelled revised data. Of each report, "
+    "the historical file serves the quarters from 1949 until the projection "
+    "file's first (a few years before the report), and the projection file the "
+    "quarters from then on, through its projection years."
+)
+
 CONCEPTS: Final = (
     Concept(
         id="us.output.real_gdp",
@@ -59,7 +69,7 @@ CONCEPTS: Final = (
             Candidate(
                 provider="cbo",
                 series="quarterly:real_potential_gdp",
-                note="Each CBO report is a vintage.",
+                note=_CBO_NOTE,
             ),
             Candidate(provider="fred", series="GDPPOT", tier=Tier.AGGREGATOR),
         ),
@@ -125,7 +135,7 @@ CONCEPTS: Final = (
             Candidate(
                 provider="cbo",
                 series="quarterly:output_gap",
-                note="Each CBO report is a vintage.",
+                note=_CBO_NOTE,
             ),
         ),
         section=_SECTION,

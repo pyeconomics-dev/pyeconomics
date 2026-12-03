@@ -1,7 +1,7 @@
 # src/pyeconomics/data/providers/cbo.py
 # Copyright 2026 Nathan Ramos, CFA
 # SPDX-License-Identifier: Apache-2.0
-"""CBO economic projections, each report dated by its public release.
+"""CBO economic projections and history, each report dated by its release.
 
 Ids are ``quarterly:real_potential_gdp``, ``calendar:potential_lf``,
 ``fiscal:noncyclical_rate_of_unemployment``, ``quarterly:output_gap`` and
@@ -13,6 +13,24 @@ Release dates: Budget and Economic Outlook 2024 (publication 59710),
 June 2024 update (60039), January 2025 outlook (60870), September 2025
 update (61236), February 2026 outlook (62105). A month label is never
 silently interpreted as the first day of that month.
+
+A quarterly series reads two files of each report (issue #142): its projection
+file (``economic_projections``, from a few years before the report through the
+projection years) for the quarters that file holds, and its historical file
+(``historical_economic``, publication 55022, from 1949) for every quarter before
+the projection file's first. A quarter both files hold agrees to the projection
+file's precision, which is rounded (checked on 2026-12-02: within one unit of
+its last decimal). The September 2025 update has no historical file. The
+archive's vintages begin with its first report, 2024-02-07
+(``ProviderInfo.vintages_from``): a read as of an earlier date has no vintage
+to read (issue #195).
+
+Examples
+--------
+>>> Cbo.info.vintages_from
+datetime.date(2024, 2, 7)
+>>> [day.isoformat() for day in HISTORICAL]
+['2024-02-07', '2024-06-18', '2025-01-17', '2026-02-11']
 """
 
 # ruff: noqa: PLR2004 - source calendar and fixed spreadsheet layout constants
@@ -51,12 +69,34 @@ PROVIDER: Final = "cbo"
 __all__ = ["Cbo"]
 HOST: Final = "raw.githubusercontent.com"
 ROOT: Final = "/US-CBO/cbo-data/main/data/economic/economic_projections/"
+#: The directory of CBO's Historical Data and Economic Projections files.
+HISTORY_ROOT: Final = "/US-CBO/cbo-data/main/data/economic/historical_economic/"
 RELEASES: Final = (
     dt.date(2024, 2, 7),
     dt.date(2024, 6, 18),
     dt.date(2025, 1, 17),
     dt.date(2025, 9, 12),
     dt.date(2026, 2, 11),
+)
+#: The reports with a quarterly historical file (the September 2025 update has
+#: none), as the repository lists them on 2026-12-02.
+HISTORICAL: Final = (
+    dt.date(2024, 2, 7),
+    dt.date(2024, 6, 18),
+    dt.date(2025, 1, 17),
+    dt.date(2026, 2, 11),
+)
+#: Rows a recording keeps on each side of a projection file's first quarter.
+_BOUNDARY_ROWS: Final = 4
+_FORMAT_NOTE: Final = (
+    "source_format: CBO official machine-readable files: each report's "
+    "historical file (publication 55022) for the quarters before its projection "
+    "file's first, the projection file from then on; available archive begins "
+    "2024-02"
+)
+_ANNUAL_NOTE: Final = (
+    "source_format: CBO official machine-readable economic projections; "
+    "available archive begins 2024-02"
 )
 NOTICE: Final = (
     "Government documents are in the public domain and are not "
@@ -112,6 +152,7 @@ class Cbo(r.VintageResearch):
         capabilities=(Capability.FETCH, Capability.VINTAGES),
         rate_limits=(RateLimit(requests=3, per="second"),),
         ttl_seconds=86400,
+        vintages_from=RELEASES[0],
     )
     cases = (
         *r.cases(
@@ -132,9 +173,14 @@ class Cbo(r.VintageResearch):
     )
 
     def build_requests(self, query: Query) -> Sequence[Request]:
-        """Fetch metadata and every available report, preserving exact release days."""
+        """Fetch metadata and every available report, preserving exact release days.
+
+        A quarterly series also reads each report's historical file, after the
+        projection files.
+        """
         series_id = r.single(query, self.info.id)
         frequency, _ = selection(series_id)
+        histories = HISTORICAL if frequency == "quarterly" else ()
         return (
             Request(
                 host=HOST,
@@ -150,6 +196,15 @@ class Cbo(r.VintageResearch):
                     expects="csv",
                 )
                 for day in RELEASES
+            ),
+            *(
+                Request(
+                    host=HOST,
+                    path=HISTORY_ROOT + "quarterly_" + day.strftime("%Y-%m") + ".csv",
+                    series=series_id,
+                    expects="csv",
+                )
+                for day in histories
             ),
         )
 
@@ -175,18 +230,24 @@ class Cbo(r.VintageResearch):
                 text=text,
                 kind=UnitKind.INDEX_LEVEL if "index" in text.lower() else None,
             )
+        projected = responses[1 : 1 + len(RELEASES)]
+        histories = HISTORICAL if frequency == "quarterly" else ()
+        history = dict(zip(histories, responses[1 + len(RELEASES) :], strict=True))
         observations = []
-        for published, response in zip(RELEASES, responses[1:], strict=True):
-            for row in records(response.body):
-                if row["variable"] == variable:
-                    observed = r.period(row["date"], self.info.id)
-                    observations.append(
-                        (
-                            observed,
-                            published,
-                            r.number(row["value"], self.info.id, percent=percent),
-                        )
+        for published, response in zip(RELEASES, projected, strict=True):
+            rows = self._rows(response, variable, percent=percent)
+            observations += [(day, published, value) for day, value in rows]
+            if published in history:
+                # The historical file serves the quarters before the projection
+                # file's first; a quarter both hold is the projection file's.
+                first = min((day for day, _ in rows), default=None)
+                observations += [
+                    (day, published, value)
+                    for day, value in self._rows(
+                        history[published], variable, percent=percent
                     )
+                    if first is None or day < first
+                ]
         meta = SeriesMeta(
             provider=self.info.id,
             series_id=series_id,
@@ -206,13 +267,58 @@ class Cbo(r.VintageResearch):
                     "release_dating: report publication day, not forecast period or "
                     "vintage month"
                 ),
-                (
-                    "source_format: CBO official machine-readable economic "
-                    "projections; available archive begins 2024-02"
-                ),
+                _FORMAT_NOTE if frequency == "quarterly" else _ANNUAL_NOTE,
             ),
         )
         return r.frame(observations, meta, query)
+
+    def _rows(
+        self, response: Response, variable: str, *, percent: bool
+    ) -> list[tuple[dt.date, float | None]]:
+        """Read one file's dated values of a variable."""
+        return [
+            (
+                r.period(row["date"], self.info.id),
+                r.number(row["value"], self.info.id, percent=percent),
+            )
+            for row in records(response.body)
+            if row["variable"] == variable
+        ]
+
+    def trim_recordings(
+        self, exchanges: Sequence[tuple[Request, Response]], query: Query
+    ) -> Sequence[tuple[Request, Response]]:
+        """Keep each file's rows of the variable that show how the files join.
+
+        A projection file keeps its first rows and its last ones (at most 24); a
+        historical file keeps the rows on each side of its report's projection
+        file's first quarter, so a recording holds history before it and
+        quarters both files give.
+        """
+        firsts: dict[str, str] = {}
+        trimmed: list[tuple[Request, Response]] = []
+        for request, response in exchanges:
+            if request.path.endswith("schema.json"):
+                trimmed.append((request, self.trim_recording(request, response, query)))
+                continue
+            _, variable = selection(request.series or "")
+            rows = [
+                row for row in records(response.body) if row["variable"] == variable
+            ]
+            month = request.path[-11:-4]
+            if request.path.startswith(ROOT):
+                if rows:
+                    firsts[month] = rows[0]["date"]
+                head = rows[:_BOUNDARY_ROWS]
+                tail = rows[-min(24, query.max_observations) :]
+                selected = head + [row for row in tail if row not in head]
+            else:
+                dates = [row["date"] for row in rows]
+                first = firsts.get(month)
+                at = dates.index(first) if first in dates else len(rows)
+                selected = rows[max(0, at - 2 * _BOUNDARY_ROWS) : at + _BOUNDARY_ROWS]
+            trimmed.append((request, replace(response, body=_csv(selected))))
+        return trimmed
 
     def trim_recording(
         self, request: Request, response: Response, query: Query
@@ -229,10 +335,17 @@ class Cbo(r.VintageResearch):
         selected = [
             row for row in records(response.body) if row["variable"] == variable
         ][-min(24, query.max_observations) :]
-        # These fields are controlled by CBO's snake_case/date/numeric schema;
-        # no quotes or newlines are introduced by this projection.
-        lines = [
-            "date,variable,value",
-            *(f"{row['date']},{row['variable']},{row['value']}" for row in selected),
-        ]
-        return replace(response, body=("\n".join(lines) + "\n").encode())
+        return replace(response, body=_csv(selected))
+
+
+def _csv(rows: Sequence[dict[str, str]]) -> bytes:
+    """Write selected long-format rows back as CBO's CSV.
+
+    The fields are CBO's snake_case names, dates and numbers, so no quoting or
+    newline is introduced.
+    """
+    lines = [
+        "date,variable,value",
+        *(f"{row['date']},{row['variable']},{row['value']}" for row in rows),
+    ]
+    return ("\n".join(lines) + "\n").encode()

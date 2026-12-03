@@ -517,6 +517,28 @@ def test_a_candidate_that_keeps_no_vintages_cannot_honour_one() -> None:
     assert calls_of(plain) == [calls_of(plain)[0]]  # only the latest run asked it
 
 
+def test_a_date_before_a_sources_first_vintage_is_not_honoured_there() -> None:
+    plain = scripted("alpha", {"A": monthly(DATA, provider="alpha")})
+    vintaged = scripted(
+        "beta",
+        {"B": _vintaged("beta", "B")},
+        capabilities=(Capability.FETCH, Capability.VINTAGES),
+        vintages_from=dt.date(2020, 1, 1),
+    )
+    candidates = (
+        Candidate(provider="beta", series="B"),
+        Candidate(provider="alpha", series="A", tier=Tier.AGGREGATOR),
+    )
+    registry = registry_of(plain, vintaged)
+    on = resolve(concept(candidates), as_of=dt.date(2020, 1, 1), registry=registry)
+    assert on.source.provider == "beta"
+    assert on.source.vintage == "as_of:2020-01-01"
+    with pytest.raises(DataError, match="vintage_unsupported") as refused:
+        resolve(concept(candidates), as_of=dt.date(2019, 12, 31), registry=registry)
+    assert "vintages begin 2020-01-01" in str(refused.value)
+    assert len(calls_of(vintaged)) == 1, "the date before it never reached beta"
+
+
 def test_a_vintage_nobody_can_honour_is_an_error() -> None:
     plain = scripted("alpha", {"A": monthly(DATA, provider="alpha")})
     with pytest.raises(DataError, match="vintage_unsupported"):
