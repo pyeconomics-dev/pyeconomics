@@ -1498,6 +1498,16 @@ integration; batch 2 is the subset the maintainer holds accounts for
   per provider: setup, limits, terms, and what never leaves the user's
   machine.
 
+#### 6.7 Pyeconomics LLC
+
+Added 2026-12-03 by the maintainer, so the entity work runs inside the roadmap
+(phase roadmap Step 7). Pyeconomics LLC, a Florida company filed 2026-11-30,
+becomes the project's owner and the site's operator: the maintainer assigns it
+the copyright, the name with its goodwill and the domains in writing; the legal
+pages, `funding.json`, `NOTICE` and every file's copyright line name it; and it
+files PYECONOMICS at the USPTO (ADR-0009). The counsel and CPA checklist below
+keeps "insurance" for the paid launch; its entity is met here.
+
 **Acceptance criteria**
 - Every new provider passes the shared contract suite against recorded
   responses, with recordings scrubbed and secret-scanned.
@@ -1514,6 +1524,9 @@ integration; batch 2 is the subset the maintainer holds accounts for
   image inspection).
 - The OpenBB extension installs alongside OpenBB 5.x and runs a
   pyeconomics model from OpenBB's Python API.
+- Pyeconomics LLC owns the project and operates the site: the assignment is
+  signed, every page and file names it, and its USPTO application is on file
+  (6.7).
 - **Deployed & verified:** the release installs from PyPI with each
   provider extra; a contract smoke run with a test key passes for every
   batch-1 provider; production `/version` still reports a build whose
@@ -1912,8 +1925,9 @@ unknowns are TBD rather than guessed.
 | Email: Buttondown (ADR-0013 decision 14)  | $9 (Basic: to 1,000 subscribers; read 2026-10-29) | $9–29 (to 5,000)    | $79–139 (10,000–20,000)         |
 | **Total, fixed**                          | **≈ $9 + domains**                   | **≈ $9–80 + usage TBD**        | **≈ $250–335 + Cloud Run and usage TBD** |
 
-Three optional costs sit outside the table: a trademark filing (about $1,000 in
-USPTO fees for two classes, plus attorney fees, TBD), counsel and CPA reviews
+Three optional costs sit outside the table: a trademark filing ($700 in USPTO
+fees for two classes, read 2026-11-27, filed without an attorney in Phase 6
+Step 7), counsel and CPA reviews
 before the paid launch (TBD), and — only if a paid study product enrols — CFA
 Institute's Prep Provider fee (US$3,100 a year at the lowest revenue band in the
 2027 agreement). Metered AI calls exist only from Phase 8, behind a ledger and a
