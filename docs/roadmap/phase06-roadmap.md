@@ -3811,9 +3811,9 @@ conversation per phase-boundary hygiene.
   dependency audit clean — and LeakCheck proves BLS's key reaches no error,
   warning or manifest across a windowed read.
 
-## Step 6 — Proxies and the Pyodide Boundary
+## Step 6 — Proxies and the Pyodide Boundary ✅
 
-**Status:** Not started
+**Status:** Complete — PR #455 (2026-12-03)
 
 > **Goal:** Let users behind a corporate proxy reach every HTTPS provider, and
 > stop promising browser support no test has proven. `HttpTransport` honours
@@ -3859,6 +3859,8 @@ test asserts for the image's environment.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-03: Quality Pick or Balanced Runner-up — Opus 5.5 · XHigh or High.
 
 **Conversation:** New
 
@@ -10798,7 +10800,7 @@ workflow above maps directly to the corresponding row below.
 | 3    | Operations + legal follow-ups  | Sonnet 5.5     | Complete — PR #449 |
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Complete — PR #451 |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Complete — PR #453 |
-| 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Not started        |
+| 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Complete — PR #455 |
 | 7    | BYOK framework                 | Opus 5.5       | Not started        |
 | 8    | Local app key settings         | Opus 5.5       | Not started        |
 | 9    | Market-data vendors            | Gemini 4 Argon | Not started        |
