@@ -3292,9 +3292,9 @@ diagnoses make unnecessary. New conversation per phase-boundary hygiene.
   dependency audit clean — the cache's SQL stays parameterized, and no error,
   log record or problem quotes a response body.
 
-## Step 5 — Long Histories and Gated Binds
+## Step 5 — Long Histories and Gated Binds ✅
 
-**Status:** Not started
+**Status:** Complete — PR #453 (2026-12-02)
 
 > **Goal:** Let the originators fill the long windows that today only FRED can,
 > so hosted mode and the language-model gate bind them too. The `bls` provider
@@ -10755,7 +10755,7 @@ workflow above maps directly to the corresponding row below.
 | 2    | ADR-0014                       | Opus 5.5       | Complete — PR #445 |
 | 3    | Operations + legal follow-ups  | Sonnet 5.5     | Complete — PR #449 |
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Complete — PR #451 |
-| 5    | Long histories + gated binds   | Gemini 4 Argon | Not started        |
+| 5    | Long histories + gated binds   | Gemini 4 Argon | Complete — PR #453 |
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Not started        |
 | 7    | BYOK framework                 | Opus 5.5       | Not started        |
 | 8    | Local app key settings         | Opus 5.5       | Not started        |
