@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 from catalog_support import HOSTED_TERMS
+from frame_builders import column, month_ends, table_meta
 from leakcheck import LeakCheck, canary
 from scripted import calls_of, scripted
 from snapshot_support import (
@@ -43,6 +44,7 @@ from pyeconomics.data import (
     CachePolicy,
     LicenceClass,
     SeriesNotFoundError,
+    Table,
     TransportError,
     errors,
     redaction,
@@ -374,6 +376,90 @@ def test_a_history_whose_shape_changed_starts_again(snapshot: Path) -> None:
     kept = object_of(snapshot, "alpha")["series"]["A"]["frame"]
     assert kept["meta"]["title"] == "Renamed"
     assert kept["index"][0] == "2026-08-31"
+
+
+#: The first day of the curve's newer tenor, as 2025-02-18 was the 1.5-month's.
+TENOR_BEGAN = dt.date(2025, 2, 28)
+
+
+def _curve() -> type[DataProvider]:
+    """A curve read by window as Treasury's is: a tenor only from its first day.
+
+    A window wholly before the tenor began answers no column for it (Treasury's
+    year files before then carry no such element); a later one answers the
+    column, empty before its first day.
+    """
+    days = month_ends(81, 2020, 1)
+    whole = Table(
+        days,
+        (column("1m"), column("4m")),
+        (
+            tuple(0.01 for _ in days),
+            tuple(None if day < TENOR_BEGAN else 0.02 for day in days),
+        ),
+        table_meta(provider="alpha", table_id="CURVE", terms=HOSTED_TERMS),
+    )
+    base = windowed("alpha", {"CURVE": whole})
+    read = base.parse
+
+    def parse(self: DataProvider, responses: Sequence[Response], query: Query) -> Any:  # noqa: ANN401
+        table = read(self, responses, query)
+        assert isinstance(table, Table)
+        if table.index and table.index[-1] < TENOR_BEGAN:
+            return dataclasses.replace(
+                table, columns=table.columns[:1], data=table.data[:1]
+            )
+        return table
+
+    return type("Curve", (base,), {"parse": parse})
+
+
+def test_a_table_part_without_a_newer_tenor_joins_its_history_with_none(
+    snapshot: Path,
+) -> None:
+    # Issue #447: Treasury's curves gained the 1.5-month tenor on 2025-02-18, so
+    # every year before it was another shape and the history restarted there.
+    curve = _curve()
+    entries = (entry("alpha", "CURVE", start=dt.date(2020, 1, 1)),)
+    run(snapshot, curve, entries=entries)
+    run(snapshot, curve, entries=entries, started=NEXT_DAY, nonce="0000000b")
+    later = NEXT_DAY + dt.timedelta(days=1)
+    report = run(snapshot, curve, entries=entries, started=later, nonce="0000000c")
+    assert report.series_failed == 0
+    assert _windows(curve)[-1] == (dt.date(2023, 10, 31), dt.date(2024, 10, 30))
+    kept = object_of(snapshot, "alpha")["series"]["CURVE"]["frame"]
+    index = kept["index"]
+    assert (index[0], index[-1], len(index)) == ("2023-10-31", "2026-09-30", 36)
+    assert [c["name"] for c in kept["columns"]] == ["1m", "4m"]
+    short, newer = kept["data"]
+    assert short == [0.01] * 36
+    began = index.index(TENOR_BEGAN.isoformat())
+    assert newer[:began] == [None] * began
+    assert newer[began:] == [0.02] * (36 - began)
+
+
+def test_a_table_part_with_a_column_the_newest_lacks_starts_again(
+    snapshot: Path,
+) -> None:
+    curve = _curve()
+    entries = (entry("alpha", "CURVE", start=dt.date(2020, 1, 1)),)
+    run(snapshot, curve, entries=entries)
+    dropped = windowed(
+        "alpha",
+        {
+            "CURVE": Table(
+                month_ends(81, 2020, 1),
+                (column("1m"),),
+                (tuple(0.01 for _ in range(81)),),
+                table_meta(provider="alpha", table_id="CURVE", terms=HOSTED_TERMS),
+            )
+        },
+    )
+    report = run(snapshot, dropped, entries=entries, started=NEXT_DAY, nonce="0000000b")
+    assert report.series_failed == 0
+    kept = object_of(snapshot, "alpha")["series"]["CURVE"]["frame"]
+    assert [c["name"] for c in kept["columns"]] == ["1m"]
+    assert kept["index"][0] == "2026-08-31", "a history that lost a tenor restarts"
 
 
 def test_old_runs_current_json_no_longer_names_are_pruned(snapshot: Path) -> None:

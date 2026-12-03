@@ -22,6 +22,7 @@ export const PROFILE_NAMES: ReadonlyMap<string, string> = new Map(
     it: "Italy",
     jp: "Japan",
     us_cpi: "US CPI inflation",
+    us_cpi_unemployment: "US CPI inflation and unemployment",
     us_output_gap: "US output gap",
     us_sep: "US FOMC projections",
     us_spf: "US forecasters' survey",

@@ -5,10 +5,12 @@
 
 ``econometrics.garch`` binds 1,000 trading days of the Ken French daily market
 factor (library-only, fetched inside ``cache.bypass()`` so nothing is stored);
-``econometrics.time_series`` binds 240 months of US CPI inflation and the
-unemployment rate, real-time through ALFRED with the tester's FRED key. The
-time-series windows end before October 2025, which BLS never published. The
-weekly live run (providers-live.yml) executes them.
+``econometrics.time_series`` binds 240 months of US headline and core PCE
+inflation by default (issue #158), real-time through ALFRED with the tester's FRED
+key, over a window that spans October 2025; its ``us_cpi_unemployment`` profile
+binds CPI inflation and the unemployment rate, whose window ends before October
+2025, which BLS never published. The weekly live run (providers-live.yml)
+executes them.
 """
 
 from __future__ import annotations
@@ -28,7 +30,12 @@ from pyeconomics.models.econometrics import garch, time_series
 pytestmark = pytest.mark.live
 
 DAILY_AS_OF = dt.date(2025, 12, 31)
+#: The default profile's PCE pair has no missing month, so its window may span
+#: October 2025; the CPI and unemployment pair's must end before it.
+PCE_AS_OF = dt.date(2026, 11, 30)
 MONTHLY_AS_OF = dt.date(2025, 9, 30)
+#: The month BLS published no CPI or unemployment rate (the federal shutdown).
+SHUTDOWN = dt.date(2025, 10, 31)
 
 
 def _bind(model: Any, as_of: dt.date, **options: Any) -> Any:  # noqa: ANN401
@@ -66,18 +73,38 @@ def test_garch_rebinds_to_another_daily_return_series() -> None:
 
 
 @pytest.mark.parametrize("calculation", ["arima", "var", "engle_granger", "johansen"])
-def test_time_series_binds_inflation_and_unemployment(calculation: str) -> None:
-    bound = _bind(time_series, MONTHLY_AS_OF, overrides={"calculation": calculation})
+def test_time_series_binds_headline_and_core_pce_by_default(calculation: str) -> None:
+    bound = _bind(time_series, PCE_AS_OF, overrides={"calculation": calculation})
     expected = {"series"} if calculation == "arima" else {"series", "second"}
     assert set(bound.values) - {"calculation"} == expected
     assert all(len(bound.values[field]) == 240 for field in expected)
     concepts = {record.field: record.concept for record in bound.sources}
-    assert concepts["series"] == "us.inflation.cpi.yoy"
+    assert concepts["series"] == "us.inflation.pce.yoy"
     if calculation != "arima":
-        assert concepts["second"] == "us.unemployment.rate"
-    assert len({record.observation_end for record in bound.sources}) == 1
+        assert concepts["second"] == "us.inflation.pce_core.yoy"
+    ends = {record.observation_end for record in bound.sources}
+    assert len(ends) == 1
+    starts = {record.observation_start for record in bound.sources}
+    assert max(starts) < SHUTDOWN < min(ends), "the window spans October 2025"
     outputs = run_model(time_series, bound).outputs
     assert outputs.calculation == calculation
+
+
+def test_time_series_keeps_cpi_and_unemployment_as_a_named_profile() -> None:
+    bound = _bind(
+        time_series,
+        MONTHLY_AS_OF,
+        profile="us_cpi_unemployment",
+        overrides={"calculation": "var", "max_lags": 6},
+    )
+    assert all(len(bound.values[field]) == 240 for field in ("series", "second"))
+    concepts = {record.field: record.concept for record in bound.sources}
+    assert concepts == {
+        "series": "us.inflation.cpi.yoy",
+        "second": "us.unemployment.rate",
+    }
+    outputs = run_model(time_series, bound).outputs
+    assert 1 <= outputs.lags <= 6
 
 
 def test_time_series_rebinds_to_another_monthly_rate() -> None:

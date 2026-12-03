@@ -1199,11 +1199,17 @@ _STATSMODELS = Reference(
             "current level rather than the lagged one (issue #156)."
         ),
         (
-            "Profiles: default binds 240 months of US CPI inflation "
-            "(us.inflation.cpi.yoy) to series and the unemployment rate "
-            "(us.unemployment.rate) to second, for every calculation (arima reads "
-            "series alone). concepts= rebinds either to any other monthly rate or "
-            "ratio series in the catalog."
+            "Profiles: default binds 240 months of US PCE inflation "
+            "(us.inflation.pce.yoy) to series and core PCE inflation "
+            "(us.inflation.pce_core.yoy) to second, for every calculation (arima "
+            "reads series alone): two monthly series with no missing month, so the "
+            "window may end in any month (BEA's two PCE price indexes have every "
+            "month from 1959-01 to 2026-10, checked against BEA on 2026-12-02; "
+            "ADR-0014 decision 20, issue #158). us_cpi_unemployment binds US CPI "
+            "inflation (us.inflation.cpi.yoy) and the unemployment rate "
+            "(us.unemployment.rate), the default profile before 1.1. concepts= "
+            "rebinds either to any other monthly rate or ratio series in the "
+            "catalog."
         ),
     ),
     limitations=(
@@ -1220,9 +1226,9 @@ _STATSMODELS = Reference(
         ),
         (
             "BLS published no October 2025 CPI or unemployment rate (the federal "
-            "shutdown), and a binding never fills a gap: the default profile's "
-            "window cannot span that month, so bind it as of 2025-09-30 or "
-            "earlier, or rebind to series without the gap."
+            "shutdown), and a binding never fills a gap: the us_cpi_unemployment "
+            "profile's window cannot span that month, so bind it as of 2025-09-30 "
+            "or earlier, or use the default profile, whose series have no gap."
         ),
         (
             "Cointegration tests have low power in short samples; the critical "
@@ -1321,8 +1327,24 @@ _STATSMODELS = Reference(
         ),
     ),
     bindings=(
-        Binding("series", "us.inflation.cpi.yoy", as_of=AsOf.WINDOW, window=_WINDOW),
-        Binding("second", "us.unemployment.rate", as_of=AsOf.WINDOW, window=_WINDOW),
+        Binding("series", "us.inflation.pce.yoy", as_of=AsOf.WINDOW, window=_WINDOW),
+        Binding(
+            "second", "us.inflation.pce_core.yoy", as_of=AsOf.WINDOW, window=_WINDOW
+        ),
+        Binding(
+            "series",
+            "us.inflation.cpi.yoy",
+            as_of=AsOf.WINDOW,
+            window=_WINDOW,
+            profile="us_cpi_unemployment",
+        ),
+        Binding(
+            "second",
+            "us.unemployment.rate",
+            as_of=AsOf.WINDOW,
+            window=_WINDOW,
+            profile="us_cpi_unemployment",
+        ),
     ),
     changelog=(ChangelogEntry(version=1, note="First version."),),
     # A literal: the import allowlist reads it with ast to admit statsmodels.

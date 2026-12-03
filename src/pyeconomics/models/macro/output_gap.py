@@ -792,10 +792,10 @@ _GDP: Final = (
             "published gap."
         ),
         (
-            "In hosted mode, where FRED is refused, the originators serve too "
-            "short a history for the default windows (BLS about three years, "
-            "CBO's potential and natural rate from 2021), so the bind raises: "
-            "supply the series instead."
+            "In hosted mode, where FRED is refused, BEA and CBO serve the whole "
+            "default window: CBO's quarters before each report's projections come "
+            "from its historical file, from 1949 (120 quarters to 2026-09-30, "
+            "checked live on 2026-12-02)."
         ),
     ),
     references=(

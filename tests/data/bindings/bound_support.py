@@ -126,8 +126,16 @@ def bls(**changes: Any) -> type[DataProvider]:  # noqa: ANN401 - series metadata
     )
 
 
-def fred(*, keyed: bool = False, **changes: Any) -> type[DataProvider]:  # noqa: ANN401
-    """The aggregator: every vintage, and library-only (optionally needing a key)."""
+def fred(
+    *,
+    keyed: bool = False,
+    vintages_from: dt.date | None = None,
+    **changes: Any,  # noqa: ANN401 - series metadata
+) -> type[DataProvider]:
+    """The aggregator: every vintage, and library-only (optionally needing a key).
+
+    ``vintages_from`` is where its archive begins (issue #195).
+    """
     from pyeconomics.core import LicenceClass  # noqa: PLC0415
 
     return scripted(
@@ -136,6 +144,7 @@ def fred(*, keyed: bool = False, **changes: Any) -> type[DataProvider]:  # noqa:
         licence=LicenceClass.LIBRARY_ONLY,
         capabilities=(Capability.FETCH, Capability.VINTAGES),
         keyed=keyed,
+        vintages_from=vintages_from,
     )
 
 

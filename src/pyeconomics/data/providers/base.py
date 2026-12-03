@@ -425,6 +425,14 @@ class ProviderInfo:
     ``PYECONOMICS_TTL_<PROVIDER>`` overrides it, and ``0`` turns the provider's
     caching off. A closed past vintage never expires. Ignored for a source whose
     terms forbid storage."""
+    vintages_from: dt.date | None = None
+    """The first day the source's vintages cover, for a source that keeps them
+    only from a date on (CBO's archive begins with its report of 2024-02-07);
+    ``None`` where they reach back as far as its data. A read as of an earlier
+    date finds no vintage, so the resolver passes the source over for it
+    (``vintage_unsupported``) and a real-time bind with no other source that
+    keeps vintages reads the latest data, labelled ``revised_data`` (issue
+    #195). Only a provider with the ``vintages`` capability declares one."""
 
     def __post_init__(self) -> None:
         """Turn sequences into tuples and enum values into members."""
@@ -447,6 +455,16 @@ class ProviderInfo:
     def supports(self, platform: Platform) -> bool:
         """Return whether the provider runs on ``platform``."""
         return platform in self.platforms
+
+    def covers_vintage(self, vintage: Vintage) -> bool:
+        """Return whether a vintage can be among those the source keeps.
+
+        Every selector but a date before :attr:`vintages_from` can: ``latest``,
+        ``first_release`` and ``all`` read what the archive holds, and a date on
+        or after its first day reads the vintage then.
+        """
+        since, on = self.vintages_from, vintage.on
+        return since is None or on is None or on >= since
 
 
 def _member[E: StrEnum](kind: type[E], value: object) -> object:

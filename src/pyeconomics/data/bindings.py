@@ -33,6 +33,10 @@ that ``Bound`` and puts the records in the result's manifest.
   every source it does not permit, and a source it refuses does not count as
   one that keeps vintages, so a real-time bind with only such a source reads
   revised data and labels it.
+- **A source's vintages may begin on a date** (``ProviderInfo.vintages_from``):
+  before it the source does not count as one that keeps vintages, so a bind as
+  of an earlier date with no other such source reads revised data, labelled,
+  rather than failing on a vintage that was never archived (issue #195).
 - **One fetch per series.** The fetches share an in-process memo
   (:func:`pyeconomics.data.cache.memo`), so a series two bindings read is asked
   for once even when its terms forbid storage. Offline mode serves the cache
@@ -102,6 +106,7 @@ from pyeconomics.data.types import (
     Series,
     Table,
 )
+from pyeconomics.data.vintage import Vintage
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -665,7 +670,9 @@ def _resolve(
     real_time = (
         policy is VintagePolicy.REAL_TIME
         and day is not None
-        and _serves_vintages(concept, ask.mode, ask.registry, llm_use=ask.llm_use)
+        and _serves_vintages(
+            concept, ask.mode, ask.registry, llm_use=ask.llm_use, day=day
+        )
     )
     if real_time:
         return resolve(concept, as_of=day, **common), False
@@ -719,18 +726,20 @@ def _read_frequency(concept: Concept, binding: Binding) -> ObservationFrequency:
     return concept.frequency
 
 
-def _serves_vintages(
+def _serves_vintages(  # noqa: PLR0913 - the recursion carries the bind's mode, policy and date
     concept: Concept,
     mode: Mode,
     registry: ProviderRegistry,
     depth: int = 0,
     *,
     llm_use: LlmUsePolicy | None = None,
+    day: dt.date | None = None,
 ) -> bool:
     """Say whether some candidate usable in the mode can read a past vintage.
 
     From metadata alone: a registered provider that declares the ``vintages``
-    capability, keeps them for the candidate's series, and that the mode and the
+    capability, keeps them for the candidate's series and, from its
+    ``vintages_from``, on ``day`` (issue #195), and that the mode and the
     ``llm_use`` policy allow, or a derived candidate whose operands all can.
     """
     if depth > _MAX_DEPTH:  # pragma: no cover - the catalog checks forbid loops
@@ -739,7 +748,12 @@ def _serves_vintages(
         if isinstance(candidate, Derived):
             if all(
                 _serves_vintages(
-                    catalog.get(o.concept), mode, registry, depth + 1, llm_use=llm_use
+                    catalog.get(o.concept),
+                    mode,
+                    registry,
+                    depth + 1,
+                    llm_use=llm_use,
+                    day=day,
                 )
                 for o in candidate.operands
             ):
@@ -755,6 +769,7 @@ def _serves_vintages(
             Capability.VINTAGES in info.capabilities
             and (mode is Mode.LIBRARY or info.terms.licence.hosted_allowed)
             and (llm_use is None or llm_use.permits(info.terms.llm_use))
+            and (day is None or info.covers_vintage(Vintage.as_of(day)))
         ):
             return True
     return False

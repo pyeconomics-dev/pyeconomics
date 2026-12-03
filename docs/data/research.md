@@ -43,6 +43,16 @@ The report dates are February 7 and June 18, 2024; January 17 and September 12,
 Quarterly and calendar-year series end in December; fiscal-year series end in
 September. Other historical CBO releases are outside this archive's coverage.
 
+A quarterly series reads two files of each report: its historical file
+(`historical_economic`, from 1949) for the quarters before its projection file's
+first, which is a few years before the report, and its projection file
+(`economic_projections`) for the quarters from then on, through the projection
+years. A quarter both files give agrees to the projection file's rounding. The
+September 2025 update has no historical file. The archive's vintages begin with
+its first report, February 7, 2024 (`ProviderInfo.vintages_from`): a run as of
+an earlier date cannot read a vintage, so a binding reads the latest report and
+labels it revised data.
+
 These three providers support `latest`, `first_release`, `all` and
 `as_of:YYYY-MM-DD`. Real-time intervals include both endpoints. Selection occurs
 before the observation cap, so an early `as_of` query cannot lose its history

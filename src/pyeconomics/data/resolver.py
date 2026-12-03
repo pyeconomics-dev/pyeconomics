@@ -19,7 +19,8 @@ reason recorded, when
 - its key is absent (``key_missing``; not asked while the hosted snapshot
   answers, since the service holds no key) or its extra is not installed
   (``extra_missing``),
-- it cannot honour the requested vintage (``vintage_unsupported``),
+- it cannot honour the requested vintage (``vintage_unsupported``): it keeps
+  none, or none as early as the date asked for (``vintages_from``, issue #195),
 - the request fails: a series not found, a refused key, a rate limit, an
   unreachable source, a malformed answer, offline mode with nothing cached, or
   a hosted snapshot that does not hold the series (``not_in_snapshot``),
@@ -129,7 +130,9 @@ REASONS: Final = {
     "platform_unsupported": "the provider does not run on this platform",
     "key_missing": "the provider needs an API key and none is configured",
     "extra_missing": "the provider's optional dependency is not installed",
-    "vintage_unsupported": "the source keeps no vintages, so it cannot honour one",
+    "vintage_unsupported": (
+        "the source keeps no vintages, or none from that date, so it cannot honour one"
+    ),
     "credential_refused": "the source refused the key",
     "series_not_found": "the source has no such series",
     "rate_limited": "the source's rate limit held",
@@ -594,6 +597,12 @@ def _refusal(  # noqa: PLR0911 - one return per refusal, in the order checked
             "vintage_unsupported",
             f"{info.id} keeps no vintages{whose}, so {ask.selector.label} "
             "cannot be read",
+        )
+    if not info.covers_vintage(ask.selector):
+        return skip(
+            "vintage_unsupported",
+            f"{info.id}'s vintages begin {info.vintages_from}, so "
+            f"{ask.selector.label} cannot be read",
         )
     if (
         info.auth.kind is AuthKind.KEY

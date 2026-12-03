@@ -210,8 +210,10 @@ ending in September beside a calendar year), are left alone.
 for the observations it reads (three months a quarter through
 `convert(to=quarterly,...)`, and the periods a `pct_change` reaches back), and a
 candidate with fewer is passed over as `no_observations`: an originator whose API
-serves a few recent years (BLS without years asked) gives way to an aggregator
-with the history (FRED). A source that runs years ahead (CBO's projections) can
+serves only a few recent years gives way to an aggregator with the history
+(FRED). BLS's API answers a request without years with its latest three, so the
+`bls` provider names the years of every request and reads a long window in
+consecutive requests of 20 years with a key, 10 without. A source that runs years ahead (CBO's projections) can
 hold enough in all and too few up to the date the windows share; the bind asks
 again up to that date, and it gives way too. A window never takes a gap: a
 quarter's average of a month the source left out is missing, so a model that

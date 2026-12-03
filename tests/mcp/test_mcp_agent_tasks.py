@@ -210,8 +210,13 @@ def test_run_the_taylor_rule_for_a_past_date(
     assert by_field["unemployment"]["provider"] == "bls"
     revised = {r["field"] for r in records if REVISED_DATA in r["warnings"]}
     assert {"inflation", "unemployment"} <= revised
-    kept = [r for r in records if r["vintage"] == "as_of:2019-06-28"]
-    assert all(REVISED_DATA not in r["warnings"] for r in kept)
+    # CBO's archive begins with its 2024-02-07 report (issue #195), so a bind as
+    # of 2019 reads its latest report, labelled revised, rather than failing on a
+    # vintage that was never archived; no record is passed off as real-time.
+    natural = by_field["natural_unemployment"]
+    assert (natural["provider"], natural["vintage"]) == ("cbo", "latest")
+    assert revised == set(by_field)
+    assert not [r for r in records if r["vintage"] == "as_of:2019-06-28"]
     assert REVISED_DATA in {w["code"] for w in document["warnings"]}
     summary = text_of(result, 1)
     assert f"Warnings: {REVISED_DATA}" in summary

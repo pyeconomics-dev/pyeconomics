@@ -11,7 +11,24 @@
   its lower limits (25 series, 10 years, 25 queries a day), with no catalog, so
   a user without a key still gets data; the frame's notes say ``bls_keyless``.
   No :class:`~pyeconomics.data.errors.CredentialError` is raised.
-- A larger query is split into series and year chunks and merged.
+- **Windows.** A query is split into chunks of series and consecutive
+  windows of years, 20 with a key and 10 without (BLS's API FAQ, read
+  2026-12-02), sent within the declared rate limits and joined. BLS answers a
+  request without years with its latest three years only (issue #141), so every
+  request names its years: from the query's start, else from the series' first
+  year (:data:`FIRST_YEARS`, each checked against BLS; BLS's catalog gives
+  none), else from :data:`EARLIEST_YEAR`; to the query's end, else to the data
+  layer's last year, where a window that starts after the year of the latest
+  answer is never sent (BLS refuses a start year it has not reached) and holds
+  nothing. Without a key a whole history costs a request a decade of the 25 a
+  day BLS allows; pass a start, or set a key.
+- **Joined by their numbers.** The windows of a series are joined newest first
+  while each is the same series by what its numbers are (frequency, unit,
+  seasonal adjustment, title: :func:`pyeconomics.data.history.shape`), never by
+  its notice, which carries the day of the read. A window that is something
+  else ends the history there: the series restarts after it, and a note says
+  so. A window with no observation (a year BLS did not publish) joins nothing
+  and breaks nothing.
 - **Values.** BLS dates a period by its name (``M01`` to ``M12``, ``Q01`` to
   ``Q04``, ``S01`` and ``S02``, ``A01``); the index is each period's last day.
   Annual averages (``M13``, ``Q05``, ``S03``) are left out. ``-`` is a missing
@@ -36,17 +53,22 @@ Examples
 ('bls', False, 'hosted-safe')
 >>> period_day("2026", "M02"), period_day("2026", "Q03"), period_day("2026", "S01")
 (datetime.date(2026, 2, 28), datetime.date(2026, 9, 30), datetime.date(2026, 6, 30))
+>>> FIRST_YEARS["LNS14000000"], EARLIEST_YEAR
+(1948, 1913)
 
 """
 
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Final
 
 from pyeconomics.core import UnitKind
-from pyeconomics.core.provenance import LicenceClass, LlmUse
+from pyeconomics.core.provenance import DATA_DATE_BOUNDS, LicenceClass, LlmUse
+from pyeconomics.data import history
 from pyeconomics.data.errors import (
     CredentialError,
     DataError,
@@ -67,6 +89,7 @@ from pyeconomics.data.providers.base import (
     RateLimit,
 )
 from pyeconomics.data.terms import CachePolicy, Terms
+from pyeconomics.data.transport import default_transport
 from pyeconomics.data.transport.base import Request, Response
 from pyeconomics.data.types import (
     ColumnMeta,
@@ -81,7 +104,10 @@ from pyeconomics.data.types import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
+
+    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.transport.base import Transport
 
 __all__ = ["Bls"]
 
@@ -106,6 +132,24 @@ BLS_TERMS: Final = Terms(
 #: Series and years per query: v2 with a key, v1 without (BLS's API FAQ).
 KEYED_LIMITS: Final = (50, 20)
 KEYLESS_LIMITS: Final = (25, 10)
+#: The first year each catalog series holds, each checked against BLS on
+#: 2026-11-18 (its first observation is that year's first period): a read with
+#: no start begins there. ``snapshots.set.HISTORY_STARTS`` reads the same table.
+FIRST_YEARS: Final[Mapping[str, int]] = {
+    "CUSR0000SA0": 1947,
+    "CUSR0000SA0L1E": 1957,
+    "CUUR0000SA0": 1913,
+    "CUUR0000SA0L1E": 1957,
+    "LNS14000000": 1948,
+}
+#: The first year any BLS series holds: the CPI's and the PPI's (CUUR0000SA0 and
+#: WPU00000000 begin in January 1913, and BLS answers nothing earlier; checked
+#: 2026-12-02). A series :data:`FIRST_YEARS` does not list is read from it.
+EARLIEST_YEAR: Final = 1913
+#: How far a read with no end reaches: the data layer's last year, of which only
+#: the windows the present has reached are sent.
+_OPEN_END: Final = DATA_DATE_BOUNDS.upper.year
+_DAY: Final = dt.timedelta(days=1)
 _MISSING: Final = ("-",)
 _PERIOD: Final = re.compile(r"([MQSA])(\d{2})")
 _AVERAGES: Final = frozenset({"M13", "Q05", "S03"})
@@ -142,25 +186,52 @@ def period_day(year: str, period: str) -> dt.date:
     return s.month_end(int(year), number * _MONTHS[kind])
 
 
-def _years(query: Query, per_query: int) -> list[tuple[int, int] | None]:
-    """Split the query's years into windows BLS accepts; ``None`` is its default.
+def _years(query: Query, chunk: Sequence[str], per_query: int) -> list[tuple[int, int]]:
+    """Split the years a chunk of series is read for into windows BLS accepts.
 
-    Without dates BLS returns its latest three years. A start without an end
-    reads ``per_query`` years from the start.
+    From the query's start, else the chunk's earliest first year; to the query's
+    end, else the data layer's last year (the exchange sends only the windows
+    the present has reached). An end before every first year reads its own year,
+    which holds nothing: an empty frame (issue #131).
     """
-    start, end = query.start, query.end
-    if end is not None:
-        last = end.year
-        first = start.year if start is not None else last - per_query + 1
-    elif start is not None:
-        first = start.year
-        last = first + per_query - 1
+    if query.start is not None:
+        first = query.start.year
     else:
-        return [None]
+        first = min(FIRST_YEARS.get(series, EARLIEST_YEAR) for series in chunk)
+    last = query.end.year if query.end is not None else _OPEN_END
+    first = min(first, last)
     return [
         (year, min(year + per_query - 1, last))
         for year in range(first, last + 1, per_query)
     ]
+
+
+def _start_year(request: Request) -> int:
+    """Return the first year a request asks for."""
+    body = request.body if isinstance(request.body, dict) else {}
+    return int(str(body.get("startyear", DATA_DATE_BOUNDS.lower.year)))
+
+
+def _present(when: dt.datetime) -> int:
+    """Return the year a window may start in, for an answer that came in ``when``.
+
+    The day before, so a year that has begun in UTC but not yet in Washington,
+    whose start year BLS still refuses, is not asked for; it holds no data then.
+    """
+    return (when - _DAY).year
+
+
+def _refused_future(request: Request, response: Response) -> bool:
+    """Say whether BLS refused a window because it starts after the present."""
+    if _start_year(request) <= _present(response.retrieved_at):
+        return False
+    try:
+        body = response.json()
+    except ValueError:
+        return False
+    return isinstance(body, dict) and (
+        body.get("status") == "REQUEST_FAILED_INVALID_PARAMETERS"
+    )
 
 
 def _status(body: dict[str, Any]) -> None:
@@ -255,6 +326,30 @@ class Bls(DataProvider):
             keyless=True,
         ),
         Case(
+            # 240 months across a year boundary: two windows with a key (a
+            # cassette keeps the latest 24 observations of the joined series).
+            name="fetch_240_months",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("LNS14000000",),
+                start=dt.date(2005, 10, 1),
+                end=dt.date(2025, 9, 30),
+                max_observations=24,
+            ),
+        ),
+        Case(
+            # The same months keyless: three windows of at most ten years.
+            name="fetch_240_months_keyless",
+            operation=Capability.FETCH,
+            argument=Query(
+                series=("LNS14000000",),
+                start=dt.date(2005, 10, 1),
+                end=dt.date(2025, 9, 30),
+                max_observations=24,
+            ),
+            keyless=True,
+        ),
+        Case(
             name="fetch_preliminary",
             operation=Capability.FETCH,
             argument=Query(
@@ -312,16 +407,18 @@ class Bls(DataProvider):
     )
 
     def build_requests(self, query: Query) -> Sequence[Request]:
-        """POST each chunk of series and years to v2 (keyed) or v1 (keyless)."""
+        """POST each chunk of series and window of years to v2 (keyed) or v1."""
         keyed = self.sends_key
         series_cap, year_cap = KEYED_LIMITS if keyed else KEYLESS_LIMITS
         requests = []
         for first in range(0, len(query.series), series_cap):
             chunk = list(query.series[first : first + series_cap])
-            for window in _years(query, year_cap):
-                body: dict[str, object] = {"seriesid": chunk}
-                if window is not None:
-                    body["startyear"], body["endyear"] = str(window[0]), str(window[1])
+            for start, end in _years(query, chunk, year_cap):
+                body: dict[str, object] = {
+                    "seriesid": chunk,
+                    "startyear": str(start),
+                    "endyear": str(end),
+                }
                 if keyed:
                     body["catalog"] = True
                 requests.append(
@@ -336,12 +433,70 @@ class Bls(DataProvider):
                 )
         return requests
 
+    def trim_recording(
+        self, request: Request, response: Response, query: Query
+    ) -> Response:
+        """Keep each series' newest observations of a window, as BLS gives them.
+
+        BLS answers a window newest first, so a recording keeps the first
+        ``max_observations`` dated rows of each series in each window (at most
+        24), and a recording of a long read still holds rows from more than one
+        window, which its replay joins.
+        """
+        del request  # every window is trimmed alike
+        if not response.ok or not response.body.strip():
+            return response
+        body = s.body_object(response, _ID)
+        results = body.get("Results")
+        entries = results.get("series") if isinstance(results, dict) else None
+        for entry in entries or ():
+            if isinstance(entry, dict) and isinstance(entry.get("data"), list):
+                dated = [
+                    row
+                    for row in entry["data"]
+                    if isinstance(row, dict) and row.get("period") not in _AVERAGES
+                ]
+                entry["data"] = dated[: query.max_observations]
+        return replace(response, body=json.dumps(body).encode())
+
+    def exchange(
+        self,
+        requests: Sequence[Request],
+        *,
+        key: str | Secret | None,
+        transport: Transport | None,
+    ) -> Sequence[Response]:
+        """Send each window the present has reached; any other holds nothing.
+
+        A read with no end asks for windows up to the data layer's last year,
+        and BLS refuses a start year it has not reached ("startyear is
+        invalid"), so a window that starts after the year of the latest answer
+        is not sent and stands as an empty answer, as does a first window BLS
+        refuses for that reason: a window after a series' observations is an
+        empty frame (issue #131).
+        """
+        active = transport if transport is not None else default_transport()
+        responses: list[Response] = []
+        latest: dt.datetime | None = None
+        for request in requests:
+            if latest is not None and _start_year(request) > _present(latest):
+                responses.append(Response(200, b"", latest))
+                continue
+            response = active.send(self.info, request, key=key)
+            if _refused_future(request, response):
+                response = Response(200, b"", response.retrieved_at)
+            self._check_status(request, response)
+            responses.append(response)
+            latest = response.retrieved_at
+        return responses
+
     def parse(self, responses: Sequence[Response], query: Query) -> Series | Table:
-        """Merge every chunk's rows into a series per id (a table for several)."""
-        rows: dict[str, list[Any]] = {series: [] for series in query.series}
-        catalogs: dict[str, dict[str, Any]] = {}
+        """Join each series' windows into a series per id (a table for several)."""
+        windows: dict[str, list[_Window]] = {series: [] for series in query.series}
         unknown: set[str] = set()
         for response in responses:
+            if not response.body.strip():
+                continue  # a window the present has not reached (exchange)
             body = s.body_object(response, "bls")
             _status(body)
             unknown |= _unknown(body)
@@ -349,25 +504,67 @@ class Bls(DataProvider):
             entries = results.get("series") if isinstance(results, dict) else None
             for entry in s.items(entries or [], "bls", "series"):
                 series_id = s.text(entry, "seriesID", "bls").upper()
-                if series_id not in rows:
+                if series_id not in windows:
                     continue
-                rows[series_id].extend(s.items(entry.get("data"), "bls", "data"))
                 catalog = entry.get("catalog")
-                if isinstance(catalog, dict):
-                    catalogs[series_id] = catalog
+                windows[series_id].append(
+                    (
+                        s.items(entry.get("data"), "bls", "data"),
+                        catalog if isinstance(catalog, dict) else None,
+                    )
+                )
         for series_id in query.series:
-            if series_id in unknown and not rows[series_id]:
+            if series_id in unknown and not any(rows for rows, _ in windows[series_id]):
                 raise SeriesNotFoundError(_ID, series_id)
         accessed = max(response.retrieved_at for response in responses).date()
         frames = [
-            self._series(
-                series_id, rows[series_id], catalogs.get(series_id), accessed, query
-            )
+            self._joined(series_id, windows[series_id], accessed, query)
             for series_id in query.series
         ]
         if len(frames) == 1:
             return frames[0]
         return _table(frames, query)
+
+    def _joined(
+        self,
+        series_id: str,
+        windows: list[_Window],
+        accessed: dt.date,
+        query: Query,
+    ) -> Series:
+        """Join a series' windows, newest first, while each is the same series."""
+        filled = sorted(
+            (window for window in windows if _periods(window[0])),
+            key=lambda window: max(_periods(window[0])),
+            reverse=True,
+        )
+        if not filled:
+            catalog = next((c for _, c in windows if c is not None), None)
+            return self._series(series_id, [], catalog, accessed, query)
+        newest = self._series(series_id, filled[0][0], filled[0][1], accessed, query)
+        kept = [filled[0]]
+        for rows, catalog in filled[1:]:
+            older = self._series(series_id, rows, catalog, accessed, query)
+            if not history.alike(older, newest):
+                break
+            kept.append((rows, catalog))
+        joined = self._series(
+            series_id,
+            [row for rows, _ in reversed(kept) for row in rows],
+            filled[0][1],
+            accessed,
+            query,
+        )
+        if len(kept) == len(filled):
+            return joined
+        since = min(_periods(kept[-1][0]))[0]
+        note = (
+            f"bls_restarted: before {since} BLS answered numbers of another kind "
+            "(frequency, unit, seasonal adjustment or title), left out"
+        )
+        return replace(
+            joined, meta=replace(joined.meta, notes=(*joined.meta.notes, note)[:32])
+        )
 
     def _series(
         self,
@@ -408,7 +605,7 @@ class Bls(DataProvider):
             s.dates_note("footnote", label, sorted(days))
             for label, days in sorted(footnotes.items())
         ]
-        if catalog is None:
+        if catalog is None and not self.sends_key:
             notes.append(
                 "bls_keyless: read through BLS API v1 without a key: no catalog, so "
                 "no title, unit or seasonal adjustment, and lower limits"
@@ -437,6 +634,19 @@ class Bls(DataProvider):
             notes=tuple(notes[:32]),
         )
         return Series(tuple(days), tuple(values[day] for day in days), meta)
+
+
+#: One window's answer for a series: its rows and its catalog (v2 only).
+type _Window = tuple[list[Any], dict[str, Any] | None]
+
+
+def _periods(rows: list[Any]) -> list[tuple[str, str]]:
+    """Return the (year, period) of each dated row, the averages left out."""
+    return [
+        (str(row.get("year", "")), str(row.get("period", "")))
+        for row in rows
+        if isinstance(row, dict) and str(row.get("period", "")) not in _AVERAGES
+    ]
 
 
 def _unknown(body: dict[str, Any]) -> set[str]:

@@ -20,6 +20,9 @@ without a network, a key or a recorded response; the recorded-response tests
 have cassettes, and the live suite (tests/providers/test_live_concepts.py)
 proves every concept against the real sources.
 
+A stand-in keeps vintages from where its provider declares they begin
+(``vintages_from``, issue #195), and from 2000 otherwise.
+
 Its frames are synthetic, so a stand-in refuses to answer unless
 ``PYECONOMICS_CACHE_DIR`` names a cache of its own, as the autouse ``isolated``
 fixture sets it: run outside pytest against the user's cache, the stand-ins'
@@ -30,6 +33,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+from dataclasses import replace
 from typing import TYPE_CHECKING, Final
 
 from catalog_support import month_end
@@ -212,6 +216,24 @@ def _frame(
     return Series(tuple(index), tuple(values), meta_s, realtime)
 
 
+def _archived(
+    frame: Series | Table, since: dt.date | None, query: Query
+) -> Series | Table:
+    """Hold a stand-in to its provider's declared first vintage (issue #195).
+
+    Every vintage is dated from ``vintages_from`` rather than 2000, and a read as
+    of an earlier day finds nothing published, as the real archive does.
+    """
+    if since is None or frame.realtime is None:
+        return frame
+    on = query.vintage_selector.on
+    if on is not None and on < since:
+        if isinstance(frame, Series):
+            return replace(frame, index=(), values=(), realtime=())
+        return replace(frame, index=(), data=tuple(() for _ in frame.data), realtime=())
+    return replace(frame, realtime=tuple(RealtimePeriod(since) for _ in frame.index))
+
+
 def _specs() -> dict[tuple[str, str], list[tuple[Concept, Candidate]]]:
     """Group the catalog's candidates by the provider series they read."""
     found: dict[tuple[str, str], list[tuple[Concept, Candidate]]] = {}
@@ -266,13 +288,14 @@ def world_registry(fail: Fail | None = None) -> ProviderRegistry:
         def parse(
             self: DataProvider, responses: Sequence[Response], query: Query
         ) -> Series | Table:
-            return _frame(
+            frame = _frame(
                 self.info.id,
                 self.info.terms,
                 specs[self.info.id, query.series[0]],
                 query.series[0],
                 vintaged=Capability.VINTAGES in self.info.capabilities,
             )
+            return _archived(frame, self.info.vintages_from, query)
 
         classes.append(
             type(

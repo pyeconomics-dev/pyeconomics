@@ -32,6 +32,16 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   tells the two apart (issue #131).
 - `cache info` and `cache ls` report the package version: `CacheInfo` and
   `CacheEntry` gain `package_version`.
+- A provider may declare where its vintages begin, `ProviderInfo.vintages_from`
+  (`ProviderInfo.covers_vintage` says whether a vintage can be among those it
+  keeps). The resolver does not ask it for a vintage before then
+  (`vintage_unsupported`), and a bind as of an earlier date with no other source
+  that keeps vintages reads the latest data, labelled `revised_data`, never as
+  real-time. `cbo` declares its first report, 2024-02-07, so a past-date
+  `macro.policy_rule` bind under the MCP server's `llm_use` gate succeeds with
+  CBO's record marked revised instead of failing (issue #195).
+- `econometrics.time_series` gains the `us_cpi_unemployment` profile: CPI
+  inflation and the unemployment rate, its default profile until now.
 
 ### Changed
 
@@ -63,6 +73,26 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   the NYSE's sessions, like Ken French's: a Saturday before 1952-06-01 is a
   session, and one after it, or a Sunday, is refused. AQR's and JKP's whole daily
   histories, which hold Saturdays from 1930 and 1927, read again (issue #159).
+- `bls` names the years of every request (issue #141). A read with no start, or
+  a window longer than BLS takes in one request, is sent as consecutive windows
+  of 20 years with a key and 10 without, within its rate limits, and joined by
+  what the numbers are, as the snapshot writer joins its parts; a read with no
+  start begins at the series' first year (`bls.FIRST_YEARS`, else 1913, BLS's
+  earliest), so a read with no dates is a whole history, not BLS's latest three
+  years. A window after the present holds nothing and is not sent. A history
+  whose older windows are another kind of series keeps its newest run and says
+  so (`bls_restarted`). Without a key a whole history costs a request a decade of
+  the 25 a day BLS allows.
+- `cbo`'s quarterly series reach back to 1949 (issue #142): each report's
+  historical file serves the quarters before its projection file's first, and
+  the projection file the quarters from then on; a quarter both give agrees to
+  the projection file's rounding. A quarterly read sends four more requests.
+- `econometrics.time_series`'s default profile binds US headline and core PCE
+  inflation (`us.inflation.pce.yoy`, `us.inflation.pce_core.yoy`), two monthly
+  series with no missing month, so its 240-month window may span October 2025,
+  which BLS never published; CPI inflation and the unemployment rate are now
+  the `us_cpi_unemployment` profile (ADR-0014 decision 20, issue #158). The
+  model's version does not move: its outputs for given inputs are unchanged.
 - The weekly live run (`providers-live.yml`) runs its failed tests once more after
   a ten-minute pause and raises the alarm only on a test that fails both times;
   its issue names both attempts (issue #430).
@@ -74,6 +104,15 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- Hosted mode binds `macro.okun_law`, `macro.output_gap` and the BLS and CBO
+  fields of `macro.phillips_curve` over their whole default windows (120 and 60
+  quarters), from BLS and CBO; they raised for want of history there before
+  (issues #141, #142).
+- The hosted snapshot keeps a Treasury curve's history across a tenor's first
+  day. A part of a windowed table whose columns are some of the newest part's
+  joins it, holding null where a column did not yet exist, so each curve's
+  history reaches its declared start instead of starting again at 2025-02-18,
+  the 1.5-month tenor's first day (issue #447).
 - `treasury:par_nominal` and `treasury:par_real` read again. Treasury retired
   the monthly XML feed the provider read on 2026-12-01 (every month answered
   404, so both curves raised `SeriesNotFoundError`); the provider now reads the

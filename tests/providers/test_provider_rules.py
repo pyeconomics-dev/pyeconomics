@@ -30,6 +30,7 @@ from pyeconomics.data import (
     Platform,
     RateLimit,
     Terms,
+    Vintage,
 )
 from pyeconomics.data.providers.rules import RULES
 from pyeconomics.data.registry import ProviderRegistry
@@ -223,6 +224,33 @@ def test_odd_capability_declarations_are_reported(
         "[capabilities]" in p
         for p in problems(variant(Stub, capabilities=capabilities))
     )
+
+
+@pytest.mark.parametrize(
+    ("base", "since"),
+    [
+        (ToyVintage, "2024-02-07"),
+        (ToyVintage, dt.datetime(2024, 2, 7, tzinfo=dt.UTC)),
+        (ToyVintage, dt.date(1600, 1, 1)),
+        (ToyJson, dt.date(2024, 2, 7)),  # keeps no vintages
+    ],
+)
+def test_a_first_vintage_is_a_date_in_bounds_on_a_source_that_keeps_vintages(
+    base: type[DataProvider], since: object
+) -> None:
+    found = problems(variant(base, vintages_from=since))
+    assert any("[capabilities]" in p and "vintages_from" in p for p in found)
+
+
+def test_a_first_vintage_passes_and_says_which_vintages_the_source_keeps() -> None:
+    since = dt.date(2024, 2, 7)
+    assert problems(variant(ToyVintage, vintages_from=since)) == []
+    info = replace(ToyVintage.info, vintages_from=since)
+    assert info.covers_vintage(Vintage.as_of(since))
+    assert not info.covers_vintage(Vintage.as_of(since - dt.timedelta(days=1)))
+    for selector in (Vintage.latest(), Vintage.first_release(), Vintage.all()):
+        assert info.covers_vintage(selector)
+    assert ToyVintage.info.covers_vintage(Vintage.as_of(dt.date(1900, 1, 1)))
 
 
 @pytest.mark.parametrize(

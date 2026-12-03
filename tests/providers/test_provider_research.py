@@ -27,7 +27,7 @@ from pyeconomics.data import (
 from pyeconomics.data.providers import _research as r
 from pyeconomics.data.providers.atlanta_fed import AtlantaFed
 from pyeconomics.data.providers.base import Capability, tail
-from pyeconomics.data.providers.cbo import RELEASES, Cbo, records
+from pyeconomics.data.providers.cbo import HISTORICAL, RELEASES, Cbo, records
 from pyeconomics.data.providers.cleveland_fed import ClevelandFed
 from pyeconomics.data.providers.penn_world_table import PennWorldTable
 from pyeconomics.data.providers.philadelphia_fed import PhiladelphiaFed, release_dates
@@ -93,6 +93,9 @@ def test_cbo_release_day_is_distinct_from_vintage_month_and_projection_year() ->
             response(f"date,variable,value\n2026q1,output_gap,{i + 1}\n".encode())
             for i in range(len(RELEASES))
         ),
+        # A historical file's quarter the projection file also holds is the
+        # projection file's.
+        *(response(b"date,variable,value\n2026q1,output_gap,99\n") for _ in HISTORICAL),
     ]
     provider = Cbo()
     query = Query(series=("quarterly:output_gap",), vintage="all")
@@ -105,6 +108,90 @@ def test_cbo_release_day_is_distinct_from_vintage_month_and_projection_year() ->
     assert Vintage.as_of(dt.date(2026, 2, 10)).select(frame).values == (0.04,)
     assert Vintage.as_of(dt.date(2026, 2, 11)).select(frame).values == (0.05,)
     assert Vintage.first_release().select(frame).values == (0.01,)
+
+
+GAP_SCHEMA = (
+    b'{"fields":{"output_gap":{"unit":"Percent of potential GDP",'
+    b'"description":"Output gap"}}}'
+)
+
+
+@pytest.mark.parametrize(
+    ("projection", "expected"),
+    [
+        (
+            b"date,variable,value\n2023q1,output_gap,1.0\n2023q2,output_gap,2.0\n",
+            (-0.015, -0.005, 0.01, 0.02),
+        ),
+        # A report whose projection file holds none of the variable reads its
+        # whole history from the historical file.
+        (b"date,variable,value\n", (-0.015, -0.005, 0.099)),
+    ],
+)
+def test_cbo_reads_a_reports_history_before_its_projection_files_first_quarter(
+    projection: bytes, expected: tuple[float, ...]
+) -> None:
+    history = (
+        b"date,variable,value\n2022q3,output_gap,-1.5\n2022q4,output_gap,-0.5\n"
+        b"2023q1,output_gap,9.9\n"
+    )
+    query = Query(series=("quarterly:output_gap",), vintage="latest")
+    provider = Cbo()
+    requests = provider.build_requests(query)
+    assert [request.path.rsplit("/", 2)[-2] for request in requests[-4:]] == [
+        "historical_economic"
+    ] * len(HISTORICAL)
+    frame = provider.parse(
+        [
+            response(GAP_SCHEMA),
+            *(response(projection) for _ in RELEASES),
+            *(response(history) for _ in HISTORICAL),
+        ],
+        query,
+    )
+    assert isinstance(frame, Series)
+    assert tuple(round(v, 9) for v in frame.values if v is not None) == expected
+    assert frame.index[0] == dt.date(2022, 9, 30)
+    assert any("historical file" in note for note in frame.meta.notes)
+
+
+def test_cbo_reads_no_historical_file_for_an_annual_series() -> None:
+    requests = Cbo().build_requests(Query(series=("calendar:potential_lf",)))
+    assert len(requests) == 1 + len(RELEASES)
+    assert not any("historical_economic" in request.path for request in requests)
+
+
+def _decimals(text: str) -> int:
+    return len(text.partition(".")[2])
+
+
+@pytest.mark.parametrize("name", ["fetch_ok", "gap_fetch_ok"])
+def test_cbo_a_quarter_both_files_hold_agrees_to_the_projection_files_precision(
+    name: str,
+) -> None:
+    """The recorded files, as CBO published them, agree where they overlap."""
+    (case,) = [case for case in Cbo.cases if case.name == name]
+    cassette = load_cassette("cbo", case)
+    files: dict[str, dict[str, str]] = {}
+    for record in cassette.requests[1:]:
+        kind, month = record.url.rsplit("/", 2)[-2], record.url[-11:-4]
+        rows = records(record.response.body)
+        files[f"{kind}:{month}"] = {row["date"]: row["value"] for row in rows}
+    compared = 0
+    for day in HISTORICAL:
+        month = day.strftime("%Y-%m")
+        projected = files[f"economic_projections:{month}"]
+        history = files[f"historical_economic:{month}"]
+        shared = sorted(set(projected) & set(history))
+        assert shared, f"the {month} recording holds no quarter both files give"
+        for quarter in shared:
+            unit = 10.0 ** -_decimals(projected[quarter])
+            assert abs(float(history[quarter]) - float(projected[quarter])) <= unit, (
+                month,
+                quarter,
+            )
+            compared += 1
+    assert compared >= len(HISTORICAL) * 4
 
 
 def test_spf_release_calendar_keeps_delays_and_does_not_invent_early_dates() -> None:

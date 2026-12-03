@@ -19,7 +19,9 @@ with the bucket mounted read-write at ``PYECONOMICS_SNAPSHOT_DIR``:
    refuses it as well). A series its source serves only by window (Treasury's
    curves, a file a year or a decade) is fetched incrementally: its last
    :data:`REFRESH` again, and a year further back (:data:`BACKFILL`) until its
-   history reaches its declared start, spliced onto what the last run kept.
+   history reaches its declared start, spliced onto what the last run kept
+   (:func:`pyeconomics.data.history.splice`: by what the numbers are, never by
+   their terms, a table's older part holding ``None`` in a column it lacked).
 4. A series that fails keeps its last good frame, with its old retrieval time; a
    provider none of whose series succeeded keeps its last good object. Either way
    ``current.json`` marks the failure with its problem slug. A provider is not
@@ -52,7 +54,7 @@ import os
 import re
 import secrets
 import time
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 from urllib.parse import urlsplit
 
@@ -66,7 +68,7 @@ from pyeconomics.core.errors import (
     RegistryError,
 )
 from pyeconomics.core.provenance import LicenceClass, LlmUse
-from pyeconomics.data import api, cache, redaction
+from pyeconomics.data import api, cache, history, redaction
 from pyeconomics.data import registry as provider_registry
 from pyeconomics.data.cache.policy import may_store
 from pyeconomics.data.config import HEARTBEAT_VARIABLE, settings, snapshot_heartbeat
@@ -94,7 +96,6 @@ from pyeconomics.data.terms import CachePolicy, Terms
 from pyeconomics.data.transport import default_transport
 from pyeconomics.data.transport import files as spreadsheets
 from pyeconomics.data.transport.base import Request, request_key
-from pyeconomics.data.types import Series, Table
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -104,6 +105,7 @@ if TYPE_CHECKING:
     from pyeconomics.data.registry import ProviderRegistry
     from pyeconomics.data.snapshots.set import Entry, SnapshotSet
     from pyeconomics.data.transport.base import Response, Transport
+    from pyeconomics.data.types import Series, Table
 
 __all__ = [
     "BACKFILL",
@@ -531,7 +533,7 @@ def _fetch(
             )
         else:
             parts.insert(0, older)
-    spliced = _splice(parts)
+    spliced = history.splice(parts)
     if spliced is None:
         _LOG.warning(
             "%s %s changed its shape; its history starts again",
@@ -540,52 +542,6 @@ def _fetch(
         )
         spliced = parts[-1]
     return codec.Entry(spliced, entry.vintage, start)
-
-
-def _shape(frame: Series | Table, terms: Terms) -> tuple[object, ...]:
-    """Return what two parts of one history share: kind, what its numbers are, columns.
-
-    Not their terms, which the caller sets alike on every part. A notice may
-    carry the day of the read (BLS's does: its terms ask for the date the data
-    were accessed), and a terms page read again moves a date; neither makes a
-    series another series, and taking it for one restarted each BLS history at
-    its last 45 days on every run (staging, 2026-11-19). Each part's own terms
-    were checked where it was fetched, and the splice carries the newest part's.
-    """
-    meta = replace(frame.meta, retrieved_at=None, notes=(), terms=terms)
-    columns = frame.columns if isinstance(frame, Table) else ()
-    return (type(frame), meta, columns, frame.realtime is None)
-
-
-def _splice(parts: Sequence[Series | Table]) -> Series | Table | None:
-    """Join parts of one history by day, the later part winning; ``None`` if unlike.
-
-    The result carries the newest part's metadata, so its retrieval time and its
-    terms.
-    """
-    newest = parts[-1]
-    terms = newest.meta.terms
-    shape = _shape(newest, terms)
-    if any(_shape(part, terms) != shape or part.realtime for part in parts):
-        return None
-    if isinstance(newest, Series):
-        values: dict[dt.date, float | None] = {}
-        for part in parts:
-            if isinstance(part, Series):
-                values.update(zip(part.index, part.values, strict=True))
-        days = tuple(sorted(values))
-        return replace(newest, index=days, values=tuple(values[d] for d in days))
-    rows: dict[dt.date, tuple[float | None, ...]] = {}
-    for part in parts:
-        if isinstance(part, Table):
-            rows.update(
-                (day, tuple(column[i] for column in part.data))
-                for i, day in enumerate(part.index)
-            )
-    days = tuple(sorted(rows))
-    width = len(newest.columns)
-    data = tuple(tuple(rows[d][c] for d in days) for c in range(width))
-    return replace(newest, index=days, data=data)
 
 
 def _require_storable(terms: Terms, provider: str) -> None:

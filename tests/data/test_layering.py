@@ -63,6 +63,7 @@ PURE_MODULES = (
     SRC / "data" / "providers" / "damodaran.py",
     SRC / "data" / "providers" / "yfinance.py",
     SRC / "data" / "records.py",
+    SRC / "data" / "history.py",
     SRC / "data" / "providers" / "treasury.py",
     SRC / "data" / "providers" / "fed_board.py",
     SRC / "data" / "providers" / "nyfed.py",

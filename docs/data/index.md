@@ -182,7 +182,8 @@ concept, tries the next candidate on. See [The cache](cache.md).
 Historical analysis should see the data as it was known. `as_of=` reads a source
 that keeps vintages (FRED's ALFRED, the Philadelphia Fed's real-time data and
 SPF, CBO's reports) as published on a date; a source that keeps none cannot
-honour it, so the resolver skips it and records why. Revised data is a separate
+honour it, so the resolver skips it and records why, and so does a source whose
+archive begins after the date (CBO's, with its report of February 7, 2024). Revised data is a separate
 choice, and a run that uses it says so.
 
 A model that reads data does not fetch it: it declares bindings, and
