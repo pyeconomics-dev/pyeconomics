@@ -1,5 +1,5 @@
 # tests/data/catalog/test_llm_use_gate.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The ``llm_use`` gate in the data layer (Phase 4 Step 8; ADR-0012 decision 14).
 

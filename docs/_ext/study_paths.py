@@ -1,5 +1,5 @@
 # docs/_ext/study_paths.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Generate the study paths from ``syllabi/`` (ADR-0013 decision 12).
 

@@ -1,5 +1,5 @@
 # tests/data/bindings/test_llm_use_bindings.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The ``llm_use`` gate in a bind and in ``invoke`` (Phase 4 Step 8).
 

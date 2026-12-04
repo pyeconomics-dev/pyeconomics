@@ -1,5 +1,5 @@
 # tests/providers/test_modes.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Library and hosted mode, and the refusal hosted mode makes per licence class."""
 

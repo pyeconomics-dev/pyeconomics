@@ -1,5 +1,5 @@
 # scripts/growth_metrics.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Gate G2's weekly counts, as one Markdown table (Phase 5 Step 15).
 

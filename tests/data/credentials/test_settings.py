@@ -1,5 +1,5 @@
 # tests/data/credentials/test_settings.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Settings: three layers, overrides, and no secret in pyeconomics.toml.
 

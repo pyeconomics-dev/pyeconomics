@@ -1,5 +1,5 @@
 # tests/data/catalog/test_transform_numerics.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Transforms against hand computations: every value below is worked out by hand.
 

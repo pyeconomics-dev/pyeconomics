@@ -1,5 +1,5 @@
 # tests/data/catalog/test_world_resolution.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every shipped concept resolves, offline, in library and in hosted mode.
 

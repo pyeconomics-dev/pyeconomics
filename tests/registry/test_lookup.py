@@ -1,5 +1,5 @@
 # tests/registry/test_lookup.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Looking models up: ids, domains, aliases and the ``pyeconomics.registry`` facade."""
 

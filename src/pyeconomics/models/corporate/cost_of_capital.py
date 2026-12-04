@@ -1,5 +1,5 @@
 # src/pyeconomics/models/corporate/cost_of_capital.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """CAPM, capital-weighted WACC, Hamada betas and country risk premium.
 

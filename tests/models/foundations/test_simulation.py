@@ -1,5 +1,5 @@
 # tests/models/foundations/test_simulation.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``foundations.simulation``: its invariants.
 

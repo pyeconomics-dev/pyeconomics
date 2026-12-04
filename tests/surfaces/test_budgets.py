@@ -1,5 +1,5 @@
 # tests/surfaces/test_budgets.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The hosted budgets and size limits, as ADR-0012 decision 10 records them."""
 

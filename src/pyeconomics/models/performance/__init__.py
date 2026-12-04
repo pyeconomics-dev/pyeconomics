@@ -1,5 +1,5 @@
 # src/pyeconomics/models/performance/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The performance model catalog: returns, risk-adjusted measures, attribution."""
 

@@ -1,5 +1,5 @@
 # tests/server/test_server_routes.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The generic routes: listing, describe, sources, health, version (Step 6).
 

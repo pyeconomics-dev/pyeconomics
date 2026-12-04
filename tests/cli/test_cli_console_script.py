@@ -1,5 +1,5 @@
 # tests/cli/test_cli_console_script.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The installed ``pyeconomics`` console script, run as a process (Step 4).
 

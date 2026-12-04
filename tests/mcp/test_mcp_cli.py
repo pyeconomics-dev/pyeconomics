@@ -1,5 +1,5 @@
 # tests/mcp/test_mcp_cli.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``pyeconomics mcp``: stdio by default, local HTTP under serve's bind guard.
 

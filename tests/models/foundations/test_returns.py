@@ -1,5 +1,5 @@
 # tests/models/foundations/test_returns.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``foundations.returns``: its invariants, and the cases it refuses."""
 

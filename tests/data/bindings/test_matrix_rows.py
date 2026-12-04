@@ -1,5 +1,5 @@
 # tests/data/bindings/test_matrix_rows.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A matrix field reads a window of a table's rows (Phase 3 Step 16).
 

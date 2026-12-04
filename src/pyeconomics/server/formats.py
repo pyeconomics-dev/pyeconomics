@@ -1,5 +1,5 @@
 # src/pyeconomics/server/formats.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The ``?format=`` of a run or a series: its bytes, media type and file name.
 

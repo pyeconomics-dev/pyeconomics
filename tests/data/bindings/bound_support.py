@@ -1,5 +1,5 @@
 # tests/data/bindings/bound_support.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Toy bound models over scripted providers, for the binding tests (Step 12).
 

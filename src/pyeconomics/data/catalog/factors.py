@@ -1,5 +1,5 @@
 # src/pyeconomics/data/catalog/factors.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Factor and portfolio return sets from the Ken French Data Library.
 

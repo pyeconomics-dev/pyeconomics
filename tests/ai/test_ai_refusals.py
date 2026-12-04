@@ -1,5 +1,5 @@
 # tests/ai/test_ai_refusals.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every refusal of the narrative happens before any request (ADR-0012 decision 17).
 

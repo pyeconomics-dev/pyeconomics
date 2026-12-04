@@ -1,5 +1,5 @@
 # tests/mcp/test_mcp_agent_eval.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """What the live agent evaluation tells its agent behind a local gateway.
 

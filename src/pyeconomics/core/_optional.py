@@ -1,5 +1,5 @@
 # src/pyeconomics/core/_optional.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Lazy imports of the libraries a feature needs but the package does not require.
 

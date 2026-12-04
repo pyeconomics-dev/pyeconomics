@@ -1,5 +1,5 @@
 # tests/cli/test_cli_docs.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The examples in docs/cli.md, run in-process (Phase 4 Step 4).
 

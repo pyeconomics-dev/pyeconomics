@@ -1,5 +1,5 @@
 # tests/cli/test_cli_every_model.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``models run`` over every registered model's first example (Phase 4 Step 4).
 

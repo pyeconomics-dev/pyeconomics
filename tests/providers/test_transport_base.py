@@ -1,5 +1,5 @@
 # tests/providers/test_transport_base.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``Request`` and ``Response``: what a provider may ask for and what it gets back."""
 

@@ -1,5 +1,5 @@
 # tests/web/test_mcp_tools_listed.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The tools the site lists are the MCP server's (Phase 5 Step 18).
 

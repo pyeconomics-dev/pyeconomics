@@ -1,5 +1,5 @@
 # tests/models/asset_pricing/test_live_factor_models.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The Step 16 models bind the Ken French Data Library live (``pytest -m live``).
 

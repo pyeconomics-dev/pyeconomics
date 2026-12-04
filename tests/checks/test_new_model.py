@@ -1,5 +1,5 @@
 # tests/checks/test_new_model.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Unit tests for scripts/new_model.py, the catalog model scaffold."""
 

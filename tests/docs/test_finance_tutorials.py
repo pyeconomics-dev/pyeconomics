@@ -1,5 +1,5 @@
 # tests/docs/test_finance_tutorials.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The Python-for-finance tutorials: their order, sources and the marks rule.
 

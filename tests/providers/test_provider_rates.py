@@ -1,5 +1,5 @@
 # tests/providers/test_provider_rates.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Rate-provider transformations and the separate records contract."""
 

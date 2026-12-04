@@ -1,5 +1,5 @@
 # tests/results/test_manifest_sources.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Manifest schema 2: the data records a bound run carries, and what stays out.
 

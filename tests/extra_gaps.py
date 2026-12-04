@@ -1,5 +1,5 @@
 # tests/extra_gaps.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The gap a model names where its extra's environment marker leaves a package out.
 

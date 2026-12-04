@@ -1,5 +1,5 @@
 # tests/server/server_support.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """What the REST API's tests share (Phase 4 Step 6).
 

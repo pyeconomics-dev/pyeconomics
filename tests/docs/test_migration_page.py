@@ -1,5 +1,5 @@
 # tests/docs/test_migration_page.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """docs/migration.md against the 0.2.x characterization fixtures.
 

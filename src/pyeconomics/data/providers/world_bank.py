@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/world_bank.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """World Bank v2: ``source/country/indicator`` ids, per-series licence metadata.
 

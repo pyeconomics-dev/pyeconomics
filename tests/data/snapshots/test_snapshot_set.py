@@ -1,5 +1,5 @@
 # tests/data/snapshots/test_snapshot_set.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The snapshot set: computed from the catalog and the registry (Phase 5 Step 8).
 

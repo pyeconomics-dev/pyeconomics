@@ -1,5 +1,5 @@
 # src/pyeconomics/exports/spreadsheet.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """XLSX exports through openpyxl's write-only workbook (ADR-0012 decision 6).
 

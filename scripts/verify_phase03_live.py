@@ -1,5 +1,5 @@
 # scripts/verify_phase03_live.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Published-install recipe for Phase 3; run explicitly by --post, never CI.
 

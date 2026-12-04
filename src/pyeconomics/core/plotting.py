@@ -1,5 +1,5 @@
 # src/pyeconomics/core/plotting.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Plotly figures from a result and its model's chart specifications.
 

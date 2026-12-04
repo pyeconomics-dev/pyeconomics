@@ -1,5 +1,5 @@
 # src/pyeconomics/models/fixed_income/credit_spread.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Credit spreads and default: ``fixed_income.credit_spread``.
 

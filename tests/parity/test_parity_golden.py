@@ -1,5 +1,5 @@
 # tests/parity/test_parity_golden.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every golden case on every surface gives the same bytes (Phase 4 Step 10).
 

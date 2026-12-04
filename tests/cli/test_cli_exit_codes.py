@@ -1,5 +1,5 @@
 # tests/cli/test_cli_exit_codes.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """One command into each exit code (ADR-0012 decisions 4 and 5).
 

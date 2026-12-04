@@ -1,5 +1,5 @@
 # tests/server/test_container.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Tests for Dockerfile, .dockerignore and ``pyeconomics.server.__main__``."""
 

@@ -1,5 +1,5 @@
 # packages/pyeconomics-app/src/pyeconomics_app/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """pyeconomics-app: the built web app that ``pyeconomics serve`` serves.
 

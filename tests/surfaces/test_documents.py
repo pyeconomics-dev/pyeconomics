@@ -1,5 +1,5 @@
 # tests/surfaces/test_documents.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The JSON documents of the data API's values (Phase 4 Step 4).
 

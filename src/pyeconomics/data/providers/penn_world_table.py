@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/penn_world_table.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """PWT 11.0 country series, CC BY 4.0 with the authors' required citation.
 

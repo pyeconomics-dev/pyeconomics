@@ -1,5 +1,5 @@
 # tests/models/test_registry_is_not_empty.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The installed registry holds the catalog, so the suites over it check something.
 

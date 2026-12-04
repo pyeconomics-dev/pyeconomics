@@ -1,5 +1,5 @@
 # src/pyeconomics/ai/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The optional AI narrative: a plain-language reading of one result.
 

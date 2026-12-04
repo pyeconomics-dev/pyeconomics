@@ -1,5 +1,5 @@
 # tests/data/credentials/test_dotenv_parser.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The .env parser: literal values, nothing executed, errors by line number only."""
 

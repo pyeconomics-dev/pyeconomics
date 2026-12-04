@@ -1,5 +1,5 @@
 # src/pyeconomics/cli/serve_command.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``pyeconomics serve``: the local REST API (ADR-0012 decision 11).
 

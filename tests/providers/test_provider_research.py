@@ -1,5 +1,5 @@
 # tests/providers/test_provider_research.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Research publication dates, units, source layouts and parser boundaries."""
 

@@ -1,5 +1,5 @@
 # tests/parity/test_check_deployed.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Tests for scripts/parity/check_deployed.py, the deployed API's parity check.
 

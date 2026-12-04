@@ -1,5 +1,5 @@
 # src/pyeconomics/data/registry.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The provider registry: discovery, lookup and validation (ADR-0011 decision 9).
 

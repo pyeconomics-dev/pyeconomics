@@ -1,5 +1,5 @@
 # tests/repo/test_growth_metrics.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Tests for scripts/growth_metrics.py, Gate G2's weekly ledger (Phase 5 Step 15).
 

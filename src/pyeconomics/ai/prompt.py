@@ -1,5 +1,5 @@
 # src/pyeconomics/ai/prompt.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The narrative's fixed prompt and the facts it is given (ADR-0012 decision 17).
 

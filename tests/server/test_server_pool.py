@@ -1,5 +1,5 @@
 # tests/server/test_server_pool.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The worker pool with real spawned processes, on every OS cell (Step 6).
 

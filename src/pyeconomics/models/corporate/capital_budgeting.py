@@ -1,5 +1,5 @@
 # src/pyeconomics/models/corporate/capital_budgeting.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Project appraisal of periodic signed cash flows, first at time zero.
 

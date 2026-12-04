@@ -1,5 +1,5 @@
 # tests/docs/test_guides.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The tutorials and how-to guides: their order, their examples and their rules.
 

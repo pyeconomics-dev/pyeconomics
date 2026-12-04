@@ -1,5 +1,5 @@
 # tests/models/econometrics/test_time_series.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``econometrics.time_series``: invariants, NumPy oracles and a published table.
 

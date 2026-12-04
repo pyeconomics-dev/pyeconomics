@@ -1,5 +1,5 @@
 # src/pyeconomics/models/accounting/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The accounting model catalog."""
 

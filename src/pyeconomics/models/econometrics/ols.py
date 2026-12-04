@@ -1,5 +1,5 @@
 # src/pyeconomics/models/econometrics/ols.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Ordinary least squares with robust errors and diagnostics: ``econometrics.ols``.
 

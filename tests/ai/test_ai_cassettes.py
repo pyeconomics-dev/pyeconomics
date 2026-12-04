@@ -1,5 +1,5 @@
 # tests/ai/test_ai_cassettes.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The AI providers' cassettes: synthetic, scrubbed and up to date.
 

@@ -1,5 +1,5 @@
 # tests/providers/test_ratelimit.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The limiter never lets more than N requests into any window of a declared limit."""
 

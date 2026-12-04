@@ -1,5 +1,5 @@
 # tests/registry/test_discovery.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Discovery through the ``pyeconomics.models`` entry-point group."""
 

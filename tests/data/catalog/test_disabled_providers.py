@@ -1,5 +1,5 @@
 # tests/data/catalog/test_disabled_providers.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The ``disabled_providers`` switch (issue #162; Phase 4 Step 7).
 

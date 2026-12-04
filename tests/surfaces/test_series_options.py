@@ -1,5 +1,5 @@
 # tests/surfaces/test_series_options.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every surface takes the same series options (Phase 5 Step 9).
 

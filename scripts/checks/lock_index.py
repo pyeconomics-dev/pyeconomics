@@ -1,5 +1,5 @@
 # scripts/checks/lock_index.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Fail if uv.lock or pylock.toml names a package source outside PyPI.
 

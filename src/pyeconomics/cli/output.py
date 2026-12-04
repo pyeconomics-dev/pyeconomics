@@ -1,5 +1,5 @@
 # src/pyeconomics/cli/output.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Where the command line reads and writes, and how it shows a table.
 

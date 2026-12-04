@@ -1,5 +1,5 @@
 # src/pyeconomics/models/fixed_income/interest_rate_tree.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""The binomial interest-rate tree: ``fixed_income.interest_rate_tree``.
 

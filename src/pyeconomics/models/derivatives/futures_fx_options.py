@@ -1,5 +1,5 @@
 # src/pyeconomics/models/derivatives/futures_fx_options.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Options on futures and on currencies: ``derivatives.futures_fx_options``.
 

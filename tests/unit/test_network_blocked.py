@@ -1,5 +1,5 @@
 # tests/unit/test_network_blocked.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The suite runs with sockets disabled (pytest-socket's ``--disable-socket``).
 

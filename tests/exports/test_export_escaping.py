@@ -1,5 +1,5 @@
 # tests/exports/test_export_escaping.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Formula injection (ROADMAP §5 threat 6): hostile text stays text, numbers numbers.
 

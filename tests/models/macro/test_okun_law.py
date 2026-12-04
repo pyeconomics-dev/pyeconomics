@@ -1,5 +1,5 @@
 # tests/models/macro/test_okun_law.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``macro.okun_law``: the exact-line invariant, the statsmodels oracle and edges."""
 

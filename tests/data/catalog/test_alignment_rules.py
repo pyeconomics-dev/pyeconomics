@@ -1,5 +1,5 @@
 # tests/data/catalog/test_alignment_rules.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Alignment: the last observation on or before a date, one period's value, a window.
 

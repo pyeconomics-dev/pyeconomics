@@ -1,5 +1,5 @@
 # src/pyeconomics/core/_annotations.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Reading the metadata of a field's type annotation.
 

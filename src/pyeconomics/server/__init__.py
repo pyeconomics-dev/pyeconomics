@@ -1,5 +1,5 @@
 # src/pyeconomics/server/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The REST API (ADR-0012 decisions 9 to 12 and 20), in the ``server`` extra.
 

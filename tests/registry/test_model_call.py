@@ -1,5 +1,5 @@
 # tests/registry/test_model_call.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Calling a model: validated inputs in, validated outputs out."""
 

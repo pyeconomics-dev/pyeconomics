@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/openfigi.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""OpenFIGI v3 mapping: ``records(Query(series=(\"TICKER:IBM\",)))``.
 

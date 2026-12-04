@@ -1,5 +1,5 @@
 # src/pyeconomics/data/vintage.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Vintages: which published version of the data to read (ADR-0011 decision 6).
 

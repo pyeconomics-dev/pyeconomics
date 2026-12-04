@@ -1,5 +1,5 @@
 # tests/providers/test_bloomberg_spike.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The Bloomberg contract spike: a session-based source fits ``DataProvider`` unchanged.
 

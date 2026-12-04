@@ -1,5 +1,5 @@
 # src/pyeconomics/core/rates.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Percent and basis-point conversions at the boundary (ADR-0008 decision 1).
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/service.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """What a served surface refuses: routes, methods, hosts, floods and a full queue.
 

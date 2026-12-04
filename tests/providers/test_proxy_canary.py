@@ -1,5 +1,5 @@
 # tests/providers/test_proxy_canary.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A proxy password reaches no sink (issue #113; ADR-0011 decision 13).
 

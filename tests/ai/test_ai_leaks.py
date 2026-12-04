@@ -1,5 +1,5 @@
 # tests/ai/test_ai_leaks.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """No key reaches any sink of the narrative (the Step 11 security gate).
 

@@ -1,5 +1,5 @@
 # tests/unit/core/test_tolerance.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Tolerances follow ``math.isclose`` semantics, with defaults per unit kind."""
 

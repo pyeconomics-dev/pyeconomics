@@ -1,5 +1,5 @@
 # tests/web/test_legal_pages.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The legal pages' data is held to the service it describes (Phase 5 Step 16).
 

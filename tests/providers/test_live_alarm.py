@@ -1,5 +1,5 @@
 # tests/providers/test_live_alarm.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The live run's alarm proof: a live test that fails only when asked to.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/bls.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """BLS: the US Bureau of Labor Statistics' Public Data API.
 

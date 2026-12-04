@@ -1,5 +1,5 @@
 # tests/providers/test_cassette.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The cassette format: scrubbing, strict reading, keys, the scan and replay."""
 

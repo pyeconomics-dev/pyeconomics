@@ -1,5 +1,5 @@
 # src/pyeconomics/core/regression.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Ordinary least squares with classical, HC1 and Newey-West standard errors.
 

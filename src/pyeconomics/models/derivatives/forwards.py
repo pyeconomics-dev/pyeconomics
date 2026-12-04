@@ -1,5 +1,5 @@
 # src/pyeconomics/models/derivatives/forwards.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Forward prices and values, and currency forwards: ``derivatives.forwards``.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/models/equity/free_cash_flow.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """FCFF, FCFE and annual one- or two-stage DCF, in one currency.
 

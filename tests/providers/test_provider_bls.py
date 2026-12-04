@@ -1,5 +1,5 @@
 # tests/providers/test_provider_bls.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """BLS's quirks, offline: keyed v2 and keyless v1, chunks, windows, periods, errors.
 

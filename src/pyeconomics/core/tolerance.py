@@ -1,5 +1,5 @@
 # src/pyeconomics/core/tolerance.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Numerical tolerances for outputs (ADR-0008 decision 6).
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/core/random.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Seeded random number generation (ADR-0008 decision 7).
 

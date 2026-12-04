@@ -1,5 +1,5 @@
 # tests/providers/test_canary_transport.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A request with a canary key leaves no trace in any sink (ADR-0011 decision 13).
 

@@ -1,5 +1,5 @@
 # tests/checks/test_lock_index.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Unit tests for scripts/checks/lock_index.py, the PyPI-only lock guard."""
 

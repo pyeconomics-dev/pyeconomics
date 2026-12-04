@@ -1,5 +1,5 @@
 # tests/data/snapshots/snapshot_support.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Helpers for the snapshot tests: hosted mode on a directory, toy sets and runs.
 

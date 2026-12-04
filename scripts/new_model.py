@@ -1,5 +1,5 @@
 # scripts/new_model.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Scaffold a new catalog model: its module, golden file and property test.
 

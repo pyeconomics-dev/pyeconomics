@@ -1,5 +1,5 @@
 # scripts/zap/access_props.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Write ZAP's replacer rules that add Cloudflare Access's service-token headers.
 

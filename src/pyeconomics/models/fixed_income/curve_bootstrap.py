@@ -1,5 +1,5 @@
 # src/pyeconomics/models/fixed_income/curve_bootstrap.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Spot, par and forward rates: ``fixed_income.curve_bootstrap``.
 

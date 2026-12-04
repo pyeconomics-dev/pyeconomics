@@ -1,5 +1,5 @@
 # tests/providers/test_http_transport.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``HttpTransport``: hosts, HTTPS, keys, redirects, retries, caps and scrubbed errors.
 

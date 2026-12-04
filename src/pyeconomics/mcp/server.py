@@ -1,5 +1,5 @@
 # src/pyeconomics/mcp/server.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The MCP server: the registry's tools on the official SDK (ADR-0012 13 and 14).
 

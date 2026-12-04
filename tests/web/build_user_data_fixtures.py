@@ -1,5 +1,5 @@
 # tests/web/build_user_data_fixtures.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Write the files the "use my own data" end-to-end tests upload (Phase 5 Step 9).
 

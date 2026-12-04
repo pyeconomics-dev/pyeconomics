@@ -1,5 +1,5 @@
 # tests/models/fixed_income/test_long_stub_regression.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Issue #89: keep whole 30/360 accruals and ICMA reference periods distinct."""
 

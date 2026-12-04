@@ -1,5 +1,5 @@
 # src/pyeconomics/data/transport/recording.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Trim genuine provider responses for the deliberate local cassette recorder.
 

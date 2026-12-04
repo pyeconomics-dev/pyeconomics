@@ -1,5 +1,5 @@
 # tests/ai/test_ai_prompt.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The prompt holds the result's own facts and nothing else (the Step 11 gate).
 

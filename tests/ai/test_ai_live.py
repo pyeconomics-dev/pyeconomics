@@ -1,5 +1,5 @@
 # tests/ai/test_ai_live.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """One live narrative per AI provider, with the maintainer's own key (opt-in).
 

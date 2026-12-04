@@ -1,5 +1,5 @@
 # tests/server/test_server_every_model.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every registered model's first example through POST and GET (Phase 4 Step 6).
 

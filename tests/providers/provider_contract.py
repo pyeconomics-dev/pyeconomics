@@ -1,5 +1,5 @@
 # tests/providers/provider_contract.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The contract every data provider keeps, checked offline and, under ``-m live``, live.
 

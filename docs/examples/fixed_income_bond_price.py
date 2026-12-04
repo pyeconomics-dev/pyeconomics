@@ -1,5 +1,5 @@
 # docs/examples/fixed_income_bond_price.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """
 A bond's price and yield

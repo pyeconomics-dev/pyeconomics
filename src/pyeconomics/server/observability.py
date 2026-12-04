@@ -1,5 +1,5 @@
 # src/pyeconomics/server/observability.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Errors and telemetry for the hosted service (Phase 5 Step 14; ADR-0013 decision 15).
 

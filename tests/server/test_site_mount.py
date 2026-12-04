@@ -1,5 +1,5 @@
 # tests/server/test_site_mount.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The web app at ``/`` in a local server (Phase 5 Step 10; ADR-0013 decision 16).
 

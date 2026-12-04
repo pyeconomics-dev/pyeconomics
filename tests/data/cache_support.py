@@ -1,5 +1,5 @@
 # tests/data/cache_support.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Building blocks for the cache tests (tests/data/cache).
 

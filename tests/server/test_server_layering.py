@@ -1,5 +1,5 @@
 # tests/server/test_server_layering.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The server's boundaries (ADR-0012 decisions 1 and 10; Phase 4 Step 6).
 

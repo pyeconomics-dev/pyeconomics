@@ -1,5 +1,5 @@
 # src/pyeconomics/data/snapshots/codec.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The snapshot layout: provider objects and ``current.json`` (ADR-0013 decision 6).
 

@@ -1,5 +1,5 @@
 # tests/models/macro/test_recession_probability.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``macro.recession_probability``: monotone in the spread, one half at -84 bp."""
 

@@ -1,5 +1,5 @@
 # tests/data/test_data_concurrency.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The data layer's process-wide state under concurrent threads (Phase 4 Step 1).
 

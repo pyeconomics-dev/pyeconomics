@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/dbnomics.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """DBnomics REST v22, library-only, retaining its upstream source's attribution.
 

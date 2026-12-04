@@ -1,5 +1,5 @@
 # tests/registry/test_validate_rules.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Registry validation: one toy specification per rule, each breaking just it."""
 

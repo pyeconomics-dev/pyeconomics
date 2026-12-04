@@ -1,5 +1,5 @@
 # docs/examples/corporate_cost_of_capital.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """
 A firm's cost of capital

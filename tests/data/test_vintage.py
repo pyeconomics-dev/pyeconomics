@@ -1,5 +1,5 @@
 # tests/data/test_vintage.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """pyeconomics.data.Vintage on hand-built ALFRED-style real-time observations.
 

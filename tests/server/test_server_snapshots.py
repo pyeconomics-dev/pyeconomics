@@ -1,5 +1,5 @@
 # tests/server/test_server_snapshots.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The hosted API reading the snapshot (Phase 5 Step 8; ADR-0013 decision 6).
 

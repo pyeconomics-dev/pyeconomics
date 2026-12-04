@@ -1,5 +1,5 @@
 # tests/repo/test_workflow_pins.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """One uv for every build: the workflows, the image and the documentation.
 

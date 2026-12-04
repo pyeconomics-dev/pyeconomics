@@ -1,5 +1,5 @@
 # tests/docs/test_problem_pages.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the problem types page generator without importing Sphinx."""
 

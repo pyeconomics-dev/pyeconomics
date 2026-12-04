@@ -1,5 +1,5 @@
 # src/pyeconomics/data/credentials/dotenv.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""A strict parser for the ``.env`` file in the user's configuration directory.
 

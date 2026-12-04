@@ -1,5 +1,5 @@
 # tests/parity/parity_world.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A stand-in world in which every bound model's default profile binds (Step 10).
 

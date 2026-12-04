@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/gate.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The ``llm_use`` gate's final check (ADR-0012 decision 14).
 

@@ -1,5 +1,5 @@
 # tests/checks/test_npm_audit.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Unit tests for scripts/checks/npm_audit.py, the Node audit and its exceptions.
 

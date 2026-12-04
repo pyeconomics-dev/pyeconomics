@@ -1,5 +1,5 @@
 # docs/_ext/provider_pages.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Generate one reference page per registered data provider, offline, at build time.
 

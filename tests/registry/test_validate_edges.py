@@ -1,5 +1,5 @@
 # tests/registry/test_validate_edges.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """More ways a specification can be wrong, and a few it can be right."""
 

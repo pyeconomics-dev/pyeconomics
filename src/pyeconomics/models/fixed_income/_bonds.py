@@ -1,5 +1,5 @@
 # src/pyeconomics/models/fixed_income/_bonds.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Bond terms, their cash flows and their prices: what the bond models share.
 

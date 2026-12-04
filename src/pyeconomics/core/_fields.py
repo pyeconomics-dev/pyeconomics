@@ -1,5 +1,5 @@
 # src/pyeconomics/core/_fields.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Field checks shared by the provenance record and the data value types.
 

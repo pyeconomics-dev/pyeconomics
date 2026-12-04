@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/philadelphia_fed.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Philadelphia Fed real-time matrices and SPF forecasts.
 

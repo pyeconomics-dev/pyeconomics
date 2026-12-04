@@ -1,5 +1,5 @@
 # tests/providers/canned.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A canned transport for the per-provider tests: each request answered by a route.
 

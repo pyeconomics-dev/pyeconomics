@@ -1,5 +1,5 @@
 # src/pyeconomics/data/snapshots/writer.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The snapshot job: fetch the set, write each provider's object, then current.json.
 

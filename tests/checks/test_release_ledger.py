@@ -1,5 +1,5 @@
 # tests/checks/test_release_ledger.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Permanent history, renamed ids, deterministic output and read-only checks."""
 

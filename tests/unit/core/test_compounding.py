@@ -1,5 +1,5 @@
 # tests/unit/core/test_compounding.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Frequencies, compounding and rate conversions against closed forms.
 

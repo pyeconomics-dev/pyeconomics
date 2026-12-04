@@ -1,5 +1,5 @@
 # tests/models/derivatives/test_interest_rate_swap.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``derivatives.interest_rate_swap``: invariants, QuantLib as an oracle, refusals.
 

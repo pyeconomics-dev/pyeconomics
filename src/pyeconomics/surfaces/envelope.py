@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/envelope.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The result envelope: canonical bytes, an entity tag and a summary (ADR-0012 3).
 

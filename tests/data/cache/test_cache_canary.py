@@ -1,5 +1,5 @@
 # tests/data/cache/test_cache_canary.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The cache file is a canary sink: no key reaches it (ADR-0011 decision 13).
 

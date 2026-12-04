@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/jkp.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """JKP's public factor returns: ``usa:be_me:monthly:vw``.
 

@@ -1,5 +1,5 @@
 # tests/golden/_loader.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Golden-case files: their format, loader and the rules a model is held to.
 

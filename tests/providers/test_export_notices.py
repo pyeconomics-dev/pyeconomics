@@ -1,5 +1,5 @@
 # tests/providers/test_export_notices.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every provider's attribution and notice, verbatim in every export (ADR-0005).
 

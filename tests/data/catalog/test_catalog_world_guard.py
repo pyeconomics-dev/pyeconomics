@@ -1,5 +1,5 @@
 # tests/data/catalog/test_catalog_world_guard.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The stand-in world refuses to run against the user's cache (Phase 4 Step 9)."""
 

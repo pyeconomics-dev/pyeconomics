@@ -1,5 +1,5 @@
 # tests/data/test_proxy_rules.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Which proxy a request takes, its credential and the ``proxy`` setting (issue #113).
 

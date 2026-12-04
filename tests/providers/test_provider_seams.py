@@ -1,5 +1,5 @@
 # tests/providers/test_provider_seams.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The contract's seams the first real providers needed (Phase 3 Step 6).
 

@@ -1,5 +1,5 @@
 # tests/docs/test_study_paths.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the study paths generator without importing Sphinx.
 

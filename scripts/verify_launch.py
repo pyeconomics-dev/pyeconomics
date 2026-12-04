@@ -1,5 +1,5 @@
 # scripts/verify_launch.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Check the public 1.0.0 launch, with no token (Phase 5 Step 21).
 

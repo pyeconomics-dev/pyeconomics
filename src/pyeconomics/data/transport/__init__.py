@@ -1,5 +1,5 @@
 # src/pyeconomics/data/transport/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Transports: the only code that opens a socket (ADR-0011 decisions 10 and 13).
 

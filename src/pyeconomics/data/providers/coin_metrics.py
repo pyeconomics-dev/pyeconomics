@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/coin_metrics.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Coin Metrics community API, with a machine-readable prohibition on paid use."""
 

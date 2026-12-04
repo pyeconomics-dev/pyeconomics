@@ -1,5 +1,5 @@
 # src/pyeconomics/data/cache/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The licence-aware cache and offline mode (ADR-0011 decision 14, ADR-0005 rule 4).
 

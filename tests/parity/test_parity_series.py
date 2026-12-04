@@ -1,5 +1,5 @@
 # tests/parity/test_parity_series.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A series gives the same bytes on every surface, transformed or not (Phase 5 Step 9).
 

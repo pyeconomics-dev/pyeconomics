@@ -1,5 +1,5 @@
 # src/pyeconomics/exports/bundle.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Reproducibility bundles: one zip that reruns a result (ADR-0012 decision 7).
 

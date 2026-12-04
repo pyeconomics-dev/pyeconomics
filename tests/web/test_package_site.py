@@ -1,5 +1,5 @@
 # tests/web/test_package_site.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Tests for scripts/web/package_site.py, which fills the app wheel's site."""
 

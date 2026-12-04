@@ -1,5 +1,5 @@
 # tests/data/test_data_errors.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """pyeconomics.data.errors: the taxonomy, and messages that carry no query or secret."""
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/models/foundations/hypothesis_tests.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Classical tests from summary statistics: ``foundations.hypothesis_tests``.
 

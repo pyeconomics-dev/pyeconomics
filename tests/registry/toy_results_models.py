@@ -1,5 +1,5 @@
 # tests/registry/toy_results_models.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """More toy models, for the result, schema, card and plotting tests (Step 4).
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/cboe.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Cboe daily VIX OHLC, expressed as decimal annualized volatility."""
 

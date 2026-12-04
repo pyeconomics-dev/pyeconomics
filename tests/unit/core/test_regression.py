@@ -1,5 +1,5 @@
 # tests/unit/core/test_regression.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Least squares: statsmodels agrees for every covariance type; the edges refuse.
 

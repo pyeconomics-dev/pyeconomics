@@ -1,5 +1,5 @@
 # tests/server/test_openapi_snapshot.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The REST API's OpenAPI 3.1 document: its snapshot and its shape (Step 6).
 

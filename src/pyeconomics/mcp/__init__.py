@@ -1,5 +1,5 @@
 # src/pyeconomics/mcp/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The MCP server (ADR-0012 decisions 13 and 14), in the ``mcp`` extra.
 

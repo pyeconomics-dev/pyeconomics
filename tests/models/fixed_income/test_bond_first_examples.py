@@ -1,5 +1,5 @@
 # tests/models/fixed_income/test_bond_first_examples.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The bond models open on a bond a reader recognises (issue #351).
 

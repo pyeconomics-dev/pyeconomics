@@ -1,5 +1,5 @@
 # tests/providers/test_provider_proxy.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every HTTPS provider reaches its source through a proxy (issue #113).
 

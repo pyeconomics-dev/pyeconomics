@@ -1,5 +1,5 @@
 # src/pyeconomics/models/macro/debt_dynamics.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Public debt dynamics: ``macro.debt_dynamics``.
 

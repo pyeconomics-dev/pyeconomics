@@ -1,5 +1,5 @@
 # tests/models/portfolio/test_mean_variance.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``portfolio.mean_variance``: its invariants, its errors, and SciPy as an oracle.
 

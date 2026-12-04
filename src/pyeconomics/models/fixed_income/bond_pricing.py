@@ -1,5 +1,5 @@
 # src/pyeconomics/models/fixed_income/bond_pricing.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Bond prices and yields: ``fixed_income.bond_pricing``.
 

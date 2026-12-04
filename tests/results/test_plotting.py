@@ -1,5 +1,5 @@
 # tests/results/test_plotting.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``Result.plot()``: Plotly figures from the specification's charts."""
 

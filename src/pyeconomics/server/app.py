@@ -1,5 +1,5 @@
 # src/pyeconomics/server/app.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The app factory: one ``/v1`` API generated from the registry (ADR-0012 9-11).
 

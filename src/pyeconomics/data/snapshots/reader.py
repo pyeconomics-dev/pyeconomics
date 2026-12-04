@@ -1,5 +1,5 @@
 # src/pyeconomics/data/snapshots/reader.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The hosted service's side of the snapshot: every series from the daily copy.
 

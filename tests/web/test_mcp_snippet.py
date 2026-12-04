@@ -1,5 +1,5 @@
 # tests/web/test_mcp_snippet.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Tests for scripts/web/mcp_snippet.py, which runs the calculators' MCP snippets."""
 

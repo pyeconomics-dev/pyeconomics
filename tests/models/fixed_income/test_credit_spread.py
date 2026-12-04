@@ -1,5 +1,5 @@
 # tests/models/fixed_income/test_credit_spread.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``fixed_income.credit_spread``: its invariants and exact cases.
 

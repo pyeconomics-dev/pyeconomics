@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/_sdmx.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Structure-aware SDMX provider hooks shared by the five official sources.
 

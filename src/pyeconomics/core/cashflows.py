@@ -1,5 +1,5 @@
 # src/pyeconomics/core/cashflows.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Discounting cash flows: growth and annuity factors, present values and IRR.
 

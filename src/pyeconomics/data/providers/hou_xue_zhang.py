@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/hou_xue_zhang.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Global-q q5 factors and benchmark portfolios, native daily through annual."""
 

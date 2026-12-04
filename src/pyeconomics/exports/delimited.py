@@ -1,5 +1,5 @@
 # src/pyeconomics/exports/delimited.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""CSV exports: RFC 4180, UTF-8 and LF, with a ``#`` metadata block (ADR-0012 6).
 

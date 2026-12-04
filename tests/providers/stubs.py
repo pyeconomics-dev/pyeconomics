@@ -1,5 +1,5 @@
 # tests/providers/stubs.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Small building blocks for the provider tests: an info, a stub provider, a transport.
 

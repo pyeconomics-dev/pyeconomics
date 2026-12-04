@@ -1,5 +1,5 @@
 # tests/docs/test_model_pages.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Exercise generation without importing Sphinx or the docs dependency group."""
 

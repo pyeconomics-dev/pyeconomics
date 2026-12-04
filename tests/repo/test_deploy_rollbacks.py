@@ -1,5 +1,5 @@
 # tests/repo/test_deploy_rollbacks.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The deploy workflows roll back a cancelled job, and bound what can hang (#294).
 

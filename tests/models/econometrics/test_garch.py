@@ -1,5 +1,5 @@
 # tests/models/econometrics/test_garch.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``econometrics.garch``: invariants, SciPy oracles and the extra.
 

@@ -1,5 +1,5 @@
 # tests/surfaces/test_envelope.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The envelope's bytes, entity tag and summary (ADR-0012 decisions 3 and 12)."""
 

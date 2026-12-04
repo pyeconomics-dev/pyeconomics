@@ -1,5 +1,5 @@
 # src/pyeconomics/cli/exporting.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Exports on the command line: the export formats, bundles and batches (Step 5).
 

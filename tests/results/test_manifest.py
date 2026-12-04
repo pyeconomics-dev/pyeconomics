@@ -1,5 +1,5 @@
 # tests/results/test_manifest.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The manifest: what it records, what it hashes, and what it must never hold."""
 
