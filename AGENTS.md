@@ -1284,8 +1284,11 @@ From Phase 5 Step 18, which ran the dogfooding loop and locked its result in
 - A data profile is named through `src/lib/profiles.ts` (`profileLabel`: its
   name, with its id beside a name that does not spell it); a profile whose id is
   a code joins `PROFILE_NAMES`, and a test fails on a name no model binds.
-- `/about/` says who runs the site only in `legal.ts`'s words (`OPERATOR`,
-  `CONTACT_EMAIL`), the same sentence the legal index gives, and counts every
+- `/about/` says who runs the site only in `legal.ts`'s words
+  (`OPERATOR_SENTENCE`, which names Pyeconomics LLC and the maintainer as its
+  founder, and `CONTACT_EMAIL`), the same sentence the legal index gives; the
+  terms and the privacy policy name the company (`OPERATOR`, `OPERATOR_KIND`),
+  never the person, as the party (Phase 6 Step 7). It counts every
   number it states from the site data; change what it says about a person only
   with the maintainer's word. `/assistants/` takes its tools, start command and
   client configuration from `src/lib/mcp.ts`, held to the server's
@@ -1522,9 +1525,14 @@ Rates, returns, yields and percentages are decimals in every API (`0.05`, not
   line:
   ```python
   # <repo-relative path>
-  # Copyright <year> Nathan Ramos, CFA
+  # Copyright <year> Pyeconomics LLC
   # SPDX-License-Identifier: Apache-2.0
   ```
+- The copyright holder is Pyeconomics LLC, to which the maintainer assigned the
+  project in writing (Phase 6 Step 7; ADR-0009). `tests/repo/test_file_headers.py`
+  fails on a tracked file whose copyright line names anyone else, and
+  `scripts/new_model.py` writes the line. `CITATION.cff` and `pyproject.toml`'s
+  `authors` keep the maintainer: they record authorship, not ownership.
 - YAML and TOML files start with `# <repo-relative path>`. Markdown and JSON
   follow their own conventions (JSON allows no comments).
 

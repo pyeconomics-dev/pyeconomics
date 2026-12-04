@@ -61,6 +61,14 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Changed
 
+- Pyeconomics LLC, a Florida limited liability company, now owns pyeconomics and
+  operates pyeconomics.dev: the maintainer assigned the project to it in writing
+  (ADR-0009). The terms of use, the privacy policy (its controller), the legal
+  index and `/about/` name it; `NOTICE`, the documentation's footer and every
+  file's copyright line read "Pyeconomics LLC"; `funding.json` names it as a
+  for-profit company. Every release stays under its licence, and the governing
+  law stays Florida's.
+
 - In a browser, through Pyodide, the HTTPS transport refuses before it sends
   anything, with `BrowserFetchError`, whose message gives the browser's limits
   (the cross-origin rules, no proxy) and the local app's command, and the cache

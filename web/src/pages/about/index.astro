@@ -14,7 +14,7 @@ import { getCollection } from "astro:content";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import Base from "@/layouts/Base.astro";
 import golden from "@/data/generated/golden.json";
-import { CONTACT_EMAIL, LEGAL_INDEX, OPERATOR } from "@/lib/legal";
+import { CONTACT_EMAIL, LEGAL_INDEX, OPERATOR_SENTENCE } from "@/lib/legal";
 import { DISCUSSIONS, DOCUMENTATION, REPOSITORY } from "@/lib/links";
 import { EVIDENCE_MEANING, modelPath } from "@/lib/models";
 import { ABOUT, FEATURED_MODEL } from "@/lib/pages";
@@ -72,7 +72,7 @@ const section = "model-section";
   <section id="who" class={section} aria-labelledby="who-heading">
     <h2 id="who-heading" class="section-title">Who runs it</h2>
     <p class="measure" data-operator>
-      pyeconomics.dev is operated by {OPERATOR}, the project's maintainer. Write to{" "}
+      {OPERATOR_SENTENCE} Write to{" "}
       <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
     </p>
     <p class="measure">

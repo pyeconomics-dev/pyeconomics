@@ -15,7 +15,9 @@ Security Policy; this holds it against the rest:
 - the logs the service keeps: its own records in Cloud Logging for 30 days,
   with Cloud Run's request logs excluded by the exclusion production.md names.
 
-It also holds the hosted rate limits the terms of use state (``legal.ts
+It holds the operator to Pyeconomics LLC (Phase 6 Step 7: ``legal.ts
+OPERATOR``, the contracting party and the controller), and it also holds the
+hosted rate limits the terms of use state (``legal.ts
 RATE_LIMITS``) to ``server/limits.py``, and the build tools the licence page
 lists (``licences.ts BUILD_OUTPUT``) to ``scripts/checks/web_licences.py``.
 """
@@ -134,6 +136,34 @@ def _ts_object(path: Path, name: str) -> dict[str, str]:
     body = re.sub(r"(\w+):", r'"\1":', match[1])
     parsed: dict[str, str] = ast.literal_eval(body)
     return parsed
+
+
+def _ts_string(path: Path, name: str) -> str:
+    text = path.read_text(encoding="utf-8")
+    found = re.search(rf'export const {name} = "([^"]*)";', text)
+    assert found is not None, name
+    return found[1]
+
+
+def test_the_operator_is_pyeconomics_llc() -> None:
+    kind = "a Florida limited liability company"
+    law = "the State of Florida, United States"
+    assert _ts_string(LEGAL_TS, "OPERATOR") == "Pyeconomics LLC"
+    assert _ts_string(LEGAL_TS, "OPERATOR_KIND") == kind
+    assert _ts_string(LEGAL_TS, "GOVERNING_LAW") == law
+
+
+def test_funding_json_names_the_llc_as_a_for_profit_company() -> None:
+    entity = json.loads((ROOT / "funding.json").read_text(encoding="utf-8"))["entity"]
+    assert entity["type"] == "organisation"
+    assert entity["name"] == "Pyeconomics LLC"
+    assert entity["description"].endswith(
+        "Pyeconomics LLC is a for-profit company, not a charity; "
+        "sponsorships are not tax-deductible."
+    )
+    # Florida ch. 496: no funding text asks for a donation or names a cause.
+    text = (ROOT / "funding.json").read_text(encoding="utf-8").lower()
+    assert re.search(r"\bdonat|\bnonprofit|\bcause\b", text) is None
 
 
 def test_the_terms_state_the_servers_rate_limits() -> None:

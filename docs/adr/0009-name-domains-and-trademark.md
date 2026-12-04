@@ -218,6 +218,27 @@ Executed:
     an intent-to-use Statement of Use (USPTO fee page, read 2026-11-27).
     The readiness record (`docs/releases/1.0.0-readiness.md` section 9)
     records the waiver.
+- 2026-12-04, Phase 6 Step 7: **the project is assigned to Pyeconomics
+  LLC**, a Florida limited liability company formed 2026-11-30, whose sole
+  member and Manager is the maintainer. A written assignment (17 U.S.C. 204(a)),
+  signed that day by the maintainer as assignor and as the LLC's Manager, moved
+  to the LLC the copyright in the code, documentation, site and logo, the
+  PYECONOMICS name with its goodwill and every common-law right in it, and the
+  four domains, as the capital contribution its operating agreement records. It
+  takes effect on its signing date, assigns later work as it is created, keeps
+  every licence already granted (Apache-2.0, and MIT for 0.2.x), and excludes
+  third-party material and roadmodel's planning kit in `planning/`. The papers
+  are the maintainer's and stay out of this repository; no value is recorded.
+  An AI review under the 2026-11-25 waiver, not counsel's.
+  - **Operator switch,** the same step: the site's operator, the terms'
+    contracting party, the privacy policy's controller, `/about/`, `NOTICE`, the
+    documentation's footer, `funding.json` and every file's copyright line name
+    Pyeconomics LLC; the governing law stays Florida's.
+    `tests/repo/test_file_headers.py` holds the copyright lines.
+    `CITATION.cff` and `pyproject.toml`'s `authors` keep the maintainer, as
+    the author.
+  - **Domains:** each domain's registrant organization at Cloudflare Registrar
+    is Pyeconomics LLC (<REGISTRANT_DATE>).
 
 Good:
 

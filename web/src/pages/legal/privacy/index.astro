@@ -20,7 +20,7 @@ import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import CounselNote from "@/components/CounselNote.astro";
 import VisitCounting from "@/components/legal/VisitCounting";
 import Base from "@/layouts/Base.astro";
-import { CONTACT_EMAIL, DATA_FLOWS, LEGAL_INDEX, OPERATOR, PRIVACY, processorOf } from "@/lib/legal";
+import { CONTACT_EMAIL, DATA_FLOWS, LEGAL_INDEX, OPERATOR, OPERATOR_KIND, PRIVACY, processorOf } from "@/lib/legal";
 import { webPage, type Crumb } from "@/lib/structured-data";
 
 const trail: Crumb[] = [
@@ -43,8 +43,8 @@ const p = "mt-3 max-w-3xl";
   <h1 class="page-title">{PRIVACY.title}</h1>
   <p class="mt-2 text-sm text-muted-foreground">Last updated {PRIVACY.updated}</p>
   <p class="mt-4 max-w-3xl text-lg">
-    pyeconomics.dev is operated by {OPERATOR}, who decides what happens to the personal data described here (the
-    controller). Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with any question or request.
+    pyeconomics.dev is operated by {OPERATOR}, {OPERATOR_KIND}, which decides what happens to the personal data
+    described here (the controller). Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> with any question or request.
   </p>
 
   <h2 id="short" class={h2}>The short version</h2>

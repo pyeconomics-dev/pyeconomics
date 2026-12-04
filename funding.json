@@ -1,11 +1,11 @@
 {
   "version": "v1.1.0",
   "entity": {
-    "type": "individual",
-    "role": "maintainer",
-    "name": "Nathan Ramos, CFA",
+    "type": "organisation",
+    "role": "owner",
+    "name": "Pyeconomics LLC",
     "email": "hello@pyeconomics.dev",
-    "description": "Founder and sole maintainer of pyeconomics, an open platform of economics and finance models.",
+    "description": "Pyeconomics LLC, a Florida limited liability company, owns and maintains pyeconomics, an open platform of economics and finance models. Pyeconomics LLC is a for-profit company, not a charity; sponsorships are not tax-deductible.",
     "webpageUrl": {
       "url": "https://github.com/pyeconomics-dev"
     }
@@ -37,7 +37,7 @@
         "guid": "thanks-dev",
         "type": "payment-provider",
         "address": "https://thanks.dev/u/gh/pyeconomics-dev",
-        "description": "thanks.dev, which funds the dependencies of its donors' projects."
+        "description": "thanks.dev, which funds the open-source dependencies of its users' projects."
       }
     ],
     "plans": [

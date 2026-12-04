@@ -1022,8 +1022,10 @@ requires every commercial email to carry a valid physical postal address (15 U.S
 qualifies (16 CFR 316.2(p)). Nothing has been sent, so nothing is owed yet. Before
 the first send:
 
-1. Choose the address: Pyeconomics LLC's registered-agent mailbox once the LLC is
-   formed, or another registered mailbox. Never the maintainer's home address.
+1. The address is Pyeconomics LLC's registered-agent mailbox, the address its
+   registered agent gives on the LLC's Articles and in its dashboard (Phase 6 Step
+   7). Never the maintainer's home address, and never the address itself in the
+   repository.
 2. In Buttondown, put it in the newsletter's footer (Settings, then the email footer
    or sender address field Buttondown offers) and check it shows in a test email sent
    to yourself.
