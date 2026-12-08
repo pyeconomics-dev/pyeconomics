@@ -238,7 +238,9 @@ Executed:
     `CITATION.cff` and `pyproject.toml`'s `authors` keep the maintainer, as
     the author.
   - **Domains:** each domain's registrant organization at Cloudflare Registrar
-    is Pyeconomics LLC (<REGISTRANT_DATE>).
+    is Pyeconomics LLC (2026-12-07), with the registered agent's address;
+    WHOIS stays redacted. The registrar account, which holds other domains,
+    stays on the maintainer's card.
 
 Good:
 
