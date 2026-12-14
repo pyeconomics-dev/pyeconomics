@@ -1,18 +1,29 @@
 # Model Tier Cost Scale
 
-Tier classification is based solely on **Output price per 1M tokens** from each
-provider's published API pricing. The four-tier scale below defines the
+Tier classification is based on each model's **effort-adjusted price per 1M
+tokens**: what 1M tokens cost in a typical mix at the effort its AA
+Intelligence Index stands for (its headline effort),
+
+    (3 × input price + m × output price) ÷ 4
+
+where *m* is the output tokens the model draws at that effort relative to a
+typical model at High (`docs/effort-tokens.json`: measured, else derived from
+its other efforts or its same-series predecessor, else Low 0.6, Medium 0.8,
+High 1, Extra high 1.6, Max 2.5). A model without a headline effort takes
+*m* = 1, the plain 3:1 blend. This is the Adj. price the roadmodel.ai /models
+table shows. A model that thinks at length pays for its extra output here, so
+it can sit a tier above its list prices. The four-tier scale below defines the
 boundary used in `model-selector.txt`.
 
 ## Tier Boundaries
 
 
-| Tier      | Output price (per 1M tokens) |
-| --------- | ---------------------------- |
-| Low       | < $10                        |
-| Medium    | $10 – $14.99                 |
-| High      | $15 – $24.99                 |
-| Very High | ≥ $25                        |
+| Tier      | Effort-adjusted price (per 1M tokens) |
+| --------- | ------------------------------------- |
+| Low       | < $10                                 |
+| Medium    | $10 – $14.99                          |
+| High      | $15 – $24.99                          |
+| Very High | ≥ $25                                 |
 
 
 *Boundary is inclusive on the lower end of each tier (e.g. exactly $10 → Medium,
@@ -31,125 +42,125 @@ table and surface material cost / availability / capability constraints.
 ### Cursor Models Pool
 
 
-| Model                | Input | Cache Write | Cache Read | Output | Tier   | Notes |
-| -------------------- | ----- | ----------- | ---------- | ------ | ------ | ----- |
-| Composer 2.5         | $0.50 | –           | $0.20      | $2.50  | Low    | -     |
-| Composer 2.5 (Fast)  | $3.00 | –           | $0.50      | $15.00 | High   | -     |
-| Grok 4.5             | $2.00 | –           | $0.50      | $6.00  | Low    | Jointly trained by Cursor and SpaceXAI |
-| Grok 4.5 (Fast)      | $4.00 | –           | $1.00      | $18.00 | High   | Jointly trained by Cursor and SpaceXAI |
-| Grok 4.6             | $2.00 | –           | $0.50      | $6.00  | Low    | Jointly trained by Cursor and SpaceXAI |
-| Grok 4.6 (Fast)      | $4.00 | –           | $1.00      | $12.00 | Medium | Jointly trained by Cursor and SpaceXAI |
-| Grok 4.7             | $2.00 | –           | $0.50      | $6.00  | Low    | Jointly trained by Cursor and SpaceXAI; Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing; Fast mode for long context (>256k) is billed at 3x standard rates |
-| Grok 4.7 (Fast)      | $4.00 | –           | $1.00      | $12.00 | Medium | Jointly trained by Cursor and SpaceXAI; Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing; Fast mode for long context (>256k) is billed at 3x standard rates |
-| Grok 4.7 500k        | $4.00 | –           | $1.00      | $12.00 | Medium | Jointly trained by Cursor and SpaceXAI; Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing; Fast mode for long context (>256k) is billed at 3x standard rates |
-| Grok 4.7 500k (Fast) | $6.00 | –           | $1.50      | $18.00 | High   | Jointly trained by Cursor and SpaceXAI; Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing; Fast mode for long context (>256k) is billed at 3x standard rates |
+| Model                | Input | Cache Write | Cache Read | Output | Notes |
+| -------------------- | ----- | ----------- | ---------- | ------ | ----- |
+| Composer 2.5         | $0.50 | –           | $0.20      | $2.50  | -     |
+| Composer 2.5 (Fast)  | $3.00 | –           | $0.50      | $15.00 | -     |
+| Grok 4.5             | $2.00 | –           | $0.50      | $6.00  | Jointly trained by Cursor and SpaceXAI |
+| Grok 4.5 (Fast)      | $4.00 | –           | $1.00      | $18.00 | Jointly trained by Cursor and SpaceXAI |
+| Grok 4.6             | $2.00 | –           | $0.50      | $6.00  | Jointly trained by Cursor and SpaceXAI |
+| Grok 4.6 (Fast)      | $4.00 | –           | $1.00      | $12.00 | Jointly trained by Cursor and SpaceXAI |
+| Grok 4.7             | $2.00 | –           | $0.50      | $6.00  | Jointly trained by Cursor and SpaceXAI; Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing; Fast mode for long context (>256k) is billed at 3x standard rates |
+| Grok 4.7 (Fast)      | $4.00 | –           | $1.00      | $12.00 | Jointly trained by Cursor and SpaceXAI; Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing; Fast mode for long context (>256k) is billed at 3x standard rates |
+| Grok 4.7 500k        | $4.00 | –           | $1.00      | $12.00 | Jointly trained by Cursor and SpaceXAI; Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing; Fast mode for long context (>256k) is billed at 3x standard rates |
+| Grok 4.7 500k (Fast) | $6.00 | –           | $1.50      | $18.00 | Jointly trained by Cursor and SpaceXAI; Long context (>256k input tokens) is billed at 2x standard rates, up to 500k; Fast mode is available at 2x pricing; Fast mode for long context (>256k) is billed at 3x standard rates |
 
 
 ### API Pool — Anthropic (Claude)
 
 
-| Model                       | Input  | Cache Write | Cache Read | Output  | Tier      | Notes |
-| --------------------------- | ------ | ----------- | ---------- | ------- | --------- | ----- |
-| Claude 4 Sonnet             | $3.00  | $3.75       | $0.30      | $15.00  | High      | Hidden by default; Thinking variant counts as 2 requests in legacy pricing |
-| Claude 4 Sonnet 1M          | $6.00  | $7.50       | $0.60      | $22.50  | High      | Hidden by default; Thinking variant counts as 2 requests in legacy pricing; This model can be very expensive due to the large context window; The cost is 2x when the input exceeds 200k tokens |
-| Claude 4.5 Haiku            | $1.00  | $1.25       | $0.10      | $5.00   | Low       | Hidden by default; Bedrock/Vertex: regional endpoints +10% surcharge; Cache: writes 1.25x, reads 0.1x |
-| Claude Haiku 5.5            | $0.10  | $0.125      | $0.01      | $0.50   | Low       | Requires Max Mode on legacy request-based plans; Requests above 100k input tokens bill at 5x the standard rates ($0.50/M input, $0.625/M cache write, $0.05/M cache read, $2.50/M output); 90% cheaper than Claude 4.5 Haiku on input and output for requests up to 100k input tokens |
-| Claude 4.5 Opus             | $5.00  | $6.25       | $0.50      | $25.00  | Very High | Hidden by default; Requires Max Mode on legacy request-based plans |
-| Claude 4.5 Sonnet           | $3.00  | $3.75       | $0.30      | $15.00  | High      | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
-| Claude 4.6 Opus             | $5.00  | $6.25       | $0.50      | $25.00  | Very High | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
-| Claude 4.6 Sonnet           | $3.00  | $3.75       | $0.30      | $15.00  | High      | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
-| Claude 4.7 Opus             | $5.00  | $6.25       | $0.50      | $25.00  | Very High | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
-| Claude Fable 5              | $10.00 | $12.50      | $1.00      | $50.00  | Very High | Hidden by default; Requires data retention approval for Enterprise customers, Teams and individual customers with Privacy Mode enabled; Anthropic stores agent input and output data for harm-prevention processes; this data is not used to train or improve Anthropic models or products; Requests that trip a security guardrail are automatically routed to Claude Opus; About 2x the cost of Claude Opus 5; Requires Max Mode on legacy request-based plans |
-| Claude Fable 5.1            | $10.00 | $12.50      | $0.25      | $50.00  | Very High | Requires data retention approval for Enterprise customers, Teams and individual customers with Privacy Mode enabled; Anthropic stores agent input and output data for harm-prevention processes; this data is not used to train or improve Anthropic models or products; Requests that trip a security guardrail are automatically routed to Claude Opus; Prompt-cache reads are $0.25/M, 75% below the standard cache-read rate; About 2.5x the cost of Claude Opus 5.5 on input and output; Requires Max Mode on legacy request-based plans |
-| Claude Opus 4.7 (fast mode) | $30.00 | $37.50      | $3.00      | $150.00 | Very High | Hidden by default; Requires Max Mode on legacy request-based plans; Limited research preview; Up to 1M tokens with extended context at the same per-token rates as shorter context |
-| Claude Opus 4.8             | $5.00  | $6.25       | $0.50      | $25.00  | Very High | Hidden by default; Requires Max Mode on legacy request-based plans; Fast mode (`claude-opus-4-8-fast`) requires Max Mode on legacy request-based plans; Fast mode is 3x lower per-token pricing than Opus 4.7 fast mode; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
-| Claude Opus 5               | $5.00  | $6.25       | $0.50      | $25.00  | Very High | Hidden by default; Requires Max Mode on legacy request-based plans; Fast mode (`claude-opus-5-fast`) requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
-| Claude Opus 5.5             | $4.00  | $5.00       | $0.20      | $20.00  | High      | Requires Max Mode on legacy request-based plans; Fast mode (`claude-opus-5-5-fast`) requires Max Mode on legacy request-based plans; 20% cheaper than Claude Opus 5 on input and output; Prompt-cache reads are $0.20/M (0.05x input), down from 0.10x input on Claude Opus 5; Regional and US-only endpoints are priced 10% higher ($4.40/M input, $22/M output); Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
-| Claude Sonnet 5             | $2.00  | $2.50       | $0.20      | $10.00  | Medium    | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); Uses an updated tokenizer, so the same input can map to more tokens |
-| Claude Sonnet 5.5           | $2.00  | $2.50       | $0.10      | $10.00  | Medium    | Requires Max Mode on legacy request-based plans; Same per-token rates as Claude Sonnet 5; US-only endpoints are priced 10% higher ($2.20/M input, $11/M output); Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
+| Model                       | Input  | Cache Write | Cache Read | Output  | Notes |
+| --------------------------- | ------ | ----------- | ---------- | ------- | ----- |
+| Claude 4 Sonnet             | $3.00  | $3.75       | $0.30      | $15.00  | Hidden by default; Thinking variant counts as 2 requests in legacy pricing |
+| Claude 4 Sonnet 1M          | $6.00  | $7.50       | $0.60      | $22.50  | Hidden by default; Thinking variant counts as 2 requests in legacy pricing; This model can be very expensive due to the large context window; The cost is 2x when the input exceeds 200k tokens |
+| Claude 4.5 Haiku            | $1.00  | $1.25       | $0.10      | $5.00   | Hidden by default; Bedrock/Vertex: regional endpoints +10% surcharge; Cache: writes 1.25x, reads 0.1x |
+| Claude Haiku 5.5            | $0.10  | $0.125      | $0.01      | $0.50   | Requires Max Mode on legacy request-based plans; Requests above 100k input tokens bill at 5x the standard rates ($0.50/M input, $0.625/M cache write, $0.05/M cache read, $2.50/M output); 90% cheaper than Claude 4.5 Haiku on input and output for requests up to 100k input tokens |
+| Claude 4.5 Opus             | $5.00  | $6.25       | $0.50      | $25.00  | Hidden by default; Requires Max Mode on legacy request-based plans |
+| Claude 4.5 Sonnet           | $3.00  | $3.75       | $0.30      | $15.00  | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
+| Claude 4.6 Opus             | $5.00  | $6.25       | $0.50      | $25.00  | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
+| Claude 4.6 Sonnet           | $3.00  | $3.75       | $0.30      | $15.00  | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
+| Claude 4.7 Opus             | $5.00  | $6.25       | $0.50      | $25.00  | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
+| Claude Fable 5              | $10.00 | $12.50      | $1.00      | $50.00  | Hidden by default; Requires data retention approval for Enterprise customers, Teams and individual customers with Privacy Mode enabled; Anthropic stores agent input and output data for harm-prevention processes; this data is not used to train or improve Anthropic models or products; Requests that trip a security guardrail are automatically routed to Claude Opus; About 2x the cost of Claude Opus 5; Requires Max Mode on legacy request-based plans |
+| Claude Fable 5.1            | $10.00 | $12.50      | $0.25      | $50.00  | Requires data retention approval for Enterprise customers, Teams and individual customers with Privacy Mode enabled; Anthropic stores agent input and output data for harm-prevention processes; this data is not used to train or improve Anthropic models or products; Requests that trip a security guardrail are automatically routed to Claude Opus; Prompt-cache reads are $0.25/M, 75% below the standard cache-read rate; About 2.5x the cost of Claude Opus 5.5 on input and output; Requires Max Mode on legacy request-based plans |
+| Claude Opus 4.7 (fast mode) | $30.00 | $37.50      | $3.00      | $150.00 | Hidden by default; Requires Max Mode on legacy request-based plans; Limited research preview; Up to 1M tokens with extended context at the same per-token rates as shorter context |
+| Claude Opus 4.8             | $5.00  | $6.25       | $0.50      | $25.00  | Hidden by default; Requires Max Mode on legacy request-based plans; Fast mode (`claude-opus-4-8-fast`) requires Max Mode on legacy request-based plans; Fast mode is 3x lower per-token pricing than Opus 4.7 fast mode; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
+| Claude Opus 5               | $5.00  | $6.25       | $0.50      | $25.00  | Hidden by default; Requires Max Mode on legacy request-based plans; Fast mode (`claude-opus-5-fast`) requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
+| Claude Opus 5.5             | $4.00  | $5.00       | $0.20      | $20.00  | Requires Max Mode on legacy request-based plans; Fast mode (`claude-opus-5-5-fast`) requires Max Mode on legacy request-based plans; 20% cheaper than Claude Opus 5 on input and output; Prompt-cache reads are $0.20/M (0.05x input), down from 0.10x input on Claude Opus 5; Regional and US-only endpoints are priced 10% higher ($4.40/M input, $22/M output); Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
+| Claude Sonnet 5             | $2.00  | $2.50       | $0.20      | $10.00  | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); Uses an updated tokenizer, so the same input can map to more tokens |
+| Claude Sonnet 5.5           | $2.00  | $2.50       | $0.10      | $10.00  | Requires Max Mode on legacy request-based plans; Same per-token rates as Claude Sonnet 5; US-only endpoints are priced 10% higher ($2.20/M input, $11/M output); Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge) |
 
 
 ### API Pool — Cursor Composer
 
 
-| Model        | Input | Cache Write | Cache Read | Output | Tier   | Notes |
-| ------------ | ----- | ----------- | ---------- | ------ | ------ | ----- |
-| Composer 2.5 | $0.50 | –           | $0.20      | $2.50  | Low    | -     |
+| Model        | Input | Cache Write | Cache Read | Output | Notes |
+| ------------ | ----- | ----------- | ---------- | ------ | ----- |
+| Composer 2.5 | $0.50 | –           | $0.20      | $2.50  | -     |
 
 
 ### API Pool — Google (Gemini)
 
 
-| Model                      | Input | Cache Write | Cache Read | Output | Tier   | Notes |
-| -------------------------- | ----- | ----------- | ---------- | ------ | ------ | ----- |
-| Gemini 2.5 Flash           | $0.30 | –           | $0.03      | $2.50  | Low    | Hidden by default |
-| Gemini 3 Flash             | $0.50 | –           | $0.05      | $3.00  | Low    | Hidden by default |
-| Gemini 3 Pro               | $2.00 | –           | $0.20      | $12.00 | Medium | Hidden by default |
-| Gemini 3 Pro Image Preview | $2.00 | –           | $0.20      | $12.00 | Medium | Hidden by default; Native image generation model optimized for speed, flexibility, and contextual understanding; Text input and output priced the same as Gemini 3 Pro; Image output: $120/1M tokens (~$0.134 per 1K/2K image, ~$0.24 per 4K image); Preview models may change before becoming stable and have more restrictive rate limits |
-| Gemini 3.1 Flash-Lite      | $0.25 | –           | –          | $1.50  | Low    | Provider-direct Google API per-token pricing (not via the Cursor pool) |
-| Gemini 3.1 Pro             | $2.00 | –           | $0.20      | $12.00 | Medium | -                 |
-| Gemini 3.5 Flash           | $1.50 | –           | $0.15      | $9.00  | Low    | Hidden by default |
-| Gemini 3.5 Flash-Lite      | $0.30 | –           | –          | $2.50  | Low    | Provider-direct Google API per-token pricing (not via the Cursor pool) |
-| Gemini 3.6 Flash           | $1.50 | –           | $0.15      | $7.50  | Low    | Hidden by default |
-| Gemini 3.7 Flash           | $0.75 | –           | $0.075     | $3.50  | Low    | Hidden by default |
-| Gemini 3.8 Flash           | $0.75 | –           | $0.075     | $3.50  | Low    | -                 |
-| Gemini 4 Argon             | $2.00 | –           | $0.10      | $10.00 | Medium | -                 |
+| Model                      | Input | Cache Write | Cache Read | Output | Notes |
+| -------------------------- | ----- | ----------- | ---------- | ------ | ----- |
+| Gemini 2.5 Flash           | $0.30 | –           | $0.03      | $2.50  | Hidden by default |
+| Gemini 3 Flash             | $0.50 | –           | $0.05      | $3.00  | Hidden by default |
+| Gemini 3 Pro               | $2.00 | –           | $0.20      | $12.00 | Hidden by default |
+| Gemini 3 Pro Image Preview | $2.00 | –           | $0.20      | $12.00 | Hidden by default; Native image generation model optimized for speed, flexibility, and contextual understanding; Text input and output priced the same as Gemini 3 Pro; Image output: $120/1M tokens (~$0.134 per 1K/2K image, ~$0.24 per 4K image); Preview models may change before becoming stable and have more restrictive rate limits |
+| Gemini 3.1 Flash-Lite      | $0.25 | –           | –          | $1.50  | Provider-direct Google API per-token pricing (not via the Cursor pool) |
+| Gemini 3.1 Pro             | $2.00 | –           | $0.20      | $12.00 | -                 |
+| Gemini 3.5 Flash           | $1.50 | –           | $0.15      | $9.00  | Hidden by default |
+| Gemini 3.5 Flash-Lite      | $0.30 | –           | –          | $2.50  | Provider-direct Google API per-token pricing (not via the Cursor pool) |
+| Gemini 3.6 Flash           | $1.50 | –           | $0.15      | $7.50  | Hidden by default |
+| Gemini 3.7 Flash           | $0.75 | –           | $0.075     | $3.50  | Hidden by default |
+| Gemini 3.8 Flash           | $0.75 | –           | $0.075     | $3.50  | -                 |
+| Gemini 4 Argon             | $2.00 | –           | $0.20      | $10.00 | -                 |
 
 
 ### API Pool — Meta
 
 
-| Model          | Input | Cache Write | Cache Read | Output | Tier | Notes |
-| -------------- | ----- | ----------- | ---------- | ------ | ---- | ----- |
-| Muse Spark 1.3 | $1.25 | –           | $0.15      | $4.25  | Low  | Requires Max Mode on legacy request-based plans; Up to 1M tokens in Max Mode at the same per-token rates (no long-context surcharge); Cached input is billed at $0.15 per million tokens with no separate cache-write charge |
-| Muse Wonder    | $4.00 | –           | $0.20      | $20.00 | High | Up to 1M tokens in Max Mode at the same per-token rates (no long-context surcharge); Cached input is billed at $0.20 per million tokens with no separate cache-write charge |
+| Model          | Input | Cache Write | Cache Read | Output | Notes |
+| -------------- | ----- | ----------- | ---------- | ------ | ----- |
+| Muse Spark 1.3 | $1.25 | –           | $0.15      | $4.25  | Requires Max Mode on legacy request-based plans; Up to 1M tokens in Max Mode at the same per-token rates (no long-context surcharge); Cached input is billed at $0.15 per million tokens with no separate cache-write charge |
+| Muse Wonder    | $4.00 | –           | $0.20      | $20.00 | Up to 1M tokens in Max Mode at the same per-token rates (no long-context surcharge); Cached input is billed at $0.20 per million tokens with no separate cache-write charge |
 
 
 ### API Pool — OpenAI (GPT)
 
 
-| Model              | Input | Cache Write | Cache Read | Output | Tier      | Notes |
-| ------------------ | ----- | ----------- | ---------- | ------ | --------- | ----- |
-| GPT-5              | $1.25 | –           | $0.125     | $10.00 | Medium    | Hidden by default; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5-high |
-| GPT-5 Fast         | $2.50 | –           | $0.25      | $20.00 | High      | Hidden by default; Faster speed but 2x price; Available reasoning effort variants are gpt-5-high-fast, gpt-5-low-fast |
-| GPT-5 Mini         | $0.25 | –           | $0.025     | $2.00  | Low       | Hidden by default |
-| GPT-5-Codex        | $1.25 | –           | $0.125     | $10.00 | Medium    | Hidden by default; Agentic and reasoning capabilities |
-| GPT-5.1 Codex      | $1.25 | –           | $0.125     | $10.00 | Medium    | Hidden by default; Agentic and reasoning capabilities |
-| GPT-5.1 Codex Max  | $1.25 | –           | $0.125     | $10.00 | Medium    | Hidden by default |
-| GPT-5.1 Codex Mini | $0.25 | –           | $0.025     | $2.00  | Low       | Hidden by default; Agentic and reasoning capabilities; 4x rate limits compared to GPT-5.1 Codex |
-| GPT-5.2            | $1.75 | –           | $0.175     | $14.00 | Medium    | Hidden by default; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5.2-high |
-| GPT-5.2 Codex      | $1.75 | –           | $0.175     | $14.00 | Medium    | Hidden by default; Agentic and reasoning capabilities |
-| GPT-5.3 Codex      | $1.75 | –           | $0.175     | $14.00 | Medium    | Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5.3-codex-high |
-| GPT-5.4            | $2.50 | –           | $0.25      | $15.00 | High      | Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; 90% discount on cached input tokens; Fast mode is 15% faster with 2x pricing; Long context supports up to 1M tokens with 2x input pricing |
-| GPT-5.4 Mini       | $0.75 | –           | $0.075     | $4.50  | Low       | Hidden by default; Smaller, faster variant of GPT-5.4; 90% discount on cached input tokens |
-| GPT-5.4 Nano       | $0.20 | –           | $0.02      | $1.25  | Low       | Hidden by default; Smallest GPT-5.4 variant, optimized for cost; 90% discount on cached input tokens |
-| GPT-5.5            | $5.00 | –           | $0.50      | $30.00 | Very High | Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; More token-efficient than GPT-5.4 on comparable tasks; Improved persistence on long-running tasks; Fast mode is available at higher rates; Long context supports up to 1M tokens with 2x input pricing |
-| GPT-5.6 Luna       | $0.20 | $0.25       | $0.02      | $1.20  | Low       | Requires Max Mode on legacy request-based plans; Smallest GPT-5.6 variant, optimized for cost and speed; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate |
-| GPT-5.6 Sol        | $4.00 | $5.00       | $0.40      | $20.00 | High      | Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate; Promotional pricing through November 21, 2026 |
-| GPT-5.6 Terra      | $2.00 | $2.50       | $0.20      | $12.00 | Medium    | Requires Max Mode on legacy request-based plans; Mid-tier GPT-5.6 variant between Sol and Luna; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate |
-| GPT-6 Astra        | $10.00 | –          | –          | $50.00 | Very High | Provider-direct OpenAI API per-token pricing (not via the Cursor pool) |
-| GPT-6 Luna         | $0.10 | –           | –          | $0.50  | Low       | Provider-direct OpenAI API per-token pricing (not via the Cursor pool) |
-| GPT-6 Sol          | $2.00 | –           | –          | $10.00 | Medium    | Provider-direct OpenAI API per-token pricing (not via the Cursor pool) |
-| GPT-6.1 Sol        | $2.00 | –           | –          | $10.00 | Medium    | Provider-direct OpenAI API per-token pricing (not via the Cursor pool) |
+| Model              | Input | Cache Write | Cache Read | Output | Notes |
+| ------------------ | ----- | ----------- | ---------- | ------ | ----- |
+| GPT-5              | $1.25 | –           | $0.125     | $10.00 | Hidden by default; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5-high |
+| GPT-5 Fast         | $2.50 | –           | $0.25      | $20.00 | Hidden by default; Faster speed but 2x price; Available reasoning effort variants are gpt-5-high-fast, gpt-5-low-fast |
+| GPT-5 Mini         | $0.25 | –           | $0.025     | $2.00  | Hidden by default |
+| GPT-5-Codex        | $1.25 | –           | $0.125     | $10.00 | Hidden by default; Agentic and reasoning capabilities |
+| GPT-5.1 Codex      | $1.25 | –           | $0.125     | $10.00 | Hidden by default; Agentic and reasoning capabilities |
+| GPT-5.1 Codex Max  | $1.25 | –           | $0.125     | $10.00 | Hidden by default |
+| GPT-5.1 Codex Mini | $0.25 | –           | $0.025     | $2.00  | Hidden by default; Agentic and reasoning capabilities; 4x rate limits compared to GPT-5.1 Codex |
+| GPT-5.2            | $1.75 | –           | $0.175     | $14.00 | Hidden by default; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5.2-high |
+| GPT-5.2 Codex      | $1.75 | –           | $0.175     | $14.00 | Hidden by default; Agentic and reasoning capabilities |
+| GPT-5.3 Codex      | $1.75 | –           | $0.175     | $14.00 | Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; Available reasoning effort variant is gpt-5.3-codex-high |
+| GPT-5.4            | $2.50 | –           | $0.25      | $15.00 | Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; 90% discount on cached input tokens; Fast mode is 15% faster with 2x pricing; Long context supports up to 1M tokens with 2x input pricing |
+| GPT-5.4 Mini       | $0.75 | –           | $0.075     | $4.50  | Hidden by default; Smaller, faster variant of GPT-5.4; 90% discount on cached input tokens |
+| GPT-5.4 Nano       | $0.20 | –           | $0.02      | $1.25  | Hidden by default; Smallest GPT-5.4 variant, optimized for cost; 90% discount on cached input tokens |
+| GPT-5.5            | $5.00 | –           | $0.50      | $30.00 | Hidden by default; Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; More token-efficient than GPT-5.4 on comparable tasks; Improved persistence on long-running tasks; Fast mode is available at higher rates; Long context supports up to 1M tokens with 2x input pricing |
+| GPT-5.6 Luna       | $0.20 | $0.25       | $0.02      | $1.20  | Requires Max Mode on legacy request-based plans; Smallest GPT-5.6 variant, optimized for cost and speed; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate |
+| GPT-5.6 Sol        | $4.00 | $5.00       | $0.40      | $20.00 | Requires Max Mode on legacy request-based plans; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate; Promotional pricing through November 21, 2026 |
+| GPT-5.6 Terra      | $2.00 | $2.50       | $0.20      | $12.00 | Requires Max Mode on legacy request-based plans; Mid-tier GPT-5.6 variant between Sol and Luna; Agentic and reasoning capabilities; Fast mode is available at 2x pricing; Long context supports up to 1M tokens with 2x input pricing; Fast mode is available for long context (>272k) at 2x Fast input pricing; Cache writes are billed at 1.25x the uncached input rate |
+| GPT-6 Astra        | $10.00 | –          | –          | $50.00 | Provider-direct OpenAI API per-token pricing (not via the Cursor pool) |
+| GPT-6 Luna         | $0.10 | –           | –          | $0.50  | Provider-direct OpenAI API per-token pricing (not via the Cursor pool) |
+| GPT-6 Sol          | $2.00 | –           | –          | $10.00 | Provider-direct OpenAI API per-token pricing (not via the Cursor pool) |
+| GPT-6.1 Sol        | $2.00 | –           | –          | $10.00 | Provider-direct OpenAI API per-token pricing (not via the Cursor pool) |
 
 
 ### API Pool — Moonshot
 
 
-| Model          | Input | Cache Write | Cache Read | Output | Tier | Notes |
-| -------------- | ----- | ----------- | ---------- | ------ | ---- | ----- |
-| Kimi K2.7 Code | $0.95 | –           | $0.19      | $4.00  | Low  | Hidden by default |
-| Kimi K3        | $3.00 | –           | $0.30      | $15.00 | High | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); No separate cache-write fee |
+| Model          | Input | Cache Write | Cache Read | Output | Notes |
+| -------------- | ----- | ----------- | ---------- | ------ | ----- |
+| Kimi K2.7 Code | $0.95 | –           | $0.19      | $4.00  | Hidden by default |
+| Kimi K3        | $3.00 | –           | $0.30      | $15.00 | Hidden by default; Requires Max Mode on legacy request-based plans; Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge); No separate cache-write fee |
 
 
 ### API Pool — Z.ai
 
 
-| Model   | Input | Cache Write | Cache Read | Output | Tier | Notes |
-| ------- | ----- | ----------- | ---------- | ------ | ---- | ----- |
-| GLM 5.2 | $1.40 | –           | $0.26      | $4.40  | Low  | Hidden by default |
-| GLM 5.3 | $1.40 | –           | $0.26      | $4.40  | Low  | Hidden by default; Same per-token rates as GLM 5.2 |
-| GLM 5.3 Flash | $0.15 | –     | $0.029     | $0.50  | Low  | Hidden by default |
+| Model   | Input | Cache Write | Cache Read | Output | Notes |
+| ------- | ----- | ----------- | ---------- | ------ | ----- |
+| GLM 5.2 | $1.40 | –           | $0.26      | $4.40  | Hidden by default |
+| GLM 5.3 | $1.40 | –           | $0.26      | $4.40  | Hidden by default; Same per-token rates as GLM 5.2 |
+| GLM 5.3 Flash | $0.15 | –     | $0.029     | $0.50  | Hidden by default |
 
 
 ---
@@ -236,72 +247,42 @@ appear here.
 
 ## Existing model-selector.txt Classification Audit
 
+Written by `update/build_catalog.py --audit` from `docs/model-selector.txt` on
+each catalog refresh; an edit by hand is refused. One row per current model:
+its input and output prices per million tokens, its effort-adjusted price, the
+tier that price puts it in (Low under $10, Medium under $15, High under $25,
+Very High from $25) and the `<tier cost>` block it sits in. Status is ✓ when
+the two agree.
 
-| Model (file id)  | Output  | Correct Tier | Current Tier | Status |
-| ---------------- | ------- | ------------ | ------------ | ------ |
-| opus-4.7         | $25.00  | Very High    | Very High    | ✓      |
-| opus-4.8         | $25.00  | Very High    | Very High    | ✓      |
-| claude-opus-5    | $25.00  | Very High    | Very High    | ✓      |
-| claude-opus-5-5  | $20.00  | High         | High         | ✓      |
-| claude-fable-5   | $50.00  | Very High    | Very High    | ✓      |
-| claude-fable-5.1 | $50.00  | Very High    | Very High    | ✓      |
-| gpt-5.5          | $30.00  | Very High    | Very High    | ✓      |
-| gpt-6-astra      | $50.00  | Very High    | Very High    | ✓      |
-| gpt-5.6-sol      | $20.00  | High         | High         | ✓      |
-| sonnet-4.6       | $15.00  | High         | High         | ✓      |
-| claude-sonnet-5  | $10.00  | Medium       | Medium       | ✓      |
-| claude-sonnet-5-5 | $10.00 | Medium       | Medium       | ✓      |
-| gpt-5.4          | $15.00  | High         | High         | ✓      |
-| gpt-5.6-terra    | $12.00  | Medium       | Medium       | ✓      |
-| gpt-6-sol        | $10.00  | Medium       | Medium       | ✓      |
-| gpt-6.1-sol      | $10.00  | Medium       | Medium       | ✓      |
-| gpt-5.3-codex    | $14.00  | Medium       | Medium       | ✓      |
-| gpt-5.2          | $14.00  | Medium       | Medium       | ✓      |
-| gpt-5.2-codex    | $14.00  | Medium       | Medium       | ✓      |
-| kimi-k3          | $15.00  | High         | High         | ✓      |
-| gemini-3.1-pro   | $12.00  | Medium       | Medium       | ✓      |
-| gemini-4-argon   | $10.00  | Medium       | Medium       | ✓      |
-| gemini-3-pro     | $12.00  | Medium       | Medium       | ✓      |
-| gpt-5            | $10.00  | Medium       | Medium       | ✓      |
-| gpt-5.1-codex    | $10.00  | Medium       | Medium       | ✓      |
-| gpt-5.1-codex-max | $10.00 | Medium       | Medium       | ✓      |
-| gemini-3.5-flash | $9.00   | Low          | Low          | ✓      |
-| gemini-3.6-flash | $7.50   | Low          | Low          | ✓      |
-| gemini-3.7-flash | $3.50   | Low          | Low          | ✓      |
-| gemini-3.8-flash | $3.50   | Low          | Low          | ✓      |
-| gemini-3.5-flash-lite | $2.50 | Low        | Low          | ✓      |
-| gemini-3.1-flash-lite | $1.50 | Low        | Low          | ✓      |
-| mistral-medium-3.5 | $7.50 | Low          | Low          | ✓      |
-| grok-4.5         | $6.00   | Low          | Low          | ✓      |
-| grok-4.6         | $6.00   | Low          | Low          | ✓      |
-| grok-4.7         | $6.00   | Low          | Low          | ✓      |
-| gpt-5.6-luna     | $1.20   | Low          | Low          | ✓      |
-| gpt-6-luna       | $0.50   | Low          | Low          | ✓      |
-| claude-4.5-haiku | $5.00   | Low          | Low          | ✓      |
-| claude-haiku-5-5 | $0.50   | Low          | Low          | ✓      |
-| muse-spark-1.3   | $4.25   | Low          | Low          | ✓      |
-| muse-wonder      | $20.00  | High         | High         | ✓      |
-| gpt-5.4-mini     | $4.50   | Low          | Low          | ✓      |
-| glm-5.2          | $4.40   | Low          | Low          | ✓      |
-| glm-5.3          | $4.40   | Low          | Low          | ✓      |
-| glm-5.3-flash    | $0.50   | Low          | Low          | ✓      |
-| kimi-k2.7-code   | $4.00   | Low          | Low          | ✓      |
-| gemini-3-flash   | $3.00   | Low          | Low          | ✓      |
-| composer-2.5     | $2.50   | Low          | Low          | ✓      |
-| gemini-2.5-flash | $2.50   | Low          | Low          | ✓      |
-| grok-4.3         | $2.50   | Low          | Low          | ✓      |
-| glm-4.6          | $2.20   | Low          | Low          | ✓      |
-| gpt-5-mini       | $2.00   | Low          | Low          | ✓      |
-| gpt-5.1-codex-mini | $2.00 | Low          | Low          | ✓      |
-| mistral-large-3  | $1.50   | Low          | Low          | ✓      |
-| gpt-5.4-nano     | $1.25   | Low          | Low          | ✓      |
-| glm-4.5-air      | $1.10   | Low          | Low          | ✓      |
-| codestral        | $0.90   | Low          | Low          | ✓      |
-| deepseek-v4-pro  | $1.98   | Low          | Low          | ✓      |
-| gpt-oss-120b     | $0.60   | Low          | Low          | ✓      |
-| mistral-small-4  | $0.30   | Low          | Low          | ✓      |
-| gpt-oss-20b      | $0.30   | Low          | Low          | ✓      |
-| deepseek-flash   | $0.60   | Low          | Low          | ✓      |
+| Model (file id)       | Input | Output | Adj. price | Correct Tier | Current Tier | Status |
+| --------------------- | ----- | ------ | ---------- | ------------ | ------------ | ------ |
+| claude-opus-5-5       | $4.00 | $20.00 | $40.08     | Very High    | Very High    | ✓      |
+| claude-fable-5.2      | $8.00 | $40.00 | $36.15     | Very High    | Very High    | ✓      |
+| gpt-6.2-astra         | $8.00 | $40.00 | $25.34     | Very High    | Very High    | ✓      |
+| gemini-4-carbon       | $4.00 | $20.00 | $22.29     | High         | High         | ✓      |
+| gemini-4-neon         | $3.00 | $15.00 | $20.33     | High         | High         | ✓      |
+| gemini-4-argon        | $4.00 | $20.00 | $12.27     | Medium       | Medium       | ✓      |
+| muse-wonder           | $4.00 | $20.00 | $11.71     | Medium       | Medium       | ✓      |
+| gemini-4-hydrogen     | $1.50 | $7.50  | $10.54     | Medium       | Medium       | ✓      |
+| claude-sonnet-5-5     | $2.00 | $10.00 | $7.94      | Low          | Low          | ✓      |
+| kimi-k3               | $3.00 | $15.00 | $7.72      | Low          | Low          | ✓      |
+| grok-4.7              | $2.00 | $6.00  | $7.57      | Low          | Low          | ✓      |
+| gpt-6.2-sol           | $2.00 | $10.00 | $6.27      | Low          | Low          | ✓      |
+| glm-5.3               | $1.40 | $4.40  | $4.68      | Low          | Low          | ✓      |
+| muse-spark-1.3        | $1.25 | $4.25  | $3.60      | Low          | Low          | ✓      |
+| gemini-3.8-flash      | $0.75 | $3.75  | $3.16      | Low          | Low          | ✓      |
+| gpt-6.1-terra         | $1.00 | $5.00  | $2.34      | Low          | Low          | ✓      |
+| claude-haiku-5-5      | $0.10 | $0.50  | $1.93      | Low          | Low          | ✓      |
+| kimi-k2.7-code        | $0.95 | $4.00  | $1.71      | Low          | Low          | ✓      |
+| mistral-large-4       | $0.70 | $2.10  | $1.05      | Low          | Low          | ✓      |
+| composer-2.5          | $0.50 | $2.50  | $1.00      | Low          | Low          | ✓      |
+| gemini-3.5-flash-lite | $0.30 | $2.50  | $0.85      | Low          | Low          | ✓      |
+| deepseek-flash        | $0.15 | $0.60  | $0.69      | Low          | Low          | ✓      |
+| gpt-oss-120b          | $0.15 | $0.60  | $0.61      | Low          | Low          | ✓      |
+| gpt-oss-20b           | $0.07 | $0.30  | $0.51      | Low          | Low          | ✓      |
+| mistral-small-4       | $0.15 | $0.60  | $0.26      | Low          | Low          | ✓      |
+| glm-5.3-flash         | $0.15 | $0.50  | $0.24      | Low          | Low          | ✓      |
+| gpt-6-luna            | $0.10 | $0.50  | $0.23      | Low          | Low          | ✓      |
 
 
 Routing meta-models (Cursor's "Auto" / "Premium" modes; analogous
@@ -320,73 +301,73 @@ recommendable engines.
 ## Recently Added / Updated Models
 
 
-| Model id           | Output | Tier | Change                                                                                                                     |
-| ------------------ | ------ | ---- | -------------------------------------------------------------------------------------------------------------------------- |
-| Claude Haiku 5.5   | $0.50  | Low  | New 2026-10-19 (released 2026-10-07). Anthropic's Haiku 4.5 successor at $0.10/$0.50 for prompts up to 100k tokens, 5x above that; on Anthropic's own pricing page and Cursor's. Provider-direct (Federation rule: prices owned by `catalog-anthropic.json`). |
-| Gemini 4 Argon     | $10.00 | Medium | New 2026-10-19 (released 2026-10-13). Google's flagship reasoning model at $2/$10 (Google raises it to $4/$20 on 2026-12-01); on Google's own pricing page and Cursor's. Provider-direct (Federation rule: prices owned by `catalog-google.json`). |
-| Muse Wonder        | $20.00 | High | New 2026-10-19 on Cursor's pricing page (released 2026-10-12). Meta's Muse Wonder at $4/$20, up to 1M tokens in Max Mode at the same rates. |
-| Gemini 3.5 Flash-Lite | $2.50 | Low | New 2026-10-07 via the provider-discovery lane. Google's own Gemini API pricing page now prices gemini-3.5-flash-lite at $0.30/$2.50 (previously listed there without a price), and it is not on Cursor's pricing page. Provider-direct (Federation rule: prices owned by the Google provider snapshot). The selector pass adds it to `<model-options>` in the Low bucket |
-| Gemini 3.1 Flash-Lite | $1.50 | Low | New 2026-10-07 via the provider-discovery lane. Google's own Gemini API pricing page now prices gemini-3.1-flash-lite at $0.25/$1.50 (previously listed there without a price), and it is not on Cursor's pricing page. Provider-direct (Federation rule: prices owned by the Google provider snapshot). The selector pass adds it to `<model-options>` in the Low bucket |
-| GPT-6.1 Sol        | $10.00 | Medium | New 2026-10-01 via the provider-discovery lane. OpenAI's own pricing page lists gpt-6.1-sol at $2/$10, and it is not on Cursor's pricing page. Provider-direct (Federation rule: prices owned by `catalog-openai.json`). The selector pass adds it to `<model-options>` in the Medium bucket |
-| Claude Sonnet 5.5  | $10.00 | Medium | New 2026-09-29 on Cursor's pricing page — Anthropic's Sonnet 5 successor at the same $2/$10 rates (US-only endpoints 10% higher at $2.20/$11); visible by default. Selector pass adds it to `<model-options>`; Anthropic is provider-direct, so `catalog-anthropic.json` must carry it for the G4 gate |
-| Claude Sonnet 5    | $10.00 | Medium | Notes refreshed 2026-09-29 — Cursor flipped Sonnet 5 to "Hidden by default" after the Sonnet 5.5 launch (pricing unchanged) |
-| GLM 5.3            | $4.40  | Low  | New 2026-09-29 on Cursor's pricing page — z.ai's GLM 5.3 at the same $1.40/$4.40 rates as GLM 5.2 (Hidden by default) |
-| GLM 5.3 Flash      | $0.50  | Low  | New 2026-09-29 on Cursor's pricing page — z.ai's GLM 5.3 Flash at $0.15/$0.50 (Hidden by default) |
-| GPT-6 Astra        | $50.00 | Very High | New 2026-09-25 via the provider-discovery lane — OpenAI's own pricing page lists gpt-6-astra at $10/$50; not on Cursor's pricing page. Provider-direct (Federation rule: prices owned by `catalog-openai.json`) |
-| GPT-6 Sol          | $10.00 | Medium | New 2026-09-25 via the provider-discovery lane — OpenAI's own pricing page lists gpt-6-sol at $2/$10; not on Cursor's pricing page. Provider-direct |
-| GPT-6 Luna         | $0.50  | Low  | New 2026-09-25 via the provider-discovery lane — OpenAI's own pricing page lists gpt-6-luna at $0.10/$0.50; not on Cursor's pricing page. Provider-direct |
-| Claude Opus 5.5    | $20.00 | High | New 2026-09-23 on Cursor's pricing page — Anthropic's Opus 5 successor at $4/$20 (20% cheaper than Opus 5 on input and output); prompt-cache reads $0.20/M (0.05x input, down from 0.10x on Opus 5); regional and US-only endpoints priced 10% higher ($4.40/$22); visible by default (not Hidden). Selector-pass will add to `<model-options>` per the Anthropic Federation rule (input/output owned by `catalog-anthropic.json`) |
-| Claude Fable 5.1   | $50.00 | Very High | Notes refreshed 2026-09-23 — Cursor updated the Fable 5.1 hovertext from "About 2x the cost of Claude Opus 5" to "About 2.5x the cost of Claude Opus 5.5 on input and output" following the Opus 5.5 launch (Fable 5.1 pricing itself unchanged at $10/$50) |
-| Grok 4.7           | $6.00  | Low  | New 2026-09-22 in the Cursor Models pool — xAI/SpaceXAI released Grok 4.7 on 2026-09-21 as a same-price, same-speed upgrade over Grok 4.6 at $2/$6 (2.1T parameters, 500K context, xhigh reasoning). Fast variant $4/$12 (Medium tier); 500k long-context variant $4/$12 (Medium tier); 500k Fast variant $6/$18 (High tier). Not yet added to `<model-options>` (selector-pass will handle) |
-| Grok 4.7 (Fast)    | $12.00 | Medium | New 2026-09-22 Cursor first-party Fast variant of Grok 4.7 (2x standard rates for higher output speed)                     |
-| Grok 4.7 500k      | $12.00 | Medium | New 2026-09-22 Cursor first-party long-context (>256k) variant of Grok 4.7 (2x standard rates apply to all tokens)         |
-| Grok 4.7 500k (Fast) | $18.00 | High | New 2026-09-22 Cursor first-party long-context Fast variant of Grok 4.7 (3x standard rates for combined fast + long context) |
-| deepseek-flash     | $0.60  | Low  | New 2026-09-21 (editorial, closes #583 / #606) — DeepSeek-V4.1-Flash under the API name `deepseek-flash`, the provider-direct successor to `deepseek-v4-flash`: $0.15/$0.60 off-peak ($0.30/$1.20 peak), 1M context, native image input (V4-Flash-Vision-Exp folded in), AA Intelligence Index 39.5 (v4.3). Tier ratings inherited from V4-Flash except multimodal D→C; MIT weights on Hugging Face |
-| deepseek-v4-flash  | —      | —    | RETIRED 2026-09-21 from `<model-options>` — DeepSeek retired DeepSeek-V4-Flash-0731 (and -Vision-Exp) from its pricing page 2026-09-17; the legacy API names are still accepted but served by DeepSeek-V4.1-Flash at the Flash price, so the element is replaced by `deepseek-flash` rather than kept |
-| deepseek-v4-pro    | $1.98  | Low  | Price basis made explicit 2026-09-21 — DeepSeek's pricing page splits every rate into OFF-PEAK / PEAK (peak = 2×, 01:00–04:00 and 06:00–10:00 UTC Mon–Fri only); the catalog lists the OFF-PEAK rate for both DeepSeek models (~79% of the week, all US/EU working hours) and the snapshot records `price_basis` + the peak figures. Aggregators such as OpenRouter list the PEAK rate ($1.32/$3.96) |
-| Composer 1         | —      | —    | REMOVED 2026-09-17 from cost scale — Cursor's pricing page no longer lists Composer 1 in any pool (Composer 2.5 supersedes it in the Cursor Models pool) |
-| Muse Spark 1.3     | $4.25  | Low  | New 2026-09-10 on Cursor's pricing page — Meta's Muse Spark 1.3 at $1.25/$4.25 (first Meta-provider entry in the cost scale); requires Max Mode on legacy request-based plans with 1M context available in Max Mode |
-| GPT-5.1 Codex Mini | $2.00  | Low  | New 2026-09-10 on Cursor's pricing page — smaller/cheaper GPT-5.1 Codex variant at $0.25/$2.00 (4x rate limits vs GPT-5.1 Codex, Hidden by default) |
-| Grok 4.6           | $6.00  | Low       | New 2026-09-04 on Cursor's pricing page — Cursor first-party model at $2/$6 (mirrors Grok 4.5 pricing), jointly trained by Cursor and SpaceXAI. Fast variant $4/$12 (Medium tier). Not yet added to `<model-options>` (selector-pass will handle) |
-| Claude Fable 5.1   | $50.00 | Very High | New 2026-09-04 on Cursor's pricing page — Anthropic's Fable 5 successor at $10/$50 (same tier pricing as Fable 5); cache-read reduced 75% to $0.25/M vs Fable 5's $1/M. Not yet added to `<model-options>` (selector-pass will handle) |
-| Gemini 3.7 Flash   | $3.50  | Low       | New 2026-09-04 on Cursor's pricing page — Google's Gemini 3.7 Flash at $0.75/$3.50 (Hidden by default). Not yet added to `<model-options>` |
-| Gemini 3.8 Flash   | $3.50  | Low       | New 2026-09-04 on Cursor's pricing page — Google's Gemini 3.8 Flash at $0.75/$3.50 (visible, not Hidden by default); supersedes Gemini 3.7 in same series at equal output price. Not yet added to `<model-options>` |
-| gpt-5.6-sol        | $20.00 | High      | Price DROPPED 2026-09-04 on Cursor's pricing page from $5/$30 to $4/$20 (promotional pricing through November 21, 2026); tier moves Very High → High as a result. Notes updated to add long-context clauses and promotional-pricing disclosure |
-| gpt-5.6-terra      | $12.00 | Medium    | Price DROPPED 2026-09-04 on Cursor's pricing page from $2.50/$15 to $2/$12; tier moves High → Medium. Notes updated to add "Requires Max Mode on legacy request-based plans" prefix and long-context clauses |
-| gpt-5.6-luna       | $1.20  | Low       | Price DROPPED 2026-09-04 on Cursor's pricing page from $1/$6 to $0.20/$1.20 (5x cheaper output); Notes updated to add "Requires Max Mode on legacy request-based plans" prefix and long-context clauses; still Low tier |
-| Claude Sonnet 5    | $10.00 | Medium    | Corrected 2026-09-12 from $3/$15 (High) to $2/$10 (Medium): Anthropic's own pricing page, mirrored in `catalog-anthropic.json`, lists $2/$10 as the standard rate, so the launch-promotion clause is retired from the Notes column; the selector was corrected in roadmodel 0.2.31 and the cost scale now matches it |
-| Grok 4.6 (Fast)    | $12.00 | Medium    | New 2026-09-04 Cursor first-party Fast variant of Grok 4.6                                                                 |
-| Grok 4.5 (Fast)    | $18.00 | High      | New 2026-09-04 Cursor first-party Fast variant of Grok 4.5                                                                 |
-| Composer 2.5 (Fast) | $15.00 | High   | New 2026-09-04 Cursor first-party Fast variant of Composer 2.5                                                             |
-| Auto (pool rate)   | —      | —         | REMOVED 2026-09-04 — Cursor's pricing page no longer lists a separate "Auto" billed line item; the Cursor Models pool now enumerates the covered first-party models (Grok 4.6, Grok 4.5, Composer 2.5) directly, and Auto routing bills at the routed model's list price |
-| Claude Opus 5      | $25.00 | Very High | New 2026-08-05 on Cursor's pricing page — Anthropic's Opus 5 successor at $5/$25 (same tier pricing as Opus 4.7/4.8); requires Max Mode on legacy request-based plans; native 1M context via extended-context toggle |
-| Gemini 3.6 Flash   | $7.50  | Low       | New 2026-08-05 on Cursor's pricing page — Google's Gemini 3.6 Flash at $1.50/$7.50. Reportedly released 2026-07-21. Now Hidden by default (was visible on initial listing) |
-| Kimi K3            | $15.00 | High      | New 2026-08-05 on Cursor's pricing page — Moonshot's Kimi K3 at $3/$15 with 1M extended-context support at flat per-token rates |
-| claude-sonnet-5    | $10.00 | Medium    | Price CORRECTED 2026-09-05 to $2/$10 from Anthropic's own pricing page, which is authoritative for Anthropic models per the Federation rule; tier High → Medium. The catalog had carried the aggregator mirror's $3/$15 because update/extract_anthropic_catalog.py had been failing silently since the page restyled its "Base input tokens" header, and claude-sonnet-5 was never in that extractor's name map — so G4 had nothing to reconcile. The July note called $2/$10 a promotion through 2026-08-31; Anthropic lists it as the standard rate today |
-| gpt-5.6-sol        | $30.00 | Very High | Initial listing 2026-07-15 on Cursor's pricing page — OpenAI's GPT-5.6 Sol flagship at $5/$30 (mirrors GPT-5.5 pricing); requires Max Mode on request-based plans |
-| gpt-5.6-terra      | $15.00 | High      | Initial listing 2026-07-15 on Cursor's pricing page — GPT-5.6 Terra mid-tier variant at $2.50/$15                           |
-| gpt-5.6-luna       | $6.00  | Low       | Initial listing 2026-07-15 on Cursor's pricing page — smallest GPT-5.6 variant at $1/$6, optimized for cost and speed       |
-| gpt-5.2-codex      | $14.00 | Medium    | New 2026-07-15 on Cursor's pricing page — Codex variant of GPT-5.2 at $1.75/$14 (same pricing as GPT-5.2, agentic + reasoning) |
-| gpt-5.1-codex-max  | $10.00 | Medium   | New 2026-07-15 on Cursor's pricing page — GPT-5.1 Codex Max at $1.25/$10                                                    |
-| kimi-k2.7-code     | $4.00  | Low       | New 2026-07-15 on Cursor's pricing page — Moonshot's Kimi K2.7 Code at $0.95/$4 (supersedes Kimi K2.5 row; K2.5 no longer on Cursor's pricing page) |
-| grok-4.5           | $6.00  | Low       | New 2026-07-15 on Cursor's pricing page — jointly trained by Cursor and SpaceXAI, first-party model; not yet available in the EU |
-| glm-5.2            | $4.40  | Low       | New 2026-06-27 in cost-scale — z.ai's GLM 5.2 now visible on Cursor's pricing page (provider header "Z.ai"); already present in `<model-options>` via provider-direct `zai-api` method, prices preserved per the Federation rule (provider-direct catalog owns input/output) |
-| grok-4.3           | $2.50  | Low       | LEFT Cursor's pricing page 2026-07-15 (Grok 4.5 is Cursor's first-party replacement) but RETAINED in `<model-options>` as provider-direct via the `xai-api` method — still on xAI's own API at $1.25/$2.50; prices owned by `catalog-xai.json` per the Federation rule (xAI is now `overlay_mode: whole-element`, like DeepSeek) |
-| grok-build-0.1     | —      | —         | REMOVED 2026-07-15 from Cursor's pricing page — Grok Build 0.1 no longer listed                                             |
-| composer-2         | —      | —         | REMOVED 2026-07-15 from Cursor's pricing page — Composer 2 removed in favor of Composer 2.5 (2.5 supersedes 2 in Cursor's own listing) |
-| composer-1.5       | —      | —         | REMOVED 2026-07-15 from Cursor's pricing page — Composer 1.5 no longer listed (Composer 1 still visible as legacy)          |
-| gemini-2.5-flash   | $2.50  | Low       | New — added 2026-05-21; cheap multimodal Flash model now visible in `<model-options>` for SaaS-backend free-tier picks      |
-| gemini-3-flash     | $3.00  | Low       | New — added 2026-05-21; Gemini 3 generation Flash variant; previously Hidden-by-default on Cursor's pricing page            |
-| gemini-3-pro       | $12.00 | Medium    | New — added 2026-05-21; Gemini 3 generation Pro variant alongside gemini-3.1-pro                                            |
-| gemini-3.5-flash   | $9.00  | Low       | New — added 2026-05-24; Gemini 3.5 Flash visible (un-hidden) on Cursor's pricing page; AA Intelligence Index 55.3 (high reasoning) places it as the strongest Flash-tier Gemini |
-| gpt-5              | $10.00 | Medium    | New — added 2026-05-21; baseline GPT-5 family flagship                                                                      |
-| gpt-5-mini         | $2.00  | Low       | New — added 2026-05-21; cheapest GPT-5 family variant ($2.00/M output)                                                      |
-| gpt-5.1-codex      | $10.00 | Medium    | New — added 2026-05-21; earlier-generation Codex variant at $10/M output                                                    |
-| composer-2.5       | $2.50  | Low       | New — added 2026-05-21; Composer 2 successor (same output price, equal-output-price replacement rule)                       |
-| kimi-k2.5          | $3.00  | Low       | New — added 2026-05-21; Moonshot's Kimi K2.5 (routed via Cursor pool; no direct Moonshot access method enumerated yet)      |
-| opus-4.8           | $25.00 | Very High | Benchmarks indexed 2026-06-04 — AA Intelligence Index 61.4 (#1), HLE 45.7%, Terminal-Bench Hard 58.3, τ²-bench retail 94.4%; tier-agentic bumped from A to S based on Terminal-Bench Hard + τ²-bench evidence |
-| auto               | —      | —         | REMOVED 2026-05-21; Cursor-managed routing meta-model. Opaque routing conflicts with per-model tier ratings + jurisdiction filter |
-| premium            | —      | —         | REMOVED 2026-05-21; Cursor-managed routing meta-model. Same rationale as `auto` removal                                     |
+| Model id           | Output | Change                                                                                                                     |
+| ------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Claude Haiku 5.5   | $0.50  | New 2026-10-19 (released 2026-10-07). Anthropic's Haiku 4.5 successor at $0.10/$0.50 for prompts up to 100k tokens, 5x above that; on Anthropic's own pricing page and Cursor's. Provider-direct (Federation rule: prices owned by `catalog-anthropic.json`). |
+| Gemini 4 Argon     | $10.00 | New 2026-10-19 (released 2026-10-13). Google's flagship reasoning model at $2/$10 (Google raises it to $4/$20 on 2026-12-01); on Google's own pricing page and Cursor's. Provider-direct (Federation rule: prices owned by `catalog-google.json`). |
+| Muse Wonder        | $20.00 | New 2026-10-19 on Cursor's pricing page (released 2026-10-12). Meta's Muse Wonder at $4/$20, up to 1M tokens in Max Mode at the same rates. |
+| Gemini 3.5 Flash-Lite | $2.50 | New 2026-10-07 via the provider-discovery lane. Google's own Gemini API pricing page now prices gemini-3.5-flash-lite at $0.30/$2.50 (previously listed there without a price), and it is not on Cursor's pricing page. Provider-direct (Federation rule: prices owned by the Google provider snapshot). The selector pass adds it to `<model-options>` in the Low bucket |
+| Gemini 3.1 Flash-Lite | $1.50 | New 2026-10-07 via the provider-discovery lane. Google's own Gemini API pricing page now prices gemini-3.1-flash-lite at $0.25/$1.50 (previously listed there without a price), and it is not on Cursor's pricing page. Provider-direct (Federation rule: prices owned by the Google provider snapshot). The selector pass adds it to `<model-options>` in the Low bucket |
+| GPT-6.1 Sol        | $10.00 | New 2026-10-01 via the provider-discovery lane. OpenAI's own pricing page lists gpt-6.1-sol at $2/$10, and it is not on Cursor's pricing page. Provider-direct (Federation rule: prices owned by `catalog-openai.json`). The selector pass adds it to `<model-options>` in the Medium bucket |
+| Claude Sonnet 5.5  | $10.00 | New 2026-09-29 on Cursor's pricing page — Anthropic's Sonnet 5 successor at the same $2/$10 rates (US-only endpoints 10% higher at $2.20/$11); visible by default. Selector pass adds it to `<model-options>`; Anthropic is provider-direct, so `catalog-anthropic.json` must carry it for the G4 gate |
+| Claude Sonnet 5    | $10.00 | Notes refreshed 2026-09-29 — Cursor flipped Sonnet 5 to "Hidden by default" after the Sonnet 5.5 launch (pricing unchanged) |
+| GLM 5.3            | $4.40  | New 2026-09-29 on Cursor's pricing page — z.ai's GLM 5.3 at the same $1.40/$4.40 rates as GLM 5.2 (Hidden by default) |
+| GLM 5.3 Flash      | $0.50  | New 2026-09-29 on Cursor's pricing page — z.ai's GLM 5.3 Flash at $0.15/$0.50 (Hidden by default) |
+| GPT-6 Astra        | $50.00 | New 2026-09-25 via the provider-discovery lane — OpenAI's own pricing page lists gpt-6-astra at $10/$50; not on Cursor's pricing page. Provider-direct (Federation rule: prices owned by `catalog-openai.json`) |
+| GPT-6 Sol          | $10.00 | New 2026-09-25 via the provider-discovery lane — OpenAI's own pricing page lists gpt-6-sol at $2/$10; not on Cursor's pricing page. Provider-direct |
+| GPT-6 Luna         | $0.50  | New 2026-09-25 via the provider-discovery lane — OpenAI's own pricing page lists gpt-6-luna at $0.10/$0.50; not on Cursor's pricing page. Provider-direct |
+| Claude Opus 5.5    | $20.00 | New 2026-09-23 on Cursor's pricing page — Anthropic's Opus 5 successor at $4/$20 (20% cheaper than Opus 5 on input and output); prompt-cache reads $0.20/M (0.05x input, down from 0.10x on Opus 5); regional and US-only endpoints priced 10% higher ($4.40/$22); visible by default (not Hidden). Selector-pass will add to `<model-options>` per the Anthropic Federation rule (input/output owned by `catalog-anthropic.json`) |
+| Claude Fable 5.1   | $50.00 | Notes refreshed 2026-09-23 — Cursor updated the Fable 5.1 hovertext from "About 2x the cost of Claude Opus 5" to "About 2.5x the cost of Claude Opus 5.5 on input and output" following the Opus 5.5 launch (Fable 5.1 pricing itself unchanged at $10/$50) |
+| Grok 4.7           | $6.00  | New 2026-09-22 in the Cursor Models pool — xAI/SpaceXAI released Grok 4.7 on 2026-09-21 as a same-price, same-speed upgrade over Grok 4.6 at $2/$6 (2.1T parameters, 500K context, xhigh reasoning). Fast variant $4/$12 (Medium tier); 500k long-context variant $4/$12 (Medium tier); 500k Fast variant $6/$18 (High tier). Not yet added to `<model-options>` (selector-pass will handle) |
+| Grok 4.7 (Fast)    | $12.00 | New 2026-09-22 Cursor first-party Fast variant of Grok 4.7 (2x standard rates for higher output speed)                     |
+| Grok 4.7 500k      | $12.00 | New 2026-09-22 Cursor first-party long-context (>256k) variant of Grok 4.7 (2x standard rates apply to all tokens)         |
+| Grok 4.7 500k (Fast) | $18.00 | New 2026-09-22 Cursor first-party long-context Fast variant of Grok 4.7 (3x standard rates for combined fast + long context) |
+| deepseek-flash     | $0.60  | New 2026-09-21 (editorial, closes #583 / #606) — DeepSeek-V4.1-Flash under the API name `deepseek-flash`, the provider-direct successor to `deepseek-v4-flash`: $0.15/$0.60 off-peak ($0.30/$1.20 peak), 1M context, native image input (V4-Flash-Vision-Exp folded in), AA Intelligence Index 39.5 (v4.3). Tier ratings inherited from V4-Flash except multimodal D→C; MIT weights on Hugging Face |
+| deepseek-v4-flash  | —      | RETIRED 2026-09-21 from `<model-options>` — DeepSeek retired DeepSeek-V4-Flash-0731 (and -Vision-Exp) from its pricing page 2026-09-17; the legacy API names are still accepted but served by DeepSeek-V4.1-Flash at the Flash price, so the element is replaced by `deepseek-flash` rather than kept |
+| deepseek-v4-pro    | $1.98  | Price basis made explicit 2026-09-21 — DeepSeek's pricing page splits every rate into OFF-PEAK / PEAK (peak = 2×, 01:00–04:00 and 06:00–10:00 UTC Mon–Fri only); the catalog lists the OFF-PEAK rate for both DeepSeek models (~79% of the week, all US/EU working hours) and the snapshot records `price_basis` + the peak figures. Aggregators such as OpenRouter list the PEAK rate ($1.32/$3.96) |
+| Composer 1         | —      | REMOVED 2026-09-17 from cost scale — Cursor's pricing page no longer lists Composer 1 in any pool (Composer 2.5 supersedes it in the Cursor Models pool) |
+| Muse Spark 1.3     | $4.25  | New 2026-09-10 on Cursor's pricing page — Meta's Muse Spark 1.3 at $1.25/$4.25 (first Meta-provider entry in the cost scale); requires Max Mode on legacy request-based plans with 1M context available in Max Mode |
+| GPT-5.1 Codex Mini | $2.00  | New 2026-09-10 on Cursor's pricing page — smaller/cheaper GPT-5.1 Codex variant at $0.25/$2.00 (4x rate limits vs GPT-5.1 Codex, Hidden by default) |
+| Grok 4.6           | $6.00  | New 2026-09-04 on Cursor's pricing page — Cursor first-party model at $2/$6 (mirrors Grok 4.5 pricing), jointly trained by Cursor and SpaceXAI. Fast variant $4/$12 (Medium tier). Not yet added to `<model-options>` (selector-pass will handle) |
+| Claude Fable 5.1   | $50.00 | New 2026-09-04 on Cursor's pricing page — Anthropic's Fable 5 successor at $10/$50 (same tier pricing as Fable 5); cache-read reduced 75% to $0.25/M vs Fable 5's $1/M. Not yet added to `<model-options>` (selector-pass will handle) |
+| Gemini 3.7 Flash   | $3.50  | New 2026-09-04 on Cursor's pricing page — Google's Gemini 3.7 Flash at $0.75/$3.50 (Hidden by default). Not yet added to `<model-options>` |
+| Gemini 3.8 Flash   | $3.50  | New 2026-09-04 on Cursor's pricing page — Google's Gemini 3.8 Flash at $0.75/$3.50 (visible, not Hidden by default); supersedes Gemini 3.7 in same series at equal output price. Not yet added to `<model-options>` |
+| gpt-5.6-sol        | $20.00 | Price DROPPED 2026-09-04 on Cursor's pricing page from $5/$30 to $4/$20 (promotional pricing through November 21, 2026); tier moves Very High → High as a result. Notes updated to add long-context clauses and promotional-pricing disclosure |
+| gpt-5.6-terra      | $12.00 | Price DROPPED 2026-09-04 on Cursor's pricing page from $2.50/$15 to $2/$12; tier moves High → Medium. Notes updated to add "Requires Max Mode on legacy request-based plans" prefix and long-context clauses |
+| gpt-5.6-luna       | $1.20  | Price DROPPED 2026-09-04 on Cursor's pricing page from $1/$6 to $0.20/$1.20 (5x cheaper output); Notes updated to add "Requires Max Mode on legacy request-based plans" prefix and long-context clauses; still Low tier |
+| Claude Sonnet 5    | $10.00 | Corrected 2026-09-12 from $3/$15 (High) to $2/$10 (Medium): Anthropic's own pricing page, mirrored in `catalog-anthropic.json`, lists $2/$10 as the standard rate, so the launch-promotion clause is retired from the Notes column; the selector was corrected in roadmodel 0.2.31 and the cost scale now matches it |
+| Grok 4.6 (Fast)    | $12.00 | New 2026-09-04 Cursor first-party Fast variant of Grok 4.6                                                                 |
+| Grok 4.5 (Fast)    | $18.00 | New 2026-09-04 Cursor first-party Fast variant of Grok 4.5                                                                 |
+| Composer 2.5 (Fast) | $15.00 | New 2026-09-04 Cursor first-party Fast variant of Composer 2.5                                                             |
+| Auto (pool rate)   | —      | REMOVED 2026-09-04 — Cursor's pricing page no longer lists a separate "Auto" billed line item; the Cursor Models pool now enumerates the covered first-party models (Grok 4.6, Grok 4.5, Composer 2.5) directly, and Auto routing bills at the routed model's list price |
+| Claude Opus 5      | $25.00 | New 2026-08-05 on Cursor's pricing page — Anthropic's Opus 5 successor at $5/$25 (same tier pricing as Opus 4.7/4.8); requires Max Mode on legacy request-based plans; native 1M context via extended-context toggle |
+| Gemini 3.6 Flash   | $7.50  | New 2026-08-05 on Cursor's pricing page — Google's Gemini 3.6 Flash at $1.50/$7.50. Reportedly released 2026-07-21. Now Hidden by default (was visible on initial listing) |
+| Kimi K3            | $15.00 | New 2026-08-05 on Cursor's pricing page — Moonshot's Kimi K3 at $3/$15 with 1M extended-context support at flat per-token rates |
+| claude-sonnet-5    | $10.00 | Price CORRECTED 2026-09-05 to $2/$10 from Anthropic's own pricing page, which is authoritative for Anthropic models per the Federation rule; tier High → Medium. The catalog had carried the aggregator mirror's $3/$15 because update/extract_anthropic_catalog.py had been failing silently since the page restyled its "Base input tokens" header, and claude-sonnet-5 was never in that extractor's name map — so G4 had nothing to reconcile. The July note called $2/$10 a promotion through 2026-08-31; Anthropic lists it as the standard rate today |
+| gpt-5.6-sol        | $30.00 | Initial listing 2026-07-15 on Cursor's pricing page — OpenAI's GPT-5.6 Sol flagship at $5/$30 (mirrors GPT-5.5 pricing); requires Max Mode on request-based plans |
+| gpt-5.6-terra      | $15.00 | Initial listing 2026-07-15 on Cursor's pricing page — GPT-5.6 Terra mid-tier variant at $2.50/$15                           |
+| gpt-5.6-luna       | $6.00  | Initial listing 2026-07-15 on Cursor's pricing page — smallest GPT-5.6 variant at $1/$6, optimized for cost and speed       |
+| gpt-5.2-codex      | $14.00 | New 2026-07-15 on Cursor's pricing page — Codex variant of GPT-5.2 at $1.75/$14 (same pricing as GPT-5.2, agentic + reasoning) |
+| gpt-5.1-codex-max  | $10.00 | New 2026-07-15 on Cursor's pricing page — GPT-5.1 Codex Max at $1.25/$10                                                    |
+| kimi-k2.7-code     | $4.00  | New 2026-07-15 on Cursor's pricing page — Moonshot's Kimi K2.7 Code at $0.95/$4 (supersedes Kimi K2.5 row; K2.5 no longer on Cursor's pricing page) |
+| grok-4.5           | $6.00  | New 2026-07-15 on Cursor's pricing page — jointly trained by Cursor and SpaceXAI, first-party model; not yet available in the EU |
+| glm-5.2            | $4.40  | New 2026-06-27 in cost-scale — z.ai's GLM 5.2 now visible on Cursor's pricing page (provider header "Z.ai"); already present in `<model-options>` via provider-direct `zai-api` method, prices preserved per the Federation rule (provider-direct catalog owns input/output) |
+| grok-4.3           | $2.50  | LEFT Cursor's pricing page 2026-07-15 (Grok 4.5 is Cursor's first-party replacement) but RETAINED in `<model-options>` as provider-direct via the `xai-api` method — still on xAI's own API at $1.25/$2.50; prices owned by `catalog-xai.json` per the Federation rule (xAI is now `overlay_mode: whole-element`, like DeepSeek) |
+| grok-build-0.1     | —      | REMOVED 2026-07-15 from Cursor's pricing page — Grok Build 0.1 no longer listed                                             |
+| composer-2         | —      | REMOVED 2026-07-15 from Cursor's pricing page — Composer 2 removed in favor of Composer 2.5 (2.5 supersedes 2 in Cursor's own listing) |
+| composer-1.5       | —      | REMOVED 2026-07-15 from Cursor's pricing page — Composer 1.5 no longer listed (Composer 1 still visible as legacy)          |
+| gemini-2.5-flash   | $2.50  | New — added 2026-05-21; cheap multimodal Flash model now visible in `<model-options>` for SaaS-backend free-tier picks      |
+| gemini-3-flash     | $3.00  | New — added 2026-05-21; Gemini 3 generation Flash variant; previously Hidden-by-default on Cursor's pricing page            |
+| gemini-3-pro       | $12.00 | New — added 2026-05-21; Gemini 3 generation Pro variant alongside gemini-3.1-pro                                            |
+| gemini-3.5-flash   | $9.00  | New — added 2026-05-24; Gemini 3.5 Flash visible (un-hidden) on Cursor's pricing page; AA Intelligence Index 55.3 (high reasoning) places it as the strongest Flash-tier Gemini |
+| gpt-5              | $10.00 | New — added 2026-05-21; baseline GPT-5 family flagship                                                                      |
+| gpt-5-mini         | $2.00  | New — added 2026-05-21; cheapest GPT-5 family variant ($2.00/M output)                                                      |
+| gpt-5.1-codex      | $10.00 | New — added 2026-05-21; earlier-generation Codex variant at $10/M output                                                    |
+| composer-2.5       | $2.50  | New — added 2026-05-21; Composer 2 successor (same output price, equal-output-price replacement rule)                       |
+| kimi-k2.5          | $3.00  | New — added 2026-05-21; Moonshot's Kimi K2.5 (routed via Cursor pool; no direct Moonshot access method enumerated yet)      |
+| opus-4.8           | $25.00 | Benchmarks indexed 2026-06-04 — AA Intelligence Index 61.4 (#1), HLE 45.7%, Terminal-Bench Hard 58.3, τ²-bench retail 94.4%; tier-agentic bumped from A to S based on Terminal-Bench Hard + τ²-bench evidence |
+| auto               | —      | REMOVED 2026-05-21; Cursor-managed routing meta-model. Opaque routing conflicts with per-model tier ratings + jurisdiction filter |
+| premium            | —      | REMOVED 2026-05-21; Cursor-managed routing meta-model. Same rationale as `auto` removal                                     |
 
 
 ---
@@ -452,3 +433,9 @@ model per line, in exactly this form:
 - google/Gemini Robotics Er 2 — an image, audio, video, embedding, robotics or computer-use model; the catalog rates general text models (declined 2026-10-07)
 - zai/GLM-5.3-FlashX-Legal — no price on the provider page; re-checked each run (declined 2026-11-12)
 - anthropic/Claude Mythos 5.2 — the provider page's name for `claude-fable-5.2`, which the catalog carries (declined 2026-11-12)
+- zai/GLM-5.4 — no price on the provider page; re-checked each run (declined 2026-12-08)
+- google/Gemini Nano Banana 3 — an image, audio, video, embedding, robotics or computer-use model; the catalog rates general text models (declined 2026-12-08)
+- mistral/Ministral 3 14B — named by one source only; re-checked each run (declined 2026-12-09)
+- mistral/Ministral 3 3B — named by one source only; re-checked each run (declined 2026-12-09)
+- mistral/Ministral 3 8B — named by one source only; re-checked each run (declined 2026-12-09)
+- openai/gpt-6.3-astra — named by one source only; re-checked each run (declined 2026-12-11)

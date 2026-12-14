@@ -22,7 +22,7 @@ Two rules carry the weight, and they are worth restating because v1 broke both:
   a session-wide Ultracode as the **top value of `EFFORT`** (`EFFORT:
   Ultracode` = ultracode on at `xhigh`, what `claude --effort ultracode` sets).
 - **A model that always thinks has no Thinking toggle on any surface.** Opus
-  5.5, Sonnet 5.5, Haiku 5.5, Fable 5 and Fable 5.1 (`always-thinks="yes"` in
+  5.5, Sonnet 5.5, Haiku 5.5 and the Fable models (`always-thinks="yes"` in
   the selector's `<model-options>`, `always_thinks` in `catalog.json`) cannot
   have extended thinking turned off: Claude Code shows "Thinking can't be
   turned off" in place of the switch (2.1.281) and its VS Code panel hides the
@@ -165,7 +165,7 @@ legacy shape kept alive for cached responses and older releases.
 | Claude Code | Opus 5.5 | — | Low | Off | None | effort=Low |
 | Claude Code | claude-opus-5-5 | — | XHigh | — | None | effort=XHigh |
 | Claude Code | Claude Opus 5.5 | — | Ultracode | On | None | effort=XHigh; ultracode=On |
-| Claude Code | Fable 5.1 | — | Max | On | None | effort=Max |
+| Claude Code | Fable 5.2 | — | Max | On | None | effort=Max |
 | Claude Code | Sonnet 5.5 | Off | — | Off | None | effort=Low |
 | Claude Code | Opus 5 | — | High | Off | None | effort=High; thinking=Off |
 | Claude Code | Opus 4.8 | — | Ultracode | On | None | effort=XHigh; ultracode=On; thinking=On |
