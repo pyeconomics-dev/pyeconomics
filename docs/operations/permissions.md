@@ -34,11 +34,11 @@ pages read that day.
 | Federal Reserve Bank of St. Louis (FRED, ALFRED) | stlsFRED@stls.frb.org ([FRED legal page](https://fred.stlouisfed.org/legal/): "For comments or questions about the data in the FRED® database, we prefer you send an email to stlsFRED@stls.frb.org"; the [contact form](https://fred.stlouisfed.org/contactus/) is the other route) | 2026-11-12, by email | #308 | 2026-11-16, by email from the FRED team, summarised in section 1 because its emails ask not to be quoted: the terms permit no storage, and a web application should give its users only public-domain series, each through the user's own FRED API key | Declined for the hosted site: `fred` stays library-only and pyeconomics.dev never serves it; since #346 the citation names the originating source (section 1) |
 | Kenneth R. French (Data Library) | kfrench@dartmouth.edu ([contact page](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/contact_Information.html)) | 2026-11-12, by email | #309 | 2026-11-13, by email from Professor French: we may not include the data in software we distribute. Told the same day that the library downloads his files at a user's request, he wrote that this is fine, and that he may rescind the permission | Declined: `ken_french` stays library-only; nothing we distribute holds the data; the run-time download continues with his consent, which he may rescind (section 2) |
 | Robert J. Shiller (US stock market data and CAPE) | laurence.black@theindexstandard.com ([Professor Shiller's data page](http://www.econ.yale.edu/~shiller/data.htm), "For questions or more information") | 2026-11-12, by email | #310 | 2026-11-13, by email: they cannot permit showing S&P data, which belongs to S&P; they named S&P's licensing contact. The file's new layout is expected within two months (#324) | Declined: `shiller` stays library-only; no S&P licence sought (section 3) |
-| International Monetary Fund | copyright@imf.org ([copyright and usage](https://www.imf.org/en/about/copyright-and-terms)) | 2026-11-12, by email | #311 | 2026-11-13: an automatic reply only, pointing to the Copyright Clearance Center; no answer from a person yet | |
+| International Monetary Fund | copyright@imf.org ([copyright and usage](https://www.imf.org/en/about/copyright-and-terms)) | 2026-11-12, by email; followed up 2026-12-13 | #311 | 2026-11-13: an automatic reply only, pointing to the Copyright Clearance Center; no answer from a person yet | |
 | Federal Reserve Bank of Philadelphia (RTDSM, SPF) | PHIL.SPF@phil.frb.org, copy Casey.Ross@phil.frb.org ([SPF documentation](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters); [RTDSM page](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-for-macroeconomists)) | 2026-11-12, by email | #312 | 2026-11-16, by email from the Real-Time Data Operations Manager: the Bank's online terms of use and privacy notice set the permitted use; nothing further was granted; scheduled daily downloads risk being blocked or rate-limited | No grant: `philadelphia_fed` stays library-only; nothing downloads its files daily (section 5) |
 | Federal Reserve Bank of Atlanta (GDPNow) | [GDPNow inquiry form](https://www.atlantafed.org/en/research-and-data/data/gdpnow/gdpnow-inquiry) | 2026-11-12, by web form | #313 | | |
-| Federal Reserve Bank of Cleveland (inflation expectations) | public.information@clev.frb.org ([inflation expectations](https://www.clevelandfed.org/indicators-and-data/inflation-expectations), "For further information") | 2026-11-12, by email | #314 | | |
-| CFA Institute (the mark in URL paths) | trademark@cfainstitute.org ([trademark guidance](https://www.cfainstitute.org/programs/candidate-resources/share-achievement)) | 2026-11-12, by email | #315 | 2026-11-13, by email: before answering, they asked for representative mapping pages and whether anything comes from CFA Institute curriculum or other CFA Institute materials | Open: our reply went 2026-11-14; they review our pages before answering (section 8) |
+| Federal Reserve Bank of Cleveland (inflation expectations) | public.information@clev.frb.org ([inflation expectations](https://www.clevelandfed.org/indicators-and-data/inflation-expectations), "For further information") | 2026-11-12, by email; followed up 2026-12-13 | #314 | | |
+| CFA Institute (the mark in URL paths) | trademark@cfainstitute.org ([trademark guidance](https://www.cfainstitute.org/programs/candidate-resources/share-achievement)) | 2026-11-12, by email; followed up 2026-12-13 | #315 | 2026-11-13, by email: before answering, they asked for representative mapping pages and whether anything comes from CFA Institute curriculum or other CFA Institute materials | Open: our reply went 2026-11-14; they review our pages before answering (section 8) |
 
 All eight letters went out on 2026-11-12: seven by email from
 nathan.ramos.github@gmail.com, sent at the maintainer's request through the Gmail API
@@ -52,6 +52,16 @@ written; CFA Institute has not answered our reply of 2026-11-14. The follow-ups
 are a kickoff item of Phase 6 Step 5's task block, which carries them to the
 first later step that runs on or after 2026-12-12; that step drafts one per
 unanswered letter, sends each on the maintainer's word, and records it here.
+
+**Followed up 2026-12-13 (Phase 6 Step 7):** the maintainer's mail, read again
+through the helper since 2026-12-02, held no answer from the IMF, the Atlanta Fed,
+the Cleveland Fed or CFA Institute. On the maintainer's word, one follow-up each
+went to the IMF, the Cleveland Fed and CFA Institute, by email in the letter's own
+thread. Each says that the site has launched, that Pyeconomics LLC now operates it,
+free, with no advertising and nothing for sale, funded by voluntary sponsorships,
+and that the source stays library-only until the institution says otherwise; CFA
+Institute's links the public pages it asked to see. Silence until 2027-01-12 closes
+each issue as "no answer", and the source stays library-only.
 
 ## What each letter asks
 
