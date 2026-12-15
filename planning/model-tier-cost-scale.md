@@ -227,9 +227,16 @@ and adjust the rebuild rules in [`update/prompt.md`](../update/prompt.md).
 | Google AI Pro          | $19.99  | $199.99 | Google    | gemini-app, antigravity | Gemini 3.1 Pro and supporting multimodal features in the Gemini app, Antigravity quota refreshed every five hours up to a weekly limit, plus Deep Research, Nano Banana Pro, Veo 3.1 access, 1,000 monthly AI credits, and 5 TB of Google One storage; includes YouTube Premium Lite; 50% off the first year for new subscribers. |
 | Google AI Ultra ($100) | $99.99  | —       | Google    | gemini-app, antigravity | Developer-focused Ultra tier (May 2026): 5x Pro usage limits in Gemini app and Google Antigravity, Gemini 3.5 Flash integration, priority access to Antigravity, 20 TB cloud storage, and YouTube Premium individual plan. |
 | Google AI Ultra ($200) | $199.99 | —       | Google    | gemini-app, antigravity | Highest access to Gemini 3.1 Pro, Deep Think, Project Genie, Veo 3.1 with 25,000 monthly AI credits, $100/month Google Cloud credits, and 30 TB Google One storage (price reduced from $249.99 to $199.99 at Google I/O 2026). |
-| Cursor Pro             | $20     | $192    | Cursor    | cursor                  | Two monthly usage pools — Cursor Models (generous included usage for Grok 4.7, Grok 4.6, Grok 4.5, Composer 2.5) and Other Models (third-party models at API price); on-demand overage billed at API rates. |
-| Cursor Pro+            | $60     | $576    | Cursor    | cursor                  | Same model coverage as Pro at roughly 3x the OpenAI / Claude / Gemini usage budget.                       |
-| Cursor Ultra           | $200    | $1920   | Cursor    | cursor                  | Same model coverage as Pro at roughly 20x the OpenAI / Claude / Gemini usage budget; priority access to new features. |
+| Cursor Pro             | $20     | $192    | Cursor    | cursor                  | Legacy Grok Build plan, kept by existing subscribers only (new customers get The X Subscription): two monthly usage pools — first-party models (Grok 4.7, Grok 4.6, Grok 4.5, Composer 2.5) and Other Models (third-party models at API price); on-demand overage billed at API rates. |
+| Cursor Pro+            | $60     | $576    | Cursor    | cursor                  | Legacy Grok Build plan, kept by existing subscribers only: same model coverage as Pro at roughly 3x the OpenAI / Claude / Gemini usage budget. |
+| Cursor Ultra           | $200    | $1920   | Cursor    | cursor                  | Legacy Grok Build plan, kept by existing subscribers only: same model coverage as Pro at roughly 20x the OpenAI / Claude / Gemini usage budget; priority access to new features. |
+| X Subscription Plus    | $8      | $80     | Cursor    | cursor                  | The X Subscription's entry plan for Grok Build: Grok Build's own models only (Grok 4.7, Grok 4.6, Grok 4.5, Composer 2.5) from a weekly usage pool shared with the Grok apps, at fixed settings (medium effort, Fast off); no third-party models. |
+| X Subscription Premium | $30     | $300    | Cursor    | cursor                  | 4x Plus's weekly pool for Grok Build's own models (Grok 4.7, Grok 4.6, Grok 4.5, Composer 2.5), shared with the Grok apps; third-party models (Claude, GPT, Gemini) are not included and bill at API list price from prepaid credit. |
+| X Subscription Super   | $100    | $1000   | Cursor    | cursor                  | 15x Plus's weekly pool for Grok Build's own models, shared with the Grok apps, with priority model access at peak times; third-party models bill at API list price from prepaid credit. |
+| X Subscription Ultra   | $200    | $2000   | Cursor    | cursor                  | 50x Plus's weekly pool for Grok Build's own models, shared with the Grok apps, with earliest access to new products and models; third-party models bill at API list price from prepaid credit. |
+| Copilot Pro            | $10     | —       | GitHub    | copilot                 | 1,500 monthly AI credits ($15 of model use at per-token list prices) across Copilot Chat, the Copilot CLI and the cloud agent; runs fewer models than Pro+ and Max (no Claude Opus or Fable, and none of the larger GPT and Gemini 4 models); code completions unlimited. |
+| Copilot Pro+           | $39     | —       | GitHub    | copilot                 | 7,000 monthly AI credits ($70 of model use); every Copilot model, Claude Opus and the Fable models included. |
+| Copilot Max            | $100    | —       | GitHub    | copilot                 | 20,000 monthly AI credits ($200 of model use), roughly 3x the Pro+ allowance; Claude Opus 5.5 and the Fable models included. |
 
 
 The "Access methods unlocked" column references method ids enumerated in
@@ -259,6 +266,7 @@ the two agree.
 | claude-opus-5-5       | $4.00 | $20.00 | $40.08     | Very High    | Very High    | ✓      |
 | claude-fable-5.2      | $8.00 | $40.00 | $36.15     | Very High    | Very High    | ✓      |
 | gpt-6.2-astra         | $8.00 | $40.00 | $25.34     | Very High    | Very High    | ✓      |
+| gpt-6.3-astra         | $8.00 | $40.00 | $25.34     | Very High    | Very High    | ✓      |
 | gemini-4-carbon       | $4.00 | $20.00 | $22.29     | High         | High         | ✓      |
 | gemini-4-neon         | $3.00 | $15.00 | $20.33     | High         | High         | ✓      |
 | gemini-4-argon        | $4.00 | $20.00 | $12.27     | Medium       | Medium       | ✓      |
@@ -438,4 +446,3 @@ model per line, in exactly this form:
 - mistral/Ministral 3 14B — named by one source only; re-checked each run (declined 2026-12-09)
 - mistral/Ministral 3 3B — named by one source only; re-checked each run (declined 2026-12-09)
 - mistral/Ministral 3 8B — named by one source only; re-checked each run (declined 2026-12-09)
-- openai/gpt-6.3-astra — named by one source only; re-checked each run (declined 2026-12-11)

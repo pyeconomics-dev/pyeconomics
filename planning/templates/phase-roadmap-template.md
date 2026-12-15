@@ -109,23 +109,28 @@ STYLE RULES (the AI MUST follow)
         Conversation, same shape as Claude Code. These
         surfaces expose a reasoning-effort parameter and
         NO Max Mode — never give them a Max Mode row.
-      • Cursor: Model / Platform / Max Mode (ON/OFF) /
-        Conversation. Max Mode is a CURSOR-ONLY dial,
-        exposed in both of Cursor's UI modes (Composer and
-        Chat). Cursor exposes no reasoning dial at all, so
-        the table has NO Effort row and NO Thinking row —
-        Max Mode is the operator's real control here.
+      • Cursor: Model / Platform / Effort / Conversation.
+        Cursor sets effort per model, on the levels the
+        model's own Grok Build page lists, so the Effort
+        row appears only for such a model (Grok 4.7: Low /
+        Medium / High / Extra High) and is omitted for one
+        whose page lists none (Composer 2.5). On The X
+        Subscription's Plus plan effort is fixed at Medium.
+        Cursor has NO Thinking toggle and, outside legacy
+        request-based plans, NO Max Mode — never give it
+        either row.
     Every Settings table MUST include Platform (the access
     method picked by `<access-selection>` in
     docs/model-selector.txt against docs/user-context.md);
     the rationale paragraph MUST name the subscription or
     API key that pays for the chosen Platform AND justify
     each EMITTED dial value using the surface's native
-    vocabulary (Effort vs Intelligence vs Max Mode; On/Off
-    for the thinking toggle vs Low/Medium/High/Extra
+    vocabulary (Effort vs Intelligence; On/Off for the
+    thinking toggle vs Low/Medium/High/Extra
     High/Max/Ultracode for the effort level). Never justify
     a dial the table does not carry — no effort level for
-    Cursor, no Max Mode for Claude Code or Codex.
+    a Cursor model whose Grok Build page lists none, no
+    thinking toggle for Cursor or Codex.
   - The document opens with a phase-level Status line
     directly under its `# Phase N Roadmap` title (`Not
     started` → `In progress` from Step 1's PR → `Complete —
@@ -901,17 +906,19 @@ that owns it.}}
      cross-platform contract and the table is a picture of
      one panel.
 
-     CURSOR variant (use when PLATFORM is "Cursor" —
-     single Platform covering both Composer mode and Chat
-     mode). Table rows: Model / Backup / Platform / Max
-     Mode / Conversation. MAX MODE values: ON / OFF. Max Mode is
-     a CURSOR-ONLY dial and must not appear on any other
-     platform's table. Cursor exposes NO reasoning-level
-     control in either UI mode, so this variant has NO
-     Effort row and NO Thinking row — the operator's real
-     lever on this surface is Max Mode, and inventing a
-     thinking level for it would document a setting they
-     cannot apply.
+     CURSOR variant (use when PLATFORM is "Cursor").
+     Table rows: Model / Backup / Platform / Effort /
+     Conversation. Cursor sets effort per model: the Effort
+     row carries one of the levels the model's own Grok
+     Build page lists (Grok 4.7: Low / Medium / High / Extra
+     High), and is OMITTED for a model whose page lists none
+     (Composer 2.5) — inventing a level for it would
+     document a setting the operator cannot apply. On The X
+     Subscription's Plus plan effort is fixed at Medium, so
+     a Plus-funded Cursor table shows Effort Medium. Cursor
+     has no Thinking toggle, so this variant has NO Thinking
+     row, and no plan this catalog lists offers Max Mode,
+     so it has NO Max Mode row either.
      -->
 
 Settings — ladder ({{the default wherever roadmodel is
@@ -978,18 +985,18 @@ rows}}):
 | Conversation | **{{New or Continue}}**        |
 
 Settings table — Cursor variant ({{use this shape when
-PLATFORM is "Cursor" — the single Platform covering both
-Composer mode and Chat mode. Max Mode is a Cursor-native
-dial and appears on NO other platform's table; Cursor
-exposes no reasoning-level control, so there is no Effort
-row and no Thinking row}}):
+PLATFORM is "Cursor". Cursor sets effort per model, on the
+levels the model's own Grok Build page lists; drop the
+Effort row for a model whose page lists none (Composer
+2.5). Plus fixes effort at Medium. Cursor has no Thinking
+toggle and no Max Mode, so there is no row for either}}):
 
 | Setting      | Value                       |
 | ------------ | --------------------------- |
 | Model        | {{Model name}}              |
 | Backup       | {{Backup model — its platform · its dial, or None}} |
 | Platform     | Cursor                      |
-| Max Mode     | {{ON or OFF}}               |
+| Effort       | {{a level the model's Grok Build page lists}} |
 | Conversation | **{{New or Continue}}**     |
 
 **Model rationale:** {{3-5 sentences explaining the choice.
@@ -1018,9 +1025,10 @@ actually carries: for Claude Code and the other
 reasoning-dial surfaces, why EFFORT is at the stated level
 and why THINKING is on or off; for Codex, why
 INTELLIGENCE is at the stated level (the surface exposes
-no other dial); for Cursor, why MAX MODE is on or off
-(and say nothing about an effort or thinking level —
-Cursor has neither). Never justify a dial the surface does
+no other dial); for Cursor, why EFFORT is at the stated
+level, only for a model whose Grok Build page lists levels
+(and say nothing about a thinking toggle — Cursor has
+none). Never justify a dial the surface does
 not expose. Close with why the conversation is new or
 continued (almost always "New per phase-boundary
 hygiene").}}
@@ -1419,9 +1427,10 @@ Code and the other reasoning-dial surfaces, state why
 EFFORT is at the stated level and why THINKING is on or
 off. For Codex, state why INTELLIGENCE is at the stated
 level (the surface exposes no other reasoning dial). For
-Cursor, state why MAX MODE is on or off — and say nothing
-about effort or thinking, because that surface exposes
-neither. Justify only the rows the table carries.
+Cursor, state why EFFORT is at the stated level when the
+table carries it — and say nothing about a thinking
+toggle, because that surface has none. Justify only the
+rows the table carries.
 
 {{Every step's `<task>` opens with the SAME `<lifecycle>` and
 `<security>` blocks shown in full in Step 1 — copy both
@@ -1565,9 +1574,9 @@ or API key that pays for it. For Claude Code and the other
 reasoning-dial surfaces, state why EFFORT is at the stated
 level and why THINKING is on or off. For Codex, state why
 INTELLIGENCE is at the stated level (the surface exposes no
-other reasoning dial). For Cursor, state why MAX MODE is on
-or off, and do not assert an effort or thinking level —
-that surface has neither dial.
+other reasoning dial). For Cursor, state why EFFORT is at
+the stated level when the block carries it, and do not
+assert a thinking level — that surface has no such toggle.
 
 ```xml
 <task>
@@ -2106,9 +2115,11 @@ the step's Model rationale names as its best fit.
          always thinks (Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models) gets NO THINKING line. In a roadmap
          table Codex's dial is labelled "Intelligence"
          after its own UI, but the block line is EFFORT.
-       • MAX MODE → CURSOR ONLY (On/Off). Cursor exposes
-         no reasoning dial, so a Cursor block carries MAX
-         MODE and NO EFFORT / THINKING lines at all.
+       • Cursor → EFFORT (only for a model whose Grok
+         Build page lists levels; fixed at Medium on The X
+         Subscription's Plus plan) + `THINKING: On`, and NO
+         MAX MODE line: no plan this catalog lists offers
+         Max Mode.
        • ORCHESTRATION → Claude Code only (None or
          PerPrompt). Ultracode is NOT an orchestration
          value in v2 — it is the top rung of EFFORT.
@@ -2124,13 +2135,11 @@ PROMPT: Step 1 — {{step title}}
 MODEL: {{model}}
 BACKUP: {{fallback model, or None}}
 PLATFORM: {{access method name}}
-{{Claude Code and every other reasoning-dial surface:}}
-EFFORT: {{Low/Medium/High/XHigh/Max/Ultracode}}
-THINKING: {{On or Off — omit the line for a model that always thinks}}
+{{Claude Code, Cursor and every other reasoning-dial surface:}}
+EFFORT: {{Low/Medium/High/XHigh/Max/Ultracode — on Cursor, only a level the model's Grok Build page lists}}
+THINKING: {{On or Off — omit the line for a model that always thinks; always On on Cursor}}
 {{Claude Code only, additionally:}}
 ORCHESTRATION: {{None or PerPrompt}}
-{{Cursor only — and INSTEAD OF the two lines above, not alongside them:}}
-MAX MODE: {{On or Off}}
 CONVERSATION: {{New or Continue}}
 RATIONALE: {{Three labelled segments, one crisp sentence
 each: "TASK: <primary task category>", "PICK: <the model's
@@ -2138,7 +2147,7 @@ tier rating plus one headline benchmark supporting it>",
 "EFFORT: <why the EMITTED setting fields fit this task's
 difficulty>". The third segment justifies only the lines
 the block actually carries — never an effort level for
-Cursor, never Max Mode for Claude Code or Codex. Name the
+a Cursor model whose Grok Build page lists none. Name the
 subscription or API key that pays for the PLATFORM in the
 step's prose rationale above, not here.}}
 
@@ -2149,7 +2158,8 @@ PLATFORM: {{access method name}}
 {{Setting lines the PLATFORM exposes: reasoning-dial surface →
 EFFORT + THINKING(On/Off, absent for a model that always thinks)
 (+ ORCHESTRATION on Claude Code);
-Cursor → MAX MODE only.}}
+Cursor → EFFORT (when the model's Grok Build page lists levels)
++ THINKING: On.}}
 CONVERSATION: {{New or Continue}}
 RATIONALE: {{Same TASK / PICK / EFFORT shape as Step 1.}}
 
@@ -2160,7 +2170,8 @@ PLATFORM: {{access method name}}
 {{Setting lines the PLATFORM exposes: reasoning-dial surface →
 EFFORT + THINKING(On/Off, absent for a model that always thinks)
 (+ ORCHESTRATION on Claude Code);
-Cursor → MAX MODE only.}}
+Cursor → EFFORT (when the model's Grok Build page lists levels)
++ THINKING: On.}}
 CONVERSATION: {{New or Continue}}
 RATIONALE: {{...}}
 
@@ -2171,7 +2182,8 @@ PLATFORM: {{access method name}}
 {{Setting lines the PLATFORM exposes: reasoning-dial surface →
 EFFORT + THINKING(On/Off, absent for a model that always thinks)
 (+ ORCHESTRATION on Claude Code);
-Cursor → MAX MODE only.}}
+Cursor → EFFORT (when the model's Grok Build page lists levels)
++ THINKING: On.}}
 CONVERSATION: {{New or Continue}}
 RATIONALE: {{TASK: mechanical translation of the prior
 verify-script template into this phase's deliverables.

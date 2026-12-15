@@ -62,8 +62,12 @@
       so recommend the model at the ladder's level (e.g. `EFFORT: High`, or
       `XHigh` for the novel-problem / multi-step-proof conditions). Emit no
       Max Mode line.
-    - Frontier model on Cursor — the surface exposes Max Mode and NO thinking
-      dial, so recommend the model with `MAX MODE: On` and emit no EFFORT line.
+    - Frontier model on Cursor — the surface sets effort per model, on the
+      levels the model's own Grok Build page lists, so recommend the model
+      at the ladder's level on that dial (e.g. `EFFORT: High` for Grok 4.7)
+      with `THINKING: On`; a model whose page lists no levels (Composer 2.5)
+      gets no EFFORT line. Outside legacy request-based plans Cursor has no
+      Max Mode, so emit no MAX MODE line.
     In every case the rule is identical: name the best-fit model, then emit
     exactly the dials that surface has.
 
@@ -298,7 +302,7 @@
     subscriptions and shared token pools where the marginal cost per
     call is effectively $0 until the subscription budget is exhausted.
     docs/model-tier-cost-scale.md carries a "Subscription Tiers" section
-    covering Cursor Pro/Ultra, claude.ai Max, ChatGPT Plus/Pro, Gemini
+    covering Cursor Pro/Ultra, GitHub Copilot Pro/Pro+/Max, claude.ai Max, ChatGPT Plus/Pro, Gemini
     Advanced, and similar flat-monthly plans. The `<access-selection>`
     step picks the cheapest effective path for the user's specific
     subscription state — burning sunk-cost subscription budget before
@@ -314,13 +318,12 @@
     giving the model deeper codebase understanding and producing better
     results on complex tasks.
 
-    Billing:
-    - Token-based pricing at the model's API rate; consumes usage faster
-      than the default context window.
-    - Individual plans: billed at the model's API rate (no surcharge).
-    - Teams plans: requests against fixed-model surfaces include the
-      Cursor Token Rate.
-    - Legacy request-based plans: Max Mode adds a 20% surcharge.
+    Availability: since Cursor became Grok Build (2026-12), Max Mode exists
+    only on Cursor's legacy request-based plans, billed at the model's API
+    rate plus 20%, and those plans move to usage-based pricing at renewal.
+    No plan this catalog lists (the legacy Cursor Pro, Pro+ and Ultra, or
+    The X Subscription's plans) offers it, so no access method exposes it
+    today. The rules below stay for any surface that exposes it later.
 
     The task WARRANTS extended context — which becomes a `MAX MODE: On`
     line only on a platform that exposes the toggle — when ANY of the
@@ -340,7 +343,7 @@
 
     Max Mode is a Cursor-surface concept. Access methods outside Cursor
     (Anthropic API, Claude Code, Codex, Google API, Gemini CLI,
-    direct provider APIs) do not expose a Max Mode toggle; they either
+    direct provider APIs) never exposed a Max Mode toggle; they either
     accept the model's full native context window by default or expose
     a different long-context surface.
 
@@ -352,9 +355,9 @@
     when the surface has no such control at all, and it is the value an
     operator would then hunt for and fail to find. The long-context
     REASONING that would have enabled Max Mode (large repo, cross-cutting
-    analysis) still holds off-Cursor; it simply manifests as native
-    context-window use and belongs in the RATIONALE, not in a phantom
-    dial. Today exactly one access method qualifies: `cursor`.
+    analysis) still holds; it simply manifests as native context-window
+    use and belongs in the RATIONALE, not in a phantom dial. Today no
+    access method qualifies.
 
     This omit-when-absent principle is GENERAL. Any platform-specific
     field the output contract gains later obeys the same rule: emit it
@@ -537,9 +540,22 @@
       intermediate `low` / `medium` may also be accepted. The former
       standalone reasoning models (Magistral) are folded into this dial;
       Codestral and the open-weight Large 3 do not expose it.
-    - Cursor: usually inherits the underlying model's thinking
-      behavior but does not expose the toggle in the IDE surface
-      (true in both Composer mode and Chat mode).
+    - Cursor (Grok Build since 2026-12): a per-model effort level,
+      on the levels each model's own Grok Build page lists — Grok,
+      GPT, Gemini, GLM and Muse models list theirs; Composer 2.5 and
+      most Claude models list none, so they have no level to set
+      there. The Plus plan of The X Subscription (and the legacy
+      Start plan) runs every model at a fixed medium effort; Premium
+      and above, and the legacy Pro, Pro+ and Ultra plans, let the
+      operator choose. There is no thinking toggle: its models
+      reason at the chosen effort, in both Composer and Chat mode.
+    - GitHub Copilot (Copilot Chat in VS Code, the Copilot CLI, the
+      Copilot cloud agent): a per-model effort level, which GitHub's
+      docs call configurable reasoning levels. In VS Code the arrow
+      beside a reasoning model's name in the model picker opens its
+      levels, and the choice holds for the session. GitHub's docs name
+      no levels and no per-model defaults; VS Code starts each model at
+      a recommended level with adaptive reasoning on.
 
     TWO INDEPENDENT CONTROLS, TWO FIELDS. Reasoning effort and extended
     thinking are separate dials wherever a surface exposes both, and the
@@ -550,9 +566,9 @@
       when the chosen access method exposes a discrete effort dial
       (Claude Code's `/effort`, OpenAI's reasoning effort, Gemini's
       thinking level, DeepSeek's effort enum, Mistral's
-      `reasoning_effort`). OMITTED entirely on a surface with no such
-      dial — Cursor exposes none, so a Cursor block carries no EFFORT
-      line at all.
+      `reasoning_effort`, Cursor's per-model effort level). OMITTED
+      entirely on a surface with no such dial (the xAI API), and for a
+      model the surface gives no level (Composer 2.5 on Cursor).
     - THINKING — the extended-thinking TOGGLE, and nothing else:
       `On` / `Off`. Emitted when the surface exposes an on/off control
       for the chosen model (Claude Code's Option+T / Alt+T,
@@ -621,9 +637,15 @@
       If the OpenAI-compatible `low` / `medium` values are accepted
       they map to `Low` / `Medium`. A Mistral model without the dial
       (Codestral, Large 3) maps to `N/A`.
+    - Cursor (Grok Build): the model's own levels map by name — `low`
+      → `Low`; `medium` → `Medium`; `high` → `High`; `xhigh` /
+      `extra high` → `XHigh`; `max` → `Max`. A `none` or `minimal`
+      step sits below the lowest EFFORT rung and is never recommended.
+      On the Plus plan (fixed medium) every level maps to `Medium`. A
+      model whose Grok Build page lists no levels (Composer 2.5) maps
+      to `N/A`. Cursor has no thinking toggle, so THINKING stays `On`.
     - `N/A` when the chosen access method does not expose a thinking
-      toggle (e.g. Cursor — neither its Composer mode nor its Chat
-      mode surfaces the dial), regardless of whether the underlying
+      toggle (e.g. the xAI API), regardless of whether the underlying
       model supports one.
 
     Two Claude Code controls that must NOT be conflated:
@@ -734,8 +756,8 @@
       above. Do not emit `N/A`; a dial the surface lacks has no line.
 
     EFFORT, THINKING, and Max Mode are orthogonal, and each is emitted
-    only where its surface has it: a Cursor call carries `MAX MODE: On`
-    and NO effort or thinking line (Cursor exposes no dial); a Claude
+    only where its surface has it: a Cursor call carries EFFORT on a model
+    with levels (with `THINKING: On`) and NO Max Mode line; a Claude
     Code call carries `EFFORT: High` + `THINKING: On` on a model with a
     thinking toggle (only `EFFORT: High` on an `always-thinks="yes"`
     model) and NO Max Mode line (Anthropic's surface exposes effort and
@@ -760,8 +782,8 @@
       session. Since Claude Code 2.1.284 that toggle keeps the
       session's current effort; `claude --effort ultracode` also
       sets xhigh.
-    - All other surfaces (Cursor, Codex, Gemini CLI, claude.ai
-      web, ChatGPT app, direct APIs): no equivalent built-in
+    - All other surfaces (Cursor, GitHub Copilot, Codex, Gemini CLI,
+      claude.ai web, ChatGPT app, direct APIs): no equivalent built-in
       orchestration primitive at time of writing.
 
     ULTRACODE IS AN EFFORT VALUE, NOT AN ORCHESTRATION VALUE. Because
@@ -826,7 +848,8 @@
 
     Orchestration, effort, thinking, and Max Mode are orthogonal axes,
     and each appears only on a surface that has it. Valid blocks:
-    Cursor + `MAX MODE: On` and no other setting line. Claude Code +
+    Cursor + `EFFORT: High` + `THINKING: On` (Grok 4.7), or Cursor
+    with no setting line (Composer 2.5, which has no level). Claude Code +
     `EFFORT: Ultracode` + `ORCHESTRATION: None` (the session already
     auto-authors workflows), with `THINKING: On` only on a model that has
     a thinking toggle — here and below. Claude Code +
@@ -1017,16 +1040,6 @@
              pricing-notes="Provider-direct Anthropic API per-token pricing (not via the Cursor pool)"
              prose-generated="best-for headline-benchmarks"
              best-for="Frontier-class coding, planning, agentic work, multimodal input, long context and knowledge at a very high price. Weakest at speed (D)." added-on="2026-11-12"/>
-      <model id="gpt-6.2-astra" name="GPT-6.2 Astra"
-             input-price-per-1m="$8.00" output-price-per-1m="$40.00"
-             jurisdiction="us"
-             tier-coding="A" tier-planning="S" tier-agentic="S"
-             tier-multimodal="B" tier-long-context="S" tier-knowledge="A"
-             tier-speed="B"
-             headline-benchmarks="Artificial Analysis has not measured GPT-6.2 Astra yet, so its letters are estimates"
-             pricing-notes="Provider-direct OpenAI API per-token pricing (not via the Cursor pool)"
-             prose-generated="best-for headline-benchmarks"
-             best-for="Frontier-class planning, agentic work and long context, plus strong coding and knowledge, at a very high price." added-on="2026-11-18"/>
       <model id="claude-opus-5-5" name="Opus 5.5"
              input-price-per-1m="$4.00" output-price-per-1m="$20.00"
              jurisdiction="us"
@@ -1038,6 +1051,16 @@
              pricing-notes="Requires Max Mode on legacy request-based plans; Fast mode (`claude-opus-5-5-fast`) requires Max Mode on legacy request-based plans; 20% cheaper than Claude Opus 5 on input and output; Prompt-cache reads are $0.20/M (0.05x input), down from 0.10x input on Claude Opus 5; Regional and US-only endpoints are priced 10% higher ($4.40/M input, $22/M output); Up to 1M tokens with extended context at the same per-token rates (no long-context surcharge)"
              prose-generated="best-for"
              best-for="Frontier-class coding, planning, agentic work, long context and knowledge, plus strong multimodal input, at a very high price. Its AA Intelligence Index of 57.6 is the highest in the catalog. Weakest at speed (D)." />
+      <model id="gpt-6.3-astra" name="GPT-6.3 Astra"
+             input-price-per-1m="$8.00" output-price-per-1m="$40.00"
+             jurisdiction="us"
+             tier-coding="A" tier-planning="S" tier-agentic="S"
+             tier-multimodal="B" tier-long-context="S" tier-knowledge="A"
+             tier-speed="B"
+             headline-benchmarks="Artificial Analysis has not measured GPT-6.3 Astra yet, so its letters are estimates"
+             pricing-notes="Provider-direct OpenAI API per-token pricing (not via the Cursor pool)"
+             prose-generated="best-for headline-benchmarks"
+             best-for="Frontier-class planning, agentic work and long context, plus strong coding and knowledge, at a very high price." added-on="2026-12-12"/>
     </tier>
     <tier cost="high">
 
@@ -1339,7 +1362,7 @@
             provider="openai" billing="per-token"
             provider-jurisdiction="us"
             requires="openai-api-key"
-            supports-models="gpt-6-luna,gpt-6.1-terra,gpt-6.2-astra,gpt-6.2-sol"
+            supports-models="gpt-6-luna,gpt-6.1-terra,gpt-6.2-sol,gpt-6.3-astra"
             exposes-max-mode="no" exposes-thinking="yes"
             exposes-orchestration="no"
             best-for="Programmatic / scripted GPT use when an OpenAI API key is configured. Pay-per-token at OpenAI's published rates. Exposes the full Codex/OpenAI `reasoning_effort` dial (`low`, `medium`, `high`, `xhigh`, `max`, `ultra` — the top `ultra` step is a session-wide multi-agent orchestration mode analogous to Claude Code's `ultracode`)." />
@@ -1347,7 +1370,7 @@
             provider="openai" billing="subscription-included"
             provider-jurisdiction="us"
             requires="chatgpt-subscription"
-            supports-models="gpt-6.2-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna"
+            supports-models="gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna"
             exposes-max-mode="no" exposes-thinking="yes"
             exposes-orchestration="no"
             best-for="Default for GPT-driven autonomous coding sessions when a ChatGPT Plus/Pro subscription is active — pays from the ChatGPT budget instead of the per-token API rate, in the CLI and the IDE extension. A ChatGPT-account sign-in CANNOT run the `-codex` model variants: Codex answers 400 &quot;The &apos;gpt-5.3-codex&apos; model is not supported when using Codex with a ChatGPT account.&quot; Those variants are reachable only through `codex-api` (an OpenAI API key), so recommending one here would name a model the operator&apos;s subscription cannot run. Exposes the full Codex `reasoning_effort` dial (`low`, `medium`, `high`, `xhigh`, `max`, `ultra` — the top `ultra` step is session-wide multi-agent orchestration on par with Claude Code&apos;s `ultracode`) and no Max Mode." />
@@ -1355,7 +1378,7 @@
             provider="openai" billing="per-token"
             provider-jurisdiction="us"
             requires="openai-api-key"
-            supports-models="gpt-6.2-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna"
+            supports-models="gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna"
             exposes-max-mode="no" exposes-thinking="yes"
             exposes-orchestration="no"
             best-for="The same Codex surface driven by an OpenAI API key instead of a ChatGPT sign-in: the ONLY way to run the coding-specialised `-codex` variants (gpt-5.3-codex and the gpt-5.1-codex family), and the fallback for GPT work once the ChatGPT plan&apos;s limits bind. Billed per token at list price, so prefer `codex-cli` while the subscription still has headroom. Exposes the full Codex `reasoning_effort` dial (`low`, `medium`, `high`, `xhigh`, `max`, `ultra`)." />
@@ -1363,7 +1386,7 @@
             provider="openai" billing="subscription-included"
             provider-jurisdiction="us"
             requires="chatgpt-subscription"
-            supports-models="gpt-6.2-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna"
+            supports-models="gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna"
             exposes-max-mode="no" exposes-thinking="yes"
             exposes-orchestration="no"
             best-for="Chat-driven GPT use without terminal or IDE integration; subscription-funded so marginal cost is $0 until ChatGPT's usage limits kick in." />
@@ -1442,11 +1465,19 @@
     <method id="cursor" name="Cursor"
             provider="cursor" billing="subscription-pool"
             provider-jurisdiction="us"
-            requires="cursor-pro-or-ultra-subscription"
-            supports-models="gemini-4-neon,claude-fable-5.2,gemini-3.5-flash-lite,gemini-4-carbon,gemini-4-hydrogen,claude-sonnet-5-5,glm-5.3,glm-5.3-flash,claude-opus-5-5,kimi-k3,muse-spark-1.3,grok-4.7,kimi-k2.7-code,gemini-3.8-flash,composer-2.5,claude-haiku-5-5,muse-wonder"
-            exposes-max-mode="yes" exposes-thinking="no"
+            requires="cursor-or-x-subscription"
+            supports-models="gpt-6-luna,gpt-6.1-terra,gpt-6.2-sol,gpt-6.3-astra,gemini-4-neon,claude-fable-5.2,gemini-3.5-flash-lite,gemini-4-carbon,gemini-4-hydrogen,claude-sonnet-5-5,glm-5.3,glm-5.3-flash,claude-opus-5-5,kimi-k3,muse-spark-1.3,grok-4.7,kimi-k2.7-code,gemini-3.8-flash,composer-2.5,claude-haiku-5-5,muse-wonder"
+            exposes-max-mode="no" exposes-thinking="yes"
             exposes-orchestration="no"
-            best-for="Cursor IDE — single Platform covering both UI modes (Composer for multi-file autonomous editing; Chat for interactive model-picker). The operator picks the mode at task time based on the chosen Model: composer-2 / composer-2.5 imply Composer mode; frontier models (opus-4.7, gpt-5.5, sonnet-4.6, etc.) imply Chat mode. Cursor's own Auto and Premium routing modes are deliberately NOT enumerated as roadmodel-recommendable models because their routing is opaque (see `jurisdiction-context` for the rationale) — operators who want routing behavior pick a specific fixed model and let Cursor's pool handle the call. All routes through the $0-marginal Cursor pool. Defer to claude-code when the chosen model is Claude and claude.ai Max is active (Max budget is cheaper marginal cost than burning Cursor pool tokens on Claude calls that have a dedicated Anthropic subscription path)." />
+            best-for="Cursor IDE (Grok Build since 2026-12) — single Platform covering both UI modes (Composer for multi-file autonomous editing; Chat for interactive model-picker). The operator picks the mode at task time based on the chosen Model: composer-2 / composer-2.5 imply Composer mode; frontier models (opus-4.7, gpt-5.5, sonnet-4.6, etc.) imply Chat mode. Cursor's own Auto and Premium routing modes are deliberately NOT enumerated as roadmodel-recommendable models because their routing is opaque (see `jurisdiction-context` for the rationale) — operators who want routing behavior pick a specific fixed model and let Cursor's pool handle the call. What a plan covers at $0 marginal cost depends on the plan: a legacy Cursor plan (Pro, Pro+, Ultra) covers every model from its two monthly pools; The X Subscription (Plus, Premium, Super, Ultra) covers only Grok Build's own models (Grok, Composer) from a weekly pool, and on Premium and above third-party models bill at API list price from prepaid credit (Plus has none). Defer to claude-code when the chosen model is Claude and claude.ai Max is active (Max budget is cheaper marginal cost than burning Cursor pool tokens on Claude calls that have a dedicated Anthropic subscription path)." />
+    <method id="copilot" name="GitHub Copilot"
+            provider="github" billing="subscription-pool"
+            provider-jurisdiction="us"
+            requires="github-copilot-paid-plan"
+            supports-models="gpt-6-luna,gpt-6.1-terra,gpt-6.2-sol,gpt-6.3-astra,claude-haiku-5-5,claude-opus-5-5,claude-sonnet-5-5,claude-fable-5.2,gemini-3.8-flash,gemini-4-carbon,gemini-4-hydrogen,gemini-4-neon,grok-4.7,kimi-k3"
+            exposes-max-mode="no" exposes-thinking="yes"
+            exposes-orchestration="no"
+            best-for="GitHub Copilot: one Platform for Copilot Chat in VS Code and the other IDEs, the Copilot CLI and the Copilot cloud agent, which all draw on one monthly allowance. Since 2026-06-01 the paid plans (Copilot Pro, Pro+ and Max; Business and Enterprise per seat) bill model use in AI credits (1 credit = $0.01) at the makers' per-token list prices, and each plan includes a monthly allowance (on Pro, Pro+ and Max it is worth more than the plan costs); past it, use is billed against a budget the operator sets. $0 marginal until the allowance is spent. supports-models is synced daily from GitHub's Models and pricing page (update/extract_copilot_models.py), matched by name; Microsoft's MAI Code models run only on Copilot and are not catalogued. The plans differ in models, not only in allowance: Copilot Pro runs fewer of them than Pro+ and Max (no Claude Opus or Fable, and none of the larger GPT and Gemini 4 models). The same sync reads GitHub's per-plan table into update/plan-models.json, which the catalog publishes as each narrowed tier's models_included; a model the operator's plan leaves out is not funded on copilot. Effort is set per model: in VS Code from the model picker (the arrow beside a reasoning model's name opens its effort levels), in the Copilot CLI with the model; GitHub's docs name no levels and no defaults, and VS Code starts each model at a recommended level. Copilot's Auto model selection (10% cheaper) is a routing mode, NOT a recommendable engine, as with Cursor's Auto. Defer to claude-code or codex-cli when the chosen model is that maker's and its subscription is active: the maker's plan is dedicated budget, while Copilot's allowance can serve every other maker's models." />
     <method id="ollama" name="Ollama (local)"
             provider="ollama" billing="local"
             provider-jurisdiction="local"
@@ -1459,7 +1490,7 @@
             provider="openrouter" billing="per-token"
             provider-jurisdiction="us"
             requires="openrouter-api-key"
-            supports-models="mistral-large-4,gemini-4-neon,gpt-6.2-astra,gpt-6.2-sol,gemini-4-hydrogen,gemini-4-carbon,claude-fable-5.2,gpt-6.1-terra,gemini-3.5-flash-lite,claude-sonnet-5-5,claude-opus-5-5,gpt-6-luna,gemini-3.8-flash,grok-4.7,deepseek-flash,mistral-small-4,glm-5.3,glm-5.3-flash,gpt-oss-120b,gpt-oss-20b,kimi-k3,kimi-k2.7-code,muse-spark-1.3,claude-haiku-5-5,muse-wonder"
+            supports-models="gpt-6.3-astra,mistral-large-4,gemini-4-neon,gpt-6.2-sol,gemini-4-hydrogen,gemini-4-carbon,claude-fable-5.2,gpt-6.1-terra,gemini-3.5-flash-lite,claude-sonnet-5-5,claude-opus-5-5,gpt-6-luna,gemini-3.8-flash,grok-4.7,deepseek-flash,mistral-small-4,glm-5.3,glm-5.3-flash,gpt-oss-120b,gpt-oss-20b,kimi-k3,kimi-k2.7-code,muse-spark-1.3,claude-haiku-5-5,muse-wonder"
             exposes-max-mode="no" exposes-thinking="yes"
             exposes-orchestration="no"
             best-for="Per-token AGGREGATOR that resells other makers' models behind one OpenAI-format endpoint and one key (openrouter.ai) — like Cursor's pool but paid per call, not a subscription. Reaches most of the catalog: supports-models is synced daily from openrouter.ai/models (OpenRouter's public model list): each catalogued model it lists as a text chat route, matched by name (absent today: composer-2.5, which is Cursor-only, and gemini-3-pro, which OpenRouter serves only as an image model). The operator should trust it LESS than a provider-direct method — prefer the maker's own method when the operator holds that key. BILLING: OpenRouter charges the maker's list price plus its platform fee (~5% on credit purchases at authoring), so the catalog price is a FLOOR for this method, never an exact estimate. ROUTING: a request may be served by any of OpenRouter's upstream hosts for that model; the MODEL-level jurisdiction filter (Step 0b) still governs which models are eligible, and this method's `us` code is OpenRouter's own (the operator's counterparty), NOT the upstream host's. Exposes the maker's reasoning dial where the routed model documents one (`reasoning_effort` on OpenAI / gpt-oss / GLM / DeepSeek families). Never the maker of any model it resells: the cross-provider BACKUP guard resolves makers through provider-direct methods, exactly as it does for Cursor." />
@@ -1792,16 +1823,18 @@
       LINE ENTIRELY — do not emit `Off`, `N/A`, or a blank. `Off` on a
       surface with no Max Mode is misinformation: it presents a control
       that does not exist as one that exists and was declined. The Step 6
-      warrant still holds; off-Cursor it manifests as native
+      warrant still holds; without the dial it manifests as native
       context-window use and is stated in the RATIONALE, not as a dial.
-      Today `cursor` is the only qualifying method.
+      Today no method qualifies: Cursor offers Max Mode only on legacy
+      request-based plans (see `<max-mode-context>`).
 
     Step G — Emit PLATFORM plus EXACTLY the setting fields the chosen
       platform exposes. The PLATFORM field is the `name` attribute of the
       chosen access method. Determine each setting line from that
       method's attributes:
         - `exposes-thinking="yes"` → emit EFFORT and THINKING (EFFORT
-          only when the chosen model is marked `always-thinks="yes"`).
+          only when the chosen model is marked `always-thinks="yes"`;
+          on Cursor, THINKING alone for a model with no levels there).
         - `exposes-max-mode="yes"` → emit MAX MODE.
         - `exposes-orchestration="yes"` → emit ORCHESTRATION.
         - every attribute that is `no` → emit NO line for that field.
@@ -1864,6 +1897,13 @@
       subscription is dedicated Claude budget that the Cursor pool
       cannot substitute for, while the Cursor pool can absorb OpenAI /
       Google / xAI calls that have no other paid path.
+    - When the chosen model is Claude or GPT AND the user holds both
+      that maker's subscription (claude-code / codex-cli) and a GitHub
+      Copilot plan, prefer the maker's surface over `copilot` for the
+      same reason: the maker's plan is dedicated budget, while the
+      Copilot allowance can serve every other maker's models. Copilot's
+      Auto model selection is a routing mode and never a recommendable
+      engine, as with Cursor's Auto.
   </access-selection>
 
   <conversation-principles>
@@ -1917,10 +1957,11 @@
     when the chosen PLATFORM exposes that dial (per `<access-selection>`
     Step G, driven by the access method's attributes):
 
-      EFFORT         emit iff `exposes-thinking="yes"`
+      EFFORT         emit iff `exposes-thinking="yes"` (on Cursor, only
+                     for a model whose Grok Build page lists levels)
       THINKING       emit iff `exposes-thinking="yes"` AND the chosen
                      model is not marked `always-thinks="yes"`
-      MAX MODE       emit iff `exposes-max-mode="yes"`  (today: Cursor only)
+      MAX MODE       emit iff `exposes-max-mode="yes"`  (today: none)
       ORCHESTRATION  emit iff `exposes-orchestration="yes"` (today: Claude
                      Code only)
 
@@ -1941,9 +1982,12 @@
                      → MODEL, BACKUP, PLATFORM, EFFORT, THINKING,
                        CONVERSATION, RATIONALE. No MAX MODE, no
                        ORCHESTRATION.
-      - Cursor       → MODEL, BACKUP, PLATFORM, MAX MODE, CONVERSATION,
-                       RATIONALE. No EFFORT, no THINKING (Cursor exposes
-                       no reasoning dial), no ORCHESTRATION.
+      - Cursor       → MODEL, BACKUP, PLATFORM, EFFORT, THINKING (always
+                       `On`: Cursor has no thinking toggle), CONVERSATION,
+                       RATIONALE. No EFFORT for a model whose Grok Build
+                       page lists no levels (Composer 2.5). No MAX MODE
+                       (only legacy request-based plans have it), no
+                       ORCHESTRATION.
 
     The field ORDER below is fixed; omitted lines simply do not appear and
     the remaining lines keep their relative order.
