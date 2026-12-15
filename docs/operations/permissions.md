@@ -36,7 +36,7 @@ pages read that day.
 | Robert J. Shiller (US stock market data and CAPE) | laurence.black@theindexstandard.com ([Professor Shiller's data page](http://www.econ.yale.edu/~shiller/data.htm), "For questions or more information") | 2026-11-12, by email | #310 | 2026-11-13, by email: they cannot permit showing S&P data, which belongs to S&P; they named S&P's licensing contact. The file's new layout is expected within two months (#324) | Declined: `shiller` stays library-only; no S&P licence sought (section 3) |
 | International Monetary Fund | copyright@imf.org ([copyright and usage](https://www.imf.org/en/about/copyright-and-terms)) | 2026-11-12, by email; followed up 2026-12-13 | #311 | 2026-11-13: an automatic reply only, pointing to the Copyright Clearance Center; no answer from a person yet | |
 | Federal Reserve Bank of Philadelphia (RTDSM, SPF) | PHIL.SPF@phil.frb.org, copy Casey.Ross@phil.frb.org ([SPF documentation](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters); [RTDSM page](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-for-macroeconomists)) | 2026-11-12, by email | #312 | 2026-11-16, by email from the Real-Time Data Operations Manager: the Bank's online terms of use and privacy notice set the permitted use; nothing further was granted; scheduled daily downloads risk being blocked or rate-limited | No grant: `philadelphia_fed` stays library-only; nothing downloads its files daily (section 5) |
-| Federal Reserve Bank of Atlanta (GDPNow) | [GDPNow inquiry form](https://www.atlantafed.org/en/research-and-data/data/gdpnow/gdpnow-inquiry) | 2026-11-12, by web form; followed up 2026-12-13 | #313 | | |
+| Federal Reserve Bank of Atlanta (GDPNow) | [GDPNow inquiry form](https://www.atlantafed.org/en/research-and-data/data/gdpnow/gdpnow-inquiry) | 2026-11-12, by web form; followed up 2026-12-13 | #313 | 2026-12-14, by email from the Bank's digital product team: the four uses may go ahead, consistent with the disclaimers on the Bank's terms of use (section 6) | Granted with conditions: `gdpnow` stays library-only until its reclassification pull request merges (ADR-0005 rule 7) |
 | Federal Reserve Bank of Cleveland (inflation expectations) | public.information@clev.frb.org ([inflation expectations](https://www.clevelandfed.org/indicators-and-data/inflation-expectations), "For further information") | 2026-11-12, by email; followed up 2026-12-13 | #314 | | |
 | CFA Institute (the mark in URL paths) | trademark@cfainstitute.org ([trademark guidance](https://www.cfainstitute.org/programs/candidate-resources/share-achievement)) | 2026-11-12, by email; followed up 2026-12-13 | #315 | 2026-11-13, by email: before answering, they asked for representative mapping pages and whether anything comes from CFA Institute curriculum or other CFA Institute materials | Open: our reply went 2026-11-14; they review our pages before answering (section 8) |
 
@@ -409,6 +409,26 @@ The full letter:
 > Nathan Ramos, CFA
 > Maintainer, pyeconomics
 > nathan.ramos.github@gmail.com · https://github.com/pyeconomics-dev/pyeconomics
+
+**Answer (2026-12-14).** A lead digital product administrator at the Bank answered
+our follow-up of 2026-12-13 by email:
+
+> While the terms prohibit copying our copyrighted materials for commercial gain, they do not prohibit use of the information contained within the materials for personal profit. As long as it is consistent with the disclaimers on the terms of use page, your organization can use information from GDPNow for the purposes you describe below.
+
+The answer also repeats the terms' disclaimer: the information is for general
+informational purposes only, is not financial, investment, tax or legal advice,
+and recommends no security. The follow-up it answers had said that the site is
+free today and that paid extras may come later.
+
+The grant is applied as written, and nothing more, in its own reclassification
+pull request: the four uses only (charts, a daily copy, downloads, and an AI
+assistant a visitor connects, never for training); each credited to the Federal
+Reserve Bank of Atlanta, GDPNow; the information shown with the terms'
+disclaimers (no warranty, provided as is; general information, not advice; no
+recommendation of any security); the Bank's name never used as an endorsement;
+and the data removed at once on request. Read against the terms of use
+(https://www.atlantafed.org/terms-of-use) on 2026-12-15.
+We thanked the Bank on 2026-12-15, in the same thread, confirming those terms.
 
 ### 7. Federal Reserve Bank of Cleveland: inflation expectations
 
