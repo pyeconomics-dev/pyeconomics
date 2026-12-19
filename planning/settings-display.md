@@ -97,7 +97,7 @@ read in that order: effort, ultracode, thinking.
 ## Cursor → **Effort** (per model) + **Thinking** (and **Max Mode** from an older block)
 
 - **Effort** = the `EFFORT` value, **only for a model whose Grok Build page
-  lists effort levels** (Grok 4.7, GPT-6.2 Sol, Gemini 4 Hydrogen, …). Cursor
+  lists effort levels** (Grok 4.7, GPT-6.2 Sol, Gemini Hydrogen, …). Cursor
   sets effort per model, and a model whose page lists none (Composer 2.5) has
   no such dial there: its block carries no `EFFORT` line, and if one arrives
   anyway it is dropped rather than shown. On The X Subscription's Plus plan
