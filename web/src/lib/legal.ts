@@ -37,8 +37,9 @@ export const MAINTAINER = "Nathan Ramos";
 export const OPERATOR_SENTENCE = `pyeconomics.dev is operated by ${OPERATOR}, ${OPERATOR_KIND}. Its founder, ${MAINTAINER}, maintains the project.`;
 
 /**
- * The one address for legal, privacy and data-rights requests. Cloudflare Email Routing forwards it to
- * the maintainer's mailbox; it replaced the maintainer's own address on 2026-11-25, at their request.
+ * The one address for legal, privacy and data-rights requests: an alias of Pyeconomics LLC's Google
+ * Workspace mailbox since 2026-12-19 (Cloudflare Email Routing forwarded it to the maintainer's
+ * mailbox before); it replaced the maintainer's own address on 2026-11-25, at their request.
  */
 export const CONTACT_EMAIL = "hello@pyeconomics.dev";
 
