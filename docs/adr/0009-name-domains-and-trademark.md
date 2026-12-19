@@ -241,6 +241,18 @@ Executed:
     is Pyeconomics LLC (2026-12-07), with the registered agent's address;
     WHOIS stays redacted. The registrar account, which holds other domains,
     stays on the maintainer's card.
+- 2026-12-19, Phase 6 Step 7: **Pyeconomics LLC's application for PYECONOMICS
+  is on file** at the USPTO, serial number 50279201, filed 2026-12-19: standard
+  characters, the Principal Register, based on use in commerce (Section 1(a)),
+  in Class 9 (downloadable software; first use 2024-05-06) and Class 42 (online
+  non-downloadable software; first use 2026-11-28), each first use claimed as
+  the predecessor in title's (37 CFR 2.38(a)). The fee was $700, $350 a class,
+  with no surcharge. The maintainer filed it in Trademark Center from their own
+  USPTO.gov account, as the LLC's Manager, without an attorney. The public record
+  names the LLC as owner, at the registered agent's address. The application,
+  its specimens and the deadlines are in `docs/operations/trademark.md`, and
+  issue #481 tracks them. An AI review under the 2026-11-25 waiver, not
+  counsel's.
 
 Good:
 

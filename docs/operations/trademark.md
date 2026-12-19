@@ -20,7 +20,7 @@ Prepared 2026-12-13 from the sources below, read that day.
 |---|---|
 | Applicant | Pyeconomics LLC, a limited liability company organized in Florida |
 | Mailing address (public) | The registered agent's address, as the Articles on Sunbiz give it |
-| Domicile address | The LLC's principal place of business, entered only in the form's domicile field, which the form must say is hidden from public view; never recorded here. If the form says the field is public, the maintainer stops and asks before entering anything there |
+| Domicile address | The LLC's principal place of business, entered only in the form's domicile field and never recorded here. On 2026-12-18 the form said a domicile address "won't be publicly displayed as part of your application unless it's the same as the mailing address"; on 2026-12-19 the public record showed only the registered agent's address |
 | Correspondence email (public) | hello@pyeconomics.dev, which forwards to the maintainer |
 | Mark | PYECONOMICS, in standard characters |
 | Disclaimer | None offered; the examiner may ask (see "What to expect") |
@@ -35,16 +35,18 @@ Prepared 2026-12-13 from the sources below, read that day.
   financial data", the ID Manual's fill-in entry "Downloadable computer software
   for {specify the function of the software ... and, if software is content- or
   field-specific, the content or field of use}" with only its blank filled (TMEP
-  1402.03(d)).
+  1402.03(d)). The form's ID Manual search listed it as term 66099 on
+  2026-12-18.
 - **First use anywhere and in commerce:** 2024-05-06, the PyPI upload of 0.1.0, by
   the applicant's predecessor in title (37 CFR 2.38(a); TMEP 903.05). Free
   distribution of software is use in commerce in the Eleventh Circuit (Planetary
   Motion, Inc. v. Techsplosion, Inc., 261 F.3d 1188 (11th Cir. 2001)).
 - **Specimen:** the PyPI project page, https://pypi.org/project/pyeconomics/,
-  showing the mark beside its install command and its download files, with the URL
-  and the date it was captured entered in the form's specimen fields. PyPI answers
-  a scripted browser with a challenge, so the maintainer captures it in their own
-  browser.
+  showing the mark beside its install command and its "Release files" tab, with the
+  URL and the date it was captured entered in the form's specimen fields. PyPI
+  answers a scripted browser with a challenge, so the maintainer captured it in
+  their own browser, signed out, on 2026-12-18. The form takes JPEG or PDF images,
+  not PNG, so it was filed as a JPEG.
 
 ### Class 42: online software
 
@@ -53,13 +55,16 @@ Prepared 2026-12-13 from the sources below, read that day.
   analyzing and charting economic and financial data", the ID Manual's fill-in
   entry "Providing temporary use of on-line non-downloadable software for {specify
   the function of the programs ...}" with only its blank filled (TMEP
-  1402.11(a)(xii)).
+  1402.11(a)(xii)). The form's ID Manual search listed it as term 80967 on
+  2026-12-18.
 - **First use anywhere and in commerce:** 2026-11-28, the public launch of
   pyeconomics.dev, by the applicant's predecessor in title. Staging sat behind
   Access before that and was not public.
-- **Specimen:** the home page, https://pyeconomics.dev/, captured 2026-12-13 at
-  1440 by 2000 pixels, unaltered: the mark beside the logo and a working
-  calculator with its Run button, the software itself in use (TMEP 1301.04(i)).
+- **Specimen:** the home page, https://pyeconomics.dev/, captured in the
+  maintainer's browser on 2026-12-18 and filed as a JPEG, unaltered: the address,
+  the mark beside the logo and the "Try it: Time value of money" calculator, the
+  software itself in use (TMEP 1301.04(i)). The 2026-12-13 capture in
+  `web/dogfood-out/` was a PNG, which the form does not take.
 
 ### Against the whole roadmap
 
@@ -74,6 +79,8 @@ for gates G4 and G5. A later application covers whichever of them passes its gat
 
 ## Before filing
 
+Each was done by 2026-12-18:
+
 1. The maintainer's USPTO.gov account, with its identity verified. The account is
    a person's; it files for the LLC.
 2. The PyPI screenshot, with the date it was taken.
@@ -81,9 +88,22 @@ for gates G4 and G5. A later application covers whichever of them passes its gat
 
 ## Filed
 
-To record on filing: the serial number, the filing date, the classes and the fee
-paid, here and in ADR-0009's "Executed" list, and a tracking issue labelled
-`trademark` holding the deadlines below.
+| | |
+|---|---|
+| Serial number | 50279201 |
+| Filing date | 2026-12-19 |
+| Classes | 9 and 42 |
+| Fee paid | $700, by the LLC's card |
+| Status on 2026-12-19 | New application awaiting assignment to an examining attorney |
+| Record | https://tsdr.uspto.gov/#caseNumber=50279201&caseType=SERIAL_NO |
+| Tracking issue | #481, labelled `trademark` |
+
+The application also carries the miscellaneous statement "The first use dates
+claimed in Classes 9 and 42 were by the applicant's predecessor in title." It
+offers no disclaimer and claims no acquired distinctiveness. It names no attorney,
+sends no courtesy copies and gives no telephone number. The USPTO's filing receipt
+reached the correspondence address on 2026-12-19. ADR-0009's "Executed" list
+records the filing.
 
 ## Deadlines a filing brings
 
