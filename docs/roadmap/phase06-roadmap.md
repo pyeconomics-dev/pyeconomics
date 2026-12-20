@@ -4316,9 +4316,9 @@ already enforce. New conversation per phase-boundary hygiene.
   `data/transport/` (the `secret-reveal` rule), and the tunnel carries TLS to
   the provider with the target's allowlist enforced.
 
-## Step 7 — Pyeconomics LLC: IP Assignment, Operator Switch and Trademark
+## Step 7 — Pyeconomics LLC: IP Assignment, Operator Switch and Trademark ✅
 
-**Status:** Not started
+**Status:** Complete — PR #486 (2026-12-20)
 
 > **Goal:** Make Pyeconomics LLC, which Florida filed on 2026-11-30, the owner
 > and operator of pyeconomics before any paid provider is built on it (the
@@ -4363,6 +4363,8 @@ or a Phase 7 batch release that tags first), and Step 18 verifies it there.
 Ranked for agentic, medium complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-03: Quality Pick — Opus 5.5 · High.
 
 **Conversation:** New
 
@@ -11430,7 +11432,7 @@ workflow above maps directly to the corresponding row below.
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Complete — PR #451 |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Complete — PR #453 |
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Complete — PR #455 |
-| 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Not started        |
+| 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Complete — PR #486 |
 | 8    | BYOK framework                 | Opus 5.5       | Not started        |
 | 9    | Local app key settings         | Opus 5.5       | Not started        |
 | 10   | Market-data vendors            | Gemini 4 Argon | Not started        |
