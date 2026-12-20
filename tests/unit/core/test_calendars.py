@@ -1,5 +1,5 @@
 # tests/unit/core/test_calendars.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Exhaustive 2000-2030 calendar parity, adjustments and signed advances."""
 

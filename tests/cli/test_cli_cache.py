@@ -1,5 +1,5 @@
 # tests/cli/test_cli_cache.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``pyeconomics cache`` (Phase 4 Step 4).
 

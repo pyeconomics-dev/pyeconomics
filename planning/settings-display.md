@@ -5,7 +5,7 @@
 dials the chosen `PLATFORM` actually exposes:
 
 ```text
-MAX MODE: [On/Off]                             emit iff exposes-max-mode="yes"     (today: Cursor)
+MAX MODE: [On/Off]                             emit iff exposes-max-mode="yes"     (today: none)
 EFFORT: [Low/Medium/High/XHigh/Max/Ultracode]  emit iff exposes-thinking="yes"
 THINKING: [On/Off]                             emit iff exposes-thinking="yes" and the model is not always-thinks="yes"
 ORCHESTRATION: [None/PerPrompt]                emit iff exposes-orchestration="yes" (today: Claude Code)
@@ -22,7 +22,7 @@ Two rules carry the weight, and they are worth restating because v1 broke both:
   a session-wide Ultracode as the **top value of `EFFORT`** (`EFFORT:
   Ultracode` = ultracode on at `xhigh`, what `claude --effort ultracode` sets).
 - **A model that always thinks has no Thinking toggle on any surface.** Opus
-  5.5, Sonnet 5.5, Haiku 5.5, Fable 5 and Fable 5.1 (`always-thinks="yes"` in
+  5.5, Sonnet 5.5, Haiku 5.5 and the Fable models (`always-thinks="yes"` in
   the selector's `<model-options>`, `always_thinks` in `catalog.json`) cannot
   have extended thinking turned off: Claude Code shows "Thinking can't be
   turned off" in place of the switch (2.1.281) and its VS Code panel hides the
@@ -94,14 +94,23 @@ read in that order: effort, ultracode, thinking.
   surfaces expose a reasoning-effort dial (surfaced as Intelligence), never Max
   Mode. (ChatGPT the consumer app has no fine dial and stays in the catch-all.)
 
-## Cursor → **Max Mode** + **Thinking**
+## Cursor → **Effort** (per model) + **Thinking** (and **Max Mode** from an older block)
 
-- **Max Mode** = `ON` when the block's `MAX MODE` line is on, else `OFF`.
-- **Thinking `On`** — always. Cursor's frontier models always reason but the IDE
-  exposes **no thinking dial**, so a v2 block emits neither `EFFORT` nor
-  `THINKING` (v1 emitted `THINKING: N/A`). Shown raw, either reads as "no
-  controllable settings at all", which is wrong: the user's real dial on Cursor
-  is Max Mode. **Never emit an Effort row for Cursor** — there is no such dial.
+- **Effort** = the `EFFORT` value, **only for a model whose Grok Build page
+  lists effort levels** (Grok 4.7, GPT-6.2 Sol, Gemini Hydrogen, …). Cursor
+  sets effort per model, and a model whose page lists none (Composer 2.5) has
+  no such dial there: its block carries no `EFFORT` line, and if one arrives
+  anyway it is dropped rather than shown. On The X Subscription's Plus plan
+  effort is fixed at Medium, so a Plus-funded pick carries `EFFORT: Medium`.
+- **Thinking `On`** — always. Cursor's models reason but the IDE exposes **no
+  thinking toggle**, so the selector emits `THINKING: On` (v1 emitted
+  `THINKING: N/A`). Shown raw, `N/A` reads as "no reasoning at all", which is
+  wrong: reasoning happens, it just is not the user's to switch off.
+- **Max Mode** = `ON` when the block's `MAX MODE` line is on, else `OFF`, and
+  only when the block carried that line. Since Cursor became Grok Build
+  (2026-12), Max Mode exists only on legacy request-based plans, so the selector
+  emits no `MAX MODE` line; an older block (v1, or one an earlier engine wrote)
+  still parses as before.
 
 ## Every other surface (Anthropic API, ChatGPT, …) → **Max Mode?** + **Effort/Thinking**
 
@@ -152,6 +161,11 @@ legacy shape kept alive for cached responses and older releases.
 | OpenAI API | — | — | High | On | None | intelligence=High |
 | OpenAI API | — | Off | — | High | None | intelligence=High |
 | OpenAI API | — | Off | — | XHigh | None | intelligence=XHigh |
+| Cursor | — | — | — | — | None | thinking=On |
+| Cursor | Grok 4.7 | — | High | On | None | effort=High; thinking=On |
+| Cursor | Grok 4.7 | — | Medium | On | None | effort=Medium; thinking=On |
+| Cursor | Composer 2.5 | — | High | On | None | thinking=On |
+| Cursor | Composer 2.5 | — | — | On | None | thinking=On |
 | Cursor | — | On | — | — | None | max_mode=ON; thinking=On |
 | Cursor | — | Off | — | — | None | max_mode=OFF; thinking=On |
 | Cursor | — | On | — | N/A | None | max_mode=ON; thinking=On |
@@ -165,7 +179,7 @@ legacy shape kept alive for cached responses and older releases.
 | Claude Code | Opus 5.5 | — | Low | Off | None | effort=Low |
 | Claude Code | claude-opus-5-5 | — | XHigh | — | None | effort=XHigh |
 | Claude Code | Claude Opus 5.5 | — | Ultracode | On | None | effort=XHigh; ultracode=On |
-| Claude Code | Fable 5.1 | — | Max | On | None | effort=Max |
+| Claude Code | Fable 5.2 | — | Max | On | None | effort=Max |
 | Claude Code | Sonnet 5.5 | Off | — | Off | None | effort=Low |
 | Claude Code | Opus 5 | — | High | Off | None | effort=High; thinking=Off |
 | Claude Code | Opus 4.8 | — | Ultracode | On | None | effort=XHigh; ultracode=On; thinking=On |

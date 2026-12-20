@@ -1,5 +1,5 @@
 # tests/models/macro/test_legacy_parity.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``macro.policy_rule`` against every 0.2.x characterization fixture.
 

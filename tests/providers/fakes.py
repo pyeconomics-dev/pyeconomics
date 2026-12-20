@@ -1,5 +1,5 @@
 # tests/providers/fakes.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Fakes for the transport tests: a clock, and a connection pool that never connects.
 

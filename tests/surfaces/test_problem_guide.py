@@ -1,5 +1,5 @@
 # tests/surfaces/test_problem_guide.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The problem guide holds one entry per row of the error table, in its order."""
 

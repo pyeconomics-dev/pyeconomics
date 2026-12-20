@@ -1,5 +1,5 @@
 # tests/models/corporate/test_corporate_catalog.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Financing, appraisal and leverage identities and shared cash-flow parity."""
 

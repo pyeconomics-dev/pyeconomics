@@ -1,5 +1,5 @@
 # tests/cli/test_cli_output.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """How the command line writes: UTF-8, tables, ``--debug`` and the log (Step 4).
 

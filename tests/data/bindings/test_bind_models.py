@@ -1,5 +1,5 @@
 # tests/data/bindings/test_bind_models.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``bind_model``: real-time vintages by default, revised data labelled, overrides.
 

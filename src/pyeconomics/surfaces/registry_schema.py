@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/registry_schema.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The JSON Schema (2020-12) of ``registry.json`` (ADR-0012 decision 8).
 

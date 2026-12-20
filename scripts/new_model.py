@@ -1,5 +1,5 @@
 # scripts/new_model.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Scaffold a new catalog model: its module, golden file and property test.
 
@@ -52,7 +52,7 @@ REPO: Final = Path(__file__).resolve().parents[1]
 
 _MODULE: Final = '''\
 # src/pyeconomics/models/{domain}/{stem}.py
-# Copyright {year} Nathan Ramos, CFA
+# Copyright {year} Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """TODO: one line saying what {model_id} computes."""
 
@@ -112,7 +112,7 @@ def {stem}(inputs: {camel}Inputs) -> {camel}Outputs:
 
 _PACKAGE: Final = '''\
 # src/pyeconomics/models/{domain}/__init__.py
-# Copyright {year} Nathan Ramos, CFA
+# Copyright {year} Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The {domain} models."""
 
@@ -143,7 +143,7 @@ expected = {{ result = 0.0 }}
 
 _TEST: Final = '''\
 # tests/models/{domain}/test_{stem}.py
-# Copyright {year} Nathan Ramos, CFA
+# Copyright {year} Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Property tests for {model_id}: one per invariant in its specification."""
 

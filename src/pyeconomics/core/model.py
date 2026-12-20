@@ -1,5 +1,5 @@
 # src/pyeconomics/core/model.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The model contract: typed inputs and outputs around a pure ``compute``.
 

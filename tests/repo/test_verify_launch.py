@@ -1,5 +1,5 @@
 # tests/repo/test_verify_launch.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Tests for scripts/verify_launch.py, the public launch's checks (Phase 5 Step 21).
 

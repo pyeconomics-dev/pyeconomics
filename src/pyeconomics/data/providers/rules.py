@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/rules.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The rules ``pyeconomics.data.registry.validate()`` holds every provider to.
 

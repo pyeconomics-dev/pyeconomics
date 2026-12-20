@@ -1,5 +1,5 @@
 # tests/models/test_catalog_documents.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every registered model's card renders and its schemas are valid 2020-12.
 

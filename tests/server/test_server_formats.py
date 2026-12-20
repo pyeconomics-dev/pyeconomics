@@ -1,5 +1,5 @@
 # tests/server/test_server_formats.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``?format=`` downloads and the series route (Phase 4 Step 6).
 

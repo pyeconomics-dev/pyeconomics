@@ -1,5 +1,5 @@
 # scripts/checks/coverage_floors.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Fail if a package's branch coverage is below its floor.
 

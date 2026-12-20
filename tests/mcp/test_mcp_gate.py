@@ -1,5 +1,5 @@
 # tests/mcp/test_mcp_gate.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The ``llm_use`` gate through every MCP tool (Phase 4 Step 8; ROADMAP §5 7).
 

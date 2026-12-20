@@ -1,5 +1,5 @@
 # scripts/zap/no_high.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Fail on any High alert in a ZAP JSON report, whatever the rules file says.
 

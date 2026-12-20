@@ -1,5 +1,5 @@
 # tests/docs/test_bindings_page.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The data guide's example of a model page's "Data" section is the real thing.
 

@@ -1,5 +1,5 @@
 # scripts/clients/compare_runs.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Check that each client's answer is the Python API's bytes (ci.yml's clients job).
 

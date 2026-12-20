@@ -1,5 +1,5 @@
 # src/pyeconomics/cli/context.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """What one run of the command line shares with the command it runs.
 

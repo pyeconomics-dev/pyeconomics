@@ -1,5 +1,5 @@
 # tests/models/derivatives/test_black_scholes_merton.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``derivatives.black_scholes_merton``: invariants, QuantLib and vollib oracles.
 

@@ -1,5 +1,5 @@
 # tests/results/test_canonical.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Canonical JSON (RFC 8785): the RFC's vectors, an independent oracle, round trips."""
 

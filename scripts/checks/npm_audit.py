@@ -1,5 +1,5 @@
 # scripts/checks/npm_audit.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Audit a Node project's lockfile, with reviewed and dated exceptions.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/cli/key_commands.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``pyeconomics keys``: store, list and delete providers' keys (the Credential rule).
 

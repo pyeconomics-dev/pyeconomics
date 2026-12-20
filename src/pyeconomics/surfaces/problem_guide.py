@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/problem_guide.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """What each problem type means and what to do about it (ADR-0013 decision 1).
 

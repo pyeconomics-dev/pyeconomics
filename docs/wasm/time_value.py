@@ -1,5 +1,5 @@
 # docs/wasm/time_value.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 # /// script
 # requires-python = ">=3.12"

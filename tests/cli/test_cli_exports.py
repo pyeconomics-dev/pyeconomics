@@ -1,5 +1,5 @@
 # tests/cli/test_cli_exports.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The export formats, --bundle, --batch and bundle check on the command line (Step 5).
 

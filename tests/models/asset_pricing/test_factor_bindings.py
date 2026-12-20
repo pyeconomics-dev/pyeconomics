@@ -1,5 +1,5 @@
 # tests/models/asset_pricing/test_factor_bindings.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The four Step 16 models bind every profile through the catalog, offline.
 

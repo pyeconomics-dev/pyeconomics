@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/codec.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Decode a run's inputs: bounded, strict and typed by the model's schema.
 

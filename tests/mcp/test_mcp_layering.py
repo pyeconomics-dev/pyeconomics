@@ -1,5 +1,5 @@
 # tests/mcp/test_mcp_layering.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The MCP package's boundaries (ADR-0012 decisions 1 and 13; Phase 4 Step 8).
 

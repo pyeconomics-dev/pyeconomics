@@ -1,5 +1,5 @@
 # src/pyeconomics/models/asset_pricing/factor_regression.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Time-series factor regressions: ``asset_pricing.factor_regression``.
 

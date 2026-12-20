@@ -1,5 +1,5 @@
 # tests/models/foundations/test_risk_statistics.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``foundations.risk_statistics``: its invariants, and SciPy as an oracle.
 

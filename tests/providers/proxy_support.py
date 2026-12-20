@@ -1,5 +1,5 @@
 # tests/providers/proxy_support.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A loopback network for the proxy tests (issue #113): an authority, a proxy, a source.
 

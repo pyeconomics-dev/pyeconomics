@@ -1,5 +1,5 @@
 # tests/surfaces/test_problems.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The error table: one row per error class, and problems that hold no secret.
 

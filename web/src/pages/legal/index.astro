@@ -6,7 +6,7 @@
 // to report a vulnerability (/.well-known/security.txt, RFC 9116).
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import Base from "@/layouts/Base.astro";
-import { CONTACT_EMAIL, LEGAL_INDEX, LEGAL_PAGES, OPERATOR } from "@/lib/legal";
+import { CONTACT_EMAIL, LEGAL_INDEX, LEGAL_PAGES, OPERATOR_SENTENCE } from "@/lib/legal";
 import { SECURITY_POLICY, SECURITY_TXT_PATH, VULNERABILITY_REPORTING, carriesSecurityTxt } from "@/lib/security-txt";
 import { webPage, type Crumb } from "@/lib/structured-data";
 
@@ -26,7 +26,7 @@ const trail: Crumb[] = [
   <span hidden data-pagefind-meta="kind:Legal"></span>
   <h1 class="page-title">{LEGAL_INDEX.title}</h1>
   <p class="mt-4 max-w-3xl text-lg">
-    pyeconomics.dev is operated by {OPERATOR}, the project's maintainer. Write to{" "}
+    {OPERATOR_SENTENCE} Write to{" "}
     <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> about any of these pages.
   </p>
   <ul class="mt-8 grid gap-4 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 # scripts/docs/export_wasm.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Export the in-browser examples with `marimo export html-wasm`.
 

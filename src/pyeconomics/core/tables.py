@@ -1,5 +1,5 @@
 # src/pyeconomics/core/tables.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Results as tables: pandas, Polars, Arrow and Parquet (ADR-0008 decision 8).
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/listing.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """List and search the registered models, as every surface shows them.
 

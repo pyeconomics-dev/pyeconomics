@@ -1,5 +1,5 @@
 # src/pyeconomics/server/snapshot_job.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The snapshot job's command in the image: the writer, observed (Phase 5 Step 14).
 

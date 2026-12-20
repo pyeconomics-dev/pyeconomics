@@ -1,5 +1,5 @@
 # tests/results/test_bound_cards.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The card's "Data" section and ``describe()``'s ``bindings`` key (Step 12)."""
 

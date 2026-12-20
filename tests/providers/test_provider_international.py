@@ -1,5 +1,5 @@
 # tests/providers/test_provider_international.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """International source boundaries: licensing, XML, adapters and paged data."""
 

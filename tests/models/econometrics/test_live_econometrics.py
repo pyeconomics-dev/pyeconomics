@@ -1,5 +1,5 @@
 # tests/models/econometrics/test_live_econometrics.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The Step 17 models bind their demonstration data live (``pytest -m live``).
 

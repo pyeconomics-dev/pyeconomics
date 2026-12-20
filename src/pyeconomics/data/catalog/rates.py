@@ -1,5 +1,5 @@
 # src/pyeconomics/data/catalog/rates.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """United States policy rates, Treasury yield curves and neutral-rate estimates."""
 

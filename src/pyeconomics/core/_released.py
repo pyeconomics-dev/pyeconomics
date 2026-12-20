@@ -1,5 +1,5 @@
 # src/pyeconomics/core/_released.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The released-id ledger (ADR-0003: a released model id is permanent).
 

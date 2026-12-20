@@ -1,5 +1,5 @@
 # src/pyeconomics/server/logs.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """What a server logs, and where: single lines, never a traceback.
 

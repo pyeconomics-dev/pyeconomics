@@ -1,5 +1,5 @@
 # tests/mcp/test_mcp_agent_tasks.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Scripted agent tasks, as an assistant would run them (Phase 4 Steps 8 and 9).
 

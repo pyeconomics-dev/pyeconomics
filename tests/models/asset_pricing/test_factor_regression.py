@@ -1,5 +1,5 @@
 # tests/models/asset_pricing/test_factor_regression.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``asset_pricing.factor_regression``: invariants, errors and statsmodels as an oracle.
 

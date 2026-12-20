@@ -1,5 +1,5 @@
 # src/pyeconomics/mcp/transport.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """How the MCP server is reached: stdio, and stateless Streamable HTTP.
 

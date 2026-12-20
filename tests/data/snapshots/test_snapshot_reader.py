@@ -1,5 +1,5 @@
 # tests/data/snapshots/test_snapshot_reader.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The snapshot reader: hosted series and bound runs from the daily copy.
 

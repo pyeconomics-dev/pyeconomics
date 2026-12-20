@@ -1,5 +1,5 @@
 # docs/_ext/concept_pages.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Generate the catalog's concept pages and the sources summary, offline, at build time.
 

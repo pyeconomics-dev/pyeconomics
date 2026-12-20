@@ -4316,9 +4316,9 @@ already enforce. New conversation per phase-boundary hygiene.
   `data/transport/` (the `secret-reveal` rule), and the tunnel carries TLS to
   the provider with the target's allowlist enforced.
 
-## Step 7 — Pyeconomics LLC: IP Assignment, Operator Switch and Trademark
+## Step 7 — Pyeconomics LLC: IP Assignment, Operator Switch and Trademark ✅
 
-**Status:** Not started
+**Status:** Complete — PR #486 (2026-12-20)
 
 > **Goal:** Make Pyeconomics LLC, which Florida filed on 2026-11-30, the owner
 > and operator of pyeconomics before any paid provider is built on it (the
@@ -4363,6 +4363,8 @@ or a Phase 7 batch release that tags first), and Step 18 verifies it there.
 Ranked for agentic, medium complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-03: Quality Pick — Opus 5.5 · High.
 
 **Conversation:** New
 
@@ -5332,6 +5334,37 @@ phase-boundary hygiene.
     </requirement>
 
     <requirement>
+      Permission follow-ups (added by Step 3, which merged before
+      2026-12-12; carried unchanged by Step 5, which ran on
+      2026-12-02, by Step 6, which ran on 2026-12-03, and by
+      Step 7, which ran on 2026-12-03, after the amendment of
+      2026-12-03 had moved it there from this step): the
+      letters of 2026-11-12 to the IMF (#311),
+      the Atlanta Fed (#313), the Cleveland Fed (#314) and CFA
+      Institute (#315) had no answer on 2026-12-02 (the IMF's only
+      an automatic reply pointing to the Copyright Clearance
+      Center; CFA Institute's last was its question of 2026-11-13,
+      answered 2026-11-14). If today is before 2026-12-12, do
+      nothing here but copy this requirement, unchanged apart from
+      its "added by" line, into the next Phase 6 step's task block
+      in this step's pull request. On or after 2026-12-12: read the
+      maintainer's mail first (`python -I
+      C:\Users\Admin\.pyeconomics-mail\mail.py read <file>
+      --full-after 2026-12-02`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is its
+      own reclassification pull request, ADR-0005 rule 7). For each
+      letter still unanswered, draft one short, polite follow-up in
+      the same thread (by email, `in_reply_to` and `references` set
+      from the sent message; the Atlanta Fed's by its GDPNow inquiry
+      form, at most 512 characters, plain words, no punctuation the
+      form refuses and no domain name), show every draft in the
+      kickoff request, send each only on the maintainer's "send",
+      and record the date in `permissions.md` and the issue. Silence
+      30 days after the follow-up closes the issue as "no answer"
+      (each issue's own rule); the source stays library-only.
+    </requirement>
+
+    <requirement>
       Kickoff, ONE batched request to the maintainer: approve the
       merge, together with any kickoff item an earlier step added
       to this block.
@@ -5505,6 +5538,8 @@ phase-boundary hygiene.
   runs no paid provider and holds no vendor key.
 - `AGENTS.md`, the provider guide, the keys guide, `docs/public-api.md`
   (fingerprint in `CHANGELOG.md`) and the changelog describe the contract.
+- The permission follow-ups are sent and recorded, or carried unchanged into the
+  next step's task block.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
   dependency audit clean — every credential part is a `Secret` revealed only in
@@ -11397,7 +11432,7 @@ workflow above maps directly to the corresponding row below.
 | 4    | Provider + cache hardening     | Gemini 4 Argon | Complete — PR #451 |
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Complete — PR #453 |
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Complete — PR #455 |
-| 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Not started        |
+| 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Complete — PR #486 |
 | 8    | BYOK framework                 | Opus 5.5       | Not started        |
 | 9    | Local app key settings         | Opus 5.5       | Not started        |
 | 10   | Market-data vendors            | Gemini 4 Argon | Not started        |

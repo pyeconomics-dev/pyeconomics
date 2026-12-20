@@ -1,5 +1,5 @@
 # tests/models/foundations/test_hypothesis_tests.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``foundations.hypothesis_tests``: its invariants, and SciPy as an oracle.
 

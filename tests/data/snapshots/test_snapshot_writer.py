@@ -1,5 +1,5 @@
 # tests/data/snapshots/test_snapshot_writer.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The snapshot job: per-provider objects, current.json last, failures kept.
 

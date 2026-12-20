@@ -1,5 +1,5 @@
 # tests/providers/toys.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Two toy data providers, so every rule of the contract is exercised before Step 6.
 

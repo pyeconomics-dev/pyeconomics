@@ -1,5 +1,5 @@
 # tests/data/bindings/test_bind_edges.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The edges of binding: windowed sources, derived concepts, units, bad models."""
 

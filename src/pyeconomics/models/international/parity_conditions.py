@@ -1,5 +1,5 @@
 # src/pyeconomics/models/international/parity_conditions.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""The international parity conditions: ``international.parity_conditions``.
 

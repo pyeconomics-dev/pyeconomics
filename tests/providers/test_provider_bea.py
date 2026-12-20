@@ -1,5 +1,5 @@
 # tests/providers/test_provider_bea.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """BEA's quirks, offline: series ids, periods, separators, markers, errors.
 

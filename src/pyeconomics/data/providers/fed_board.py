@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/fed_board.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Board release files: H.15, GSW and meeting-specific SEP projections.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/core/context.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The run context: where a model's warnings go (ADR-0008 decision 13).
 

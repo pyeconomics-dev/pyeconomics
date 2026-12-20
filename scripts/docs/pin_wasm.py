@@ -1,5 +1,5 @@
 # scripts/docs/pin_wasm.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Write docs/wasm/pyodide-lock.json, which pins all the in-browser examples load.
 

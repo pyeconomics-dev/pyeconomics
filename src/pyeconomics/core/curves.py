@@ -1,5 +1,5 @@
 # src/pyeconomics/core/curves.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Zero curves: interpolation, discount factors, forward and par rates.
 

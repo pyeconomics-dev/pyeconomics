@@ -34,11 +34,11 @@ pages read that day.
 | Federal Reserve Bank of St. Louis (FRED, ALFRED) | stlsFRED@stls.frb.org ([FRED legal page](https://fred.stlouisfed.org/legal/): "For comments or questions about the data in the FRED® database, we prefer you send an email to stlsFRED@stls.frb.org"; the [contact form](https://fred.stlouisfed.org/contactus/) is the other route) | 2026-11-12, by email | #308 | 2026-11-16, by email from the FRED team, summarised in section 1 because its emails ask not to be quoted: the terms permit no storage, and a web application should give its users only public-domain series, each through the user's own FRED API key | Declined for the hosted site: `fred` stays library-only and pyeconomics.dev never serves it; since #346 the citation names the originating source (section 1) |
 | Kenneth R. French (Data Library) | kfrench@dartmouth.edu ([contact page](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/contact_Information.html)) | 2026-11-12, by email | #309 | 2026-11-13, by email from Professor French: we may not include the data in software we distribute. Told the same day that the library downloads his files at a user's request, he wrote that this is fine, and that he may rescind the permission | Declined: `ken_french` stays library-only; nothing we distribute holds the data; the run-time download continues with his consent, which he may rescind (section 2) |
 | Robert J. Shiller (US stock market data and CAPE) | laurence.black@theindexstandard.com ([Professor Shiller's data page](http://www.econ.yale.edu/~shiller/data.htm), "For questions or more information") | 2026-11-12, by email | #310 | 2026-11-13, by email: they cannot permit showing S&P data, which belongs to S&P; they named S&P's licensing contact. The file's new layout is expected within two months (#324) | Declined: `shiller` stays library-only; no S&P licence sought (section 3) |
-| International Monetary Fund | copyright@imf.org ([copyright and usage](https://www.imf.org/en/about/copyright-and-terms)) | 2026-11-12, by email | #311 | 2026-11-13: an automatic reply only, pointing to the Copyright Clearance Center; no answer from a person yet | |
+| International Monetary Fund | copyright@imf.org ([copyright and usage](https://www.imf.org/en/about/copyright-and-terms)) | 2026-11-12, by email; followed up 2026-12-13 | #311 | 2026-11-13: an automatic reply only, pointing to the Copyright Clearance Center; no answer from a person yet | |
 | Federal Reserve Bank of Philadelphia (RTDSM, SPF) | PHIL.SPF@phil.frb.org, copy Casey.Ross@phil.frb.org ([SPF documentation](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters); [RTDSM page](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-for-macroeconomists)) | 2026-11-12, by email | #312 | 2026-11-16, by email from the Real-Time Data Operations Manager: the Bank's online terms of use and privacy notice set the permitted use; nothing further was granted; scheduled daily downloads risk being blocked or rate-limited | No grant: `philadelphia_fed` stays library-only; nothing downloads its files daily (section 5) |
-| Federal Reserve Bank of Atlanta (GDPNow) | [GDPNow inquiry form](https://www.atlantafed.org/en/research-and-data/data/gdpnow/gdpnow-inquiry) | 2026-11-12, by web form | #313 | | |
-| Federal Reserve Bank of Cleveland (inflation expectations) | public.information@clev.frb.org ([inflation expectations](https://www.clevelandfed.org/indicators-and-data/inflation-expectations), "For further information") | 2026-11-12, by email | #314 | | |
-| CFA Institute (the mark in URL paths) | trademark@cfainstitute.org ([trademark guidance](https://www.cfainstitute.org/programs/candidate-resources/share-achievement)) | 2026-11-12, by email | #315 | 2026-11-13, by email: before answering, they asked for representative mapping pages and whether anything comes from CFA Institute curriculum or other CFA Institute materials | Open: our reply went 2026-11-14; they review our pages before answering (section 8) |
+| Federal Reserve Bank of Atlanta (GDPNow) | [GDPNow inquiry form](https://www.atlantafed.org/en/research-and-data/data/gdpnow/gdpnow-inquiry) | 2026-11-12, by web form; followed up 2026-12-13 | #313 | 2026-12-14, by email from the Bank's digital product team: the four uses may go ahead, consistent with the disclaimers on the Bank's terms of use (section 6) | Granted with conditions: `gdpnow` stays library-only until its reclassification pull request merges (ADR-0005 rule 7) |
+| Federal Reserve Bank of Cleveland (inflation expectations) | public.information@clev.frb.org ([inflation expectations](https://www.clevelandfed.org/indicators-and-data/inflation-expectations), "For further information") | 2026-11-12, by email; followed up 2026-12-13 | #314 | | |
+| CFA Institute (the mark in URL paths) | trademark@cfainstitute.org ([trademark guidance](https://www.cfainstitute.org/programs/candidate-resources/share-achievement)) | 2026-11-12, by email; followed up 2026-12-13 | #315 | 2026-11-13, by email: before answering, they asked for representative mapping pages and whether anything comes from CFA Institute curriculum or other CFA Institute materials | Open: our reply went 2026-11-14; they review our pages before answering (section 8) |
 
 All eight letters went out on 2026-11-12: seven by email from
 nathan.ramos.github@gmail.com, sent at the maintainer's request through the Gmail API
@@ -52,6 +52,25 @@ written; CFA Institute has not answered our reply of 2026-11-14. The follow-ups
 are a kickoff item of Phase 6 Step 5's task block, which carries them to the
 first later step that runs on or after 2026-12-12; that step drafts one per
 unanswered letter, sends each on the maintainer's word, and records it here.
+
+**Followed up 2026-12-13 (Phase 6 Step 7):** the maintainer's mail, read again
+through the helper since 2026-12-02, held no answer from the IMF, the Atlanta Fed,
+the Cleveland Fed or CFA Institute. One follow-up each went to the IMF, the
+Cleveland Fed and CFA Institute by email in the letter's own thread, and to the
+Atlanta Fed through its GDPNow form. Each says that the site has launched, that
+Pyeconomics LLC now operates it and that the source stays library-only until the
+institution says otherwise; CFA Institute's links the public pages it asked to see.
+
+The three emails said the site "remains free, with no advertising and nothing for
+sale", which reads as permanent, while ROADMAP §5 plans optional paid features (a
+Pro web tier, a metered API and later lines) and `/pro/` already previews their
+prices. A correction went the same day in each thread: the site is free today,
+Pyeconomics LLC plans optional paid features, it never charges for the
+institution's data, and a grant limited to non-commercial use keeps that source out
+of every paid feature; CFA Institute's adds that anything for exam candidates would
+follow its Prep Provider rules first. The Atlanta Fed's form text said the same from
+the start ("free today, and paid extras may come later"). Silence until 2027-01-12
+closes each issue as "no answer", and the source stays library-only.
 
 ## What each letter asks
 
@@ -390,6 +409,26 @@ The full letter:
 > Nathan Ramos, CFA
 > Maintainer, pyeconomics
 > nathan.ramos.github@gmail.com · https://github.com/pyeconomics-dev/pyeconomics
+
+**Answer (2026-12-14).** A lead digital product administrator at the Bank answered
+our follow-up of 2026-12-13 by email:
+
+> While the terms prohibit copying our copyrighted materials for commercial gain, they do not prohibit use of the information contained within the materials for personal profit. As long as it is consistent with the disclaimers on the terms of use page, your organization can use information from GDPNow for the purposes you describe below.
+
+The answer also repeats the terms' disclaimer: the information is for general
+informational purposes only, is not financial, investment, tax or legal advice,
+and recommends no security. The follow-up it answers had said that the site is
+free today and that paid extras may come later.
+
+The grant is applied as written, and nothing more, in its own reclassification
+pull request: the four uses only (charts, a daily copy, downloads, and an AI
+assistant a visitor connects, never for training); each credited to the Federal
+Reserve Bank of Atlanta, GDPNow; the information shown with the terms'
+disclaimers (no warranty, provided as is; general information, not advice; no
+recommendation of any security); the Bank's name never used as an endorsement;
+and the data removed at once on request. Read against the terms of use
+(https://www.atlantafed.org/terms-of-use) on 2026-12-15.
+We thanked the Bank on 2026-12-15, in the same thread, confirming those terms.
 
 ### 7. Federal Reserve Bank of Cleveland: inflation expectations
 

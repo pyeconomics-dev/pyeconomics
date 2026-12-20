@@ -1,5 +1,5 @@
 # tests/models/international/test_parity_conditions.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``international.parity_conditions``: its invariants and the cross-entry test.
 

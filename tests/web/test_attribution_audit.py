@@ -1,5 +1,5 @@
 # tests/web/test_attribution_audit.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every provider's attribution and notices wherever the site hands over its data.
 

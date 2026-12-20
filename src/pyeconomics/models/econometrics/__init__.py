@@ -1,5 +1,5 @@
 # src/pyeconomics/models/econometrics/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Econometrics over statsmodels and arch, the econometrics extra.
 

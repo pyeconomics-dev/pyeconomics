@@ -1,5 +1,5 @@
 # tests/parity/test_generator_guard.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The Generator rule as a check: no surface hand-writes a model (Phase 4 Step 10).
 

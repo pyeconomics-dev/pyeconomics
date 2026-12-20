@@ -1,5 +1,5 @@
 # tests/data/test_table.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """pyeconomics.data.Table: columns over one index, bounds and lossless round trips."""
 

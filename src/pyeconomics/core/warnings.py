@@ -1,5 +1,5 @@
 # src/pyeconomics/core/warnings.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The warnings pyeconomics issues (ADR-0008 decision 13; ADR-0003).
 

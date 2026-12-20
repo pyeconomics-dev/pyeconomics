@@ -1,5 +1,5 @@
 # src/pyeconomics/core/cards.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Model cards: one readable page per model, generated from its specification.
 

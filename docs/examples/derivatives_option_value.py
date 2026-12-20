@@ -1,5 +1,5 @@
 # docs/examples/derivatives_option_value.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """
 An option's value and its sensitivities

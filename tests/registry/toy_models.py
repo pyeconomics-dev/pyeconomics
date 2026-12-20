@@ -1,5 +1,5 @@
 # tests/registry/toy_models.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Toy models for the registry tests: no catalog model lands in Step 3.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/data/catalog/growth.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Penn World Table series by economy, for growth accounting and the Solow model.
 

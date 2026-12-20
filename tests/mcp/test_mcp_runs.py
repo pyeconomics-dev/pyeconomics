@@ -1,5 +1,5 @@
 # tests/mcp/test_mcp_runs.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The MCP server's runs return the canonical result (Phase 4 Step 8).
 

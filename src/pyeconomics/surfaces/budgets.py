@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/budgets.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Hosted budgets and size limits, in one place (ADR-0012 decision 10).
 

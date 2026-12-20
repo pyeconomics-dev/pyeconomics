@@ -1,5 +1,5 @@
 # src/pyeconomics/models/derivatives/black_scholes_merton.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """European options on a dividend-paying asset: ``derivatives.black_scholes_merton``.
 

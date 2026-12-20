@@ -1,5 +1,5 @@
 # tests/surfaces/test_registry_snapshots.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Snapshots of the public schemas: an unintended change fails CI (ADR-0003).
 

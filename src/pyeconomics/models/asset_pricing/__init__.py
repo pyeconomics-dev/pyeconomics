@@ -1,5 +1,5 @@
 # src/pyeconomics/models/asset_pricing/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Asset pricing: factor regressions and tests of factor models.
 

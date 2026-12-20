@@ -1,5 +1,5 @@
 # src/pyeconomics/data/terms.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A source's terms of use, as code (ADR-0011 decisions 7 and 8).
 

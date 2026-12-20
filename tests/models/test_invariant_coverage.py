@@ -1,5 +1,5 @@
 # tests/models/test_invariant_coverage.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every invariant a model declares has a marked property test.
 

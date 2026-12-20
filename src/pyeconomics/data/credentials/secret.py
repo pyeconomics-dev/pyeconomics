@@ -1,5 +1,5 @@
 # src/pyeconomics/data/credentials/secret.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The secret type: one provider's key, held so nothing prints or stores it.
 

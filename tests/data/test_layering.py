@@ -1,5 +1,5 @@
 # tests/data/test_layering.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The data layer's boundaries (ADR-0011 decision 1).
 

@@ -1,5 +1,5 @@
 # tests/models/risk/test_value_at_risk.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``risk.value_at_risk``: invariants, warnings and independent oracles.
 

@@ -1,5 +1,5 @@
 # docs/_ext/model_pages.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Generate documentation from the installed model registry.
 

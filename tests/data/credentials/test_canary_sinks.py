@@ -1,5 +1,5 @@
 # tests/data/credentials/test_canary_sinks.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The canary suite: no key reaches a log, an exception, a warning or an export.
 

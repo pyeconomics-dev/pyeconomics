@@ -218,6 +218,41 @@ Executed:
     an intent-to-use Statement of Use (USPTO fee page, read 2026-11-27).
     The readiness record (`docs/releases/1.0.0-readiness.md` section 9)
     records the waiver.
+- 2026-12-04, Phase 6 Step 7: **the project is assigned to Pyeconomics
+  LLC**, a Florida limited liability company formed 2026-11-30, whose sole
+  member and Manager is the maintainer. A written assignment (17 U.S.C. 204(a)),
+  signed that day by the maintainer as assignor and as the LLC's Manager, moved
+  to the LLC the copyright in the code, documentation, site and logo, the
+  PYECONOMICS name with its goodwill and every common-law right in it, and the
+  four domains, as the capital contribution its operating agreement records. It
+  takes effect on its signing date, assigns later work as it is created, keeps
+  every licence already granted (Apache-2.0, and MIT for 0.2.x), and excludes
+  third-party material and roadmodel's planning kit in `planning/`. The papers
+  are the maintainer's and stay out of this repository; no value is recorded.
+  An AI review under the 2026-11-25 waiver, not counsel's.
+  - **Operator switch,** the same step: the site's operator, the terms'
+    contracting party, the privacy policy's controller, `/about/`, `NOTICE`, the
+    documentation's footer, `funding.json` and every file's copyright line name
+    Pyeconomics LLC; the governing law stays Florida's.
+    `tests/repo/test_file_headers.py` holds the copyright lines.
+    `CITATION.cff` and `pyproject.toml`'s `authors` keep the maintainer, as
+    the author.
+  - **Domains:** each domain's registrant organization at Cloudflare Registrar
+    is Pyeconomics LLC (2026-12-07), with the registered agent's address;
+    WHOIS stays redacted. The registrar account, which holds other domains,
+    stays on the maintainer's card.
+- 2026-12-19, Phase 6 Step 7: **Pyeconomics LLC's application for PYECONOMICS
+  is on file** at the USPTO, serial number 50279201, filed 2026-12-19: standard
+  characters, the Principal Register, based on use in commerce (Section 1(a)),
+  in Class 9 (downloadable software; first use 2024-05-06) and Class 42 (online
+  non-downloadable software; first use 2026-11-28), each first use claimed as
+  the predecessor in title's (37 CFR 2.38(a)). The fee was $700, $350 a class,
+  with no surcharge. The maintainer filed it in Trademark Center from their own
+  USPTO.gov account, as the LLC's Manager, without an attorney. The public record
+  names the LLC as owner, at the registered agent's address. The application,
+  its specimens and the deadlines are in `docs/operations/trademark.md`, and
+  issue #481 tracks them. An AI review under the 2026-11-25 waiver, not
+  counsel's.
 
 Good:
 

@@ -1,5 +1,5 @@
 # scripts/browser_boundary.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Prove what pyeconomics refuses in a browser (issues #114 and #116).
 

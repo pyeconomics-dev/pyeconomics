@@ -1,5 +1,5 @@
 # tests/data/bindings/test_curve_rows.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A curve binding reads one row of a table of tenors (Phase 3 Step 15).
 

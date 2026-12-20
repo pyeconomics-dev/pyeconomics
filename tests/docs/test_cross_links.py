@@ -1,5 +1,5 @@
 # tests/docs/test_cross_links.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Each documentation model page links its web page, and each web page links back.
 

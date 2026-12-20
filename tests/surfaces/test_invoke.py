@@ -1,5 +1,5 @@
 # tests/surfaces/test_invoke.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The one invocation path: the same bytes as ``pyeconomics.run`` (ADR-0012 2).
 

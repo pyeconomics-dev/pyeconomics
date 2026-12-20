@@ -1,5 +1,5 @@
 # tests/exports/test_export_formats.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every export format, for a result, a batch, a frame and records (Phase 4 Step 5).
 

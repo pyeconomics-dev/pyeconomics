@@ -1,5 +1,5 @@
 # tests/checks/test_new_model.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Unit tests for scripts/new_model.py, the catalog model scaffold."""
 
@@ -115,7 +115,7 @@ def test_every_python_skeleton_parses_and_carries_the_header(tmp_path: Path) -> 
         relative = path.relative_to(tmp_path).as_posix()
         assert text.startswith(f"# {relative}\n"), relative
         if path.suffix == ".py":
-            assert "# Copyright 2026 Nathan Ramos, CFA\n" in text.split('"""')[0]
+            assert "# Copyright 2026 Pyeconomics LLC\n" in text.split('"""')[0]
             assert "# SPDX-License-Identifier: Apache-2.0\n" in text.split('"""')[0]
             ast.parse(text)
 

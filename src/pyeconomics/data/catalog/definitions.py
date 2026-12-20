@@ -1,5 +1,5 @@
 # src/pyeconomics/data/catalog/definitions.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The shapes of the catalog: a concept and the candidates that can answer it.
 

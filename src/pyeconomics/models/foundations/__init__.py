@@ -1,5 +1,5 @@
 # src/pyeconomics/models/foundations/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Foundations: the time value of money, returns, risk statistics, tests, simulation.
 

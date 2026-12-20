@@ -1,5 +1,5 @@
 # src/pyeconomics/core/descriptive.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Descriptive statistics of a series: moments, semideviation and drawdown.
 

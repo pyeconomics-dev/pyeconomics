@@ -1,5 +1,5 @@
 # tests/surfaces/test_codec.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The input codec: bounded, strict and typed by the model (ADR-0012 decision 10).
 

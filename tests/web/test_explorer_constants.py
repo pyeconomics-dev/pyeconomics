@@ -1,5 +1,5 @@
 # tests/web/test_explorer_constants.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The data explorer's lists are the library's (Phase 5 Steps 9 to 11).
 

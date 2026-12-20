@@ -1,5 +1,5 @@
 # src/pyeconomics/data/transport/yahoo.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Local opt-in yfinance session. No Yahoo traffic is used by ordinary CI."""
 

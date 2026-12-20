@@ -1,5 +1,5 @@
 # tests/data/bindings/test_validate_bindings.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``validate_bindings``: the checks that need the catalog, which core cannot make.
 

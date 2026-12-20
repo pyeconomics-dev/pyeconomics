@@ -1,5 +1,5 @@
 # tests/data/cache/test_cache_fetch.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A fetch through the cache: hits, expiry, closed vintages and the licence gate.
 

@@ -1,5 +1,5 @@
 # tests/data/credentials/test_redaction.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Redaction: the registry, the scrubbers, the record factory and the raise.
 

@@ -1,5 +1,5 @@
 # scripts/clients/python_smoke.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Run one data-free model through the generated Python client (ci.yml's clients job).
 

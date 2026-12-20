@@ -1,5 +1,5 @@
 # tests/server/test_server_runs.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Model runs over the API: binding, the GET form and the body's limits (Step 6).
 

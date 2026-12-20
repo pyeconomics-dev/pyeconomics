@@ -1,5 +1,5 @@
 # tests/data/cache/test_cache_offline.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Offline mode: only the cache answers, whatever its age, and nothing is requested."""
 

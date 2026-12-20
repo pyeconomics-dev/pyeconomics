@@ -1,5 +1,5 @@
 # tests/checks/test_client_scripts.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Unit tests for scripts/clients, which ci.yml's clients job runs (Phase 4 Step 7).
 

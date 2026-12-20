@@ -1,5 +1,5 @@
 # tests/server/test_server_user_data.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The server keeps no value a caller sends (Phase 5 Step 9; ADR-0013 decision 11).
 

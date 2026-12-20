@@ -1,5 +1,5 @@
 # tests/exports/export_support.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Read exports back the way a user would (tests/exports, Phase 4 Step 5).
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/models/derivatives/_options.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""European option prices, Greeks and implied volatility: what the option models share.
 

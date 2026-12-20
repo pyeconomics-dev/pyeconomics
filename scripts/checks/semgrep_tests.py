@@ -1,5 +1,5 @@
 # scripts/checks/semgrep_tests.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Run the project semgrep rules' tests, and fail if any rule goes untested.
 

@@ -1,5 +1,5 @@
 # tests/models/test_contract_rules.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The contract suite holds its own clauses: each one has a model that breaks it.
 

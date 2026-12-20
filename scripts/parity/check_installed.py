@@ -1,5 +1,5 @@
 # scripts/parity/check_installed.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Check the installed wheel's surfaces against its Python API (ci.yml's parity job).
 

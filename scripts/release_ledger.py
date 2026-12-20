@@ -1,5 +1,5 @@
 # scripts/release_ledger.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Extend the permanent-id ledger from the installed registry.
 
@@ -38,7 +38,7 @@ VERSION = re.compile(
 
 
 _TEMPLATE = '''# src/pyeconomics/core/_released.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The released-id ledger (ADR-0003: a released model id is permanent).
 
@@ -85,7 +85,7 @@ class Released:
 '''
 
 _DATA_TEMPLATE = '''# src/pyeconomics/data/_released.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The released-id ledgers of the data layer (ADR-0003: a released id is permanent).
 

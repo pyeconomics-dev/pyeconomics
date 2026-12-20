@@ -1,5 +1,5 @@
 # tests/repo/test_phase01.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Phase 1's verification deliverables exist in the repository.
 

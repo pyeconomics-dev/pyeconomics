@@ -1,5 +1,5 @@
 # src/pyeconomics/models/accounting/financial_ratios.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Financial-statement ratios and three-/five-step DuPont, one currency.
 

@@ -1,5 +1,5 @@
 # tests/surfaces/test_registry_export.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """registry.json: every model, deterministic, valid, with no trace of the machine.
 

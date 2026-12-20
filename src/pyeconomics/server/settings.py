@@ -1,5 +1,5 @@
 # src/pyeconomics/server/settings.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """How a server runs: its mode, workers, queue, budgets, limits and cache.
 

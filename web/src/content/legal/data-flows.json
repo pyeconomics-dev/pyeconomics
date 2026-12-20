@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "updated": "2026-12-02",
+  "updated": "2026-12-19",
   "processors": [
     {
       "id": "cloudflare",
       "name": "Cloudflare, Inc.",
-      "service": "the content delivery network, web application firewall and rate limiting in front of pyeconomics.dev, the hosting of its pages, the Worker that forwards API requests, Cloudflare Access, which keeps staging and, until launch, production private, and Email Routing, which forwards email sent to the contact address to the maintainer's mailbox",
+      "service": "the content delivery network, web application firewall and rate limiting in front of pyeconomics.dev, the hosting of its pages, the Worker that forwards API requests, Cloudflare Access, which keeps staging and, until launch, production private",
       "dpa": {
         "url": "https://www.cloudflare.com/cloudflare-customer-dpa/",
         "basis": "Cloudflare's Customer Data Processing Addendum, which section 6.1 of its Self-Serve Subscription Agreement incorporates for every plan, the Free plan included"
@@ -103,12 +103,12 @@
       "privacy": "https://about.readthedocs.com/privacy-policy/"
     },
     {
-      "id": "google-mail",
-      "name": "Google LLC (Gmail)",
-      "service": "the maintainer's mailbox, to which Cloudflare forwards email sent to the contact address",
+      "id": "google-workspace",
+      "name": "Google LLC (Google Workspace)",
+      "service": "Pyeconomics LLC's Google Workspace mailbox on pyeconomics.dev, which receives email sent to the contact address",
       "dpa": {
-        "url": "https://policies.google.com/privacy",
-        "basis": "None: the maintainer's mailbox is a personal Gmail account, for which Google is the controller, under its privacy policy"
+        "url": "https://cloud.google.com/terms/data-processing-addendum",
+        "basis": "Google's Cloud Data Processing Addendum, which is incorporated into the agreement for Google Workspace"
       },
       "privacy": "https://policies.google.com/privacy"
     }
@@ -322,8 +322,8 @@
       "collected": "Your email address and what you write.",
       "purpose": "To answer you, and to handle a privacy or legal request.",
       "basis": "Legitimate interests: answering you; legal obligation, for a data-rights request.",
-      "processor": "google-mail",
-      "location": "Cloudflare, which forwards it, then Google",
+      "processor": "google-workspace",
+      "location": "Google",
       "retention": "As long as the conversation needs, and a data-rights request's record as long as the law requires.",
       "decision": null,
       "origins": [],

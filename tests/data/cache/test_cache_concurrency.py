@@ -1,5 +1,5 @@
 # tests/data/cache/test_cache_concurrency.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Two writers at once do not corrupt the store.
 

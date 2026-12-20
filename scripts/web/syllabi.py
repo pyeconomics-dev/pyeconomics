@@ -1,5 +1,5 @@
 # scripts/web/syllabi.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Load the syllabus crosswalks in ``syllabi/`` (ADR-0013 decision 12).
 

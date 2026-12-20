@@ -1,5 +1,5 @@
 # tests/repo/test_public_api.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """docs/public-api.md: the public surface 1.0.0 promises, derived from the code.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/data/resolver.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Resolve a concept to a series, by mode, keys, extras and vintage (ADR-0011).
 

@@ -1,5 +1,5 @@
 # tests/providers/test_provider_terms.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A provider's terms are read again within 13 months (ADR-0011 decision 7).
 

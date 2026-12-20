@@ -1,5 +1,5 @@
 # docs/_ext/problem_pages.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Generate the problem types page from the error table, offline, at build time.
 

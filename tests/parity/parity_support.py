@@ -1,5 +1,5 @@
 # tests/parity/parity_support.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """One session of every surface, and the answers the parity suite compares.
 

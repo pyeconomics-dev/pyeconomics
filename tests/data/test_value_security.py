@@ -1,5 +1,5 @@
 # tests/data/test_value_security.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """No value type can carry a URL, a host, a path or a credential (Step 2's gate).
 

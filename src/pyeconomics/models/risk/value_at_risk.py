@@ -1,5 +1,5 @@
 # src/pyeconomics/models/risk/value_at_risk.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Value-at-risk and expected shortfall: ``risk.value_at_risk``.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/census.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Census: the US Census Bureau's Data API.
 

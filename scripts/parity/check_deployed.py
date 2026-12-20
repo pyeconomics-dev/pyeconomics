@@ -1,5 +1,5 @@
 # scripts/parity/check_deployed.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Check a deployed API against this environment's Python API (Phase 5 Step 6).
 

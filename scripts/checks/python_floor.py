@@ -1,5 +1,5 @@
 # scripts/checks/python_floor.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Re-check ADR-0010's Python floor against the latest NumPy and SciPy.
 

@@ -1,5 +1,5 @@
 # scripts/mcp/inspector_checks.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Check the MCP server through the MCP Inspector's CLI (ci.yml's mcp-inspector job).
 

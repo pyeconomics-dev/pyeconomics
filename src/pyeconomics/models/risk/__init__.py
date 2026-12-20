@@ -1,5 +1,5 @@
 # src/pyeconomics/models/risk/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Risk: value-at-risk and expected shortfall, and backtests of VaR exceptions.
 

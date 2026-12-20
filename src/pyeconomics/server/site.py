@@ -1,5 +1,5 @@
 # src/pyeconomics/server/site.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""The local web app: the built site that ``pyeconomics serve`` serves at ``/``.
 

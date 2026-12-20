@@ -11,7 +11,9 @@
 // - the required-notices table is ROADMAP §5's, row for row;
 // - the hypothetical-results legend follows the registry's tags, and every
 //   model that names Monte Carlo or a backtest carries one of those tags;
-// - the licence page lists every package of the production dependency tree.
+// - the licence page lists every package of the production dependency tree;
+// - the operator is Pyeconomics LLC (Phase 6 Step 7), in the maintainer's
+//   approved sentence.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -22,6 +24,10 @@ import {
   CFTC_STATEMENT,
   DATA_FLOWS,
   HYPOTHETICAL_LEGEND,
+  MAINTAINER,
+  OPERATOR,
+  OPERATOR_KIND,
+  OPERATOR_SENTENCE,
   REQUIRED_NOTICES,
   SIMULATED_TAGS,
   parseDataFlows,
@@ -65,6 +71,16 @@ const REACHED: [string, readonly string[], readonly RegExp[]][] = [
 function flowOrigins(): string[] {
   return DATA_FLOWS.flows.flatMap((flow) => flow.origins.map((origin) => origin.replace(/<[a-z]+>/g, "1234567")));
 }
+
+describe("the operator (Phase 6 Step 7)", () => {
+  it("is Pyeconomics LLC, a Florida company, with the maintainer named only as the person behind it", () => {
+    expect(OPERATOR).toBe("Pyeconomics LLC");
+    expect(OPERATOR_KIND).toBe("a Florida limited liability company");
+    expect(OPERATOR_SENTENCE).toBe(
+      `pyeconomics.dev is operated by Pyeconomics LLC, a Florida limited liability company. Its founder, ${MAINTAINER}, maintains the project.`,
+    );
+  });
+});
 
 describe("the data flows", () => {
   it("name every origin the policy lets a page reach", () => {

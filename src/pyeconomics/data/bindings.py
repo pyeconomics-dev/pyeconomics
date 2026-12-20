@@ -1,5 +1,5 @@
 # src/pyeconomics/data/bindings.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Bind a model's input fields to data and record where it came from (ADR-0011 16).
 

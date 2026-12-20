@@ -1,5 +1,5 @@
 # tests/json_snapshots.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Syrupy JSON snapshots with LF line ends, for every snapshot test in the suite.
 

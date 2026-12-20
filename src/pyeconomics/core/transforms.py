@@ -1,5 +1,5 @@
 # src/pyeconomics/core/transforms.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The names and parameter schemas of the data transforms (ADR-0011 decision 15).
 

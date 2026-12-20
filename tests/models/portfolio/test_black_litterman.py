@@ -1,5 +1,5 @@
 # tests/models/portfolio/test_black_litterman.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``portfolio.black_litterman``: invariants, errors and an independent recomputation.
 

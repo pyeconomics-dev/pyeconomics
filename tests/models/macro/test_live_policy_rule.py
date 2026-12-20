@@ -1,5 +1,5 @@
 # tests/models/macro/test_live_policy_rule.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The Taylor (1993) rule for a past date on the real sources (``pytest -m live``).
 

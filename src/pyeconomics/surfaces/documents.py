@@ -1,5 +1,5 @@
 # src/pyeconomics/surfaces/documents.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The JSON documents a surface returns for the data API's values.
 

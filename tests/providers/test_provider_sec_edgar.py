@@ -1,5 +1,5 @@
 # tests/providers/test_provider_sec_edgar.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """SEC EDGAR: identifiers, the contact, filings, spans, units and trimming."""
 

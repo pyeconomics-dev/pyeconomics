@@ -1,5 +1,5 @@
 # tests/repo/test_verify_portability.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The phase verifiers fail closed wherever they run.
 

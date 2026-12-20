@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/ken_french.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Ken French factors and portfolios, with explicit frequency/weight sections.
 

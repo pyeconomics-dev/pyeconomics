@@ -1,5 +1,5 @@
 # tests/data/catalog/test_concept_shapes.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The catalog's data classes refuse what would make a concept ambiguous.
 

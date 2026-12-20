@@ -1,5 +1,5 @@
 # src/pyeconomics/models/portfolio/utility.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Utility, the risky share and the Kelly fraction: ``portfolio.utility``.
 

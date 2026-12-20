@@ -40,7 +40,20 @@ import { TRACKER_PATH } from "@/lib/analytics";
 import { checkEvent } from "@/lib/events";
 import { MCP_ENDPOINT, MCP_TOOLS, mcpArguments } from "@/lib/mcp";
 import { ABOUT, ASSISTANTS, ogImagePath } from "@/lib/pages";
-import { CFTC_STATEMENT, CONTACT_EMAIL, DATA_FLOWS, HYPOTHETICAL_LEGEND, LEGAL_INDEX, LEGAL_PAGES, OPERATOR, simulates } from "@/lib/legal";
+import {
+  CFTC_STATEMENT,
+  CONTACT_EMAIL,
+  DATA_FLOWS,
+  GOVERNING_LAW,
+  HYPOTHETICAL_LEGEND,
+  LEGAL_INDEX,
+  LEGAL_PAGES,
+  MAINTAINER,
+  OPERATOR,
+  OPERATOR_KIND,
+  OPERATOR_SENTENCE,
+  simulates,
+} from "@/lib/legal";
 import { shippedLicences } from "@/lib/licences";
 import { PRO_DISCLOSURE, PRO_TIERS } from "@/lib/pro";
 import { parseModels } from "@/lib/registry-schema";
@@ -804,13 +817,25 @@ describe("who makes it, and how to use it from an assistant (Phase 5 Step 18's r
   const words = (page: string) => page.replace(/<[^>]+>/g, " ").replaceAll("&quot;", '"').replaceAll("&#39;", "'").replace(/\s+/g, " ");
 
   it("says who runs the site in the legal index's own words, and nothing more about them", () => {
-    const sentence = `pyeconomics.dev is operated by ${OPERATOR}, the project's maintainer.`;
     const about = words(html(ABOUT.path));
-    expect(about).toContain(sentence);
-    expect(words(html(LEGAL_INDEX.path))).toContain(sentence);
-    // The operator is named once, in that sentence, with the one published address.
+    expect(about).toContain(OPERATOR_SENTENCE);
+    expect(words(html(LEGAL_INDEX.path))).toContain(OPERATOR_SENTENCE);
+    // The operator and the person are each named once, in that sentence, with the one published address.
     expect(about.split(OPERATOR).length - 1).toBe(1);
+    expect(about.split(MAINTAINER).length - 1).toBe(1);
     expect(about).toContain(CONTACT_EMAIL);
+  });
+
+  it("names Pyeconomics LLC as the terms' contracting party and the privacy policy's controller (Phase 6 Step 7)", () => {
+    const terms = words(html("/legal/terms/"));
+    expect(terms).toContain(`which ${OPERATOR}, ${OPERATOR_KIND} ("we", "us"), operates.`);
+    expect(terms).toContain(`Write to ${OPERATOR} at ${CONTACT_EMAIL}`);
+    expect(terms).toContain(`governed by the laws of ${GOVERNING_LAW}`);
+    const privacy = words(html("/legal/privacy/"));
+    expect(privacy).toContain(`pyeconomics.dev is operated by ${OPERATOR}, ${OPERATOR_KIND}, which decides`);
+    expect(privacy).toContain("(the controller)");
+    // The legal pages name the company, never the person, as the party.
+    for (const path of ["/legal/terms/", "/legal/privacy/"]) expect(words(html(path)), path).not.toContain(MAINTAINER);
   });
 
   it("counts what it claims from the site data", () => {

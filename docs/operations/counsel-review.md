@@ -31,10 +31,12 @@ real dispute or demand letter is the point to hire counsel.
   "Pro" tier is only previewed (/pro/), and nothing can be bought.
 - Data comes from public agencies and research sources, each under its own terms,
   classified by those terms into where its data may go (ADR-0005).
-- Operated by Nathan Ramos, the maintainer, as an individual, until the project's
-  own company exists; the pages name him and hello@pyeconomics.dev. The
-  maintainer briefs counsel directly on the entity, its timing and his own
-  professional obligations; none of that is recorded in this public repository.
+- Operated by Pyeconomics LLC, a Florida limited liability company, since the
+  maintainer assigned the project to it in writing on 2026-12-04 (Phase 6 Step
+  7; the operator switch below). Until then the maintainer operated it as an
+  individual, and the questions below were asked of that operator. The pages give
+  hello@pyeconomics.dev as the contact. The maintainer's own professional
+  obligations are not recorded in this public repository.
 
 ## What to review
 
@@ -147,5 +149,31 @@ from anywhere. A change "made" landed in Step 20's pull request.
 | 11. The CFA® marks | CFA Institute's guidance for webpages: "CFA®, Chartered Financial Analyst®, CIPM®, and GIPS® are registered trademarks owned by CFA Institute." Keep the non-affiliation sentence (nominative use's no-endorsement element). URLs: its guidance answers "No" to marks in identifiers that suggest affiliation; keep the neutral slugs while letter 8 (#315) is open. Risk low. | The notice reads "registered trademarks owned by CFA Institute" on the site, in `docs/notices.md`, the study paths, the README and ROADMAP §5. | 2026-11-27 |
 | 12. Data sources' own terms | The library-only class is correct for the Philadelphia Fed ("informational, educational, and research purposes only"), the Atlanta Fed ("personal and educational use only"; reproduction "not for commercial gain") and the Cleveland Fed (site terms "noncommercial, personal, or educational purposes only"; the CC BY-SA 4.0 on its inflation-expectations page is unconfirmed for the workbook, whose inputs are proprietary), and so is reading FRED's terms as forbidding storage. Risk low; exports low to medium, on the user's side. | No class changes. `docs/notices.md` says a file a user exports with FRED data is their own copy, kept under FRED's terms. | 2026-11-27 |
 | 13. Children and deletion | Children: adequate (COPPA, 16 CFR 312.3, reaches sites directed to children under 13 or with actual knowledge; GDPR art. 8, only services offered directly to a child). A month's answer meets GDPR art. 12(3). Deletion: erasure on request answers an explicit request, but unsubscribing withdraws consent, a ground for erasure under art. 17(1)(b), and Buttondown keeps unsubscribed records. Florida's Digital Bill of Rights does not apply (over US$1 billion a year), and its breach statute (501.171) does not reach an email-only list. Risk medium for deletion, low otherwise. | The newsletter's retention text drops a reason that did not fit (pyeconomics imports no address). Not yet made: Buttondown's hard deletion (#306) and a monthly erasure of unsubscribed addresses (#406). On 2026-12-02 hard deletion was asked of Buttondown's support (its documentation offers it on request only, no setting), and the monthly erasure became a task in `docs/operations/production.md` section 12.3 until it is on. | 2026-11-27, 2026-12-02 |
+
+## The operator switch (Phase 6 Step 7), an AI review under the waiver
+
+On 2026-12-04 the maintainer assigned the project to Pyeconomics LLC, a Florida
+limited liability company formed 2026-11-30, by a signed writing (17 U.S.C.
+204(a)), and contributed it to the LLC under its operating agreement. The LLC
+became the site's operator: the terms' contracting party ("we", "us"), the privacy
+policy's controller, the copyright holder in `NOTICE` and every file header, and
+the entity in `funding.json`. This was reviewed by the AI under the 2026-11-25
+waiver, not by counsel.
+
+- **What changed on the pages:** `web/src/lib/legal.ts` names Pyeconomics LLC as
+  `OPERATOR`; the terms, the privacy policy, the legal index and `/about/` follow.
+  The legal index and `/about/` say "pyeconomics.dev is operated by Pyeconomics LLC,
+  a Florida limited liability company. Its founder, Nathan Ramos, maintains the
+  project.", the words the maintainer approved on 2026-12-03.
+- **What did not change:** the governing law and forum (Florida, question 2), the
+  limit of liability (question 1), the contact address, every data flow and
+  processor. A company is a "trader" under the EU and UK consumer rules question 1
+  cites, as the individual was, so those answers stand.
+- **The questions' answers still hold.** Question 9 now reads for the LLC: it takes
+  no compensation for advice and publishes impersonal tools. Question 7's postal
+  address is the LLC's registered-agent mailbox (`production.md` section 12.2).
+- **Licences already granted stay.** Every release under the Apache License 2.0 (and
+  the 0.2.x releases under MIT) stays licensed to everyone; the LLC is now the
+  licensor of what follows.
 
 Sent to counsel: never (waived 2026-11-25).

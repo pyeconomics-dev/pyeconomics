@@ -1,5 +1,5 @@
 # src/pyeconomics/mcp/apps.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """MCP Apps: a run's chart, drawn inside a client (ADR-0012 decision 15).
 

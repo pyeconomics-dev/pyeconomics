@@ -1,5 +1,5 @@
 # tests/server/test_server_telemetry.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The hosted service's errors and telemetry carry no personal data (Phase 5 Step 14).
 

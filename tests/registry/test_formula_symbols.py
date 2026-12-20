@@ -1,5 +1,5 @@
 # tests/registry/test_formula_symbols.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every model says what its formulas' symbols stand for (issue #343).
 

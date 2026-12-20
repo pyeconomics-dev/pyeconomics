@@ -1,5 +1,5 @@
 # tests/models/risk/test_var_backtest.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``risk.var_backtest``: invariants, both series forms, and SciPy oracles.
 

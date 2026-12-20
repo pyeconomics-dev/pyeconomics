@@ -1,5 +1,5 @@
 # src/pyeconomics/core/registry.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The model registry: discovery, lookup, aliases and validation.
 

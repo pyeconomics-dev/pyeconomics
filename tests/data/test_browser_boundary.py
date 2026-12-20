@@ -1,5 +1,5 @@
 # tests/data/test_browser_boundary.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """In a browser the HTTPS transport refuses and the cache keeps nothing (#114, #116).
 

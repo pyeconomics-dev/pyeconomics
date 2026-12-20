@@ -1,5 +1,5 @@
 # src/pyeconomics/models/asset_pricing/factor_model_tests.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Tests of factor models: ``asset_pricing.factor_model_tests``.
 

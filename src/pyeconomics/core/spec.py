@@ -1,5 +1,5 @@
 # src/pyeconomics/core/spec.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The model specification: what a registered model declares about itself.
 

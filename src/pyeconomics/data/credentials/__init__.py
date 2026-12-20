@@ -1,5 +1,5 @@
 # src/pyeconomics/data/credentials/__init__.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Credentials: the secret type, the key chain and the ``.env`` parser.
 

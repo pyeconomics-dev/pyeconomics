@@ -1,5 +1,5 @@
 # src/pyeconomics/models/equity/dividend_discount.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Dividend valuation, annual decimal rates and currency-agnostic per-share money.
 

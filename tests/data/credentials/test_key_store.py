@@ -1,5 +1,5 @@
 # tests/data/credentials/test_key_store.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Writing the keyring step, and naming a key's source (Phase 4 Step 4).
 

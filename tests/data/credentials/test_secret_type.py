@@ -1,5 +1,5 @@
 # tests/data/credentials/test_secret_type.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Secret: a mask when printed, refused by pickling and JSON, constant-time equal.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/core/provenance.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Data provenance: what a result records about the data it read (ADR-0011).
 

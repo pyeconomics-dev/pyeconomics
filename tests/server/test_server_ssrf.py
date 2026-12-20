@@ -1,5 +1,5 @@
 # tests/server/test_server_ssrf.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """No route fetches what a caller names (Phase 4 Step 7; threat 3, SSRF).
 

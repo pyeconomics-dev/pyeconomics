@@ -1,5 +1,5 @@
 # tests/parity/test_parity_bound.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every bound model gives the same bytes on every surface (Phase 4 Step 10).
 

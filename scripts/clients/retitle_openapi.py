@@ -1,5 +1,5 @@
 # scripts/clients/retitle_openapi.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Give each schema component a title made from its unique name, for a generator.
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/data/redaction.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Redaction: keep every key out of logs, URLs, headers and exceptions.
 

@@ -1,5 +1,5 @@
 # docs/examples/econometrics_regression.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """
 A regression and its residuals

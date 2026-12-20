@@ -1,5 +1,5 @@
 # tests/checks/test_gitleaks_rules.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Planted findings for the project rules in .gitleaks.toml (issue #109).
 

@@ -1,5 +1,5 @@
 # tests/providers/test_provider_base.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The provider contract's base class: queries, info, gates and the error taxonomy."""
 

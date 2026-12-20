@@ -1,5 +1,5 @@
 # tests/parity/test_parity_exports.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Every export reads back to the Python API's values (Phase 4 Step 10).
 

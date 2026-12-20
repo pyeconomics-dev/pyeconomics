@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/imf.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """International Monetary Fund: structure-aware SDMX series, behind the sdmx extra.
 

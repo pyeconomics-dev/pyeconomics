@@ -1,5 +1,5 @@
 # src/pyeconomics/server/openapi.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The REST API's OpenAPI 3.1 document, with each model's own schemas.
 

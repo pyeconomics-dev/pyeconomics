@@ -1,5 +1,5 @@
 # tests/checks/test_app_contents.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Unit tests for scripts/checks/app_contents.py, the app wheel's allowlist."""
 

@@ -1,5 +1,5 @@
 # tests/registry/test_released_ledger.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The released-id ledger: a released id is never deleted or reused (ADR-0003)."""
 

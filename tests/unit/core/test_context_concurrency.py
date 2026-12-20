@@ -1,5 +1,5 @@
 # tests/unit/core/test_context_concurrency.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Concurrent runs keep their own library warnings (issue #157).
 

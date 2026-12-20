@@ -1,5 +1,5 @@
 # src/pyeconomics/models/macro/policy_rule.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Simple monetary-policy rules: ``macro.policy_rule``.
 

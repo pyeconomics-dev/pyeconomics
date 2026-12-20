@@ -1,5 +1,5 @@
 # src/pyeconomics/data/transport/cassette.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Cassettes: recorded responses that tests replay offline (ADR-0011 decision 17).
 

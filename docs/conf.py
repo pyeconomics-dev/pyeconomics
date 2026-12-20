@@ -1,5 +1,5 @@
 # docs/conf.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Sphinx configuration for the pyeconomics documentation."""
 
@@ -29,7 +29,7 @@ def offline_build(event: str, args: tuple[object, ...]) -> None:
 sys.addaudithook(offline_build)
 
 project = "pyeconomics"
-copyright = "2026, Nathan Ramos, CFA"  # noqa: A001
+copyright = "2024-2026, Pyeconomics LLC"  # noqa: A001
 author = "Nathan Ramos, CFA"
 release = distribution_version("pyeconomics")
 # Read the Docs passes each version's address on its canonical domain, and serves

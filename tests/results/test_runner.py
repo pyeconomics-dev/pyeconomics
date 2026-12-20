@@ -1,5 +1,5 @@
 # tests/results/test_runner.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``run``, ``run_batch`` and the results they return."""
 

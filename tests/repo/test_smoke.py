@@ -1,5 +1,5 @@
 # tests/repo/test_smoke.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``scripts/smoke.py``: its checks pass, and it refuses a source checkout.
 

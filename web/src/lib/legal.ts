@@ -6,9 +6,12 @@
 // validated here at build time), the hypothetical-results legends and which
 // models carry them, and ROADMAP §5's required notices.
 //
-// The operator is the maintainer, as an individual, until the project's own
-// company exists; the maintainer chose this, the contact address and Florida
-// law at the step's kickoff (2026-11-12). Counsel's review was waived by the
+// The operator is Pyeconomics LLC, a Florida limited liability company, to
+// which the maintainer assigned the project in writing (Phase 6 Step 7); until
+// then it was the maintainer, as an individual, who chose the contact address
+// and Florida law at Phase 5 Step 16's kickoff (2026-11-12). The sentence that
+// says who runs the site, naming the maintainer as the person behind it, is in
+// the words the maintainer approved on 2026-12-03. Counsel's review was waived by the
 // maintainer (2026-11-25, cost); an AI legal review replaced it on 2026-11-27
 // (docs/operations/counsel-review.md). A text whose question that review left
 // open says so on its page, through `counsel` fields.
@@ -18,12 +21,25 @@ import { z } from "astro/zod";
 import dataFlows from "@/content/legal/data-flows.json";
 import type { Model } from "@/lib/registry-schema";
 
-/** Who operates pyeconomics.dev and answers for these pages. */
-export const OPERATOR = "Nathan Ramos";
+/** Who operates pyeconomics.dev and answers for these pages: the contracting party and the controller. */
+export const OPERATOR = "Pyeconomics LLC";
+
+/** What the operator is, in the words that follow its name. */
+export const OPERATOR_KIND = "a Florida limited liability company";
+
+/** The person behind the operator, named only where a person must be: the project's founder and maintainer. */
+export const MAINTAINER = "Nathan Ramos";
 
 /**
- * The one address for legal, privacy and data-rights requests. Cloudflare Email Routing forwards it to
- * the maintainer's mailbox; it replaced the maintainer's own address on 2026-11-25, at their request.
+ * Who runs the site, in the maintainer's approved words (2026-12-03): the legal
+ * index and /about/ say exactly this, and nothing more about the person.
+ */
+export const OPERATOR_SENTENCE = `pyeconomics.dev is operated by ${OPERATOR}, ${OPERATOR_KIND}. Its founder, ${MAINTAINER}, maintains the project.`;
+
+/**
+ * The one address for legal, privacy and data-rights requests: an alias of Pyeconomics LLC's Google
+ * Workspace mailbox since 2026-12-19 (Cloudflare Email Routing forwarded it to the maintainer's
+ * mailbox before); it replaced the maintainer's own address on 2026-11-25, at their request.
  */
 export const CONTACT_EMAIL = "hello@pyeconomics.dev";
 
@@ -49,7 +65,7 @@ export const TERMS: LegalPage = {
   title: "Terms of use",
   description:
     "The terms of pyeconomics.dev, its API and MCP endpoint: the software's licence, acceptable use and rate limits, the data's own terms, no warranty and the limit of liability.",
-  updated: "2026-11-27",
+  updated: "2026-12-04",
 };
 
 export const PRIVACY: LegalPage = {
@@ -88,7 +104,7 @@ export const LEGAL_INDEX: LegalPage = {
   path: "/legal/",
   title: "Legal",
   description: "The terms of use, privacy policy, disclaimers and licence of pyeconomics.dev, and its data sources.",
-  updated: "2026-11-27",
+  updated: "2026-12-04",
 };
 
 /**

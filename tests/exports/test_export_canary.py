@@ -1,5 +1,5 @@
 # tests/exports/test_export_canary.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """No export or bundle member holds a key (Phase 4 Step 5 security).
 

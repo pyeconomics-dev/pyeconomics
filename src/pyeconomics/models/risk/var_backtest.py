@@ -1,5 +1,5 @@
 # src/pyeconomics/models/risk/var_backtest.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Backtests of a VaR model's exceptions: ``risk.var_backtest``.
 

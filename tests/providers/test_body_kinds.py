@@ -1,5 +1,5 @@
 # tests/providers/test_body_kinds.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A request's body kind, and the base class's check of it (issues #163 and #430).
 

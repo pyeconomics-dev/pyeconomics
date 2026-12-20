@@ -1,5 +1,5 @@
 # tests/unit/core/test_fields.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """pyeconomics.core._fields: the checks behind the provenance and data types."""
 

@@ -1,5 +1,5 @@
 # tests/models/equity/test_implied_risk_premium.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """``equity.implied_risk_premium``: its invariants, an oracle, refusals.
 

@@ -1,5 +1,5 @@
 # tests/data/cache/test_cache_integrity.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A tampered, foreign, damaged or newer cache is never trusted and never a crash.
 

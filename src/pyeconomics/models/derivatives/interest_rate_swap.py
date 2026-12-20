@@ -1,5 +1,5 @@
 # src/pyeconomics/models/derivatives/interest_rate_swap.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 r"""Fixed-for-floating swaps on one curve: ``derivatives.interest_rate_swap``.
 

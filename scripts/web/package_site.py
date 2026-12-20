@@ -1,5 +1,5 @@
 # scripts/web/package_site.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Copy the built site into the pyeconomics-app package (ADR-0013 decision 16).
 

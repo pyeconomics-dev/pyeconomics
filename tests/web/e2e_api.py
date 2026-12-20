@@ -1,5 +1,5 @@
 # tests/web/e2e_api.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """The API the web app's Playwright tests run the calculators against (Step 6).
 

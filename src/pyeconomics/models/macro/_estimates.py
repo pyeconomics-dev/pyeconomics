@@ -1,5 +1,5 @@
 # src/pyeconomics/models/macro/_estimates.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """What the macro estimators share: a slope on one gap, fitted by least squares.
 

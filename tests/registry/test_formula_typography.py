@@ -1,5 +1,5 @@
 # tests/registry/test_formula_typography.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """A formula sets a word in a subscript or superscript upright (issue #350).
 

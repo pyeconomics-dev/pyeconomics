@@ -1,5 +1,5 @@
 # src/pyeconomics/data/providers/shiller.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Robert Shiller's monthly US equity data, including nineteenth-century dates."""
 

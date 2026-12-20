@@ -1,5 +1,5 @@
 # tests/cli/cli_support.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Run the command line in-process and keep what it wrote (tests/cli).
 

@@ -1,5 +1,5 @@
 # src/pyeconomics/core/units.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Units and default bounds for model fields (ADR-0008 decisions 1-3).
 

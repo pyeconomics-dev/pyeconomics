@@ -1,5 +1,5 @@
 # src/pyeconomics/data/transport/ratelimit.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Per-provider limiters that keep a transport inside a source's published limits.
 

@@ -1,5 +1,5 @@
 # docs/examples/equity_dividend_discount.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """
 Valuing a growing dividend

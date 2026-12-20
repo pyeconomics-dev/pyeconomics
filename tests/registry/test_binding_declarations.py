@@ -1,5 +1,5 @@
 # tests/registry/test_binding_declarations.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """Binding declarations: the decorator, sound bindings and the field reader.
 

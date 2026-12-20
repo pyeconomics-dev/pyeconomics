@@ -1,5 +1,5 @@
 # tests/data/catalog/test_catalog_contents.py
-# Copyright 2026 Nathan Ramos, CFA
+# Copyright 2026 Pyeconomics LLC
 # SPDX-License-Identifier: Apache-2.0
 """What the shipped catalog holds, and the rules that keep it sound.
 
