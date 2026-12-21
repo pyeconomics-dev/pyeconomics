@@ -7,7 +7,7 @@
 > **Target environment:** Local-first — a PyPI library, CLI, local web app
 > and MCP server on Windows, macOS and Linux; a hosted web app and API on
 > Google Cloud Run behind Cloudflare from Phase 5
-> **Last updated:** October 2026
+> **Last updated:** 2026-12-20
 
 pyeconomics 0.2.x was built in 2024 around one idea: compute the Taylor
 rule and three related monetary-policy rules from live FRED data, print the
@@ -69,10 +69,11 @@ satisfying these constraints:
    app and MCP server stay open source. Paid features are built only after
    the validation gates in §5 pass.
 
-The path: **reset → engine → data → surfaces → launch → premium data ∥
-catalog → monetize.** Phases 1–5 are strictly sequential and end with the
-1.0.0 public launch; Phases 6 and 7 then run in parallel, and Phase 8
-starts only when its evidence gate passes.
+The path runs from **reset → engine → data → surfaces → launch** through
+the 1.0.0 public release. Phases 6 and 7 then run in parallel. Phase 6
+adds premium data. Phase 7 redesigns the site for a larger catalog, then
+expands that catalog in batches. Phase 8 starts only when its evidence
+gate passes.
 
 ### Surfaces at a glance
 
@@ -1538,16 +1539,18 @@ keeps "insurance" for the paid launch; its entity is met here.
 
 ---
 
-### Phase 7 — Catalog Completion: CFA Program & Beyond
+### Phase 7 — Catalog Completion & Website Experience
 
 **Status:** Not started
 
-**Goal:** Cover every formula family in the CFA® Program — Levels I–III and
-all three Level III pathways — then the FRM, CAIA and CIPM canons and the
-wider econometrics, macro, micro and quant literature, shipped in domain
-batches that surface everywhere automatically.
+**Goal:** Make it easy to find a model, run it and understand its answer
+as the catalog grows. Open with the website redesign in 7.6. Cover every
+formula family in the CFA® Program — Levels I–III and all three Level III
+pathways — then the FRM, CAIA and CIPM canons and the wider econometrics,
+macro, micro and quant literature, shipped in domain batches that surface
+everywhere automatically.
 
-**Complexity:** High (volume, not novelty) · **Risk:** Medium ·
+**Complexity:** High (shared interfaces and catalog size) · **Risk:** Medium ·
 **Cloud cost:** $0 incremental (hosted compute caps apply) ·
 **Handles sensitive data:** No
 
@@ -1636,7 +1639,8 @@ Gemini (web / app) at Medium, and the Balanced Pick is Gemini 4 Neon on Gemini
 #### 7.2 Domain batches
 
 Each domain is a subpackage, a web-navigation section and, when a batch
-lands, a minor release. Batches in different domains are declared
+lands, a minor release. The first batch release depends on the website
+readiness checks in 7.6. Batches in different domains are declared
 independent and may run in parallel worktrees (§5).
 
 | Domain          | Next-wave entries (illustrative)                                                                                 |
@@ -1686,6 +1690,9 @@ offers them (§5 "Legal & brand guardrails").
 
 #### 7.4 Learning layer
 
+- Use the Field Guide layout from 7.6 for the examples and study paths
+  below. A learner can move from a question to the matching calculator
+  and back to the explanation with the same assumptions.
 - A worked-example generator: random but seeded parameters, a
   step-by-step solution built from the model's own intermediate values,
   and the formula — written in our own words.
@@ -1707,7 +1714,82 @@ offers them (§5 "Legal & brand guardrails").
   variants, Bitcoin factors) are reviewed as reference material only;
   nothing ports without passing the model definition of done.
 
+#### 7.6 Website redesign, user experience & catalog scalability
+
+**Opening milestone, added 2026-12-20.** Build and evaluate the shared
+pages on the existing catalog before the first 7.2 batch release. Use
+the current syllabus seed to exercise 7.1 and existing worked examples
+to exercise 7.4. The full crosswalks, example generator and domain
+batches can then use those pages as they land.
+
+One design system serves the public site and the local app. Keep the
+bell-curve mark and share navigation, type, controls and chart conventions
+in light and dark. Give the Library clear search and short task links,
+the Workbench aligned numbers and compact controls, and the Field Guide
+room for explanation and annotated figures.
+
+- **Library** — Lead with search, Models and Data. Give the home page a
+  compact worked answer with one adjustable assumption and a direct
+  route to the full calculator. Put the full time value of money form on
+  its model page. Make domains, syllabus filters and related tools easy
+  to reach as the catalog grows.
+- **Workbench** — Bring inputs, assumptions, answers and actions together
+  on model and series pages. Show the rate convention and units. Keep
+  each download tied to the run on display. Distinguish charts available
+  here from data that requires Python or the local app.
+- **Field Guide** — Start with a question. Let a reader change an
+  assumption, see its effect and follow the result to the calculation,
+  formula, evidence and sources. Use the model's own examples and
+  intermediate values.
+
+The [website review and checks](../design/phase07-ux-review.md) carry
+the 36 findings and the ten issues assigned by
+[Phase 5 QA](../phase05-qa-findings.md) into phase planning. Expand the
+following work into separately reviewable steps in the Phase 7 roadmap.
+The list describes scope and order. The phase roadmap assigns step
+numbers, branches, dependencies, settings and verification.
+
+1. Establish a baseline on the released site and local app. Reproduce the
+   findings, match them to issues and extend the visitor tasks for new
+   page types before changing the interface.
+2. Record the navigation, page layouts and data flow in a design decision.
+   Reconcile changes with ADR-0013 and the existing design direction.
+3. Correct stale results and exports, misleading data availability and
+   narrow-screen overflow with regression tests under §5 triage.
+4. Build shared type, colour, spacing and interaction rules in both themes.
+5. Apply them to navigation, phone menus, search access and the footer.
+6. Build the Library home page and the handoff to a full model.
+7. Extend search, results, filters, domain pages and coverage for 7.1.
+8. Build the Workbench calculator, validation, results and downloads.
+9. Apply the Workbench to series, charts, transformations and attribution.
+10. Build the Field Guide example and method layouts for 7.4.
+11. Connect code examples, docs and assistant setup. Review remaining
+    pages, including the site's trust, legal and sign-up flows.
+12. Run independent visitor evaluations, fix findings, review visual
+    baselines and record readiness on staging and in the packaged app.
+
+Generate model and series pages from the registry and catalog. Use
+published examples for previews and the same API for runs. Keep canonical
+outputs, stable links, privacy, source terms and the hosted/local boundary
+intact. Keep `main` releasable after each merge.
+Coordinate shared changes with Phase 6's local settings page under §5.
+The redesign adds no dependency on Phase 6 completion or Gate G3.
+
 **Acceptance criteria**
+- **Website readiness before the first 7.2 release.** Account for all 36
+  review findings and ten inherited issues with evidence or a tracked
+  disposition under §5. Pass the visitor checks in the review on staging
+  and the local app. Run the §5 design loop to its stopping rule with no
+  open Blocker or High and no decline in the median score. Record the
+  comparison and review intentional baseline changes in the pull request.
+- **Quality and scale.** Keep WCAG 2.2 AA, the four Lighthouse scores
+  at 90 or above on the ADR-0013 decision 19 sample, the existing CSP
+  and calculator parity with Python. Test reflow from 320 CSS pixels
+  through wide desktop and discovery with 1,500 synthetic entries.
+- **Release verification.** At the first release carrying the redesign,
+  verify discovery, a calculation and its export, a chart with attribution
+  and a worked example in production and from the matching app wheel.
+  Record the release and evidence even if Phase 6 ships the changes first.
 - The coverage matrix shows every formula family in the 2027 CFA Program
   outline — all three levels and all three Level III pathways —
   implemented and verified; FRM, CAIA and CIPM targets are set in the
@@ -1941,7 +2023,9 @@ Phase 1 ──▶ Phase 2 ──▶ Phase 3 ──▶ Phase 4 ──▶ Phase 5 
                      ┌──────────────────────────────┼──────────────────┐
                      ▼                              ▼                  ▼
                  Phase 6                        Phase 7          Gate G3 (evidence)
-           (premium data)               (catalog batches ∥)            │
+           (premium data)               (website redesign)             │
+                                                   ▼                   │
+                                        (catalog batches ∥)            │
                                                                        ▼
                                                                     Phase 8
 ```
@@ -2859,5 +2943,5 @@ The following are deliberately deferred to a future version, or excluded:
 | 4     | Programmatic Surfaces: CLI, REST API, MCP & Exports    | High       | Complete    |
 | 5     | Web App, Docs & Public Launch (1.0.0)                  | High       | Complete    |
 | 6     | Premium Data: Bloomberg & BYOK Providers               | Medium     | In progress |
-| 7     | Catalog Completion: CFA Program & Beyond               | High       | Not started |
+| 7     | Catalog Completion & Website Experience                | High       | Not started |
 | 8     | Accounts, API Plans & Monetization (Gated)             | High       | Not started |
