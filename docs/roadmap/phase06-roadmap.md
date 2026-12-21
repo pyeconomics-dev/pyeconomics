@@ -6072,9 +6072,9 @@ conversation per phase-boundary hygiene.
   cross-origin and non-loopback request under test, and no key reaches a log, a
   problem, the page's state, storage or a URL.
 
-## Step 10 — Market-Data Vendors
+## Step 10 — Market-Data Vendors ✅
 
-**Status:** Not started
+**Status:** Complete — PR #497 (2026-12-21)
 
 > **Goal:** Add the first paid providers, the market-data vendors of batch 1
 > that ADR-0014 admits (ROADMAP §4 6.3; ADR-0014 decisions 1 and 2), each a
@@ -6127,6 +6127,8 @@ release.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-21: Quality Runner-up — Gemini Neon · XHigh.
 
 **Conversation:** New
 
@@ -11615,7 +11617,7 @@ workflow above maps directly to the corresponding row below.
 | 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Complete — PR #486 |
 | 8    | BYOK framework                 | Opus 5.5       | Complete — PR #488 |
 | 9    | Local app key settings         | Opus 5.5       | Complete — PR #493 |
-| 10   | Market-data vendors            | Opus 5.5       | Not started        |
+| 10   | Market-data vendors            | Opus 5.5       | Complete — PR #497 |
 | 11   | Fundamentals + dataset vendors | Opus 5.5       | Not started        |
 | 12   | Bloomberg: session + budget    | Opus 5.5       | Deferred — #444    |
 | 13   | Bloomberg: mappings, consensus | Opus 5.5       | Deferred — #444    |
