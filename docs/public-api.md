@@ -47,6 +47,9 @@ the MCP tool list (`tests/mcp/__snapshots__/`).
 - The command line's `table` output, which is for people: `--format json`
   writes the canonical result.
 - The hosted service's limits and budgets, its hosts and its deployment.
+- The local app's key-settings routes (`/local/keys`, `/local/keys/{provider}`)
+  and `/settings/` page, which exist only in local mode and the `app` wheel,
+  outside `/v1/` and `openapi.json`.
 - Anything a pre-release changed before 1.0.0.
 
 ## 1. Python API

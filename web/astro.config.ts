@@ -33,7 +33,7 @@ import tailwindcss from "@tailwindcss/vite";
 import type { AstroIntegration, AstroUserConfig } from "astro";
 import { defineConfig } from "astro/config";
 
-import { ANALYTICS, DIRECTIVES, SENTRY, metaDirectives } from "./csp.config.ts";
+import { ANALYTICS, DIRECTIVES, SENTRY, SETTINGS_PAGE, metaDirectives } from "./csp.config.ts";
 import { buildVersion } from "./scripts/headers.ts";
 import shippedPackages from "./scripts/shipped-packages.ts";
 import { TRACKER_PATH, TRACKER_SHA256, TRACKER_SOURCE } from "./src/lib/analytics.ts";
@@ -83,6 +83,26 @@ function analyticsTracker(): AstroIntegration {
   };
 }
 
+/**
+ * Registers `/settings/` in the app wheel's build (`SITE_FLAVOUR=app`) alone
+ * (Phase 6 Step 9; ADR-0014 decision 17). The page sits at `_index.astro` so
+ * Astro skips it in every other flavour.
+ */
+function appSettingsRoute(): AstroIntegration {
+  return {
+    name: "pyeconomics:app-settings-route",
+    hooks: {
+      "astro:config:setup": ({ injectRoute }) => {
+        if (!SETTINGS_PAGE) return;
+        injectRoute({
+          pattern: "/settings",
+          entrypoint: "./src/pages/settings/_index.astro",
+        });
+      },
+    },
+  };
+}
+
 /** The release a production build's error events name: version and commit. */
 const SENTRY_RELEASE = SENTRY ? `pyeconomics@${buildVersion()}+${gitSha()}` : "";
 
@@ -96,7 +116,13 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   markdown: { syntaxHighlight: false },
-  integrations: [react(), interactionDirective(), analyticsTracker(), sitemap({ filter: (page) => !page.endsWith("/404/") })],
+  integrations: [
+    react(),
+    interactionDirective(),
+    appSettingsRoute(),
+    analyticsTracker(),
+    sitemap({ filter: (page) => !page.endsWith("/404/") }),
+  ],
   vite: {
     plugins: [tailwindcss(), shippedPackages()],
     // The file reader for "use my own data" is a module worker (src/workers/),

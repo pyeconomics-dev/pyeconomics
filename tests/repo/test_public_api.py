@@ -269,6 +269,10 @@ def rest_lines() -> tuple[str, ...]:
     outside = []
     for route in app.router.routes:
         path = getattr(route, "path", "")
+        if path.startswith("/local/"):
+            # Local app key-settings routes are outside the public API promise
+            # (ADR-0014 decision 17; docs/public-api.md "What is not").
+            continue
         if type(route).__name__ == "_McpRoute":
             outside.append(f"POST {path} (MCP Streamable HTTP)")
         elif getattr(route, "include_in_schema", True) is False:

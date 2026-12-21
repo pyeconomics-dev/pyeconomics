@@ -103,6 +103,18 @@ export function signupForms(flavour: string | undefined = process.env.SITE_FLAVO
 export const FORMS = signupForms();
 
 /**
+ * Whether a build carries the local app's `/settings/` key-management page
+ * (Phase 6 Step 9; ADR-0014 decision 17): the app wheel's build only
+ * (`SITE_FLAVOUR=app`), never the local dev, staging or production builds.
+ */
+export function settingsPage(flavour: string | undefined = process.env.SITE_FLAVOUR): boolean {
+  return flavour === "app";
+}
+
+/** Whether this build carries `/settings/`, read once. */
+export const SETTINGS_PAGE = settingsPage();
+
+/**
  * Every directive of the policy, in the order the header writes them. Astro
  * appends each page's hashes to script-src and style-src.
  */

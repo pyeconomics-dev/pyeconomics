@@ -13,7 +13,7 @@
 //     npm run build && npm run dogfood
 import { defineConfig, devices } from "@playwright/test";
 
-import { API_ORIGIN, API_PORT, BASE_URL, LAUNCH, LOCAL, LOCAL_ORIGIN } from "./support.ts";
+import { API_ORIGIN, API_PORT, APP, APP_ORIGIN, BASE_URL, LAUNCH, LOCAL, LOCAL_ORIGIN } from "./support.ts";
 
 // One name for the run, read by every worker from the environment.
 process.env.DOGFOOD_RUN ??= new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
@@ -35,22 +35,32 @@ export default defineConfig({
     video: "off",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions: LAUNCH } }],
-  webServer: LOCAL
+  webServer: APP
     ? [
         {
-          command: "npx wrangler dev --ip 127.0.0.1 --port 8788",
-          url: `${LOCAL_ORIGIN}/version.json`,
-          cwd: "../..",
-          reuseExistingServer: !process.env.CI,
-          timeout: 120_000,
-        },
-        {
-          command: `uv run --project .. --locked --all-extras python -I ../tests/web/e2e_api.py --port ${String(API_PORT)}`,
-          url: `${API_ORIGIN}/healthz`,
+          command: "uv run --project .. --locked --all-extras python -I ../tests/web/e2e_api.py --local --port 8798",
+          url: `${APP_ORIGIN}/healthz`,
           cwd: "../..",
           reuseExistingServer: !process.env.CI,
           timeout: 180_000,
         },
       ]
-    : undefined,
+    : LOCAL
+      ? [
+          {
+            command: "npx wrangler dev --ip 127.0.0.1 --port 8788",
+            url: `${LOCAL_ORIGIN}/version.json`,
+            cwd: "../..",
+            reuseExistingServer: !process.env.CI,
+            timeout: 120_000,
+          },
+          {
+            command: `uv run --project .. --locked --all-extras python -I ../tests/web/e2e_api.py --port ${String(API_PORT)}`,
+            url: `${API_ORIGIN}/healthz`,
+            cwd: "../..",
+            reuseExistingServer: !process.env.CI,
+            timeout: 180_000,
+          },
+        ]
+      : undefined,
 });

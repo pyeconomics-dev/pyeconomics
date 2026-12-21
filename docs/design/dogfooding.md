@@ -45,6 +45,9 @@ Evaluating the library for a project: wants code, not prose.
    tool's name for a model."
 4. "Decide whether the results are reproducible: what comes with a result besides
    the number?"
+5. "In the local app (`pyeconomics serve`), open Key settings, store a FRED API
+   key in the OS keyring, confirm it shows as set, then delete it and find where
+   active plans and licensed caching are configured."
 
 ### P3. An economics student
 
@@ -186,6 +189,13 @@ node tests/dogfood/visit.ts --help  # the evaluators' browser tool
   `tests/web/e2e_api.py` answers the API on 127.0.0.1:8799, over the catalog
   world's stand-in data. The harness forwards the page's `/v1/` requests and
   `GET /version` to it, as the end-to-end tests do.
+- **Local app (`DOGFOOD_APP=1`):** build and package the app flavour first
+  (`SITE_FLAVOUR=app npm run build && uv run --no-project python ../scripts/web/package_site.py`),
+  then run `DOGFOOD_APP=1 npm run dogfood`. The harness starts
+  `tests/web/e2e_api.py --local` on 127.0.0.1:8798 (with an in-memory keyring),
+  adds `/settings/` (`APP_PAGE_TYPES`) to the captured page types, and adds the
+  `key-settings` scripted task state (empty, saved with a disposable placeholder
+  key, and deleted).
 - **Deployed:** set `DOGFOOD_BASE_URL` (for example
   `https://staging.pyeconomics.dev`). Behind Cloudflare Access, also set
   `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` to the CI service token.
@@ -291,3 +301,9 @@ issue and raises the median by less than 0.5 over the round before, and at round
   origin, and sets `umami.disabled` before any page script runs, so a round adds
   nothing to the Gate G2 counts. No persona, task, rubric, severity or page
   changes.
+- 2026-12-21 (Phase 6 Step 9): added task 5 to P2 (store and delete a FRED API
+  key and inspect read-only plan and caching configuration in the local app's
+  `/settings/` page) and added the `DOGFOOD_APP=1` local-app harness mode
+  (`APP_PAGE_TYPES` with `/settings/`, `key-settings` task state against
+  `tests/web/e2e_api.py --local`), for Phase 6 Step 18's dogfooding round. The
+  default local, staging and production harness runs stay unchanged.

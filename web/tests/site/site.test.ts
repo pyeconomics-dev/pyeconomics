@@ -32,10 +32,10 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { attributes, checkPage, startTags } from "../../scripts/headers.ts";
+import { attributes, checkPage, siteFlavour, startTags } from "../../scripts/headers.ts";
 import { DOMAINS, ORIGIN, conceptPath, domainPath, modelPath } from "@/lib/paths";
 import { dataProfiles, docsUrl, symbolsOf, unservedSources } from "@/lib/models";
-import { ANALYTICS } from "../../csp.config.ts";
+import { ANALYTICS, FORMS, SETTINGS_PAGE } from "../../csp.config.ts";
 import { TRACKER_PATH } from "@/lib/analytics";
 import { checkEvent } from "@/lib/events";
 import { MCP_ENDPOINT, MCP_TOOLS, mcpArguments } from "@/lib/mcp";
@@ -57,7 +57,13 @@ import {
 import { shippedLicences } from "@/lib/licences";
 import { PRO_DISCLOSURE, PRO_TIERS } from "@/lib/pro";
 import { parseModels } from "@/lib/registry-schema";
-import { SECURITY_TXT_PATH, VULNERABILITY_REPORTING, parseSecurityTxt, securityTxtProblems } from "@/lib/security-txt";
+import {
+  SECURITY_TXT_PATH,
+  VULNERABILITY_REPORTING,
+  carriesSecurityTxt,
+  parseSecurityTxt,
+  securityTxtProblems,
+} from "@/lib/security-txt";
 import { PRIVACY_POLICY, SIGNUP_ACTION } from "@/lib/signup";
 import { conceptData, problemData, registryData, sourceData, surfaceData as surfaces, syllabusData } from "@/lib/site-data";
 
@@ -525,8 +531,9 @@ describe("growth signals (Phase 5 Step 15)", () => {
         expect(text(body), path).toContain("confirm by the email");
       }
     }
-    // The footer's form on every page but the two with their own, and theirs.
-    expect(seen).toBe(PAGES.length);
+    // The footer's form on every page but the two with their own, and theirs
+    // (zero in the app wheel's build, where forms link to the public site).
+    expect(seen).toBe(FORMS ? PAGES.length : 0);
   });
 
   it("puts no field anywhere that could take a password, a card or an account", () => {
@@ -546,7 +553,7 @@ describe("growth signals (Phase 5 Step 15)", () => {
     expect(text(note)).toContain(PRO_DISCLOSURE);
     expect(text(page).indexOf(PRO_DISCLOSURE)).toBeLessThan(text(page).indexOf("Indicative prices"));
     for (const tier of PRO_TIERS) expect(text(page)).toContain(`$${String(tier.price)}`);
-    expect(signups(page).map(({ form }) => form.get("data-signup"))).toEqual(["waitlist"]);
+    expect(signups(page).map(({ form }) => form.get("data-signup"))).toEqual(FORMS ? ["waitlist"] : []);
     expect(page).not.toMatch(/card number|cvc|billing/i);
   });
 
@@ -567,7 +574,7 @@ describe("growth signals (Phase 5 Step 15)", () => {
         expect(checkEvent(event, properties), `${path}: ${tag}`).not.toBeNull();
       }
     }
-    expect(clicks).toBeGreaterThan(PAGES.length);
+    expect(clicks).toBeGreaterThan(FORMS ? PAGES.length : 0);
   });
 
   it("carries no tracker in a build that is not production's", () => {
@@ -590,11 +597,15 @@ describe("legal and trust (Phase 5 Step 16)", () => {
   const FRED_NOTICE = "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.";
   const COUNSEL = readFileSync(join(DIST, "..", "..", "docs", "operations", "counsel-review.md"), "utf8").replace(/\s+/g, " ");
 
-  it("writes the legal pages, /sources/ and a security.txt that parses with Contact and Expires", () => {
+  it("writes the legal pages, /sources/ and a security.txt (except in the app build) that parses with Contact and Expires", () => {
     for (const page of LEGAL) expect(PAGES, page.path).toContain(page.path);
-    const security = readFileSync(join(DIST, SECURITY_TXT_PATH), "utf8");
-    expect(parseSecurityTxt(security).get("contact")).toEqual([VULNERABILITY_REPORTING]);
-    expect(securityTxtProblems(security, new Date())).toEqual([]);
+    const hasSecurityTxt = carriesSecurityTxt(siteFlavour());
+    expect(existsSync(join(DIST, SECURITY_TXT_PATH))).toBe(hasSecurityTxt);
+    if (hasSecurityTxt) {
+      const security = readFileSync(join(DIST, SECURITY_TXT_PATH), "utf8");
+      expect(parseSecurityTxt(security).get("contact")).toEqual([VULNERABILITY_REPORTING]);
+      expect(securityTxtProblems(security, new Date())).toEqual([]);
+    }
   });
 
   it("links every legal page from every page's footer, and marks each for search", () => {
@@ -881,5 +892,43 @@ describe("who makes it, and how to use it from an assistant (Phase 5 Step 18's r
     // The home page, each model's page and the calculator's MCP note lead here.
     expect(html("/")).toContain('href="/assistants/"');
     expect(html(modelPath("fixed_income.duration")).split('data-section="use-it-elsewhere"').at(-1)).toContain('href="/assistants/"');
+  });
+});
+
+describe("local app key settings (Phase 6 Step 9)", () => {
+  it("builds /settings/ and its links and island only in SITE_FLAVOUR=app", () => {
+    const settingsFiles = FILES.filter((file) => file.startsWith("settings/") || file === "og/settings.png");
+    const keyBundles = FILES.filter((file) => /\/KeySettings\.[\w-]+\.js$/.test(`/${file}`));
+    if (!SETTINGS_PAGE) {
+      expect(PAGES).not.toContain("/settings/");
+      expect(settingsFiles).toEqual([]);
+      expect(keyBundles).toEqual([]);
+      for (const file of DOCUMENTS) {
+        expect(readFileSync(join(DIST, file), "utf8"), file).not.toContain('href="/settings/"');
+      }
+      return;
+    }
+
+    expect(PAGES).toContain("/settings/");
+    expect(FILES).toContain("og/settings.png");
+    expect(keyBundles.length).toBeGreaterThan(0);
+
+    const page = html("/settings/");
+    expect(page).not.toContain("data-pagefind-body");
+    expect(page).toContain('data-pagefind-ignore="all"');
+    const islands = tags(page).filter(
+      (tag) => tag.startsWith("<astro-island") && /\/KeySettings\./.test(attributes(tag).get("component-url") ?? ""),
+    );
+    expect(islands).toHaveLength(1);
+    expect(attributes(islands[0] ?? "").get("client")).toBe("load");
+    expect(page).not.toContain(SIGNUP_ACTION);
+
+    for (const path of PAGES) {
+      const built = html(path);
+      const header = /<header[\s\S]*?<\/header>/.exec(built)?.[0] ?? "";
+      const footer = /<footer[\s\S]*?<\/footer>/.exec(built)?.[0] ?? "";
+      expect(header, path).toContain('href="/settings/"');
+      expect(footer, path).toContain('href="/settings/"');
+    }
   });
 });

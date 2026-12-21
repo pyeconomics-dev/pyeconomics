@@ -5555,9 +5555,9 @@ phase-boundary hygiene.
   (the ledger and the notice state included), and ci.yml's `container` job
   passed the derived banned list on this pull request.
 
-## Step 9 — Local App Key Settings
+## Step 9 — Local App Key Settings ✅
 
-**Status:** Not started
+**Status:** Complete — PR #493 (2026-12-21)
 
 > **Goal:** Give the local app a settings page for keys (ROADMAP §4 6.1;
 > ADR-0014 decision 17). The app wheel's build (`SITE_FLAVOUR=app`) gains
@@ -5606,6 +5606,8 @@ reaches users with the next release.
 Ranked for coding, high complexity, novel. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-21: Quality Runner-up — Gemini Neon · XHigh.
 
 **Conversation:** New
 
@@ -5986,21 +5988,27 @@ conversation per phase-boundary hygiene.
 
     <requirement>
       Guards, before any body is read: loopback Host, `Origin`
-      equal to the server's origin, `Sec-Fetch-Site: same-origin`,
-      `X-Pyeconomics-Local: 1`, `Content-Type: application/json`
-      for `PUT`, a body cap of 4 KiB; any failure answers a
-      problem through the guard, with no detail that quotes the
-      request. Tests in `tests/server/test_local_keys.py`
-      (`LOOPBACK_ONLY`) for each refusal, a hosted-mode app with
-      no such route, the OpenAPI document without them, and
-      LeakCheck over the log and every problem.
+      equal to the server's origin (required on `PUT` and
+      `DELETE`; browsers omit `Origin` on same-origin `GET`,
+      where any present `Origin` or `Referer` must still match),
+      `Sec-Fetch-Site: same-origin`, `X-Pyeconomics-Local: 1`,
+      `Content-Type: application/json` for `PUT`, a body cap of
+      4 KiB; any failure answers a problem through the guard,
+      with no detail that quotes the request. Tests in
+      `tests/server/test_local_keys.py` (`LOOPBACK_ONLY`) for
+      each refusal, a hosted-mode app with no such route, the
+      OpenAPI document without them, and LeakCheck over the log
+      and every problem.
     </requirement>
 
     <requirement>
-      The page: `web/src/pages/settings/index.astro` exists only
-      in the `app` flavour (the indexing and released-pages checks
-      know it; production and staging builds omit it, under a dist
-      test per flavour), renders a static shell, and hydrates
+      The page: `web/src/pages/settings/_index.astro` (registered
+      at `/settings/` via `astro.config.ts` `injectRoute` only in
+      `SITE_FLAVOUR=app`, because Astro 7 skips only `_`-prefixed
+      files under `src/pages/`) exists only in the `app` flavour
+      (the indexing and released-pages checks know it; production
+      and staging builds omit it, under a dist test per flavour),
+      renders a static shell, and hydrates
       `web/src/components/settings/KeySettings.tsx`, which reads
       `GET /local/keys` with the custom header, shows each
       provider's parts as `type="password"` fields with
@@ -6520,6 +6528,26 @@ makes unnecessary. New conversation per phase-boundary hygiene.
 
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Permission close-out (added by Step 9, which ran on
+      2026-12-21): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
     </requirement>
 
     <requirement>
@@ -7075,6 +7103,26 @@ conversation per phase-boundary hygiene.
 
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Permission close-out (added by Step 9, which ran on
+      2026-12-21): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
     </requirement>
 
     <requirement>
@@ -11525,7 +11573,7 @@ workflow above maps directly to the corresponding row below.
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Complete — PR #455 |
 | 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Complete — PR #486 |
 | 8    | BYOK framework                 | Opus 5.5       | Complete — PR #488 |
-| 9    | Local app key settings         | Opus 5.5       | Not started        |
+| 9    | Local app key settings         | Opus 5.5       | Complete — PR #493 |
 | 10   | Market-data vendors            | Opus 5.5       | Not started        |
 | 11   | Fundamentals + dataset vendors | Opus 5.5       | Not started        |
 | 12   | Bloomberg: session + budget    | Opus 5.5       | Deferred — #444    |

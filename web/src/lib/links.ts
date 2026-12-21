@@ -7,6 +7,8 @@
 // and the service's public status page (Phase 5 Step 14), and where to ask a
 // question (GitHub Discussions) and sign up for the newsletter (Step 15).
 
+import { SETTINGS_PAGE } from "../../csp.config.ts";
+
 export interface Link {
   label: string;
   href: string;
@@ -30,6 +32,7 @@ export const NAVIGATION: readonly Link[] = [
   { label: "Data", href: "/data/" },
   { label: "Coverage", href: "/coverage/" },
   { label: "Search", href: "/search/" },
+  ...(SETTINGS_PAGE ? [{ label: "Settings", href: "/settings/" }] : []),
   { label: "Documentation", href: DOCUMENTATION },
   { label: "GitHub", href: REPOSITORY },
 ];
@@ -55,6 +58,7 @@ export const FOOTER_GROUPS: readonly LinkGroup[] = [
       // rounds 1 and 2: no page said, then the link led to the legal index).
       { label: "About", href: "/about/" },
       { label: "AI assistants", href: "/assistants/" },
+      ...(SETTINGS_PAGE ? [{ label: "Key settings", href: "/settings/" }] : []),
       { label: "Newsletter", href: "/newsletter/" },
       { label: "Pro preview", href: "/pro/" },
       { label: "Service status", href: STATUS_PAGE },

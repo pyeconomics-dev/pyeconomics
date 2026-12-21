@@ -34,6 +34,7 @@ catalog) with no network and no key.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import secrets
 import sys
@@ -50,9 +51,37 @@ TESTS: Final = Path(__file__).resolve().parents[1]
 #: Where the catalog world and the helpers it imports live.
 WORLD_PATHS: Final = (TESTS / "data" / "catalog", TESTS / "data", TESTS)
 LOCALHOST: Final = "127.0.0.1"
+#: Provider left unset in ``--local`` so ``/settings/`` tests store/delete cleanly.
+LOCAL_UNSET_PROVIDERS: Final = frozenset({"fred"})
 
 
-def isolate(home: Path) -> None:
+def _memory_keyring() -> object:
+    """Return an in-memory ``KeyringBackend`` for ``--local`` settings tests."""
+    from keyring.backend import KeyringBackend  # noqa: PLC0415
+    from keyring.errors import PasswordDeleteError  # noqa: PLC0415
+
+    class _MemoryKeyring(KeyringBackend):
+        priority = 1
+
+        def __init__(self) -> None:
+            self._passwords: dict[tuple[str, str], str] = {}
+
+        def get_password(self, service: str, username: str) -> str | None:
+            return self._passwords.get((service, username))
+
+        def set_password(self, service: str, username: str, password: str) -> None:
+            self._passwords[service, username] = password
+
+        def delete_password(self, service: str, username: str) -> None:
+            key = (service, username)
+            if key not in self._passwords:
+                raise PasswordDeleteError(username)
+            del self._passwords[key]
+
+    return _MemoryKeyring()
+
+
+def isolate(home: Path, *, local: bool = False) -> None:
     """Give this process its own directories and no credentials of the user's."""
     for name in list(os.environ):
         if name.endswith("_API_KEY") or name.startswith("PYECONOMICS_"):
@@ -60,12 +89,16 @@ def isolate(home: Path) -> None:
     os.environ["PYECONOMICS_CACHE_DIR"] = str(home / "cache")
     os.environ["PYECONOMICS_CONFIG_DIR"] = str(home / "config")
     import keyring  # noqa: PLC0415
+
+    if local:
+        keyring.set_keyring(_memory_keyring())  # type: ignore[arg-type] # ty: ignore[invalid-argument-type]
+        return
     from keyring.backends import fail  # noqa: PLC0415
 
     keyring.set_keyring(fail.Keyring())  # type: ignore[no-untyped-call]
 
 
-def install_world() -> None:
+def install_world(*, local: bool = False) -> None:
     """Make the catalog world's stand-ins the installed providers."""
     sys.path[:0] = [str(path) for path in WORLD_PATHS]
     import catalog_world  # noqa: PLC0415
@@ -75,6 +108,8 @@ def install_world() -> None:
     world = catalog_world.world_registry()
     registry._CACHE.registry = world  # noqa: SLF001 - the stand-ins, as stub_world does
     for info in world.infos():
+        if local and info.id in LOCAL_UNSET_PROVIDERS:
+            continue
         if info.key_variable is not None:
             os.environ[info.key_variable] = secrets.token_hex(16)
 
@@ -107,12 +142,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--local", action="store_true", help="local mode, with the packaged site"
     )
+    parser.add_argument(
+        "--log-file",
+        type=Path,
+        default=None,
+        help="write pyeconomics server logs to this file (for canary scans)",
+    )
     arguments = parser.parse_args(argv)
     import uvicorn  # noqa: PLC0415
 
-    with tempfile.TemporaryDirectory(prefix="pyeconomics-e2e-") as home:
-        isolate(Path(home))
-        install_world()
+    from pyeconomics.server import logs  # noqa: PLC0415
+
+    with contextlib.ExitStack() as stack:
+        home = Path(
+            stack.enter_context(tempfile.TemporaryDirectory(prefix="pyeconomics-e2e-"))
+        )
+        if arguments.log_file is not None:
+            arguments.log_file.parent.mkdir(parents=True, exist_ok=True)
+            stream = stack.enter_context(
+                arguments.log_file.open("w", encoding="utf-8", buffering=1)
+            )
+            handler = logs.configure(stream)
+            stack.callback(logs.release, handler)
+        isolate(home, local=arguments.local)
+        install_world(local=arguments.local)
         uvicorn.run(
             build_app(local=arguments.local),
             host=LOCALHOST,

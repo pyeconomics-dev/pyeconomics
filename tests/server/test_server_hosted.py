@@ -106,9 +106,18 @@ def test_hosted_mode_has_no_route_for_keys_or_the_cache() -> None:
     with client(mode="hosted") as api:
         app = cast("FastAPI", api.app)
         paths = [getattr(route, "path", "") for route in app.routes]
-        for path in ("/v1/keys", "/v1/keys/fred", "/v1/cache", "/v1/cache/clear"):
+        for path in (
+            "/v1/keys",
+            "/v1/keys/fred",
+            "/local/keys",
+            "/local/keys/fred",
+            "/v1/cache",
+            "/v1/cache/clear",
+        ):
             assert api.get(path).status_code == 404
             assert api.post(path).status_code in {404, 405}
+        assert api.put("/local/keys/fred").status_code == 404
+        assert api.delete("/local/keys/fred").status_code == 404
         sources = api.get("/v1/sources").json()
     assert not [path for path in paths if "key" in path or "cache" in path]
     assert sources

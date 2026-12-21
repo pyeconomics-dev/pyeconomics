@@ -8,10 +8,10 @@
 // answer with its status, so a round always gets every capture it can.
 import { expect, test } from "@playwright/test";
 
-import { PAGE_TYPES, THEMES, VIEWPORTS } from "./pages.ts";
-import { measure, prepare, screenshots, scrollThrough, write, writeRecord } from "./support.ts";
+import { THEMES, VIEWPORTS, pageTypes } from "./pages.ts";
+import { APP, measure, prepare, screenshots, scrollThrough, write, writeRecord } from "./support.ts";
 
-for (const type of PAGE_TYPES) {
+for (const type of pageTypes(APP)) {
   for (const viewport of VIEWPORTS) {
     for (const theme of THEMES) {
       test(`capture ${type.id} ${viewport.name} ${theme}`, async ({ browser }) => {

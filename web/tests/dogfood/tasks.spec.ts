@@ -9,7 +9,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { THEMES, VIEWPORTS } from "./pages.ts";
-import { choose, measure, prepare, settled, write, writeRecord } from "./support.ts";
+import { APP, choose, measure, prepare, settled, write, writeRecord } from "./support.ts";
 
 interface Task {
   id: string;
@@ -129,6 +129,27 @@ const TASKS: readonly Task[] = [
       }
     },
   },
+  ...(APP
+    ? [
+        {
+          id: "key-settings",
+          path: "/settings/",
+          label: "Local app key settings: store and delete a key",
+          run: async (page: Page, shot: (name: string, target?: Locator) => Promise<void>) => {
+            await page.locator('[data-key-settings][data-ready="ready"]').waitFor({ timeout: 30_000 });
+            const fred = page.locator('[data-provider="fred"]');
+            await shot("before", fred);
+            await fred.locator('input[name="api_key"]').fill("dogfood-placeholder-0001");
+            await fred.getByRole("button", { name: "Save to OS keyring" }).click();
+            await fred.locator('[data-provider-status="set"]').waitFor({ timeout: 15_000 });
+            await shot("saved", fred);
+            await fred.getByRole("button", { name: /Delete from OS keyring/ }).click();
+            await fred.locator('[data-provider-status="not-set"]').waitFor({ timeout: 15_000 });
+            await shot("deleted", fred);
+          },
+        } satisfies Task,
+      ]
+    : []),
 ];
 
 const SIZES = VIEWPORTS.filter((viewport) => viewport.name !== "820x1180");

@@ -1,0 +1,34 @@
+---
+// web/src/pages/settings/_index.astro
+// `/settings/`, the local app's key-management page (Phase 6 Step 9; ADR-0014
+// decision 17). Named with a leading underscore so Astro ignores it unless
+// `astro.config.ts` injects it in the app wheel's build (`SITE_FLAVOUR=app`).
+// Kept out of Pagefind (no `searchable` prop) and carries no third-party
+// script, tracker or error reporter.
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import KeySettings from "@/components/settings/KeySettings";
+import Base from "@/layouts/Base.astro";
+import { SETTINGS } from "@/lib/pages";
+import { webPage, type Crumb } from "@/lib/structured-data";
+
+const trail: Crumb[] = [
+  { name: "Home", path: "/" },
+  { name: SETTINGS.title, path: SETTINGS.path },
+];
+---
+
+<Base
+  title={SETTINGS.title}
+  description={SETTINGS.description}
+  jsonLd={webPage(SETTINGS.path, SETTINGS.title, SETTINGS.description, trail)}
+>
+  <Breadcrumbs trail={trail} />
+  <h1 class="page-title">{SETTINGS.title}</h1>
+  <p class="mt-4 max-w-3xl text-lg">
+    Store and delete data-provider API keys in your operating system keyring on this machine, and check each
+    provider&apos;s active plan, usage and terms. This page ships only in the local app (<code>pyeconomics serve</code>)
+    and never sends a key off{" "}
+    <code>127.0.0.1</code>.
+  </p>
+  <KeySettings client:load />
+</Base>
