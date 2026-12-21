@@ -1826,29 +1826,34 @@ Yes — account PII, authentication, billing metadata (never card data)
 **Phase roadmap settings** — the session that writes
 `phase08-roadmap.md` (`/roadmap-phase 8`):
 
-|               |          | Cost                  | Balanced           | Quality            |
-| ------------- | -------- | --------------------- | ------------------ | ------------------ |
-| **Pick**      | Model    | **Gemini 4 Hydrogen** | **Gemini 4 Neon**  | **Opus 5.5**       |
-|               | Platform | Gemini (web / app)    | Gemini (web / app) | Claude Code        |
-|               | Level    | Medium                | XHigh              | Max                |
-|               | AA       | ≈48.8                 | ≈56.9              | 57.6               |
-|               | Price    | ≈$2.62/1M             | ≈$8.25/1M          | $40.08/1M          |
-| **Runner‑up** | Model    | **Sonnet 5.5**        | **Opus 5.5**       | **Gemini 4 Neon**  |
-|               | Platform | Claude Code           | Claude Code        | Gemini (web / app) |
-|               | Level    | High                  | High               | Max                |
-|               | AA       | 46.8                  | 53.6               | ≈59.9              |
-|               | Price    | $3.40/1M              | $6.76/1M           | ≈$11.62/1M         |
-| **Backup**    | Model    | **GPT-6.2 Sol**       | **GPT-6.2 Sol**    | **GPT-6.2 Sol**    |
-|               | Platform | Codex                 | Codex              | Codex              |
-|               | Level    | Medium                | High               | Max                |
-|               | AA       | ≈49.8                 | ≈52.2              | ≈53.8              |
-|               | Price    | ≈$3.50/1M             | ≈$4.00/1M          | ≈$7.75/1M          |
+|               |          | Cost                | Balanced        | Quality           |
+| ------------- | -------- | ------------------- | --------------- | ----------------- |
+| **Pick**      | Model    | **GPT-6.2 Sol**     | **Opus 5.5**    | **Opus 5.5**      |
+|               | Platform | Codex               | Claude Code     | Claude Code       |
+|               | Level    | Medium              | High            | Max               |
+|               | AA       | ≈49.8               | 53.6            | 57.6              |
+|               | Price    | $2.36/1M            | $6.76/1M        | $40.08/1M         |
+| **Runner‑up** | Model    | **Sonnet 5.5**      | **GPT-6.2 Sol** | **GPT-6.3 Astra** |
+|               | Platform | Claude Code         | Codex           | Codex             |
+|               | Level    | High                | XHigh           | Max               |
+|               | AA       | 46.8                | ≈53             | ≈56.3             |
+|               | Price    | $3.40/1M            | $3.23/1M        | ≈$25.34/1M        |
+| **Backup**    | Model    | **Gemini Hydrogen** | **Gemini Neon** | **Gemini Neon**   |
+|               | Platform | Antigravity         | Antigravity     | Antigravity       |
+|               | Level    | Medium              | High            | XHigh             |
+|               | AA       | ≈48.8               | ≈54.9           | ≈56.9             |
+|               | Price    | $4.02/1M            | $10.29/1M       | $20.33/1M         |
 
 Ranked for planning, high complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
 
 **Conversation:** New
+
+> Settings updated 2026-12-21 (rerank, roadmodel 0.2.135): Cost Pick was Gemini
+> 4 Hydrogen · Medium; Balanced Pick was Gemini 4 Neon · XHigh; Balanced
+> Runner-up was Opus 5.5; Quality Runner-up was Gemini 4 Neon; Cost Backup was
+> GPT-6.2 Sol; Balanced Backup was GPT-6.2 Sol; Quality Backup was GPT-6.2 Sol.
 
 > Settings updated 2026-11-19 (refresh): Cost Pick was GPT-6.1 Sol · Medium, Balanced Pick was Opus
 > 5.5 · High, Balanced Runner-up was GPT-6.1 Sol · XHigh, Quality Runner-up was Gemini 4 Argon ·
@@ -1879,9 +1884,8 @@ estimated from the model's measured levels or its previous version's.
 On the roadmap-writing session alone, the Quality Pick fits best: Opus 5.5 on
 Claude Code at Max. A phase roadmap defines scope, sequencing, acceptance
 criteria and settings for every step, so the strongest planning option at its
-deepest supported level fits this session. The Cost Pick is Gemini 4 Hydrogen on
-Gemini (web / app) at Medium, and the Balanced Pick is Gemini 4 Neon on Gemini
-(web / app) at XHigh.
+deepest supported level fits this session. The Cost Pick is GPT-6.2 Sol on
+Codex at Medium, and the Balanced Pick is Opus 5.5 on Claude Code at High.
 
 #### 8.1 Gate review & decision memo
 
