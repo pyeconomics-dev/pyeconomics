@@ -58,8 +58,52 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 - `BrowserFetchError`, a `TransportError` with its own problem,
   `browser-cannot-fetch` (HTTP 501, exit code 7), and `BrowserStoreError` in
   `pyeconomics.data.cache.store`.
+- The bring-your-own-key framework for paid sources (ADR-0014 decisions 3 to 9),
+  which the paid providers of later steps use; no paid provider ships yet.
+  - Keys in parts: `KeyPart` and `Authentication.in_parts` give each part its
+    own slot, its own variable `<PROVIDER>_<PART>` and its own keyring user
+    `<provider>:<part>`, and `Authentication.aliases` (or a part's `aliases`)
+    reads a vendor's own variables after pyeconomics' own. `keys set` asks for
+    each part (or reads one per line with `--stdin`), `keys list` has a row and
+    its JSON a `part` for each, and `keys delete` removes every part.
+    `session_key` holds a key, or a part, in memory for one block. A key is
+    never a setting.
+  - Plans: `ProviderInfo.plans` (`Plan`: limits per minute, hour, day and
+    month, a monthly symbol limit, and whether its terms allow storage,
+    processing and feeding a model) and `ProviderInfo.usage_opt_in`. The new
+    `plans` setting (`[plans]`, `PYECONOMICS_PLAN_<PROVIDER>`) names the plan
+    the user holds, and until it does the most restrictive applies. A use the
+    plan's terms forbid is refused before any request (`licence-refused`,
+    naming the plan), and the rate limiter adds the plan's limits.
+  - Quotas: a usage ledger, one owner-only SQLite file beside the cache holding
+    counts and salted digests of symbols only, counts each call before it is
+    sent; a fetch warns `quota_near` at 80% of a limit and `quota_exceeded`
+    past it, and a `premium-local` source refuses with `QuotaExceededError`,
+    the new `quota-exceeded` problem (HTTP 429, exit code 7), unless inside
+    `quota.override()`. The `track_usage` setting is the consent a vendor's
+    terms may ask for. `pyeconomics data usage [PROVIDER]` prints the counts.
+  - A paid source's first fetch under a terms date warns `terms_notice` once,
+    recorded in `notices.json` beside the cache.
+  - The `cache_licensed` setting (`PYECONOMICS_CACHE_LICENSED`) lets the cache
+    keep a paid source's data where the plan's terms allow storage, with a
+    `licence_notice` once per process; a plan that forbids storage deletes the
+    source's entries (`licensed_cache_purged`), and terms that forbid storage
+    still win.
+  - Owner tools: `scripts/byok_smoke.py` checks a paid provider against its
+    cases with the maintainer's own key and prints counts, column names and
+    value kinds only; the cassette recorder refuses a paid source's synthetic
+    cassette that keeps an observed number or free text, naming where.
+  - `pyeconomics.data` gains `KeyPart`, `Plan`, `QuotaExceededError`, `quota`,
+    `session_key` and `usage`; `pyeconomics.data.usage` is new. Public API
+    inventory: `sha256:25eb57246a28f09c`.
 
 ### Changed
+
+- The hosted image's banned list (ci.yml's `container` job and
+  `tests/server/test_container.py`) is derived from the providers' extras by
+  `scripts/checks/hosted_banned.py`, matched by exact normalized name, so a
+  paid vendor's client is banned by declaring its extra. The live provider
+  workflow skips the paid classes and holds no key but a free source's.
 
 - Pyeconomics LLC, a Florida limited liability company, now owns pyeconomics and
   operates pyeconomics.dev: the maintainer assigned the project to it in writing

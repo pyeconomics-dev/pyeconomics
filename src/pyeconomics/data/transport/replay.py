@@ -45,7 +45,7 @@ from pyeconomics.data.transport.cassette import Cassette
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import ProviderInfo
 
 __all__ = ["ReplayTransport"]
@@ -106,7 +106,7 @@ class ReplayTransport:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,  # noqa: ARG002 - replay needs no key
+        key: KeyArgument = None,  # noqa: ARG002 - replay needs no key
     ) -> Response:
         """Replay a request: refuse what hosted mode and the allowlist refuse."""
         modes.require_allowed(info.terms, provider=info.id)

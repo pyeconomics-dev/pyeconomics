@@ -30,7 +30,7 @@ from pyeconomics.data.types import UnitRecord
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import Query
     from pyeconomics.data.transport.base import Response, Transport
     from pyeconomics.data.types import Table
@@ -121,7 +121,7 @@ class YFinance(DataProvider):
         self,
         requests: Sequence[Request],
         *,
-        key: str | Secret | None,
+        key: KeyArgument,
         transport: Transport | None,
     ) -> Sequence[Response]:
         """Use an injected replay or the lazily loaded local yfinance adapter."""

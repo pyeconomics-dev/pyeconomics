@@ -338,7 +338,9 @@ def test_resolving_installs_redaction_and_has_key_does_not(
 def test_the_key_sources_are_named_in_lookup_order() -> None:
     assert [source.value for source in KeySource] == [
         "argument",
+        "session",
         "environment",
+        "alias",
         "dotenv",
         "keyring",
     ]

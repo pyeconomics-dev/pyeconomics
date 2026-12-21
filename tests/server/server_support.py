@@ -123,6 +123,7 @@ def _errors() -> dict[str, Callable[[str], BaseException]]:
         LlmUseError,
         OfflineError,
         ProviderNotFoundError,
+        QuotaExceededError,
         RateLimitError,
         ResponseError,
         SeriesNotFoundError,
@@ -176,6 +177,9 @@ def _errors() -> dict[str, Callable[[str], BaseException]]:
         ),
         "OfflineError": lambda text: OfflineError(text, provider="toy"),
         "SourceDisabledError": lambda _text: SourceDisabledError("toy"),
+        "QuotaExceededError": lambda text: QuotaExceededError(
+            text, provider="toy", plan="free"
+        ),
         "SnapshotMissingError": lambda text: SnapshotMissingError("toy:X", reason=text),
         "DataError": DataError,
         "MissingOptionalDependencyError": lambda text: MissingOptionalDependencyError(

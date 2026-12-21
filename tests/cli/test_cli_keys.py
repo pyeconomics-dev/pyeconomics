@@ -164,6 +164,7 @@ def test_keys_list_names_each_source_and_no_value(
     entry = next(e for e in json.loads(outcome.stdout) if e["provider"] == "fred")
     assert entry == {
         "provider": "fred",
+        "part": None,
         "variable": "FRED_API_KEY",
         "required": True,
         "source": "environment",

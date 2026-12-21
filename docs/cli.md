@@ -38,9 +38,10 @@ $ pyeconomics --version
 | `data describe TARGET` | Describe a concept, a series or a provider |
 | `data vintages TARGET` | List the dates a series changed |
 | `data sources [--check-keys]` | List the providers with their licences and keys |
-| `keys set PROVIDER [--stdin]` | Store a provider's key in the OS keyring |
-| `keys list` | Name where each key would be read from |
-| `keys delete PROVIDER` | Delete a key from the OS keyring |
+| `data usage [PROVIDER]` | Count a paid source's calls and symbols against its plan |
+| `keys set PROVIDER [--stdin]` | Store a provider's key, or each part of it, in the OS keyring |
+| `keys list` | Name where each key, or each part, would be read from |
+| `keys delete PROVIDER` | Delete a key, every part of it, from the OS keyring |
 | `cache ls [--provider P]`, `cache info`, `cache clear [--provider P]`, `cache path` | Inspect and clear the data cache |
 | `registry export --out DIR [--no-figures]` | Write `DIR/registry.json` ({doc}`registry`), and `DIR/openapi.json` with the `server` extra |
 | `bundle check FILE` | Verify a reproducibility bundle without running anything from it ({doc}`exports`) |
@@ -135,12 +136,25 @@ pyeconomics keys set fred
 my-secrets-tool read fred | pyeconomics keys set fred --stdin
 ```
 
-`keys list` names where each key would be read from (`environment`, `dotenv`,
-`keyring` or `none`) and never its value:
+A paid source's key may come in parts, a key id and a secret say: `keys set`
+then asks for each part in turn, and `--stdin` reads one part per line.
+
+`keys list` names where each key would be read from (`environment`, `alias`
+for a vendor's own variable, `dotenv`, `keyring` or `none`), with a row for
+each part of one in parts, and never its value:
 
 ```console
 $ pyeconomics keys list
 $ pyeconomics data sources --check-keys
+```
+
+`data usage` prints what the usage ledger has counted of each paid source this
+hour, day and month against its plan's limits: counts only, never a symbol
+({doc}`data/keys`).
+
+```console
+$ pyeconomics data usage
+The usage ledger holds no call this month.
 ```
 
 The cache commands show what is cached, never a payload, and create nothing

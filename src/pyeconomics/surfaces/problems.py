@@ -214,6 +214,13 @@ ROWS: Final = (
         7,
     ),
     Row(
+        f"{_DATA}.QuotaExceededError",
+        "quota-exceeded",
+        "The plan's quota for the data source is used up",
+        429,
+        7,
+    ),
+    Row(
         f"{_DATA}.OfflineError",
         "offline-cache-miss",
         "Offline mode has no cached copy",

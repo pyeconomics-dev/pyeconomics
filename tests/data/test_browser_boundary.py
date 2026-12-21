@@ -37,7 +37,7 @@ from pyeconomics.surfaces.problems import problem_for
 if TYPE_CHECKING:
     from types import ModuleType
 
-    from pyeconomics.data import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.transport.base import Response
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "browser_boundary.py"
@@ -148,7 +148,7 @@ def test_another_transport_still_runs_and_nothing_is_cached(browser: Path) -> No
             info: ProviderInfo,
             request: Request,
             *,
-            key: str | Secret | None = None,
+            key: KeyArgument = None,
         ) -> Response:
             del info, request, key
             return answer(200, body, **{"content-type": "application/json"})

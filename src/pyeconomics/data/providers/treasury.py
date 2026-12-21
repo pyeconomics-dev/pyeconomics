@@ -50,7 +50,7 @@ from pyeconomics.data.types import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.transport.base import Transport
 
 __all__ = ["Treasury"]
@@ -267,7 +267,7 @@ class Treasury(DataProvider):
         self,
         requests: Sequence[Request],
         *,
-        key: str | Secret | None,
+        key: KeyArgument,
         transport: Transport | None,
     ) -> Sequence[Response]:
         """Send each request; a year Treasury has not published holds no rows yet.

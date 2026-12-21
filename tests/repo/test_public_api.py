@@ -344,9 +344,11 @@ def environment_variables() -> list[str]:
         )
     names.update(config.ENV_PREFIX + name for name in config._ENVIRONMENT)  # noqa: SLF001
     names.update(config.ENV_PREFIX + name for name in config._SERVER_SECRETS)  # noqa: SLF001
-    # A provider's time-to-live, PYECONOMICS_TTL_<PROVIDER>, is one family.
-    names = {name for name in names if not name.startswith(f"{config.ENV_PREFIX}TTL_")}
-    names.add(f"{config.ENV_PREFIX}TTL_<PROVIDER>")
+    # A provider's time-to-live, PYECONOMICS_TTL_<PROVIDER>, is one family, and
+    # so is a paid provider's plan, PYECONOMICS_PLAN_<PROVIDER>.
+    families = tuple(f"{config.ENV_PREFIX}{name}_" for name in ("TTL", "PLAN"))
+    names = {name for name in names if not name.startswith(families)}
+    names.update(f"{family}<PROVIDER>" for family in families)
     return sorted(names)
 
 

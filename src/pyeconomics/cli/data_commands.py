@@ -15,6 +15,10 @@ prints the observations with the same texts below them; ``--format csv``,
 ``xlsx``, ``parquet`` and ``arrow`` write an export of the frame with the same
 texts and its source records (:mod:`pyeconomics.cli.exporting`). The data layer is
 imported when a data command runs, never when the command line starts.
+
+``data usage`` prints the usage ledger of paid sources (Phase 6 Step 8,
+ADR-0014 decision 6): counts of calls and symbols, with the limits of the plan
+each provider is held to now, and never a series, a value, a symbol or a key.
 """
 
 from collections.abc import Mapping, Sequence
@@ -40,6 +44,7 @@ __all__ = [
     "list_sources",
     "list_vintages",
     "search_data",
+    "show_usage",
 ]
 
 FormatOption = Annotated[Format, Parameter(name="--format")]
@@ -379,3 +384,116 @@ def list_sources(
         tuple(rows),
     )
     show(context.streams, [grid], out)
+
+
+_LIMITS = (
+    ("per_minute", "a minute"),
+    ("per_hour", "an hour"),
+    ("per_day", "a day"),
+    ("per_month", "a month"),
+    ("symbols_per_month", "symbols a month"),
+)
+
+
+def _limits(provider: str) -> dict[str, int] | None:
+    """Return the limits of the plan a provider is held to, or ``None``.
+
+    ``None`` when the provider is not installed or declares no plan.
+    """
+    from pyeconomics.data import quota, registry  # noqa: PLC0415 - loads here
+    from pyeconomics.data.errors import ProviderNotFoundError  # noqa: PLC0415
+
+    try:
+        info = registry.get(provider).info
+    except ProviderNotFoundError:
+        return None
+    plan = quota.chosen(info)
+    if plan is None:
+        return None
+    return {
+        name: value
+        for name, _ in _LIMITS
+        if isinstance(value := getattr(plan, name), int)
+    }
+
+
+def _limits_text(limits: Mapping[str, int] | None) -> str:
+    if limits is None:
+        return ""
+    words = dict(_LIMITS)
+    return ", ".join(f"{value} {words[name]}" for name, value in limits.items())
+
+
+def show_usage(
+    provider: str | None = None,
+    /,
+    *,
+    output_format: FormatOption = "table",
+    out: OutOption = None,
+    context: ContextParameter,
+) -> None:
+    """Show what the usage ledger counted of paid sources' calls and symbols.
+
+    The ledger counts calls to ``byok`` and ``premium-local`` sources, this
+    hour, day and month, and the month's unique symbols, which it keeps only as
+    salted digests: never a series, a value, a symbol or a key. Each line gives
+    the plan the last call was counted under, and the limits of the plan the
+    provider is held to now (the ``plans`` setting, or its free tier).
+
+    Parameters
+    ----------
+    provider
+        One provider id; every provider the ledger counted when left out.
+    output_format
+        table, or json.
+    """
+    from pyeconomics.data import usage  # noqa: PLC0415 - the data layer loads here
+
+    lines = usage.listing(provider)
+    documents = [
+        {
+            "provider": line.provider,
+            "plan": line.plan,
+            "hour": line.hour,
+            "day": line.day,
+            "month": line.month,
+            "symbols": line.symbols,
+            "limits": _limits(line.provider),
+        }
+        for line in lines
+    ]
+    if output_format == "json":
+        emit_json(context.streams, documents, out)
+        return
+    if not documents:
+        whose = f"of {provider} " if provider is not None else ""
+        show(
+            context.streams,
+            [f"The usage ledger holds no call {whose}this month."],
+            out,
+        )
+        return
+    rows = tuple(
+        (
+            str(document["provider"]),
+            str(document["plan"]),
+            str(document["hour"]),
+            str(document["day"]),
+            str(document["month"]),
+            str(document["symbols"]),
+            _limits_text(line_limits)
+            if isinstance(line_limits := document["limits"], dict)
+            else "",
+        )
+        for document in documents
+    )
+    grid = Grid(
+        "Usage",
+        ("Provider", "Plan", "Hour", "Day", "Month", "Symbols", "Limits"),
+        rows,
+    )
+    note = (
+        "Counts only: hours, days and months are UTC, and symbols are this "
+        "month's unique ones."
+    )
+    show(context.streams, [grid, note], out)

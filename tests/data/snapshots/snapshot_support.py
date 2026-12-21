@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 
     import pytest
 
-    from pyeconomics.data import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.registry import ProviderRegistry
     from pyeconomics.data.transport.base import Request
 
@@ -124,7 +124,7 @@ class HeartbeatTransport:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,  # noqa: ARG002 - the Transport protocol's
+        key: KeyArgument = None,  # noqa: ARG002 - the Transport protocol's
     ) -> Response:
         """Record the request and answer it."""
         self.sent.append((info, request))

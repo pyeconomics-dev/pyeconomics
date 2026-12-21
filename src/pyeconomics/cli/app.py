@@ -126,6 +126,7 @@ def build(context: Context) -> App:
     data.command(data_commands.describe_data, name="describe")
     data.command(data_commands.list_vintages, name="vintages")
     data.command(data_commands.list_sources, name="sources")
+    data.command(data_commands.show_usage, name="usage")
     app.command(data)
 
     keys = App(name="keys", help="Store, list and delete providers' keys.")

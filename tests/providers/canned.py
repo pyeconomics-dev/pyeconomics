@@ -24,7 +24,7 @@ from pyeconomics.data.transport.http import HttpTransport
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import ProviderInfo
 
 __all__ = ["NOW", "Canned", "http", "ok", "param", "rounded"]
@@ -61,7 +61,7 @@ class Canned:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
     ) -> Response:
         """Check the host, record the request, and answer it."""
         check_host(info, request)

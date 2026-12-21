@@ -28,6 +28,7 @@ from pyeconomics.data import (
 from pyeconomics.data.cache.policy import (
     CLOSED_AFTER,
     DISCARDED_WARNING,
+    LICENSED_CLASSES,
     OFFLINE_WARNING,
     CacheKey,
     expiry,
@@ -39,16 +40,24 @@ from pyeconomics.data.cache.policy import (
 NOON = dt.datetime(2026, 10, 15, 12, 0, tzinfo=dt.UTC)
 
 
+@pytest.mark.parametrize("licensed", [False, True])
 @pytest.mark.parametrize("licence", list(LicenceClass))
 @pytest.mark.parametrize("policy", list(CachePolicy))
 def test_the_licence_gate_stores_only_what_the_terms_and_class_allow(
-    licence: LicenceClass, policy: CachePolicy
+    licence: LicenceClass, policy: CachePolicy, *, licensed: bool
 ) -> None:
     terms = replace(STUB_TERMS, licence=licence, cache=policy)
     expected = (
-        policy is CachePolicy.ALLOWED and licence is not LicenceClass.USER_SUPPLIED
+        policy is CachePolicy.ALLOWED
+        and licence is not LicenceClass.USER_SUPPLIED
+        and (licensed or licence not in LICENSED_CLASSES)
     )
-    assert may_store(terms) is expected
+    assert may_store(terms, licensed=licensed) is expected
+
+
+def test_the_licensed_classes_are_the_paid_ones() -> None:
+    # ADR-0014 decision 8: a paid source's data is kept only on the user's opt-in.
+    assert {LicenceClass.BYOK, LicenceClass.PREMIUM_LOCAL} == LICENSED_CLASSES
 
 
 def test_a_series_override_can_close_a_storable_provider() -> None:

@@ -38,7 +38,7 @@ from pyeconomics.data.transport.replay import ReplayTransport
 
 if TYPE_CHECKING:
     from pyeconomics.core.results import Result
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import ProviderInfo
 
 __all__ = [
@@ -247,7 +247,7 @@ class Scripted:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
     ) -> Response:
         """Record the request and return the next scripted response."""
         self.sent.append((info.id, request, key))

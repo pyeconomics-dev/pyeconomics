@@ -29,15 +29,31 @@ Every variable is the provider's id in capitals followed by `_API_KEY`:
 For each provider, pyeconomics takes the first key it finds, in this order:
 
 1. **An argument** you pass to a function that fetches data.
-2. **The environment variable**, such as `FRED_API_KEY`.
-3. **The `.env` file** in your pyeconomics configuration directory. A
+2. **A session key**, set for one block of code with `session_key` (below).
+3. **The environment variable**, such as `FRED_API_KEY`.
+4. **The vendor's own variable**, for a paid source that declares one (below).
+5. **The `.env` file** in your pyeconomics configuration directory. A
    variable set in the real environment always wins over the file, and the
    file is never loaded into the environment.
-4. **The OS keyring**: service `pyeconomics`, user name the provider id,
+6. **The OS keyring**: service `pyeconomics`, user name the provider id,
    when the `keyring` extra is installed.
 
 An empty value counts as unset. If no source has a key, the error names the
 provider, its variable, the keyring command and this page, never a value.
+
+A session key lives in memory for the block that sets it, and in the threads
+and tasks that block starts, and nothing is written anywhere. Use it for a key
+your own code fetched from a secrets manager:
+
+```python
+>>> import secrets
+>>> from pyeconomics.data import has_key, session_key
+>>> with session_key("fred", secrets.token_hex(16)):
+...     has_key("fred")
+True
+>>> has_key("fred")
+False
+```
 
 To check for a key without reading it, use `has_key`. It returns only
 `True` or `False`:
@@ -158,6 +174,9 @@ bls = 86400
 | `ai_enabled` | `PYECONOMICS_AI_ENABLED` | Turn the optional AI narrative on ({doc}`../ai`); off by default |
 | `ai_provider` | `PYECONOMICS_AI_PROVIDER` | The narrative's provider: `openai` (the default), `anthropic`, `gemini` or `openrouter` |
 | `ai_model` | `PYECONOMICS_AI_MODEL` | The narrative's model at that provider; its recorded default when unset |
+| `[plans]` *provider* | `PYECONOMICS_PLAN_<PROVIDER>` | The plan you hold with a paid source, one of the plans it declares; until you name one, the most restrictive applies (see below) |
+| `cache_licensed` | `PYECONOMICS_CACHE_LICENSED` | Let the cache keep a paid source's data where your plan's terms allow storage: `1`, `true`, `yes` or `on`; off by default |
+| `track_usage` | `PYECONOMICS_TRACK_USAGE` | Agree to the usage ledger counting a vendor whose terms ask for your consent first; off by default |
 | `proxy` | `PYECONOMICS_PROXY` | The proxy to fetch through where no `HTTPS_PROXY` or `ALL_PROXY` variable names one: an address only, never a user name or password ({doc}`networks`) |
 | | `PYECONOMICS_CONFIG_DIR` | Where `pyeconomics.toml` and `.env` are read from |
 
@@ -204,6 +223,82 @@ PYECONOMICS_DISABLED_PROVIDERS="bls, fred" pyeconomics data get us.unemployment.
 ()
 ```
 
+## Paid sources
+
+A source you pay for is classed `byok` (your own subscription, with its key
+and terms) or `premium-local` (a licence on your own machine, such as a
+terminal's). Its data is for you alone: the hosted site, the hosted API and
+their snapshots never serve it, and hosted mode refuses it before any request.
+The source's own documentation names the keys it issues and its plans.
+
+**Keys in parts.** A vendor that issues a key id and a secret has one
+variable for each part, `<PROVIDER>_<PART>` (`ACME_KEY_ID`, `ACME_SECRET` for a
+provider `acme`), and a keyring user for each, `<provider>:<part>`. Where the
+vendor's own tools read variables of their own, pyeconomics reads those too,
+after its own. `pyeconomics keys set acme` asks for each part in turn (or
+reads one part per line with `--stdin`), `keys list` shows where each part
+would be read from, and `keys delete acme` removes every part. `session_key`
+takes the part as its third argument.
+
+**Plans.** Name the plan you hold, so pyeconomics holds you to its limits and
+its terms:
+
+```toml
+[plans]
+acme = "pro"
+```
+
+or `PYECONOMICS_PLAN_ACME=pro`. An unknown provider or plan is a
+`ConfigError`. Until you name one, the source's most restrictive plan applies,
+usually its free tier. A plan whose terms forbid a use refuses it before any
+request, naming the plan (`LicenceError`, the `licence-refused` problem): one
+that forbids feeding a model refuses a model's live data, for instance. The
+rate limiter adds the plan's limits per minute and per hour.
+
+**Quotas.** pyeconomics counts each call to a paid source before it is sent,
+against the plan's limits per day and month and its unique symbols per month.
+At 80% of a limit a fetch warns `quota_near`, and past one it warns
+`quota_exceeded`. A `byok` call still goes: the vendor decides what an extra
+call costs. A `premium-local` call is refused before it is sent
+(`QuotaExceededError`, the `quota-exceeded` problem, exit code 7), because a
+terminal's licence can be suspended for overuse; wrap a call you mean to make
+anyway in `quota.override()`, which still counts and warns:
+
+```python
+>>> from pyeconomics.data import quota
+>>> with quota.override():
+...     quota.overridden()
+True
+```
+
+`pyeconomics data usage` prints the counts, and `pyeconomics data usage acme`
+one source's:
+
+```console
+$ pyeconomics data usage
+The usage ledger holds no call this month.
+```
+
+**The usage ledger** is one file beside the cache, `usage.sqlite3`, readable by
+your user only and made on the first count. It holds provider ids, plan names,
+UTC hours, days and months, counts, and a salted digest of each symbol, never a
+symbol, a series, a value or a key. A vendor whose terms forbid tracking your
+usage without your consent is counted only once you turn `track_usage` on. If
+the file cannot be used, pyeconomics warns `usage_ledger_unavailable` once and
+goes on without counting.
+
+**The terms notice.** The first call to a paid source warns `terms_notice`,
+with a link to the vendor's terms and the date pyeconomics last read them. It
+shows once for each date, recorded in `notices.json` beside the cache
+(readable by your user only), so it returns when the terms change.
+
+**Caching.** A paid source's data is not cached unless you turn
+`cache_licensed` on and your plan's terms allow storage; the first data
+stored in a process warns `licence_notice`. Name a plan that forbids storage,
+and that source's cached data is deleted at its next lookup
+(`licensed_cache_purged`). A source whose terms forbid storage outright is
+never cached, whatever the setting.
+
 ## What is never logged or stored
 
 - A key is a `Secret` from the moment it is read. It prints as
@@ -223,6 +318,8 @@ PYECONOMICS_DISABLED_PROVIDERS="bls, fred" pyeconomics data get us.unemployment.
   no SEC contact, no path and no environment value.
 - The SEC contact is sent only in EDGAR's User-Agent header. It prints as
   asterisks and is scrubbed like a key everywhere else.
+- The usage ledger and the notices file hold counts, dates, plan names and
+  salted digests only: no symbol, series, value or key.
 - FRED and ALFRED data are never written to disk, as FRED's terms require, and
   neither is any source or series whose terms forbid storage. What the cache does
   store is canonical JSON of data, never a key, and the file is readable by your

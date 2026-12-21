@@ -17,6 +17,8 @@ exception a caller would expect:
   data reach a language model (ADR-0012 decision 14);
 - :class:`RateLimitError` (``RuntimeError``): the source's limit held after
   retries;
+- :class:`QuotaExceededError` (``RuntimeError``): a ``premium-local`` source's
+  plan has no calls left this day or month (Phase 6 Step 8);
 - :class:`TransportError` (``ConnectionError``): the request failed;
 - :class:`BrowserFetchError`, a ``TransportError``: pyeconomics runs in a browser
   (Pyodide), which cannot reach the sources, so no request is sent;
@@ -76,6 +78,7 @@ __all__ = [
     "LlmUseError",
     "OfflineError",
     "ProviderNotFoundError",
+    "QuotaExceededError",
     "RateLimitError",
     "ResponseError",
     "SeriesNotFoundError",
@@ -270,6 +273,36 @@ class RateLimitError(DataError, RuntimeError):
     ) -> None:
         super().__init__(message, provider=provider)
         self.retry_after = retry_after
+
+
+class QuotaExceededError(DataError, RuntimeError):
+    """A paid source's plan has no calls left in its day or month.
+
+    Raised before any request, for a ``premium-local`` source whose plan's limit
+    the call would pass (ADR-0014 decision 6), unless the caller is inside
+    :func:`pyeconomics.data.quota.override`. A ``byok`` source warns instead.
+
+    Parameters
+    ----------
+    message
+        Which limit, of which plan.
+    provider
+        The provider id.
+    plan
+        The plan's name.
+
+    Examples
+    --------
+    >>> error = QuotaExceededError("its day's 500 calls are used", provider="demo",
+    ...     plan="starter")
+    >>> isinstance(error, RuntimeError), error.plan
+    (True, 'starter')
+
+    """
+
+    def __init__(self, message: str, *, provider: str, plan: str) -> None:
+        super().__init__(message, provider=provider)
+        self.plan = plan
 
 
 class TransportError(DataError, ConnectionError):

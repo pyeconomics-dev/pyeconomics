@@ -20,11 +20,18 @@ line feed:
 - a source that is not hosted-safe, or whose terms forbid storage, is recorded
   through the provider's ``synthesize()`` hook, which replaces every observed
   value, and the cassette is marked ``"synthetic": true``;
+- a ``byok`` or ``premium-local`` source's synthetic cassette keeps no observed
+  number and no free text from the source (ADR-0014 decision 9): each JSON leaf
+  and CSV cell the hook left as it was must be a date, a boolean, a null, a short
+  code or something the request itself named (:func:`leftovers`), and a body of
+  another kind must change as a whole; a failure names where, never what, and
+  such a source's failures name the error's class only;
 - a case that expects an error (``Case.expect``) must raise exactly it, and one
   that does not must not; only a series the provider refuses before asking
   (``SeriesNotFoundError`` for an id outside its allowlist) is written with no
-  request; a case with ``invalid_key`` sends a random made-up key,
-  to record a 401 or a 403, and a ``keyless`` case runs with the key withheld;
+  request; a case with ``invalid_key`` sends a random made-up key (one for each
+  part of a credential in parts), to record a 401 or a 403, and a ``keyless``
+  case runs with the key withheld;
 - a case with ``simulate`` (a 429 or a 5xx, which no well-behaved client
   provokes on purpose) builds its real requests but sends none: each is
   answered with that status and a ``Retry-After`` of 60 seconds, and the
@@ -42,7 +49,11 @@ script refuses to run.
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
+import io
+import json
+import re
 import secrets
 import sys
 from pathlib import Path
@@ -70,9 +81,10 @@ from pyeconomics.data.transport.cassette import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterator, Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data import Terms
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import Case, ProviderInfo
     from pyeconomics.data.transport.base import Request, Transport
 
@@ -80,6 +92,7 @@ __all__ = [
     "CASSETTES",
     "RecordingTransport",
     "SimulatingTransport",
+    "leftovers",
     "main",
     "needs_synthetic",
     "record_case",
@@ -88,6 +101,25 @@ __all__ = [
 CASSETTES: Final = (
     Path(__file__).resolve().parents[1] / "tests" / "providers" / "cassettes"
 )
+
+
+#: The paid classes, whose cassettes keep no observed number or free text.
+PAID: Final = frozenset({LicenceClass.BYOK, LicenceClass.PREMIUM_LOCAL})
+#: A date or a time, which a synthetic body may keep: the index is not a value.
+_DATE: Final = re.compile(r"\d{4}-\d{2}(-\d{2})?([T ][0-9:.]+)?(Z|[+-]\d{2}:?\d{2})?")
+#: A period's label written as text (a year from 1700 to 2200, a half, a
+#: quarter, a month or a week), which is the index too.
+_PERIOD: Final = re.compile(
+    r"(1[7-9]\d\d|2[01]\d\d|2200)(-?([HSQ][1-4]|M(0[1-9]|1[0-2])|W([0-4]\d|5[0-3])))?"
+)
+#: A number written as text, which a synthetic body must replace.
+_NUMBER: Final = re.compile(r"[+-]?(\d[\d,]*(\.\d*)?|\.\d+)([eE][+-]?\d+)?%?")
+#: The longest text with no space kept as a code (a currency, a status).
+_CODE_LENGTH: Final = 24
+#: A JSON key printed in a path; any other is shown as ``[?]``.
+_KEY: Final = re.compile(r"[A-Za-z_][A-Za-z0-9_-]{0,39}")
+#: The most paths an error names.
+_MAX_PATHS: Final = 5
 
 
 class RecordingError(Exception):
@@ -106,7 +138,7 @@ class RecordingTransport:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
     ) -> Response:
         """Send through the wrapped transport and remember the exchange."""
         response = self.inner.send(info, request, key=key)
@@ -130,7 +162,7 @@ class SimulatingTransport:
         info: ProviderInfo,  # noqa: ARG002 - the protocol's signature
         request: Request,  # noqa: ARG002 - the protocol's signature
         *,
-        key: str | Secret | None = None,  # noqa: ARG002 - nothing is sent
+        key: KeyArgument = None,  # noqa: ARG002 - nothing is sent
     ) -> Response:
         """Return the simulated failure."""
         return Response(self.status, b"", self.now, (("retry-after", "60"),))
@@ -146,6 +178,131 @@ def needs_synthetic(provider: type[DataProvider]) -> bool:
         terms.licence is not LicenceClass.HOSTED_SAFE
         or terms.cache.value == "forbidden"
     )
+
+
+def _asked(request: Request) -> frozenset[str]:
+    """Return the texts the request itself named: a body may echo them."""
+    named = {value for _, value in request.params}
+    named.update(part for part in request.path.split("/") if part)
+    if request.series:
+        named.add(request.series)
+    return frozenset(named)
+
+
+def _observed(value: object, asked: frozenset[str]) -> bool:
+    """Whether a value left as the source sent it carries an observed one."""
+    if value is None or isinstance(value, bool):
+        return False
+    if isinstance(value, int | float):
+        return str(value) not in asked
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    if not text or text in asked or _DATE.fullmatch(text) or _PERIOD.fullmatch(text):
+        return False
+    if _NUMBER.fullmatch(text):
+        return True
+    return len(text) > _CODE_LENGTH or any(c.isspace() for c in text)
+
+
+def _leaves(value: object, path: str = "$") -> Iterator[tuple[str, object]]:
+    """Yield each JSON leaf with its path; a key that is not a plain name is ``?``."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            shown = key if _KEY.fullmatch(str(key)) else "[?]"
+            yield from _leaves(item, f"{path}.{shown}")
+    elif isinstance(value, list):
+        for position, item in enumerate(value):
+            yield from _leaves(item, f"{path}[{position}]")
+    else:
+        yield path, value
+
+
+def _json_leftovers(
+    original: bytes, synthetic: bytes, asked: frozenset[str]
+) -> list[str]:
+    before = dict(_leaves(json.loads(original)))
+    after = dict(_leaves(json.loads(synthetic)))
+    return [
+        path
+        for path, value in before.items()
+        if path in after
+        and type(after[path]) is type(value)
+        and after[path] == value
+        and _observed(value, asked)
+    ]
+
+
+def _csv_leftovers(
+    original: bytes, synthetic: bytes, asked: frozenset[str]
+) -> list[str]:
+    before = list(csv.reader(io.StringIO(original.decode("utf-8-sig"))))
+    after = list(csv.reader(io.StringIO(synthetic.decode("utf-8-sig"))))
+    return [
+        f"row {row} column {column}"
+        for row, cells in enumerate(before[1:], start=1)
+        for column, cell in enumerate(cells)
+        if row < len(after)
+        and column < len(after[row])
+        and after[row][column] == cell
+        and _observed(cell, asked)
+    ]
+
+
+def leftovers(request: Request, original: bytes, synthetic: bytes) -> list[str]:
+    """Return where a synthetic body still holds what the source observed.
+
+    A JSON leaf or a CSV cell (the header row aside) the hook left unchanged
+    counts when it is a number, a number written as text, or free text (a space,
+    or more than a short code's length); a date, a period's label (``2023``,
+    ``2023-Q1``, ``2023M04``), a boolean, a null and a text the request named do
+    not. A body of another kind counts as a whole when it did
+    not change. Each place is named by its path, never its value.
+    """
+    asked = _asked(request)
+    if request.expects in {None, "json"}:
+        try:
+            return _json_leftovers(original, synthetic, asked)
+        except (UnicodeDecodeError, ValueError):
+            if request.expects == "json":
+                return ["$ (the body is not JSON)"]
+    if request.expects == "csv":
+        try:
+            return _csv_leftovers(original, synthetic, asked)
+        except (UnicodeDecodeError, csv.Error):
+            return ["the whole body (not CSV)"]
+    return ["the whole body"] if original == synthetic and original else []
+
+
+def _check_paid(
+    case: Case,
+    licence: LicenceClass,
+    recorded: Sequence[tuple[Request, Response]],
+    made: Sequence[tuple[Request, Response]],
+) -> None:
+    """Refuse a paid source's cassette that keeps an observed value."""
+    kept = [
+        place
+        for (request, original), (_, response) in zip(recorded, made, strict=True)
+        if original.ok
+        for place in leftovers(request, original.body, response.body)
+    ]
+    if kept:
+        more = " ..." if len(kept) > _MAX_PATHS else ""
+        msg = (
+            f"{case.name}: synthesize() left the source's values at "
+            f"{', '.join(kept[:_MAX_PATHS])}{more}; a {licence.value} cassette "
+            "keeps no observed number and no free text"
+        )
+        raise RecordingError(msg)
+
+
+def made_up_key(provider: DataProvider) -> KeyArgument:
+    """Random keys no account holds: one for each part of a credential in parts."""
+    names = provider.info.auth.part_names
+    if names == (None,):
+        return secrets.token_hex(16)
+    return {str(name): secrets.token_hex(16) for name in names}
 
 
 def _check_case(case: Case) -> None:
@@ -181,6 +338,23 @@ def _synthesize(
     return out
 
 
+def _terms_of(result: object) -> Terms | None:
+    """Return the terms a case's result came under, when it carries them."""
+    if isinstance(result, Series | Table):
+        return result.meta.terms
+    if isinstance(result, SeriesMeta):
+        return result.terms
+    return None
+
+
+def _paid_licence(provider: DataProvider, terms: Terms | None) -> LicenceClass | None:
+    """Return the paid class of the provider, or of the result's own terms."""
+    for licence in (provider.info.terms.licence, terms and terms.licence):
+        if licence in PAID:
+            return licence
+    return None
+
+
 def record_case(
     provider: DataProvider,
     case: Case,
@@ -201,14 +375,17 @@ def record_case(
     recorder = RecordingTransport(
         SimulatingTransport(case.simulate, now) if case.simulate else transport
     )
-    key = secrets.token_hex(16) if case.invalid_key else None
+    key = made_up_key(provider) if case.invalid_key else None
+    paid = provider.info.terms.licence in PAID
     result = None
     try:
         with cache.bypass():  # a recording must reach the source, not the cache
             result = provider.run_case(case, key=key, transport=recorder)
     except DataError as error:
         if case.expect is None or not isinstance(error, case.expect):
-            msg = f"{case.name} raised {type(error).__name__}: {error}"
+            # A paid source's message may quote what it sent: its class only.
+            told = "" if paid else f": {error}"
+            msg = f"{case.name} raised {type(error).__name__}{told}"
             raise RecordingError(msg) from None
     else:
         if case.expect is not None:
@@ -228,13 +405,7 @@ def record_case(
                 else Query(series=("recording",), max_observations=24),
             )
         )
-    terms = (
-        result.meta.terms
-        if isinstance(result, Series | Table)
-        else result.terms
-        if isinstance(result, SeriesMeta)
-        else None
-    )
+    terms = _terms_of(result)
     synthetic = (
         simulated
         or needs_synthetic(type(provider))
@@ -251,6 +422,9 @@ def record_case(
         if synthetic and not simulated
         else recorder.exchanges
     )
+    paying = _paid_licence(provider, terms)
+    if paying is not None and not simulated:
+        _check_paid(case, paying, recorder.exchanges, exchanges)
     cassette = Cassette.from_exchanges(
         provider.info.id,
         now.replace(microsecond=0),

@@ -106,7 +106,7 @@ from pyeconomics.data.types import (
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.transport.base import Transport
 
 __all__ = ["Bls"]
@@ -463,7 +463,7 @@ class Bls(DataProvider):
         self,
         requests: Sequence[Request],
         *,
-        key: str | Secret | None,
+        key: KeyArgument,
         transport: Transport | None,
     ) -> Sequence[Response]:
         """Send each window the present has reached; any other holds nothing.

@@ -59,6 +59,7 @@ __all__ = [
     "CLOSED_AFTER",
     "DEFAULT_TTL_SECONDS",
     "DISCARDED_WARNING",
+    "LICENSED_CLASSES",
     "NOTE_WARNINGS",
     "OFFLINE_WARNING",
     "SNAPSHOT_WARNING",
@@ -106,11 +107,18 @@ DEFAULT_TTL_SECONDS: Final = 3_600
 _SHOWN_SERIES: Final = 5
 
 
-def may_store(terms: Terms) -> bool:
+#: The licence classes whose data is a vendor's, stored only by the user's choice.
+LICENSED_CLASSES: Final = frozenset({LicenceClass.BYOK, LicenceClass.PREMIUM_LOCAL})
+
+
+def may_store(terms: Terms, *, licensed: bool = False) -> bool:
     """Return whether data under ``terms`` may be written to disk.
 
-    ``False`` for a source or series whose terms forbid storage, and for
-    ``user-supplied`` data, which is processed in memory for one run (ADR-0005).
+    ``False`` for a source or series whose terms forbid storage, for
+    ``user-supplied`` data, which is processed in memory for one run (ADR-0005),
+    and for a ``byok`` or ``premium-local`` source's data unless ``licensed``
+    says the user opted in and their plan's terms allow storage (ADR-0014
+    decision 8). Storage-forbidden terms win whatever ``licensed`` says.
 
     Examples
     --------
@@ -122,8 +130,13 @@ def may_store(terms: Terms) -> bool:
     ...     llm_use=LlmUse.ALLOWED, cache=CachePolicy.ALLOWED)
     >>> may_store(terms), may_store(terms.with_overrides(cache=CachePolicy.FORBIDDEN))
     (True, False)
+    >>> vendor = terms.with_overrides(licence=LicenceClass.BYOK)
+    >>> may_store(vendor), may_store(vendor, licensed=True)
+    (False, True)
 
     """
+    if terms.licence in LICENSED_CLASSES and not licensed:
+        return False
     return (
         terms.cache is CachePolicy.ALLOWED
         and terms.licence is not LicenceClass.USER_SUPPLIED
@@ -172,7 +185,12 @@ def _where(series: Sequence[str]) -> str:
 
 
 def offline_message(
-    provider: str, series: Sequence[str], *, forbidden: bool, reason: str | None = None
+    provider: str,
+    series: Sequence[str],
+    *,
+    forbidden: bool,
+    reason: str | None = None,
+    licensed: bool = False,
 ) -> str:
     """Say why offline mode cannot serve a fetch; it names no path or URL.
 
@@ -187,6 +205,9 @@ def offline_message(
         cached.
     reason
         Why the cache is unusable, when it is.
+    licensed
+        Whether the source is a paid one whose data is stored only by the user's
+        choice (``cache_licensed``) and where the plan's terms allow it.
 
     Examples
     --------
@@ -194,6 +215,12 @@ def offline_message(
     fred cannot be served offline: its terms forbid storing its data, so none of it is ever cached (series GDPC1); fetch it online
     """  # noqa: E501 - doctest output lines cannot wrap
     where = _where(series)
+    if licensed:
+        return (
+            f"{provider} cannot be served offline: a paid source's data is cached "
+            "only with the cache_licensed setting on and a plan whose terms allow "
+            f"storage, so none of it is cached ({where}); fetch it online"
+        )
     if forbidden:
         return (
             f"{provider} cannot be served offline: its terms forbid storing its "

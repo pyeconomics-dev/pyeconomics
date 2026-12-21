@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import fnmatch
+import importlib.util
 import io
 import os
 import re
@@ -16,6 +17,7 @@ import pytest
 import uvicorn
 
 from pyeconomics.core.errors import InputError, PyeconomicsError
+from pyeconomics.data import registry
 from pyeconomics.data.errors import ConfigError
 from pyeconomics.server import __main__ as server_main
 from pyeconomics.server.settings import ServerSettings
@@ -29,6 +31,19 @@ DOCKERFILE = ROOT / "Dockerfile"
 DOCKERIGNORE = ROOT / ".dockerignore"
 GITIGNORE = ROOT / ".gitignore"
 CI_WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
+BANNED_SCRIPT = ROOT / "scripts" / "checks" / "hosted_banned.py"
+
+
+def _load_banned() -> Any:  # noqa: ANN401 - the script's module
+    spec = importlib.util.spec_from_file_location("hosted_banned", BANNED_SCRIPT)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+hosted_banned = _load_banned()
 
 
 def _parse_ignore_lines(path: Path) -> list[str]:
@@ -246,8 +261,20 @@ def test_dockerfile_invariants() -> None:
         assert required in text, required
 
     run_blocks = "\n".join(line for line in lines if not line.lstrip().startswith("#"))
-    for forbidden in ("yfinance", "keyring", "blpapi"):
+    for forbidden in hosted_banned.banned():
         assert forbidden not in run_blocks
+    for extra in hosted_banned.banned_extras(registry.installed().infos()):
+        assert f"--extra {extra}" not in run_blocks
+
+
+def test_the_banned_list_is_derived_from_the_providers() -> None:
+    """Phase 6 Step 8: a provider that is not hosted-safe bans its extra's client."""
+    assert hosted_banned.banned() == ("blpapi", "keyring", "yfinance")
+    workflow = CI_WORKFLOW.read_text(encoding="utf-8")
+    assert (
+        "docker exec -i pyeconomics-smoke python - < scripts/checks/hosted_banned.py"
+    ) in workflow
+    assert "for banned in (" not in workflow  # no list written by hand
 
 
 #: A proxy variable the transport reads (issue #113), or the proxy setting's.

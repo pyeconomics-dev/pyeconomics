@@ -68,6 +68,7 @@ __all__ = [
     "Canary",
     "Contact",
     "LeakCheck",
+    "Many",
     "Needles",
     "canary",
     "contact_canary",
@@ -132,6 +133,17 @@ class Contact:
     def needles(self) -> tuple[str, ...]:
         """The contact and the forms URL encoding gives it."""
         return _encoded(self.value)
+
+
+@dataclass(frozen=True)
+class Many:
+    """Several values that must reach no sink: every part of a credential."""
+
+    planted: tuple[Needles, ...]
+
+    def needles(self) -> tuple[str, ...]:
+        """Every value's needles."""
+        return tuple(needle for item in self.planted for needle in item.needles())
 
 
 def contact_canary() -> Contact:

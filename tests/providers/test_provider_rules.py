@@ -24,9 +24,12 @@ from pyeconomics.data import (
     Authentication,
     Capability,
     DataProvider,
+    KeyPart,
     KeyPlacement,
+    KeySlot,
     LicenceClass,
     LlmUse,
+    Plan,
     Platform,
     RateLimit,
     Terms,
@@ -79,6 +82,7 @@ VIOLATIONS: dict[str, Callable[[], type[DataProvider]]] = {
         terms=replace(
             STUB_TERMS, licence=LicenceClass.PREMIUM_LOCAL, llm_use=LlmUse.ALLOWED
         ),
+        plans=(Plan(name="free"),),
     ),
     "cache-policy": lambda: variant(Stub, terms=corrupted(cache="sometimes")),
     "hosts": lambda: variant(Stub, hosts=("https://api.example.org",)),
@@ -87,6 +91,7 @@ VIOLATIONS: dict[str, Callable[[], type[DataProvider]]] = {
         Stub, capabilities=(Capability.FETCH, Capability.SEARCH)
     ),
     "auth": lambda: variant(Stub, auth=Authentication.key("k", KeyPlacement.QUERY)),
+    "plans": lambda: variant(Stub, plans=(Plan(name="free"),)),
     "extra": lambda: variant(Stub, extra="nonexistent"),
     "platforms": lambda: variant(Stub, platforms=()),
     "size-cap": lambda: variant(Stub, max_response_bytes=10),
@@ -330,16 +335,19 @@ def test_a_header_key_and_a_bearer_scheme_are_fine_and_a_byok_source_needs_a_key
         == []
     )
     byok = replace(STUB_TERMS, licence=LicenceClass.BYOK, llm_use=LlmUse.FORBIDDEN)
-    assert any("byok" in p for p in problems(variant(Stub, terms=byok)))
-    assert problems(variant(Stub, terms=byok, auth=good)) == []
+    assert any("byok" in p for p in problems(variant(Stub, terms=byok, plans=FREE)))
+    assert problems(variant(Stub, terms=byok, auth=good, plans=FREE)) == []
     optional = Authentication.key("api_key", KeyPlacement.QUERY, required=False)
-    assert any("byok" in p for p in problems(variant(Stub, terms=byok, auth=optional)))
+    assert any(
+        "byok" in p
+        for p in problems(variant(Stub, terms=byok, auth=optional, plans=FREE))
+    )
 
 
 @pytest.mark.parametrize("llm", [LlmUse.FORBIDDEN, LlmUse.UNCLEAR])
 def test_a_vendor_source_may_declare_forbidden_or_unclear(llm: LlmUse) -> None:
     terms = replace(STUB_TERMS, licence=LicenceClass.PREMIUM_LOCAL, llm_use=llm)
-    assert problems(variant(Stub, terms=terms)) == []
+    assert problems(variant(Stub, terms=terms, plans=FREE)) == []
 
 
 @pytest.mark.parametrize(
@@ -356,6 +364,122 @@ def test_a_vendor_source_may_declare_forbidden_or_unclear(llm: LlmUse) -> None:
 )
 def test_corrupted_terms_are_reported(terms: Terms) -> None:
     assert problems(variant(Stub, terms=terms))
+
+
+# --- a paid source's credential in parts and its plans (ADR-0014) -------------
+
+FREE = (Plan(name="free", per_day=500),)
+BYOK = replace(STUB_TERMS, licence=LicenceClass.BYOK, llm_use=LlmUse.FORBIDDEN)
+KEY_ID = KeyPart(name="key_id", slot=KeySlot(KeyPlacement.HEADER, "X-Key-Id"))
+SECRET = KeyPart(name="secret", slot=KeySlot(KeyPlacement.HEADER, "X-Secret"))
+
+
+def paid(**changes: Any) -> type[DataProvider]:
+    """Return a byok stub with a two-part credential and a free plan."""
+    fields: dict[str, Any] = {
+        "terms": BYOK,
+        "auth": Authentication.in_parts(KEY_ID, SECRET),
+        "plans": FREE,
+    }
+    return variant(Stub, **(fields | changes))
+
+
+def test_a_credential_in_parts_with_its_plans_passes() -> None:
+    assert problems(paid()) == []
+    aliased = replace(KEY_ID, aliases=("VENDOR_KEY_ID",))
+    optional = replace(SECRET, required=False)
+    assert problems(paid(auth=Authentication.in_parts(aliased, optional))) == []
+    one = Authentication.key("x-api-key", KeyPlacement.HEADER, aliases=("VENDOR_KEY",))
+    assert problems(paid(auth=one)) == []
+
+
+def _forced(auth: Authentication, **fields: object) -> Authentication:
+    """Return ``auth`` with fields set past the constructor."""
+    auth = replace(auth)
+    for name, value in fields.items():
+        object.__setattr__(auth, name, value)
+    return auth
+
+
+def _forced_part(part: KeyPart, **fields: object) -> KeyPart:
+    """Return ``part`` with fields set past the constructor."""
+    part = replace(part)
+    for name, value in fields.items():
+        object.__setattr__(part, name, value)
+    return part
+
+
+PARTS = Authentication.in_parts(KEY_ID, SECRET)
+
+
+@pytest.mark.parametrize(
+    "auth",
+    [
+        Authentication.in_parts(KEY_ID),  # one part is a plain key
+        Authentication.in_parts(KEY_ID, replace(SECRET, name="key_id")),
+        Authentication.in_parts(KEY_ID, replace(SECRET, name="Secret")),
+        Authentication.in_parts(KEY_ID, replace(SECRET, slot=KEY_ID.slot)),
+        Authentication.in_parts(
+            KEY_ID, replace(SECRET, slot=KeySlot(KeyPlacement.HEADER, "X-Signature"))
+        ),
+        Authentication.in_parts(KEY_ID, replace(SECRET, aliases=("lower",))),
+        Authentication.in_parts(KEY_ID, replace(SECRET, aliases=("PYECONOMICS_X",))),
+        Authentication.in_parts(
+            replace(KEY_ID, aliases=("VENDOR",)), replace(SECRET, aliases=("VENDOR",))
+        ),
+        Authentication.in_parts(KEY_ID, _forced_part(SECRET, required="yes")),
+        Authentication.in_parts(KEY_ID, _forced_part(SECRET, slot="X-Secret")),
+        _forced(PARTS, name="X-Key"),
+        _forced(PARTS, aliases=("VENDOR_KEY",)),
+        _forced(PARTS, required=False),
+        _forced(PARTS, parts=(KEY_ID, "secret")),
+        _forced(PARTS, parts=(KEY_ID, SECRET, SECRET, SECRET, SECRET)),
+        _forced(Authentication(), parts=(KEY_ID, SECRET)),
+        Authentication.key(
+            "x-api-key", KeyPlacement.HEADER, aliases=("PYECONOMICS_K",)
+        ),
+        _forced(
+            Authentication.key("x-api-key", KeyPlacement.HEADER), aliases="VENDOR_KEY"
+        ),
+    ],
+)
+def test_the_auth_rule_holds_a_credential_in_parts_together(auth: Any) -> None:
+    assert any("[auth]" in p for p in problems(paid(auth=auth)))
+
+
+def _forced_plan(**fields: object) -> Plan:
+    plan = Plan(name="free")
+    for name, value in fields.items():
+        object.__setattr__(plan, name, value)
+    return plan
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"plans": ()},  # a paid source lists its plans
+        {"plans": "free"},
+        {"plans": (Plan(name="free"), Plan(name="free"))},
+        {"plans": (Plan(name="Free Tier"),)},
+        {"plans": (Plan(name="free", per_day=0),)},
+        {"plans": (Plan(name="free", per_minute=True),)},
+        {"plans": (Plan(name="free", per_hour=10**7),)},
+        {"plans": (_forced_plan(storage="yes"),)},
+        {"plans": (Plan(name="free", processing=False, models=True),)},
+        {"plans": tuple(Plan(name=f"plan_{n}") for n in range(13))},
+        {"usage_opt_in": "yes"},
+        {"terms": STUB_TERMS},  # a free source has no plans
+    ],
+)
+def test_the_plans_rule_wants_a_paid_source_s_plans_and_no_other(
+    changes: dict[str, Any],
+) -> None:
+    assert any("[plans]" in p for p in problems(paid(**changes)))
+
+
+def test_usage_opt_in_belongs_to_a_source_with_plans() -> None:
+    assert any("[plans]" in p for p in problems(variant(Stub, usage_opt_in=True)))
+    assert problems(paid(usage_opt_in=True)) == []
 
 
 def test_homepage_and_name_are_required() -> None:

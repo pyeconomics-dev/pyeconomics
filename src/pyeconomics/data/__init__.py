@@ -33,6 +33,15 @@ snapshot a daily job writes (:mod:`pyeconomics.data.snapshots`) when
 ``PYECONOMICS_SNAPSHOT_DIR`` names it, and refuses one outside the snapshot
 set with :class:`SnapshotMissingError`, pointing to local mode.
 
+Paid sources (Phase 6 Step 8, ADR-0014): a ``byok`` or ``premium-local``
+provider runs on the user's own key, which may come in parts (:class:`KeyPart`)
+and may be held for a block of code only (:func:`session_key`). It lists its
+plans (:class:`Plan`); :mod:`pyeconomics.data.quota` holds each call to the
+chosen plan's terms and limits, counted in the usage ledger
+(:mod:`pyeconomics.data.usage`), and refuses a ``premium-local`` call past them
+with :class:`QuotaExceededError`. Its data is cached only under the
+``cache_licensed`` setting, and its terms are shown once, on first use.
+
 Bindings (Phase 3 Step 12): :func:`bind` resolves a model's data bindings
 (:class:`Binding`, declared in :mod:`pyeconomics.core.binding`) through the
 catalog as of a date, on real-time vintages by default, and returns a
@@ -70,7 +79,7 @@ from pyeconomics.core.provenance import (
     LlmUsePolicy,
     RealtimePeriod,
 )
-from pyeconomics.data import cache, catalog, registry
+from pyeconomics.data import cache, catalog, quota, registry, usage
 from pyeconomics.data.api import (
     CandidateInfo,
     ConceptInfo,
@@ -98,6 +107,7 @@ from pyeconomics.data.credentials import (
     has_key,
     key_variable,
     resolve_key,
+    session_key,
 )
 from pyeconomics.data.errors import (
     BrowserFetchError,
@@ -110,6 +120,7 @@ from pyeconomics.data.errors import (
     LlmUseError,
     OfflineError,
     ProviderNotFoundError,
+    QuotaExceededError,
     RateLimitError,
     ResponseError,
     SeriesNotFoundError,
@@ -125,8 +136,10 @@ from pyeconomics.data.providers import (
     Capability,
     Case,
     DataProvider,
+    KeyPart,
     KeyPlacement,
     KeySlot,
+    Plan,
     Platform,
     ProviderInfo,
     Query,
@@ -183,6 +196,7 @@ __all__ = [
     "FigiMapping",
     "Filing",
     "Hit",
+    "KeyPart",
     "KeyPlacement",
     "KeySlot",
     "KeySource",
@@ -195,10 +209,12 @@ __all__ = [
     "ObservationFrequency",
     "OfflineError",
     "Origin",
+    "Plan",
     "Platform",
     "ProviderInfo",
     "ProviderNotFoundError",
     "Query",
+    "QuotaExceededError",
     "RateLimit",
     "RateLimitError",
     "RealtimePeriod",
@@ -241,13 +257,16 @@ __all__ = [
     "get",
     "has_key",
     "key_variable",
+    "quota",
     "registry",
     "require_allowed",
     "resolve",
     "resolve_key",
     "search",
+    "session_key",
     "settings",
     "sources",
+    "usage",
     "validate_bindings",
     "vintages",
 ]

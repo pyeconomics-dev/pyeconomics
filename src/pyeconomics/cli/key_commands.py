@@ -7,10 +7,13 @@ A key is never an argument, an option value or an echo. ``keys set`` reads it
 from a hidden prompt, or with ``--stdin`` from the first line of standard input,
 wraps it in a :class:`~pyeconomics.data.credentials.Secret` at once and stores it
 in the OS keyring through :func:`~pyeconomics.data.credentials.store_key`, the
-only code that reveals it. ``keys list`` names the kind of source each key would
-be read from (environment, dotenv, keyring or none), never a value, and ``keys
-delete`` removes the keyring's copy. These commands call nothing else that
-touches a key: :func:`~pyeconomics.data.credentials.store_key`,
+only code that reveals it. A credential in parts (a key id and a secret, ADR-0014
+decision 3) is prompted for part by part, or read one part per line from
+standard input, and every part is checked before any is stored. ``keys list``
+names the kind of source each key, or each part, would be read from
+(environment, alias, dotenv, keyring or none), never a value, and ``keys
+delete`` removes the keyring's copy of every part. These commands call nothing
+else that touches a key: :func:`~pyeconomics.data.credentials.store_key`,
 :func:`~pyeconomics.data.credentials.delete_key` and
 :func:`~pyeconomics.data.credentials.key_source`.
 
@@ -35,6 +38,28 @@ __all__ = ["delete_key", "list_keys", "set_key"]
 #: The most bytes read from standard input for one key: room for the longest
 #: key the checks accept, so a longer one is refused as too long.
 _MAX_READ: Final = 4 * 1024 + 2
+
+
+def _parts(info: Any) -> list[tuple[str | None, str, tuple[str, ...], bool]]:  # noqa: ANN401
+    """Return each part's name, variable, aliases and whether it is required.
+
+    A one-part key is one entry whose name is ``None``.
+    """
+    from pyeconomics.data.credentials import key_variable  # noqa: PLC0415
+
+    auth = info.auth
+    entries = []
+    for name in auth.part_names:
+        part = auth.part(name)
+        entries.append(
+            (
+                name,
+                key_variable(info.id, part=name),
+                auth.aliases_of(name),
+                auth.required if part is None else part.required,
+            )
+        )
+    return entries
 
 
 def _infos() -> list[Any]:
@@ -66,8 +91,14 @@ def _keyed(provider: str) -> Any:  # noqa: ANN401 - a provider's info
     return info
 
 
-def _read_value(context: Context, provider: str, *, from_stdin: bool) -> str:
-    """Read the key's text from standard input or a hidden prompt."""
+def _read_values(
+    context: Context,
+    provider: str,
+    names: list[str | None],
+    *,
+    from_stdin: bool,
+) -> list[str]:
+    """Read each part's text from standard input, one per line, or a hidden prompt."""
     streams = context.streams
     if not from_stdin:
         if not streams.interactive:
@@ -76,8 +107,15 @@ def _read_value(context: Context, provider: str, *, from_stdin: bool) -> str:
                 "pass --stdin to read the key from standard input"
             )
             raise UsageError(msg)
-        return streams.ask_secret(f"{provider} key (input hidden): ")
-    data = streams.stdin.read(_MAX_READ)
+        return [
+            streams.ask_secret(
+                f"{provider} key (input hidden): "
+                if name is None
+                else f"{provider} {name} (input hidden): "
+            )
+            for name in names
+        ]
+    data = streams.stdin.read(_MAX_READ * len(names))
     failed = False
     text = ""
     try:
@@ -88,7 +126,13 @@ def _read_value(context: Context, provider: str, *, from_stdin: bool) -> str:
         msg = "the key read from standard input is not UTF-8 text"
         raise InputError(msg)
     lines = text.splitlines()
-    return lines[0] if lines else ""
+    if len(names) > 1 and len(lines) < len(names):
+        msg = (
+            f"{provider}'s credential has {len(names)} parts "
+            f"({', '.join(str(name) for name in names)}): give one per line"
+        )
+        raise InputError(msg)
+    return [*lines[: len(names)], *[""] * (len(names) - len(lines))]
 
 
 def _secret(provider: str, value: str) -> Any:  # noqa: ANN401 - a Secret
@@ -104,11 +148,13 @@ def _secret(provider: str, value: str) -> Any:  # noqa: ANN401 - a Secret
     raise InputError(problem)
 
 
-def _where(source: Any, variable: str) -> str:  # noqa: ANN401 - a KeySource
+def _where(source: Any, variable: str, aliases: tuple[str, ...]) -> str:  # noqa: ANN401 - a KeySource
     from pyeconomics.data.credentials import KeySource  # noqa: PLC0415
 
     if source is KeySource.ENVIRONMENT:
         return f"the environment variable {variable}"
+    if source is KeySource.ALIAS:
+        return f"the vendor's variable {' or '.join(aliases)}"
     return f"{variable} in the .env file"
 
 
@@ -119,11 +165,13 @@ def set_key(
     stdin: Annotated[bool, Parameter(negative="")] = False,
     context: ContextParameter,
 ) -> None:
-    """Store a provider's key in the OS keyring.
+    """Store a provider's key, or every part of its credential, in the OS keyring.
 
     The key is read from a hidden prompt, or with --stdin from the first line
     of standard input: never from an argument, which shell history would keep.
-    It is checked before it is stored, and it needs the keyring extra.
+    A credential in parts is prompted for part by part, or read one part per
+    line. Every part is checked before any is stored, and it needs the keyring
+    extra.
 
     Parameters
     ----------
@@ -140,14 +188,24 @@ def set_key(
     )
 
     info = _keyed(provider)
-    secret = _secret(info.id, _read_value(context, info.id, from_stdin=stdin))
-    store_key(info.id, secret)
-    message = (
-        f"Stored the {info.id} key in the OS keyring (service {KEYRING_SERVICE!r})."
+    parts = _parts(info)
+    names = [name for name, *_ in parts]
+    values = _read_values(context, info.id, names, from_stdin=stdin)
+    secrets = [_secret(info.id, value) for value in values]
+    for name, secret in zip(names, secrets, strict=True):
+        store_key(info.id, secret, part=name)
+    what = (
+        "key"
+        if names == [None]
+        else f"key's parts {', '.join(str(name) for name in names)}"
     )
-    source = key_source(info.id)
-    if source is not None and source is not KeySource.KEYRING:
-        message += f" {_where(source, info.key_variable)} still takes precedence."
+    message = (
+        f"Stored the {info.id} {what} in the OS keyring (service {KEYRING_SERVICE!r})."
+    )
+    for name, variable, aliases, _ in parts:
+        source = key_source(info.id, part=name, aliases=aliases)
+        if source is not None and source is not KeySource.KEYRING:
+            message += f" {_where(source, variable, aliases)} still takes precedence."
     context.streams.write(f"{message}\n".encode())
 
 
@@ -160,7 +218,9 @@ def list_keys(
     """List the data and AI providers that use a key, and where each is read from.
 
     The source is the kind of place the key chain would read the key from
-    (environment, dotenv, keyring) or none; a key's value is never shown.
+    (environment, alias, dotenv, keyring) or none; a key's value is never
+    shown. A credential in parts has a row for each part, named by its
+    variable.
 
     Parameters
     ----------
@@ -176,15 +236,17 @@ def list_keys(
     for info in _infos():
         if info.auth.kind is not AuthKind.KEY:
             continue
-        source = key_source(info.id)
-        entries.append(
-            {
-                "provider": info.id,
-                "variable": info.key_variable,
-                "required": info.auth.required,
-                "source": "none" if source is None else source.value,
-            }
-        )
+        for name, variable, aliases, required in _parts(info):
+            source = key_source(info.id, part=name, aliases=aliases)
+            entries.append(
+                {
+                    "provider": info.id,
+                    "part": name,
+                    "variable": variable,
+                    "required": required,
+                    "source": "none" if source is None else source.value,
+                }
+            )
     if output_format == "json":
         emit_json(context.streams, entries, out)
         return
@@ -205,7 +267,7 @@ def list_keys(
 
 
 def delete_key(provider: str, /, *, context: ContextParameter) -> None:
-    """Delete a provider's key from the OS keyring.
+    """Delete a provider's key, or every part of its credential, from the OS keyring.
 
     A key in the environment or the .env file is left where it is. It needs the
     keyring extra.
@@ -218,8 +280,19 @@ def delete_key(provider: str, /, *, context: ContextParameter) -> None:
     from pyeconomics.data.credentials import delete_key as delete  # noqa: PLC0415
 
     info = _keyed(provider)
-    if delete(info.id):
-        message = f"Deleted the {info.id} key from the OS keyring."
+    names = [name for name, *_ in _parts(info)]
+    deleted = [name for name in names if delete(info.id, part=name)]
+    if names == [None]:
+        message = (
+            f"Deleted the {info.id} key from the OS keyring."
+            if deleted
+            else f"The OS keyring held no {info.id} key."
+        )
+    elif deleted:
+        message = (
+            f"Deleted the {info.id} key's parts "
+            f"{', '.join(str(name) for name in deleted)} from the OS keyring."
+        )
     else:
-        message = f"The OS keyring held no {info.id} key."
+        message = f"The OS keyring held no part of the {info.id} key."
     context.streams.write(f"{message}\n".encode())

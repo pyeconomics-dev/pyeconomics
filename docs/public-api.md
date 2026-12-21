@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:b98aa483374be72f`
+Inventory fingerprint: `sha256:25eb57246a28f09c`
 
 ## What is public
 
@@ -135,18 +135,18 @@ MAX_DEPTH MAX_EXACT_INTEGER canonical_json canonical_sha256
 Access AsOf AuthKind Authentication Binding Bound BrowserFetchError CachePolicy
 CandidateInfo Capability Case ColumnMeta ConceptInfo ConceptNotFoundError
 ConfigError CredentialError DATA_DATE_BOUNDS DataError DataProvider DataSource
-DataWarning DateConvention Fetched FigiMapping Filing Hit KeyPlacement KeySlot
-KeySource LicenceClass LicenceError LlmUse LlmUseError LlmUsePolicy MAX_COLUMNS
-MAX_OBSERVATIONS Mode ObservationFrequency OfflineError Origin Platform
-ProviderInfo ProviderNotFoundError Query RateLimit RateLimitError
-RealtimePeriod Records Request Resolved Response ResponseError SearchHit
-SearchResult SeasonalAdjustment Secret Series SeriesMeta SeriesNotFoundError
-Settings Skip SnapshotMissingError SourceDisabledError SourceInfo
-TERMS_MAX_AGE_MONTHS Table TableMeta Terms Transport TransportError UnitRecord
-Vintage VintageKind VintagePolicy Weekday bind bind_model cache candidate_notes
-candidates_by_mode catalog configure current_mode describe get has_key
-key_variable registry require_allowed resolve resolve_key search settings
-sources validate_bindings vintages
+DataWarning DateConvention Fetched FigiMapping Filing Hit KeyPart KeyPlacement
+KeySlot KeySource LicenceClass LicenceError LlmUse LlmUseError LlmUsePolicy
+MAX_COLUMNS MAX_OBSERVATIONS Mode ObservationFrequency OfflineError Origin Plan
+Platform ProviderInfo ProviderNotFoundError Query QuotaExceededError RateLimit
+RateLimitError RealtimePeriod Records Request Resolved Response ResponseError
+SearchHit SearchResult SeasonalAdjustment Secret Series SeriesMeta
+SeriesNotFoundError Settings Skip SnapshotMissingError SourceDisabledError
+SourceInfo TERMS_MAX_AGE_MONTHS Table TableMeta Terms Transport TransportError
+UnitRecord Vintage VintageKind VintagePolicy Weekday bind bind_model cache
+candidate_notes candidates_by_mode catalog configure current_mode describe get
+has_key key_variable quota registry require_allowed resolve resolve_key search
+session_key settings sources usage validate_bindings vintages
 ```
 
 ### `pyeconomics.data.cache`
@@ -171,18 +171,19 @@ ids
 
 <!-- inventory: python pyeconomics.data.credentials -->
 ```text
-KEYRING_SERVICE KeySource MAX_KEY_LENGTH MIN_KEY_LENGTH Secret delete_key
-has_key key_problem key_source key_variable parse_dotenv resolve_key store_key
-withheld
+KEYRING_SERVICE KeyArgument KeySource MAX_KEY_LENGTH MIN_KEY_LENGTH Secret
+delete_key has_key key_problem key_source key_variable keyring_user
+parse_dotenv resolve_key session_key store_key withheld
 ```
 
 ### `pyeconomics.data.providers`
 
 <!-- inventory: python pyeconomics.data.providers -->
 ```text
-Access AuthKind Authentication Capability Case DataProvider KeyPlacement
-KeySlot MAX_QUERY_SERIES MAX_SEARCH_RESULTS Platform ProviderInfo Query
-RateLimit SERIES_ID_PATTERN SearchHit current_platform tail
+Access AuthKind Authentication Capability Case DataProvider KeyPart
+KeyPlacement KeySlot MAX_QUERY_SERIES MAX_SEARCH_RESULTS Plan Platform
+ProviderInfo Query RateLimit SERIES_ID_PATTERN SearchHit current_platform
+has_credentials tail
 ```
 
 ### `pyeconomics.data.registry`
@@ -209,6 +210,13 @@ BODY_KINDS DEFAULT_MAX_RESPONSE_BYTES HOST_PATTERN HTTP_METHODS KEPT_HEADERS
 KEY_PLACEMENTS MAX_BODY_BYTES MAX_PARAMETERS MAX_REQUESTS_PER_OPERATION Request
 Response SNIFF_BYTES Transport body_kind_name check_host declared_hosts
 request_key request_path retry_after_seconds unexpected_body
+```
+
+### `pyeconomics.data.usage`
+
+<!-- inventory: python pyeconomics.data.usage -->
+```text
+Usage Used listing override path record used
 ```
 
 ### `pyeconomics.exports`
@@ -298,6 +306,7 @@ pyeconomics data describe TARGET --format={json,table} --out
 pyeconomics data get TARGET --as-of --end --format={arrow,csv,json,parquet,table,xlsx} --out --provider --start --transform --vintage
 pyeconomics data search TEXT --format={json,table} --limit --out
 pyeconomics data sources --check-keys --format={json,table} --out
+pyeconomics data usage PROVIDER --format={json,table} --out
 pyeconomics data vintages TARGET --format={json,table} --out
 pyeconomics keys delete PROVIDER
 pyeconomics keys list --format={json,table} --out
@@ -403,6 +412,7 @@ upstream-unavailable 502 7
 browser-cannot-fetch 501 7
 upstream-invalid-response 502 7
 upstream-rate-limited 503 7
+quota-exceeded 429 7
 offline-cache-miss 503 7
 source-disabled 503 7
 not-in-snapshot 404 7
@@ -445,7 +455,11 @@ bundle members ATTRIBUTION.txt README.txt inputs.json manifest.json reproduce.py
 The settings are read from `pyeconomics.toml` in the configuration directory
 and the working directory, then from the environment; a provider's key from its
 own variable, a `.env` file in the configuration directory or the system
-keyring. `PYECONOMICS_DEPLOYMENT`, `PYECONOMICS_EDGE_CREDENTIAL`,
+keyring. A key in parts reads each part from `<PROVIDER>_<PART>` and the keyring
+user `<provider>:<part>`, and a paid source may also read the variables its
+vendor names; no shipped provider has parts yet, so the `key` lines name one
+variable each. `pyeconomics.data.session_key` and `pyeconomics.data.quota`
+(`override`, `for_model`) are the Python side of the same rules. `PYECONOMICS_DEPLOYMENT`, `PYECONOMICS_EDGE_CREDENTIAL`,
 `PYECONOMICS_GIT_SHA`, `PYECONOMICS_OTLP_*`, `PYECONOMICS_RATELIMIT_URL`,
 `PYECONOMICS_SENTRY_DSN` and `PYECONOMICS_SNAPSHOT_HEARTBEAT` configure a
 hosted deployment. The `proxy` lines are the variables the HTTPS transport reads
@@ -459,13 +473,16 @@ setting ai_model
 setting ai_provider
 setting allow_unclear_llm_use
 setting cache_dir
+setting cache_licensed
 setting disabled_providers
 setting enable_yfinance
 setting mode
 setting offline
+setting plans
 setting proxy
 setting sec_contact
 setting snapshot_dir
+setting track_usage
 setting ttl
 file pyeconomics.toml
 file .env
@@ -474,6 +491,7 @@ env PYECONOMICS_AI_MODEL
 env PYECONOMICS_AI_PROVIDER
 env PYECONOMICS_ALLOW_UNCLEAR_LLM_USE
 env PYECONOMICS_CACHE_DIR
+env PYECONOMICS_CACHE_LICENSED
 env PYECONOMICS_CONFIG_DIR
 env PYECONOMICS_DEPLOYMENT
 env PYECONOMICS_DISABLED_PROVIDERS
@@ -483,12 +501,14 @@ env PYECONOMICS_MODE
 env PYECONOMICS_OFFLINE
 env PYECONOMICS_OTLP_ENDPOINT
 env PYECONOMICS_OTLP_HEADERS
+env PYECONOMICS_PLAN_<PROVIDER>
 env PYECONOMICS_PROXY
 env PYECONOMICS_RATELIMIT_URL
 env PYECONOMICS_SEC_CONTACT
 env PYECONOMICS_SENTRY_DSN
 env PYECONOMICS_SNAPSHOT_DIR
 env PYECONOMICS_SNAPSHOT_HEARTBEAT
+env PYECONOMICS_TRACK_USAGE
 env PYECONOMICS_TTL_<PROVIDER>
 env PYECONOMICS_WORKERS
 proxy HTTPS_PROXY

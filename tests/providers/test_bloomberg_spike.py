@@ -53,6 +53,7 @@ from pyeconomics.data import (
     LicenceError,
     LlmUse,
     ObservationFrequency,
+    Plan,
     Platform,
     ProviderInfo,
     Query,
@@ -73,13 +74,17 @@ from pyeconomics.data.transport.http import HttpTransport
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.transport.base import Transport
 
 SERVICE: Final = "//blp/refdata"
 LOGICAL_HOST: Final = "desktop-api.localhost"
 NOW: Final = dt.datetime(2026, 10, 15, 17, 0, tzinfo=dt.UTC)
 _TICKER = r"^[A-Za-z0-9^][A-Za-z0-9._:+*=@/^, -]{0,127}$"
+
+# A paid source's first fetch shows its terms notice (Phase 6 Step 8, ADR-0014
+# decision 7); these tests are about the session, so the notice is let through.
+pytestmark = pytest.mark.filterwarnings(r"ignore:.*\[terms_notice\]")
 
 
 # --- the session protocol -----------------------------------------------------
@@ -213,6 +218,7 @@ class BloombergSpike(DataProvider):
         hosts=(),
         platforms=(Platform.WINDOWS,),
         automated_collection=False,
+        plans=(Plan(name="terminal"),),
     )
     query_type = BloombergQuery
 
@@ -244,7 +250,7 @@ class BloombergSpike(DataProvider):
         self,
         requests: Sequence[Request],
         *,
-        key: str | Secret | None,
+        key: KeyArgument,
         transport: Transport | None,
     ) -> Sequence[Response]:
         """Send each request through the session; the HTTP transport is not used."""

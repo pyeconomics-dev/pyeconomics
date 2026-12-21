@@ -38,7 +38,7 @@ from pyeconomics.data.transport.base import Request, Response
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from pyeconomics.data import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.transport.base import Transport
 
 __all__ = ["calls_of", "registry_of", "scripted"]
@@ -89,7 +89,7 @@ def scripted(  # noqa: PLR0913, C901 - a provider with every optional capability
         self: DataProvider,
         requests: Sequence[Request],
         *,
-        key: str | Secret | None,
+        key: KeyArgument,
         transport: Transport | None,
     ) -> Sequence[Response]:
         found = script.get(requests[0].series or "")

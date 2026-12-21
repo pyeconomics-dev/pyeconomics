@@ -64,11 +64,12 @@ from typing import TYPE_CHECKING, Any, Final
 import pyeconomics
 from pyeconomics.core import _fields as f
 from pyeconomics.core.errors import PyeconomicsError
-from pyeconomics.data import modes
+from pyeconomics.data import modes, quota
 from pyeconomics.data.cache.policy import (
     CLOSED_AFTER,
     DEFAULT_TTL_SECONDS,
     DISCARDED_WARNING,
+    LICENSED_CLASSES,
     OFFLINE_WARNING,
     CacheKey,
     Fetched,
@@ -95,6 +96,7 @@ from pyeconomics.data.cache.store import (
 )
 from pyeconomics.data.config import cache_dir, settings
 from pyeconomics.data.errors import DataError, DataWarning, OfflineError
+from pyeconomics.data.terms import CachePolicy
 from pyeconomics.data.types import Series, Table
 
 if TYPE_CHECKING:
@@ -135,7 +137,12 @@ __all__ = [
 _LOG: Final = logging.getLogger("pyeconomics.data.cache")
 _PACKAGE_DIR: Final = str(Path(__file__).parents[2])
 _LOCK: Final = threading.Lock()
-_STATE: Final[dict[str, Any]] = {"disabled": None, "noticed": set()}
+_STATE: Final[dict[str, Any]] = {
+    "disabled": None,
+    "noticed": set(),
+    "licensed": set(),
+    "purged": set(),
+}
 _OVERRIDES: Final[dict[str, Any]] = {}
 _BYPASS: Final[contextvars.ContextVar[bool]] = contextvars.ContextVar(
     "pyeconomics_cache_bypass", default=False
@@ -211,6 +218,8 @@ def reset() -> None:
     with _LOCK:
         _STATE["disabled"] = None
         _STATE["noticed"] = set()
+        _STATE["licensed"] = set()
+        _STATE["purged"] = set()
         _OVERRIDES.clear()
 
 
@@ -375,8 +384,48 @@ def _ttl(info: ProviderInfo) -> int:
     return settings().ttl.get(info.id, info.ttl_seconds)
 
 
+def _licensed(info: ProviderInfo) -> bool:
+    """Return whether a paid source's data may be kept (ADR-0014 decision 8).
+
+    That takes the user's ``cache_licensed`` opt-in and a plan whose terms allow
+    storage.
+    """
+    if info.terms.licence not in LICENSED_CLASSES or not settings().cache_licensed:
+        return False
+    plan = quota.chosen(info)
+    return plan is None or plan.storage
+
+
+def _purge(info: ProviderInfo) -> None:
+    """Delete a paid source's entries once its plan's terms forbid storage.
+
+    Once per process and provider: whatever ``cache_licensed`` says, a plan that
+    forbids storage leaves nothing of the source on disk.
+    """
+    if info.terms.licence not in LICENSED_CLASSES:
+        return
+    plan = quota.chosen(info)
+    if plan is None or plan.storage:
+        return
+    with _LOCK:
+        if info.id in _STATE["purged"]:
+            return
+        _STATE["purged"].add(info.id)
+    try:
+        removed = _store().clear(info.id)
+    except StoreError as error:
+        _handle(error)
+        return
+    if removed:
+        _warn(
+            "licensed_cache_purged",
+            f"{removed} cached entries of {info.id} were deleted: its "
+            f"{plan.name} plan's terms do not allow storing its data",
+        )
+
+
 def _storable(info: ProviderInfo) -> bool:
-    return may_store(info.terms) and _ttl(info) > 0
+    return may_store(info.terms, licensed=_licensed(info)) and _ttl(info) > 0
 
 
 def lookup(info: ProviderInfo, query: Query) -> Lookup:
@@ -395,6 +444,7 @@ def lookup(info: ProviderInfo, query: Query) -> Lookup:
         In hosted mode, for a cached series the mode may not serve.
     """
     key = CacheKey.of(info.id, query)
+    _purge(info)
     if settings().offline:
         return _offline(info, query, key)
     if key is None or _BYPASS.get():
@@ -410,9 +460,14 @@ def lookup(info: ProviderInfo, query: Query) -> Lookup:
 
 def _offline(info: ProviderInfo, query: Query, key: CacheKey | None) -> Lookup:
     series = query.series
-    if not may_store(info.terms):
+    if not may_store(info.terms, licensed=_licensed(info)):
+        licensed = (
+            info.terms.licence in LICENSED_CLASSES
+            and info.terms.cache is CachePolicy.ALLOWED
+        )
         raise OfflineError(
-            offline_message(info.id, series, forbidden=True), provider=info.id
+            offline_message(info.id, series, forbidden=True, licensed=licensed),
+            provider=info.id,
         )
     if key is None:
         raise OfflineError(
@@ -485,7 +540,7 @@ def _decode(info: ProviderInfo, key: CacheKey, row: EntryRow) -> Series | Table 
         or meta.provider != info.id
         or meta.retrieved_at != row.retrieved_at
         or meta.terms.licence.value != row.licence
-        or not may_store(meta.terms)
+        or not may_store(meta.terms, licensed=_licensed(info))
     ):
         return None
     return frame
@@ -524,9 +579,10 @@ def save(info: ProviderInfo, found: Lookup, fetched: Fetched) -> None:
         held[key] = fetched
     frame = fetched.frame
     retrieved = frame.meta.retrieved_at
+    licensed = _licensed(info)
     if (
         not _storable(info)
-        or not may_store(frame.meta.terms)
+        or not may_store(frame.meta.terms, licensed=licensed)
         or retrieved is None
         or _disabled() is not None
     ):
@@ -546,6 +602,25 @@ def save(info: ProviderInfo, found: Lookup, fetched: Fetched) -> None:
         return
     if not stored:
         _LOG.debug("a result larger than the size cap was not cached")
+    elif frame.meta.terms.licence in LICENSED_CLASSES:
+        _licence_notice(info)
+
+
+def _licence_notice(info: ProviderInfo) -> None:
+    """Give a paid source's licence notice with its first stored frame, once."""
+    with _LOCK:
+        first = info.id not in _STATE["licensed"]
+        _STATE["licensed"].add(info.id)
+    if not first:
+        return
+    terms = info.terms
+    notice = f" {terms.notice}" if terms.notice else ""
+    _warn(
+        "licence_notice",
+        f"{info.id}'s data is now kept in the cache because cache_licensed is on: "
+        f"it stays under {info.id}'s terms ({terms.terms_url}) and your plan, for "
+        f"your own use. {terms.attribution}{notice}",
+    )
 
 
 # --- the API people call ---------------------------------------------------------

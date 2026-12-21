@@ -132,8 +132,18 @@ def isolated_configuration(
     test's own either way: a live test reads the source, never an entry another
     test (or the user) stored, and leaves nothing in the user's cache.
     """
-    from pyeconomics.data import cache, config, redaction  # noqa: PLC0415 - per test
+    from pyeconomics.data import (  # noqa: PLC0415 - per test
+        cache,
+        config,
+        quota,
+        redaction,
+    )
     from pyeconomics.data.snapshots import reader  # noqa: PLC0415 - per test
+    from pyeconomics.data.usage import ledger, notices  # noqa: PLC0415 - per test
+
+    def reset() -> None:
+        for module in (config, cache, reader, quota, ledger, notices):
+            module.reset()
 
     isolation = Isolation(root)
     if not keep_environment:
@@ -154,13 +164,9 @@ def isolated_configuration(
     monkeypatch.setenv("PYECONOMICS_CACHE_DIR", str(isolation.cache_dir))
     monkeypatch.setattr(redaction, "_REGISTRY", redaction._Registry())  # noqa: SLF001
     factory = logging.getLogRecordFactory()
-    config.reset()
-    cache.reset()
-    reader.reset()
+    reset()
     try:
         yield isolation
     finally:
-        config.reset()
-        cache.reset()
-        reader.reset()
+        reset()
         logging.setLogRecordFactory(factory)
