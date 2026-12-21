@@ -184,7 +184,7 @@ def test_an_argument_for_a_credential_in_parts_is_a_mapping() -> None:
     with pytest.raises(CredentialError, match="takes one key"):
         resolve_key(PROVIDER, {"key_id": value})
     with pytest.raises(InputError, match="mapping of parts"):
-        resolve_key(PROVIDER, 7, part="key_id")  # type: ignore[arg-type]
+        resolve_key(PROVIDER, 7, part="key_id")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
     # A part the mapping lacks falls through to the chain.
     with pytest.raises(CredentialError):
         resolve_key(PROVIDER, {"key_id": value}, part="secret")
@@ -221,7 +221,7 @@ def test_a_session_key_refuses_another_provider_s_secret_and_a_bad_key() -> None
         pass  # pragma: no cover - refused on entry
     with (
         pytest.raises(InputError),
-        session_key("toy_premium", 7),  # type: ignore[arg-type]
+        session_key("toy_premium", 7),  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
     ):
         pass  # pragma: no cover - refused on entry
 

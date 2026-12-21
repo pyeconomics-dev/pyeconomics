@@ -49,7 +49,7 @@ from pyeconomics.data.transport.http import HttpTransport
 from pyeconomics.data.usage import ledger, notices
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
     from pyeconomics.data import DataProvider
 
@@ -175,7 +175,7 @@ def _transport(pool: FakePool) -> HttpTransport:
 
 
 @contextlib.contextmanager
-def planted_keys(provider: type[DataProvider]) -> Iterator[tuple[Any, ...]]:
+def planted_keys(provider: type[DataProvider]) -> Generator[tuple[Any, ...]]:
     """Hold a canary key, or one per part, for the provider in this session."""
     names = provider.info.auth.part_names
     planted = tuple(canary(provider.info.id) for _ in names)
