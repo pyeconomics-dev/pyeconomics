@@ -84,6 +84,15 @@ pyeconomics keys set fred
 same entry. `pyeconomics keys list` shows where each key would be read from,
 never its value.
 
+If you run the local web app (`pip install "pyeconomics[app]" "pyeconomics[keyring]"`
+and `pyeconomics serve`; {doc}`../how-to/local-app`), its **Key settings** page
+at `/settings/` stores and deletes the same OS keyring entries over
+loopback-only `/local/keys` routes and shows each keyed provider's status,
+active plan, UTC usage counts, terms link, and read-only `cache_licensed` and
+`track_usage` settings. Nothing entered there is written to `pyeconomics.toml`,
+browser storage, cookies, URLs, or server logs, and neither `/settings/` nor
+`/local/keys` exists on pyeconomics.dev.
+
 The user name is the provider id: `fred`, `bls`, `bea`, `census` or
 `openfigi`. macOS uses the Keychain, Windows the Credential Manager, and
 Linux the Secret Service (GNOME Keyring or KWallet). If the keyring cannot

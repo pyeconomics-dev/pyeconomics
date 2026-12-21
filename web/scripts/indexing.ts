@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { settingsPage } from "../csp.config.ts";
 import { ORIGIN, modelPath } from "../src/lib/paths.ts";
 import { SECURITY_TXT_PATH, carriesSecurityTxt, securityTxt } from "../src/lib/security-txt.ts";
 import { buildVersion, indexable, siteFlavour } from "./headers.ts";
@@ -151,6 +152,9 @@ export interface IndexingReport {
 /** security.txt's path in a build, without its leading slash. */
 export const SECURITY_TXT_FILE = SECURITY_TXT_PATH.slice(1);
 
+/** The local app's key-settings path, which belongs to SITE_FLAVOUR=app alone. */
+export const SETTINGS_PATH = "/settings/";
+
 /** Check a build and return robots.txt, _redirects and, if it carries one, security.txt for it. */
 export function checkIndexing(
   dist: string,
@@ -159,7 +163,8 @@ export function checkIndexing(
     models,
     ledger,
     security = true,
-  }: { index: boolean; models: readonly AliasSource[]; ledger: Ledger; security?: boolean },
+    settings = false,
+  }: { index: boolean; models: readonly AliasSource[]; ledger: Ledger; security?: boolean; settings?: boolean },
 ): IndexingReport {
   const problems: string[] = [];
   const files = walk(dist);
@@ -167,6 +172,15 @@ export function checkIndexing(
     if (files.includes(name)) problems.push(`dist/${name} already exists: it comes from scripts/indexing.ts, never public/`);
   }
   const pages = builtPages(files);
+  if (ledger.pages.includes(SETTINGS_PATH)) {
+    problems.push(`released-pages.json must never list ${SETTINGS_PATH}: it belongs to the app wheel's build only`);
+  }
+  if (settings && !pages.includes(SETTINGS_PATH)) {
+    problems.push(`dist/settings/index.html is missing from the app wheel's build`);
+  }
+  if (!settings && pages.includes(SETTINGS_PATH)) {
+    problems.push(`dist/settings/index.html must not exist outside the app wheel's build (SITE_FLAVOUR=app)`);
+  }
   let redirects: Redirect[] = [];
   try {
     redirects = aliasRedirects(models);
@@ -213,10 +227,12 @@ function main(): number {
   let report: IndexingReport;
   let index: boolean;
   let security: boolean;
+  let settings: boolean;
   try {
     const flavour = siteFlavour();
     index = indexable(flavour, buildVersion());
     security = carriesSecurityTxt(flavour);
+    settings = settingsPage(flavour);
     // Fixed paths under web/: the generated registry and the ledger.
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- see the line above
     const registry = JSON.parse(readFileSync(join(WEB, "src", "data", "generated", "registry.json"), "utf8")) as {
@@ -224,7 +240,7 @@ function main(): number {
     };
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- the ledger, a fixed path
     const ledger = parseLedger(readFileSync(join(WEB, "released-pages.json"), "utf8"));
-    report = checkIndexing(dist, { index, models: registry.models, ledger, security });
+    report = checkIndexing(dist, { index, models: registry.models, ledger, security, settings });
   } catch (error) {
     process.stderr.write(`indexing: ${(error as Error).message}\n`);
     return 1;

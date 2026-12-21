@@ -25,13 +25,19 @@ export const WEB = fileURLToPath(new URL("../../", import.meta.url));
 
 /** The local build's address, and the API its pages' requests go to. */
 export const LOCAL_ORIGIN = "http://127.0.0.1:8788";
+/** The local app's address (`DOGFOOD_APP=1`, `tests/web/e2e_api.py --local`). */
+export const APP_ORIGIN = "http://127.0.0.1:8798";
 /** The local API's port: 8799, or E2E_API_PORT where another program on the machine holds it. */
 export const API_PORT = Number(process.env.E2E_API_PORT ?? "8799");
 export const API_ORIGIN = `http://127.0.0.1:${String(API_PORT)}`;
 
+/** Whether the harness runs against the packaged local app (`DOGFOOD_APP=1`). */
+export const APP = process.env.DOGFOOD_APP === "1";
+
 /** The site under test. */
-export const BASE_URL = (process.env.DOGFOOD_BASE_URL ?? LOCAL_ORIGIN).replace(/\/$/, "");
-export const LOCAL = BASE_URL === LOCAL_ORIGIN;
+export const BASE_URL = (process.env.DOGFOOD_BASE_URL ?? (APP ? APP_ORIGIN : LOCAL_ORIGIN)).replace(/\/$/, "");
+export const LOCAL = !APP && BASE_URL === LOCAL_ORIGIN;
+export const DEPLOYED = !LOCAL && !APP;
 
 /** Chromium draws scrollbars as Windows does: no --hide-scrollbars (issue #319). */
 export const LAUNCH = { ignoreDefaultArgs: ["--hide-scrollbars"] };
@@ -40,7 +46,7 @@ export const LAUNCH = { ignoreDefaultArgs: ["--hide-scrollbars"] };
 export function accessHeaders(): Record<string, string> {
   const id = process.env.CF_ACCESS_CLIENT_ID ?? "";
   const secret = process.env.CF_ACCESS_CLIENT_SECRET ?? "";
-  if (LOCAL || id === "" || secret === "") return {};
+  if (!DEPLOYED || id === "" || secret === "") return {};
   return { "CF-Access-Client-Id": id, "CF-Access-Client-Secret": secret };
 }
 
@@ -75,7 +81,7 @@ export interface Watch {
  */
 export async function prepare(page: Page): Promise<Watch> {
   const watch: Watch = { violations: [], errors: [] };
-  if (!LOCAL) {
+  if (DEPLOYED) {
     const origin = new URL(BASE_URL).origin;
     const headers = accessHeaders();
     await page.route("**/*", async (route) => {

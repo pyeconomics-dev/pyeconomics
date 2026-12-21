@@ -3,6 +3,7 @@
 // its social image is drawn from (src/pages/og/[...slug].ts), and the path of
 // each page's social image. The pages themselves are the routes under
 // src/pages/; tests/site/ holds this list equal to what the build wrote.
+import { settingsPage } from "../../csp.config.ts";
 import { LEGAL_INDEX, LEGAL_PAGES } from "@/lib/legal";
 import { DOMAINS, describe, domainPath, modelPath, type Domain } from "@/lib/models";
 import { DATA_PATH, conceptPath } from "@/lib/paths";
@@ -85,6 +86,14 @@ export const PRO = {
     "A preview of a possible paid pyeconomics Pro tier, with planned features and indicative prices. Pro does not exist yet and nothing is sold.",
 };
 
+/** The local app's key-settings page (Phase 6 Step 9; SITE_FLAVOUR=app only). */
+export const SETTINGS = {
+  path: "/settings/",
+  title: "Key settings",
+  description:
+    "Manage data-provider API keys in your operating system keyring on this machine, and view each provider's active plan, usage and terms.",
+};
+
 /** A concept page's description: its definition, its unit and frequency. */
 export function conceptDescription(concept: ConceptEntry): string {
   const unit = concept.unit ?? concept.unit_kind;
@@ -108,7 +117,7 @@ export function domainDescription(domain: Domain, count: number): string {
 }
 
 /** Every page the site generates, home first. */
-export function sitePages(): SitePage[] {
+export function sitePages(flavour?: string): SitePage[] {
   const pages: SitePage[] = [{ path: "/", ...HOME }, { path: "/models/", ...MODELS_INDEX }];
   const counts = new Map(domains());
   for (const domain of DOMAINS) {
@@ -127,6 +136,7 @@ export function sitePages(): SitePage[] {
   }
   pages.push({ path: "/search/", ...SEARCH }, { path: "/coverage/", ...COVERAGE });
   pages.push({ ...ABOUT }, { ...ASSISTANTS }, { path: "/newsletter/", ...NEWSLETTER }, { path: "/pro/", ...PRO });
+  if (settingsPage(flavour)) pages.push({ ...SETTINGS });
   for (const page of [LEGAL_INDEX, ...LEGAL_PAGES]) {
     pages.push({ path: page.path, title: page.title, description: page.description });
   }

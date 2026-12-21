@@ -851,19 +851,43 @@ jobs:
           path: ${{ runner.temp }}/visual-baselines
           if-no-files-found: error
           retention-days: 14
-      # The local app (Phase 5 Step 10; ADR-0013 decision 16): the build is
-      # copied into the pyeconomics-app package, which the locked environment
-      # holds as an editable workspace member, and served as `pyeconomics serve`
-      # serves it (local mode, the site behind the API's routes and the loopback
-      # guard, its _headers and noindex) over the catalog world's stand-ins.
-      - name: Package the site into pyeconomics-app
+      - name: Lighthouse on decision 19's sample
+        working-directory: web
+        run: npm run lighthouse
+      # Staging and production builds must never ship `/settings/` or its bundle
+      # (Phase 6 Step 9; ADR-0014 decision 17): prove each flavour under test:dist.
+      - name: Build and verify the staging flavour omits /settings/
+        working-directory: web
+        env:
+          SITE_FLAVOUR: staging
+        run: npm run build && npm run test:dist
+      - name: Build and verify the production flavour omits /settings/
+        working-directory: web
+        env:
+          SITE_FLAVOUR: production
+        run: npm run build && npm run test:dist
+      # The local app (Phase 5 Step 10; Phase 6 Step 9; ADR-0013 decision 16;
+      # ADR-0014 decision 17): build the `app` flavour (which includes `/settings/`
+      # and omits sign-up forms and security.txt), verify its dist and scan it,
+      # copy it into `pyeconomics-app`, and run Playwright against `pyeconomics
+      # serve` over the catalog world's stand-ins.
+      - name: Build and verify the app flavour includes /settings/
+        working-directory: web
+        env:
+          SITE_FLAVOUR: app
+        run: npm run build && npm run test:dist
+      - name: Scan the app flavour build output for secrets with gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          gitleaks_image="ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f"
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$gitleaks_image" \
+            dir web/dist --config .gitleaks.toml --redact --no-banner --exit-code 1
+      - name: Package the app build into pyeconomics-app
         run: uv run --no-project python scripts/web/package_site.py
       - name: Playwright against the local server with the packaged site
         working-directory: web
         run: npm run e2e:local
-      - name: Lighthouse on decision 19's sample
-        working-directory: web
-        run: npm run lighthouse
       - name: Upload the Playwright and Lighthouse reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

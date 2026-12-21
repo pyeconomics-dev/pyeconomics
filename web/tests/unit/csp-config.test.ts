@@ -17,10 +17,12 @@ import {
   SECURITY_HEADERS,
   SENTRY,
   SENTRY_INGEST,
+  SETTINGS_PAGE,
   UMAMI_COLLECTOR,
   analyticsBuild,
   metaDirectives,
   sentryBuild,
+  settingsPage,
   signupForms,
 } from "../../csp.config.ts";
 
@@ -147,6 +149,12 @@ describe("the analytics collector and the email processor (Phase 5 Step 15)", ()
   it("carries the sign-up forms in every build but the app wheel's", () => {
     for (const flavour of [undefined, "", "local", "staging", "production"]) expect(signupForms(flavour)).toBe(true);
     expect(signupForms("app")).toBe(false);
+  });
+
+  it("ships /settings/ only in the app wheel's build (Phase 6 Step 9)", () => {
+    for (const flavour of [undefined, "", "local", "staging", "production"]) expect(settingsPage(flavour)).toBe(false);
+    expect(settingsPage("app")).toBe(true);
+    expect(SETTINGS_PAGE).toBe(false);
   });
 
   it("allows the collector only in connect-src and the processor only in form-action", () => {

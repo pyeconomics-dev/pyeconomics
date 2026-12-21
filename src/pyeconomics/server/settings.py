@@ -153,6 +153,11 @@ class ServerSettings:
         every API route (:mod:`~pyeconomics.server.site`; ``pyeconomics serve``
         passes the installed ``pyeconomics-app``'s). Hosted mode refuses one:
         Cloudflare serves the site there (ADR-0013 decision 3).
+    local_keys
+        Whether to mount the loopback-only ``/local/keys`` routes
+        (:mod:`~pyeconomics.server.local_keys`; ADR-0014 decision 17).
+        ``None`` (the default) mounts them in local mode only; ``True`` is
+        refused in hosted mode.
 
     Raises
     ------
@@ -160,7 +165,8 @@ class ServerSettings:
         For a negative worker count, a queue limit below 1, a budget that is
         not a positive finite number of seconds, a cache bound that is not a
         whole number from 0, an MCP limit that is not a whole number from 1,
-        limits that are not ``RateLimits``, or a site that is not a ``Path``.
+        limits that are not ``RateLimits``, a site that is not a ``Path``, or
+        a ``local_keys`` value that is not a boolean or ``None``.
     """
 
     workers: int | None = None
@@ -176,6 +182,7 @@ class ServerSettings:
     mcp_result_limit: int | None = None
     mcp_series_limit: int | None = None
     site: Path | None = None
+    local_keys: bool | None = None
 
     def __post_init__(self) -> None:
         """Check the counts, bounds, limits and budgets; hold the budgets read-only."""
@@ -201,6 +208,10 @@ class ServerSettings:
         site: object = self.site
         if site is not None and not isinstance(site, Path):
             msg = f"site is a Path, not {site!r}"
+            raise InputError(msg)
+        local_keys: object = self.local_keys
+        if local_keys is not None and not isinstance(local_keys, bool):
+            msg = f"local_keys is a bool or None, not {local_keys!r}"
             raise InputError(msg)
         if self.budgets is not None:
             checked = {}

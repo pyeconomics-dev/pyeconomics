@@ -15,6 +15,17 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Added
 
+- Local app key settings (ADR-0014 decision 17): local-mode-only
+  `GET /local/keys`, `PUT /local/keys/{provider}`, and
+  `DELETE /local/keys/{provider}` routes (`pyeconomics.server.local_keys`,
+  outside `/v1/` and `openapi.json`, refused in hosted mode) and an
+  app-wheel-only `/settings/` page (`SITE_FLAVOUR=app`, omitted from local,
+  staging, and production builds). Keys entered in the local app travel only to
+  loopback with same-origin, `Sec-Fetch-Site`, custom-header, JSON, and 4 KiB
+  guards enforced before any body read, are stored in the OS keyring via
+  `pyeconomics[keyring]`, and never reach `pyeconomics.toml`, browser storage,
+  URLs, or server logs; active plans, UTC usage counts, and `cache_licensed` /
+  `track_usage` are shown read-only.
 - `Request.expects` names the kind of body a request expects (`json`, `csv`,
   `zip`, `xlsx`, `xls`, `xml`, `html` or `text`; `BODY_KINDS`), and every
   provider declares it. `DataProvider` checks a successful answer's first bytes

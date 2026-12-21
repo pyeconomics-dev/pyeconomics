@@ -109,6 +109,7 @@ _MEDIA_TYPES: Final = {
 _OCTETS: Final = "application/octet-stream"
 _PLACEHOLDER: Final = re.compile(r"(\*|:[A-Za-z]\w*)")
 _API_PREFIX: Final = "/v1"
+_LOCAL_PREFIX: Final = "/local"
 
 
 def packaged_site() -> Path | None:
@@ -355,7 +356,9 @@ class _SiteMount(Mount):
         self.api = tuple(route for route in api if isinstance(route, Route))
 
     def _is_api(self, path: str) -> bool:
-        if path == _API_PREFIX or path.startswith(f"{_API_PREFIX}/"):
+        if path in {_API_PREFIX, _LOCAL_PREFIX} or path.startswith(
+            (f"{_API_PREFIX}/", f"{_LOCAL_PREFIX}/")
+        ):
             return True
         return any(route.path_regex.match(path) for route in self.api)
 

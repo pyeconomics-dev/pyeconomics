@@ -1009,6 +1009,37 @@ def _mcp_endpoint(service: _Service) -> HttpEndpoint | None:
 # --- the factory --------------------------------------------------------------------
 
 
+def _check_create_args(mode: ServerMode, settings: ServerSettings | None) -> None:
+    """Validate ``create_app``'s mode and settings combination."""
+    if mode not in MODES:
+        msg = f"mode is one of {', '.join(MODES)}, not {mode!r}"
+        raise InputError(msg)
+    if mode != "hosted" or settings is None:
+        return
+    if settings.site is not None:
+        msg = "hosted mode serves no site: Cloudflare serves it (ADR-0013 decision 3)"
+        raise InputError(msg)
+    if settings.local_keys:
+        msg = (
+            "hosted mode mounts no local key routes: keys stay on your own machine "
+            "(ADR-0014 decision 17)"
+        )
+        raise InputError(msg)
+
+
+def _mount_local_routes(
+    app: FastAPI, mode: ServerMode, settings: ServerSettings
+) -> None:
+    """Mount local-only routes (interactive docs and key settings)."""
+    if mode != "local":
+        return
+    _add_docs(app)
+    if settings.local_keys is not False:
+        from pyeconomics.server import local_keys  # noqa: PLC0415 - local only
+
+        local_keys.mount(app)
+
+
 def create_app(
     *, mode: ServerMode = "local", settings: ServerSettings | None = None
 ) -> FastAPI:
@@ -1033,12 +1064,7 @@ def create_app(
         server reads is invalid, or the site given cannot be served with its
         headers.
     """
-    if mode not in MODES:
-        msg = f"mode is one of {', '.join(MODES)}, not {mode!r}"
-        raise InputError(msg)
-    if mode == "hosted" and settings is not None and settings.site is not None:
-        msg = "hosted mode serves no site: Cloudflare serves it (ADR-0013 decision 3)"
-        raise InputError(msg)
+    _check_create_args(mode, settings)
     service = _Service(mode, settings or ServerSettings())
     models = registry.models()
     endpoint = _mcp_endpoint(service)
@@ -1073,8 +1099,7 @@ def create_app(
     for model in models:
         _add_runs(app, service, model)
     _add_generic(app)
-    if mode == "local":
-        _add_docs(app)
+    _mount_local_routes(app, mode, service.settings)
     if endpoint is not None:
         app.router.routes.append(_McpRoute(MCP_PATH, endpoint=endpoint, name="mcp"))
     if service.settings.site is not None:

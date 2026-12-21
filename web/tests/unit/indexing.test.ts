@@ -154,6 +154,34 @@ describe("checkIndexing", () => {
     expect(Object.keys(app.files)).toEqual(["robots.txt", "_redirects"]);
   });
 
+  it("enforces /settings/ presence in app builds and absence in every other flavour (Phase 6 Step 9)", () => {
+    const withSettings = {
+      ...SITE,
+      "settings/index.html": "",
+      "sitemap-0.xml": sitemap([...PAGES, "/settings/"]),
+    };
+    expect(
+      checkIndexing(build(withSettings), { index: false, models: MODELS, ledger: EMPTY, security: false, settings: true })
+        .problems,
+    ).toEqual([]);
+    expect(
+      checkIndexing(build(SITE), { index: false, models: MODELS, ledger: EMPTY, security: false, settings: true }).problems,
+    ).toEqual(["dist/settings/index.html is missing from the app wheel's build"]);
+    expect(
+      checkIndexing(build(withSettings), { index: true, models: MODELS, ledger: EMPTY, security: true, settings: false })
+        .problems,
+    ).toEqual(["dist/settings/index.html must not exist outside the app wheel's build (SITE_FLAVOUR=app)"]);
+    expect(
+      checkIndexing(build(withSettings), {
+        index: false,
+        models: MODELS,
+        ledger: { format: 1, pages: ["/settings/"] },
+        security: false,
+        settings: true,
+      }).problems,
+    ).toEqual(["released-pages.json must never list /settings/: it belongs to the app wheel's build only"]);
+  });
+
   it("names a bad alias instead of writing redirects", () => {
     const models = [...MODELS, { id: "macro.taylor", aliases: [{ id: "macro.policy_rule" }] }];
     expect(checkIndexing(build(SITE), { index: true, models, ledger: EMPTY }).problems).toEqual([

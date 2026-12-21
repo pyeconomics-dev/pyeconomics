@@ -41,6 +41,16 @@ export const PAGE_TYPES: readonly PageType[] = [
   { id: "not-found", path: "/no-such-page/", label: "The 404 page", status: 404 },
 ];
 
+/** Page types that exist only in the local app wheel (`SITE_FLAVOUR=app`, `DOGFOOD_APP=1`). */
+export const APP_PAGE_TYPES: readonly PageType[] = [
+  { id: "settings", path: "/settings/", label: "Local app key settings", status: 200 },
+];
+
+/** The page types captured for a run: the public site's, plus local-app pages when `app` is true. */
+export function pageTypes(app = false): readonly PageType[] {
+  return app ? [...PAGE_TYPES, ...APP_PAGE_TYPES] : PAGE_TYPES;
+}
+
 /** A browser window size; a phone's is emulated as a phone (touch, overlay scrollbars). */
 export interface Viewport {
   name: string;

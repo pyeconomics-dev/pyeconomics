@@ -42,8 +42,9 @@ if TYPE_CHECKING:
 pytestmark = LOOPBACK_ONLY
 
 SERVER: Final = Path(__file__).resolve().parents[2] / "src" / "pyeconomics" / "server"
-#: The one function that reads a request body, and the module it is in.
-BODY_READER: Final = ("app.py", "_body")
+#: The functions that read a request body, and the modules they live in:
+#: the run route (Phase 5 Step 9) and the local-only key route (Phase 6 Step 9).
+BODY_READERS: Final = frozenset({("app.py", "_body"), ("local_keys.py", "_body")})
 #: The calls that read a request's body.
 BODY_CALLS: Final = frozenset({"body", "stream", "json", "form"})
 #: The names a body's bytes go by in the server.
@@ -111,7 +112,7 @@ def test_only_the_run_route_reads_a_body_and_no_log_call_is_handed_one(
                 and isinstance(receiver, ast.Name)
                 and receiver.id == "request"
             ):
-                assert (path.name, name) == BODY_READER, (
+                assert (path.name, name) in BODY_READERS, (
                     f"{path.name}:{call.lineno} {name} reads a request body"
                 )
             if method in LOG_CALLS and isinstance(receiver, ast.Name | ast.Call):
@@ -130,9 +131,10 @@ def test_only_the_run_route_reads_a_body_and_no_log_call_is_handed_one(
 
 def test_the_static_check_finds_the_body_reader_and_the_loggers() -> None:
     """The check above looks at code that exists, so a rename cannot empty it."""
-    tree = ast.parse((SERVER / BODY_READER[0]).read_text(encoding="utf-8"))
-    reader = dict(_functions(tree))[BODY_READER[1]]
-    assert any(_method(call) == "stream" for call in _calls(reader))
+    for module_name, function_name in BODY_READERS:
+        tree = ast.parse((SERVER / module_name).read_text(encoding="utf-8"))
+        reader = dict(_functions(tree))[function_name]
+        assert any(_method(call) == "stream" for call in _calls(reader))
     logged = [
         call
         for path in _modules()

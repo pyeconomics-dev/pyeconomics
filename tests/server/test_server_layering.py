@@ -25,8 +25,10 @@ SERVER = Path(__file__).resolve().parents[2] / "src" / "pyeconomics" / "server"
 #: The modules a worker process loads.
 WORKER_MODULES = ("formats", "logs", "pool", "settings", "work")
 FRAMEWORKS = ("fastapi", "starlette", "uvicorn", "httpx", "httpx2")
-#: What no server module may import or call.
+#: What no server module may import or call; only local_keys.py (imported only
+#: in local mode, ADR-0014 decision 17) writes or deletes keyring entries.
 BANNED = ("urllib", "socket", "http.client", "store_key", "delete_key", "reveal")
+KEY_WRITERS = frozenset({"local_keys.py"})
 
 
 def _imports(path: Path) -> set[str]:
@@ -59,7 +61,26 @@ def test_no_server_module_reaches_the_network_or_a_key(path: Path) -> None:
         if any(name == b or name.startswith(f"{b}.") for b in BANNED[:3])
     )
     assert found == []
-    assert not any(f"{call}(" in source for call in BANNED[3:])
+    disallowed = ("reveal",) if path.name in KEY_WRITERS else BANNED[3:]
+    assert not any(f"{call}(" in source for call in disallowed)
+
+
+def test_hosted_mode_never_imports_local_keys(tmp_path: Path) -> None:
+    script = (
+        "import sys\n"
+        "from pyeconomics.server import ServerSettings, create_app\n"
+        "create_app(mode='hosted', settings=ServerSettings(workers=0))\n"
+        "print('pyeconomics.server.local_keys' in sys.modules)\n"
+    )
+    result = subprocess.run(  # noqa: S603 # nosec B603: fixed arguments, no shell
+        [sys.executable, "-I", "-c", script],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=120,
+    )
+    assert result.stdout.strip() == "False"
 
 
 def test_a_worker_loads_no_framework(tmp_path: Path) -> None:

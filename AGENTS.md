@@ -1052,12 +1052,31 @@ wheel (decision 16):
   local-only offer shows only when the mode is `local`, so it never runs
   against the hosted API.
 - `SITE_FLAVOUR=app` is the app wheel's build (release.yml and ci.yml's
-  package job): never indexed and, like a local build, carrying no analytics
-  and no error tracking, which Steps 14 and 15 add to production builds only.
-- The local Playwright run: `npm run build`, then `uv run --no-project python
-  scripts/web/package_site.py`, then `npm run e2e:local` in `web/`. It drives
-  `tests/local/` against `tests/web/e2e_api.py --local` (port 8798): the app
-  `serve` builds, with the packaged site, over the catalog world's stand-ins.
+  package and web jobs): never indexed and, like a local build, carrying no
+  analytics and no error tracking, which Steps 14 and 15 add to production
+  builds only, and the only build that carries `/settings/` (Phase 6 Step 9;
+  ADR-0014 decision 17). `web/src/pages/settings/_index.astro` is registered by
+  `astro.config.ts` (`injectRoute`) only when `SITE_FLAVOUR=app`; `scripts/
+  indexing.ts` and `web/tests/site/site.test.ts` fail if `/settings/` appears
+  in a local, staging or production build or disappears from an `app` build.
+- Local-only key routes (`src/pyeconomics/server/local_keys.py`, imported only
+  in local mode, refused by `ServerSettings(local_keys=True)` in hosted mode,
+  outside `/v1/` and `openapi.json`, and outside `docs/public-api.md`'s
+  stability promise): `GET /local/keys`, `PUT /local/keys/{provider}` and
+  `DELETE /local/keys/{provider}` write and delete only OS keyring entries via
+  `store_key`/`delete_key`, enforce loopback `Host` (even under
+  `--allow-remote`), no query parameters, `Sec-Fetch-Site: same-origin`,
+  matching `Origin` (required on `PUT`/`DELETE`; checked if present beside
+  `Referer` on `GET`), `X-Pyeconomics-Local: 1`, `Content-Type: application/
+  json` and a 4 KiB body cap before reading any body byte, answer `OPTIONS`
+  with `405` and zero `Access-Control-*` headers, set `Cache-Control: no-store`,
+  and never quote request values in any problem or log.
+- The local Playwright run: `SITE_FLAVOUR=app npm run build` in `web/`, then
+  `uv run --no-project python scripts/web/package_site.py`, then
+  `npm run e2e:local` in `web/`. It drives `tests/local/` (including
+  `key-settings.spec.ts`) against `tests/web/e2e_api.py --local` (port 8798,
+  in-memory keyring, `--log-file` for server-log canary scans): the app `serve`
+  builds, with the packaged site, over the catalog world's stand-ins.
 
 From Phase 5 Step 13, which builds production (ADR-0013 decisions 3 to 7):
 
