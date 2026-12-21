@@ -37,7 +37,8 @@ from pyeconomics.data.transport.base import Request, Response, request_path
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from pyeconomics.data import ProviderInfo, Query, Secret
+    from pyeconomics.data import ProviderInfo, Query
+    from pyeconomics.data.credentials import KeyArgument
 
 REPO = Path(__file__).resolve().parents[3]
 #: What one dead request cost each Penn World Table series on 2026-11-21.
@@ -71,7 +72,7 @@ class Upstream:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,  # noqa: ARG002 - the Transport protocol's
+        key: KeyArgument = None,  # noqa: ARG002 - the Transport protocol's
     ) -> Response:
         if request.host == writer.HEARTBEAT_HOST:
             self.beats.append(request)

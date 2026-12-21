@@ -79,7 +79,7 @@ from pyeconomics.data.types import DECIMAL_KINDS
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import ProviderInfo
 
 __all__ = [
@@ -165,7 +165,7 @@ class SpyTransport:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
     ) -> Response:
         """Record the request, then send it through the wrapped transport."""
         self.sent.append(request)
@@ -193,7 +193,7 @@ class Substituting:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
     ) -> Response:
         """Answer a request of the kind under test with the body; pass the rest."""
         if request.expects != self.kind:

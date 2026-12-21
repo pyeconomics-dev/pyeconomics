@@ -54,7 +54,7 @@ from pyeconomics.data.errors import ResponseError, TransportError
 from pyeconomics.data.redaction import is_credential_header, is_credential_parameter
 
 if TYPE_CHECKING:
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import ProviderInfo
 
 __all__ = [
@@ -456,7 +456,7 @@ class Transport(Protocol):
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
     ) -> Response:
         """Send one request on a provider's behalf and return its answer."""
         ...

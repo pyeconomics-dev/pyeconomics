@@ -202,7 +202,8 @@ reports each flaw as `<id>: [<rule>] <detail>`:
 | `hosts` | The exact host names, lower case, HTTPS only, no port or wildcard |
 | `rate-limit` | The source's published limits, which the transport holds it to |
 | `capabilities` | Each declared capability has its hooks, and no hook is undeclared |
-| `auth` | A key's placement and name, which the redaction layer can scrub |
+| `auth` | A key's placement and name, which the redaction layer can scrub; or its parts (two to four, each with its own name and slot) and the vendor's own variable names as aliases |
+| `plans` | A `byok` or `premium-local` source's plans, the most restrictive first: at most 12, distinct snake_case names, whole-number limits, `models` only with `processing`; no other class declares one |
 | `extra` | An extra the registering distribution declares |
 | `platforms` | The platforms it runs on, and `fetch` refuses any other |
 | `size-cap` | The largest response the transport reads |
@@ -249,6 +250,11 @@ A source whose API versions take the key differently declares the others as
 `alternates`, one `KeySlot` per placement, and a request names the one it needs
 with `Request.key_placement`: FRED's v1 reads the `api_key` query parameter, its
 v2 an `Authorization: Bearer` header.
+
+A credential of several parts (a key id and a secret) is
+`Authentication.in_parts(KeyPart(...), ...)`: each part has its own slot and its
+own variable, `<PROVIDER>_<PART>`, and a vendor's own variable names join as
+`aliases`. [A paid provider](#a-paid-provider) shows one.
 
 A key that only raises the limits is `required=False`. The provider's build and
 parse hooks read `self.sends_key` to choose the keyed or the keyless API (BLS's
@@ -347,6 +353,132 @@ The shared suite (`tests/providers/provider_contract.py`, run by
 Run it against the real APIs with `uv run pytest -m live --force-enable-socket
 tests/providers` (deselected by default; the scheduled run skips a source whose
 terms bar automated collection).
+
+(a-paid-provider)=
+
+## A paid provider
+
+A `byok` source (the user's own subscription, key and terms) or a
+`premium-local` one (a terminal's licence on the user's machine) follows the
+same contract and declares four things more
+([ADR-0014](https://github.com/pyeconomics-dev/pyeconomics/blob/main/docs/adr/0014-premium-data.md)
+decisions 3 to 9):
+
+- **Its credential**: one key, or parts with
+  `Authentication.in_parts(KeyPart(...), ...)`, each part in its own slot and
+  read from `<PROVIDER>_<PART>`, with the vendor's own variable names as
+  `aliases`, taken from its documentation or SDK.
+- **Its plans**, the most restrictive first, which holds a user who names none:
+  the limits the vendor publishes for each plan, and what the plan's terms
+  allow (`storage`, `processing`, `models`). A user names theirs in `[plans]`
+  or `PYECONOMICS_PLAN_<PROVIDER>`. A plan that forbids processing refuses
+  every call, one that forbids models refuses a model's binding, and the
+  limiter adds the plan's limits per minute and hour. Set `usage_opt_in=True`
+  for a vendor whose terms forbid tracking usage unless the user agrees.
+- **`synthesize()`**, which replaces every observed number and every free text
+  (a name, a description, a headline). The recorder refuses a paid cassette
+  that keeps one, and names where.
+- **`llm_use`** as the terms say, which is never `allowed` for a paid class
+  (the `llm-use` rule), and `cache` as they say.
+
+The base class does the rest, and the provider writes none of it: the terms
+notice at first use, the usage ledger and its quotas, the cache only under the
+user's `cache_licensed`, and hosted mode's refusal.
+
+```python
+import warnings
+from dataclasses import replace
+
+from pyeconomics.data import Authentication, KeyPart, KeyPlacement, KeySlot, Plan
+from pyeconomics.data import usage
+
+
+def part(name, header, alias):
+    slot = KeySlot(KeyPlacement.HEADER, header)
+    return KeyPart(name=name, slot=slot, aliases=(alias,))
+
+
+class Vendor(Demo):
+    info = ProviderInfo(
+        id="vendor",
+        name="Demo Market Data",
+        homepage="https://www.vendor.example.org",
+        terms=Terms(
+            licence=LicenceClass.BYOK,
+            terms_url="https://www.vendor.example.org/terms",
+            checked=dt.date(2026, 12, 20),
+            attribution="Source: Demo Market Data.",
+            llm_use=LlmUse.FORBIDDEN,
+            cache=CachePolicy.ALLOWED,
+        ),
+        hosts=("api.vendor.example.org",),
+        rate_limits=(RateLimit(requests=5, per="second"),),
+        auth=Authentication.in_parts(
+            part("key_id", "X-Key-Id", "DEMOMARKET_KEY_ID"),
+            part("secret", "X-Secret", "DEMOMARKET_SECRET"),
+        ),
+        plans=(
+            Plan(name="free", per_day=50, per_month=1000, symbols_per_month=25),
+            Plan(name="pro", per_minute=300, storage=True, models=True),
+        ),
+    )
+
+    def build_requests(self, query):
+        return [
+            Request(
+                host="api.vendor.example.org",
+                series=series_id,
+                expects="json",
+                path=request_path("v1", "series", series_id),
+            )
+            for series_id in query.series
+        ]
+
+    def parse(self, responses, query):
+        series = super().parse(responses, query)
+        meta = replace(series.meta, provider="vendor", terms=self.info.terms)
+        return Series(series.index, series.values, meta)
+
+    def synthesize(self, request, response, *, seed):
+        body = response.json(provider="vendor")
+        body["title"] = f"Synthetic series {seed}"
+        body["data"] = [
+            [year, round(0.1 * (i + 1), 4)] for i, (year, _) in enumerate(body["data"])
+        ]
+        return Response(
+            response.status,
+            json.dumps(body).encode(),
+            response.retrieved_at,
+            response.headers,
+        )
+```
+
+Its first fetch shows the terms notice, once for each date its terms were read,
+and the ledger counts the call against the free plan:
+
+```python
+ProviderRegistry.from_providers(Vendor).validate(released={})
+with warnings.catch_warnings(record=True) as shown:
+    warnings.simplefilter("always")
+    Vendor().fetch({"series": ["RATE"]}, transport=Canned())
+assert [warning.message.code for warning in shown] == ["terms_notice"]
+assert usage.used("vendor").day == 1
+```
+
+Its live checks are the maintainer's, on their own machine with their own keys:
+the scheduled live run skips both paid classes, and no vendor key is stored in
+GitHub. Record the cassettes there, then run the owner smoke, which prints for
+each case its name, pass or fail, the row count, the column names, the kinds of
+value, warning codes and a failure's problem slug, and never a value:
+
+```console
+uv run --no-config python scripts/byok_smoke.py <provider>
+```
+
+A vendor reached through its own client rather than HTTPS is a session provider
+(below): its client lives in `data/transport/<vendor>.py`, imported lazily, and
+its extra stays out of `[all]`. Declaring that extra puts the client on the
+hosted image's banned list (`scripts/checks/hosted_banned.py`).
 
 ## Sources that are not HTTP
 

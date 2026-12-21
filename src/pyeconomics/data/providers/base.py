@@ -104,7 +104,7 @@ from pydantic import (
 from pyeconomics.core import _fields as f
 from pyeconomics.core.errors import InputError
 from pyeconomics.core.provenance import DATA_DATE_BOUNDS, VINTAGE_LABEL_PATTERN
-from pyeconomics.data import cache, modes, redaction
+from pyeconomics.data import cache, modes, quota, redaction
 from pyeconomics.data.cache.policy import DEFAULT_TTL_SECONDS, Fetched, Origin
 from pyeconomics.data.config import GUIDE_URL
 from pyeconomics.data.credentials import has_key, key_variable, withheld
@@ -135,12 +135,13 @@ from pyeconomics.data.types import (
     SeriesMeta,
     Table,
 )
+from pyeconomics.data.usage import notices
 from pyeconomics.data.vintage import Vintage
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Mapping, Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.terms import Terms
     from pyeconomics.data.transport.base import Transport
 
@@ -154,14 +155,17 @@ __all__ = [
     "Capability",
     "Case",
     "DataProvider",
+    "KeyPart",
     "KeyPlacement",
     "KeySlot",
+    "Plan",
     "Platform",
     "ProviderInfo",
     "Query",
     "RateLimit",
     "SearchHit",
     "current_platform",
+    "has_credentials",
     "sends_key",
     "tail",
     "within",
@@ -271,6 +275,77 @@ class KeySlot:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class KeyPart:
+    """One part of a credential a vendor issues in parts (ADR-0014 decision 3).
+
+    A source that signs each request with a key id and a secret, or a user name
+    and a password, declares one part for each. The key chain reads a part from
+    ``<PROVIDER>_<NAME>`` (its ``name`` in capitals), from the vendor's own
+    ``aliases``, from the dotenv file and from the keyring user
+    ``<provider>:<name>``; the transport puts it in its ``slot``.
+
+    Examples
+    --------
+    >>> part = KeyPart(name="key_id", slot=KeySlot(KeyPlacement.HEADER, "X-Key-Id"))
+    >>> part.name, part.slot.placement.value, part.required
+    ('key_id', 'header', True)
+
+    """
+
+    name: str
+    """The part's snake_case name; ``key_id`` reads ``<PROVIDER>_KEY_ID``."""
+    slot: KeySlot
+    """Where the transport puts the part: a query parameter, a body field or a
+    header, with its name and any scheme."""
+    required: bool = True
+    """Whether a request needs the part; an optional one is sent when found."""
+    aliases: tuple[str, ...] = ()
+    """The vendor's own environment variables for the part, read after
+    ``<PROVIDER>_<NAME>`` and before the dotenv file."""
+
+    def __post_init__(self) -> None:
+        """Turn a list of aliases into a tuple; leave anything else for the rule."""
+        object.__setattr__(self, "aliases", _tuple(self.aliases))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Plan:
+    """One of a vendor's plans, with its limits and what its terms allow.
+
+    ADR-0014 decision 6. A ``byok`` or ``premium-local`` provider lists its
+    plans in :attr:`ProviderInfo.plans`, the free tier first: that is the plan
+    the provider is held to until the user names another in the ``plans``
+    setting. Every limit may be absent. The transport holds requests to the
+    per-minute and per-hour limits; the usage ledger counts calls against the
+    day's and the month's, and unique symbols against the month's.
+
+    Examples
+    --------
+    >>> free = Plan(name="free", per_day=500, symbols_per_month=500)
+    >>> free.per_day, free.per_minute, free.storage, free.processing, free.models
+    (500, None, False, True, False)
+
+    """
+
+    name: str
+    """The plan's id as the user names it, snake_case (``free``, ``power``)."""
+    per_minute: int | None = None
+    per_hour: int | None = None
+    per_day: int | None = None
+    per_month: int | None = None
+    symbols_per_month: int | None = None
+    """The most unique symbols (series ids) the plan reads in a month."""
+    storage: bool = False
+    """Whether the plan's terms allow keeping its data; the cache still asks for
+    the user's ``cache_licensed`` opt-in."""
+    processing: bool = True
+    """Whether the plan's terms allow programmatic processing at all."""
+    models: bool = False
+    """Whether the plan's terms allow feeding its data to a model: a binding
+    under a plan that does not is refused."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Authentication:
     """How a source is authenticated; the transport attaches it, never a provider.
 
@@ -299,9 +374,16 @@ class Authentication:
     alternates: tuple[KeySlot, ...] = ()
     """Other places a request may ask for the key, each a different placement:
     a request names one with ``Request.key_placement``."""
+    parts: tuple[KeyPart, ...] = ()
+    """A credential in parts, each in its own slot (:meth:`in_parts`); empty for a
+    one-part key, which the fields above place."""
+    aliases: tuple[str, ...] = ()
+    """The vendor's own environment variables for a one-part key, read after
+    ``<PROVIDER>_API_KEY`` and before the dotenv file (a part declares its
+    own)."""
 
     @classmethod
-    def key(
+    def key(  # noqa: PLR0913 - a key's slot, its alternates and its aliases
         cls,
         name: str,
         placement: KeyPlacement,
@@ -309,6 +391,7 @@ class Authentication:
         scheme: str | None = None,
         required: bool = True,
         alternates: tuple[KeySlot, ...] = (),
+        aliases: tuple[str, ...] = (),
     ) -> Authentication:
         """Describe a key sent as a query parameter, a body field or a header."""
         return cls(
@@ -318,7 +401,54 @@ class Authentication:
             scheme=scheme,
             required=required,
             alternates=alternates,
+            aliases=aliases,
         )
+
+    @classmethod
+    def in_parts(cls, *parts: KeyPart) -> Authentication:
+        """Describe a credential in parts, each sent in its own slot.
+
+        The credential is required when any part is.
+
+        Examples
+        --------
+        >>> auth = Authentication.in_parts(
+        ...     KeyPart(name="key_id", slot=KeySlot(KeyPlacement.HEADER, "X-Key-Id")),
+        ...     KeyPart(name="secret", slot=KeySlot(KeyPlacement.HEADER, "X-Secret")),
+        ... )
+        >>> auth.part_names, auth.required
+        (('key_id', 'secret'), True)
+
+        """
+        return cls(
+            kind=AuthKind.KEY,
+            parts=parts,
+            required=any(part.required for part in parts),
+        )
+
+    @property
+    def part_names(self) -> tuple[str | None, ...]:
+        """The names the key chain reads.
+
+        ``(None,)`` for a one-part key, each part's name for a credential in
+        parts, and nothing without a key.
+        """
+        if self.kind is not AuthKind.KEY:
+            return ()
+        if not self.parts:
+            return (None,)
+        return tuple(part.name for part in self.parts)
+
+    def part(self, name: str | None) -> KeyPart | None:
+        """Return the part of that name, or ``None`` (for a one-part key too)."""
+        return next((part for part in self.parts if part.name == name), None)
+
+    def aliases_of(self, name: str | None) -> tuple[str, ...]:
+        """Return the vendor's own variables for a part, or for a one-part key."""
+        if name is None:
+            return tuple(self.aliases)
+        part = self.part(name)
+        return () if part is None else tuple(part.aliases)
 
     def slot(self, placement: str | None) -> KeySlot | None:
         """Return where a request that asks for ``placement`` gets the key.
@@ -352,6 +482,8 @@ class Authentication:
         if self.placement is not None:
             object.__setattr__(self, "placement", _member(KeyPlacement, self.placement))
         object.__setattr__(self, "alternates", _tuple(self.alternates))
+        object.__setattr__(self, "parts", _tuple(self.parts))
+        object.__setattr__(self, "aliases", _tuple(self.aliases))
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -433,6 +565,13 @@ class ProviderInfo:
     (``vintage_unsupported``) and a real-time bind with no other source that
     keeps vintages reads the latest data, labelled ``revised_data`` (issue
     #195). Only a provider with the ``vintages`` capability declares one."""
+    plans: tuple[Plan, ...] = ()
+    """A vendor's plans (``byok`` and ``premium-local`` only), the free tier
+    first: the plan the provider is held to until the user names another in the
+    ``plans`` setting (ADR-0014 decision 6)."""
+    usage_opt_in: bool = False
+    """The vendor's terms forbid logging usage without the user's opt-in: the
+    usage ledger then counts the provider only under ``track_usage = true``."""
 
     def __post_init__(self) -> None:
         """Turn sequences into tuples and enum values into members."""
@@ -444,13 +583,39 @@ class ProviderInfo:
         object.__setattr__(self, "access", _member(Access, self.access))
         object.__setattr__(self, "hosts", _tuple(self.hosts))
         object.__setattr__(self, "rate_limits", _tuple(self.rate_limits))
+        object.__setattr__(self, "plans", _tuple(self.plans))
 
     @property
     def key_variable(self) -> str | None:
-        """The environment variable that holds the key, or ``None`` without one."""
-        if self.auth.kind is AuthKind.KEY:
-            return key_variable(self.id)
-        return None
+        """The environment variable that holds the key, or ``None`` without one.
+
+        A credential in parts names each part's variable, joined by ``and``.
+        """
+        variables = self.key_variables
+        return " and ".join(variables) if variables else None
+
+    @property
+    def key_variables(self) -> tuple[str, ...]:
+        """Each part's environment variable: one for a one-part key, none without.
+
+        Examples
+        --------
+        >>> import datetime as dt
+        >>> from pyeconomics.data import CachePolicy, LicenceClass, LlmUse, Terms
+        >>> terms = Terms(licence=LicenceClass.BYOK, terms_url="https://example.org",
+        ...     checked=dt.date(2026, 12, 20), attribution="Source: Example.",
+        ...     llm_use=LlmUse.FORBIDDEN, cache=CachePolicy.ALLOWED)
+        >>> auth = Authentication.in_parts(
+        ...     KeyPart(name="key_id", slot=KeySlot(KeyPlacement.HEADER, "X-Key-Id")),
+        ...     KeyPart(name="secret", slot=KeySlot(KeyPlacement.HEADER, "X-Secret")),
+        ... )
+        >>> ProviderInfo(id="demo", name="Demo", homepage="https://example.org",
+        ...     terms=terms, auth=auth).key_variables
+        ('DEMO_KEY_ID', 'DEMO_SECRET')
+
+        """
+        names = self.auth.part_names
+        return tuple(key_variable(self.id, part=name) for name in names)
 
     def supports(self, platform: Platform) -> bool:
         """Return whether the provider runs on ``platform``."""
@@ -658,18 +823,44 @@ class Case:
             raise f.fail(msg)
 
 
-def sends_key(info: ProviderInfo, key: str | Secret | None = None) -> bool:
+def sends_key(info: ProviderInfo, key: KeyArgument = None) -> bool:
     """Return whether the transport attaches a key to a provider's requests.
 
     It does for a source with a key that is required, given as an argument, or
-    found by the key chain (an optional key is sent only when there is one).
-    The transport and :attr:`DataProvider.sends_key` both ask this, so a
-    provider's keyed or keyless requests always match what is sent.
+    found by the key chain (an optional key is sent only when there is one; of
+    a credential in parts, when any part is found). The transport and
+    :attr:`DataProvider.sends_key` both ask this, so a provider's keyed or
+    keyless requests always match what is sent.
     """
     auth = info.auth
     if auth.kind is not AuthKind.KEY:
         return False
-    return key is not None or auth.required or has_key(info.id)
+    return (
+        key is not None
+        or auth.required
+        or any(
+            has_key(info.id, part=name, aliases=auth.aliases_of(name))
+            for name in auth.part_names
+        )
+    )
+
+
+def has_credentials(info: ProviderInfo) -> bool:
+    """Return whether the key chain holds every part a provider requires.
+
+    Only presence is checked, never a value; a provider without a required key
+    always has what it needs.
+    """
+    auth = info.auth
+    if auth.kind is not AuthKind.KEY or not auth.required:
+        return True
+    if not auth.parts:
+        return has_key(info.id, aliases=auth.aliases)
+    return all(
+        has_key(info.id, part=part.name, aliases=part.aliases)
+        for part in auth.parts
+        if part.required
+    )
 
 
 def within[F: (Series, Table)](
@@ -903,7 +1094,7 @@ class DataProvider:
         self,
         requests: Sequence[Request],
         *,
-        key: str | Secret | None,
+        key: KeyArgument,
         transport: Transport | None,
     ) -> Sequence[Response]:
         """Send the requests and return their answers, in order.
@@ -965,7 +1156,9 @@ class DataProvider:
         forbids storage, so the cassette keeps the response's real structure and
         none of its values. Use
         :func:`~pyeconomics.data.transport.cassette.synthetic_value` for the
-        numbers; keep titles, units and identifiers.
+        numbers; keep titles, units and identifiers. A ``byok`` or
+        ``premium-local`` source replaces its free text (a name, a title, a
+        description) too: the recorder refuses its cassette otherwise.
         """
         self._unimplemented("synthesize")
 
@@ -976,7 +1169,7 @@ class DataProvider:
         self,
         query: Query | Mapping[str, object],
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
         transport: Transport | None = None,
     ) -> Series | Table:
         """Fetch the data a query names.
@@ -1008,7 +1201,7 @@ class DataProvider:
         self,
         query: Query | Mapping[str, object],
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
         transport: Transport | None = None,
     ) -> Fetched:
         """Fetch the data a query names and say where it came from.
@@ -1051,7 +1244,9 @@ class DataProvider:
         if found.fetched is not None:
             return found.fetched
         with self._keyed(key):
-            responses = self._run(self.build_requests(checked), key, transport)
+            responses = self._run(
+                self.build_requests(checked), key, transport, checked.series
+            )
             frame = redaction.call_scrubbed(
                 lambda: self.parse(responses, checked),
                 lambda message: ResponseError(message, provider=self.info.id),
@@ -1077,7 +1272,7 @@ class DataProvider:
         self,
         query: Query | Mapping[str, object],
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
         transport: Transport | None = None,
     ) -> Records:
         """Fetch typed records through the same gates as every other operation.
@@ -1091,7 +1286,9 @@ class DataProvider:
             msg = "records do not support vintage selection"
             raise self._contract(msg)
         with self._keyed(key):
-            responses = self._run(self.build_records(checked), key, transport)
+            responses = self._run(
+                self.build_records(checked), key, transport, checked.series
+            )
             result = redaction.call_scrubbed(
                 lambda: self.parse_records(responses, checked),
                 lambda message: ResponseError(message, provider=self.info.id),
@@ -1120,7 +1317,7 @@ class DataProvider:
         text: str,
         *,
         limit: int = 25,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
         transport: Transport | None = None,
     ) -> tuple[SearchHit, ...]:
         """Find series by text (capability ``search``)."""
@@ -1142,14 +1339,16 @@ class DataProvider:
         self,
         series_id: str,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
         transport: Transport | None = None,
     ) -> SeriesMeta:
         """Describe a series without its observations (capability ``describe``)."""
         series = self._series_id(series_id)
         self._gate(Capability.DESCRIBE)
         with self._keyed(key):
-            responses = self._run(self.build_describe(series), key, transport)
+            responses = self._run(
+                self.build_describe(series), key, transport, (series,)
+            )
             candidate: object = self.parse_describe(responses, series)
         if not isinstance(candidate, SeriesMeta) or candidate.provider != self.info.id:
             msg = f"{self.info.id}.parse_describe must return its own SeriesMeta"
@@ -1165,14 +1364,16 @@ class DataProvider:
         self,
         series_id: str,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
         transport: Transport | None = None,
     ) -> tuple[dt.date, ...]:
         """List the dates a series changed, oldest first (capability ``vintages``)."""
         series = self._series_id(series_id)
         self._gate(Capability.VINTAGES)
         with self._keyed(key):
-            responses = self._run(self.build_vintages(series), key, transport)
+            responses = self._run(
+                self.build_vintages(series), key, transport, (series,)
+            )
             days = tuple(self.parse_vintages(responses, series))
         checked = tuple(f.day(day, "a vintage date", DATA_DATE_BOUNDS) for day in days)
         if len(checked) > MAX_OBSERVATIONS or checked != tuple(sorted(set(checked))):
@@ -1185,7 +1386,7 @@ class DataProvider:
         self,
         case: Case,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
         transport: Transport | None = None,
     ) -> (
         Series
@@ -1211,7 +1412,7 @@ class DataProvider:
     # --- internals ---------------------------------------------------------------
 
     def _run_case(
-        self, case: Case, key: str | Secret | None, transport: Transport | None
+        self, case: Case, key: KeyArgument, transport: Transport | None
     ) -> (
         Series
         | Table
@@ -1233,7 +1434,7 @@ class DataProvider:
         return self.vintages(text, key=key, transport=transport)
 
     @contextlib.contextmanager
-    def _keyed(self, key: str | Secret | None) -> Generator[None]:
+    def _keyed(self, key: KeyArgument) -> Generator[None]:
         """Say, for the hooks of one operation, whether a key is sent."""
         token = _SENDS_KEY.set(sends_key(self.info, key))
         try:
@@ -1273,10 +1474,12 @@ class DataProvider:
 
         That is a provider the ``disabled_providers`` setting turns off, an
         operation it lacks, a platform it does not run on, a source hosted mode
-        may not serve, its own configuration check and, for any operation but a
-        fetch (which the snapshot or the cache answers or refuses), the hosted
-        snapshot, which answers fetches only, and offline mode, which sends no
-        request. A fetch's snapshot and cache lookups come after this gate.
+        may not serve, a use the user's plan of a paid source does not allow
+        (:func:`pyeconomics.data.quota.check_use`), its own configuration check
+        and, for any operation but a fetch (which the snapshot or the cache
+        answers or refuses), the hosted snapshot, which answers fetches only,
+        and offline mode, which sends no request. A fetch's snapshot and cache
+        lookups come after this gate.
         """
         info = self.info
         modes.require_enabled(provider=info.id)
@@ -1289,6 +1492,7 @@ class DataProvider:
             msg = f"{info.id} does not run on {where}"
             raise DataError(msg, provider=info.id)
         modes.require_allowed(info.terms, provider=info.id)
+        quota.check_use(info)
         self.check_configuration()
         if operation is not Capability.FETCH:
             snapshot_reader.refuse(info.id, operation.value)
@@ -1297,10 +1501,18 @@ class DataProvider:
     def _run(
         self,
         built: Sequence[Request],
-        key: str | Secret | None,
+        key: KeyArgument,
         transport: Transport | None,
+        symbols: Sequence[str] = (),
     ) -> Sequence[Response]:
-        """Check the requests, exchange them and check every answer."""
+        """Check the requests, exchange them and check every answer.
+
+        Before the first request, a paid source's plan's quota is checked and
+        the calls counted (:func:`pyeconomics.data.quota.reserve`); the further
+        pages a source's answers take are counted after. Once its answers pass
+        their checks, a paid source's terms notice shows, the first time under
+        its terms date (:func:`pyeconomics.data.usage.notices.issue`).
+        """
         requests = tuple(built)
         if not 1 <= len(requests) <= MAX_REQUESTS_PER_OPERATION or not all(
             isinstance(request, Request) for request in requests
@@ -1310,7 +1522,9 @@ class DataProvider:
                 f"{MAX_REQUESTS_PER_OPERATION} Request values"
             )
             raise self._contract(msg)
+        quota.reserve(self.info, calls=len(requests), symbols=symbols)
         responses = tuple(self.exchange(requests, key=key, transport=transport))
+        quota.record_pages(self.info, len(responses) - len(requests))
         if not len(requests) <= len(responses) <= MAX_REQUESTS_PER_OPERATION or not all(
             isinstance(response, Response) for response in responses
         ):
@@ -1327,6 +1541,7 @@ class DataProvider:
             # the request that met it; the default exchange already mapped it.
             msg = f"{self.info.id}.exchange returned a failed page"
             raise ResponseError(msg, provider=self.info.id)
+        notices.issue(self.info)
         return responses
 
     def _check_status(self, request: Request, response: Response) -> None:

@@ -83,7 +83,6 @@ from pyeconomics.data import catalog
 from pyeconomics.data import registry as provider_registry
 from pyeconomics.data.catalog import transforms as tf
 from pyeconomics.data.catalog.definitions import Candidate, Concept, Derived, Shape
-from pyeconomics.data.credentials import has_key
 from pyeconomics.data.errors import (
     CredentialError,
     DataError,
@@ -91,6 +90,7 @@ from pyeconomics.data.errors import (
     LlmUseError,
     OfflineError,
     ProviderNotFoundError,
+    QuotaExceededError,
     RateLimitError,
     ResponseError,
     SeriesNotFoundError,
@@ -99,7 +99,11 @@ from pyeconomics.data.errors import (
     TransportError,
 )
 from pyeconomics.data.modes import Mode, current_mode, is_disabled, require_allowed
-from pyeconomics.data.providers.base import AuthKind, Capability, current_platform
+from pyeconomics.data.providers.base import (
+    Capability,
+    current_platform,
+    has_credentials,
+)
 from pyeconomics.data.snapshots import reader as snapshot_reader
 from pyeconomics.data.types import (
     DECIMAL_KINDS,
@@ -124,7 +128,10 @@ __all__ = ["REASONS", "Resolved", "Skip", "resolve", "trim", "widened_start"]
 #: Every reason a candidate may be passed over, with what it means.
 REASONS: Final = {
     "disabled": "the disabled_providers setting turns the provider off",
-    "licence_refused": "hosted mode refuses the candidate's licence class",
+    "licence_refused": (
+        "hosted mode refuses the candidate's licence class, or the user's plan "
+        "of a paid source does not allow the use"
+    ),
     "llm_use": "the llm_use policy does not permit the source's terms",
     "provider_unavailable": "the provider is not registered",
     "platform_unsupported": "the provider does not run on this platform",
@@ -135,7 +142,7 @@ REASONS: Final = {
     ),
     "credential_refused": "the source refused the key",
     "series_not_found": "the source has no such series",
-    "rate_limited": "the source's rate limit held",
+    "rate_limited": "the source's rate limit, or the plan's quota, held",
     "unavailable": "the source could not be reached",
     "offline": "offline mode had no cached answer",
     "not_in_snapshot": "the hosted snapshot does not hold the series",
@@ -516,6 +523,7 @@ def _skip_for(
         (CredentialError, "credential_refused"),
         (SeriesNotFoundError, "series_not_found"),
         (RateLimitError, "rate_limited"),
+        (QuotaExceededError, "rate_limited"),
         (OfflineError, "offline"),
         (TransportError, "unavailable"),
         (ResponseError, "bad_response"),
@@ -604,12 +612,7 @@ def _refusal(  # noqa: PLR0911 - one return per refusal, in the order checked
             f"{info.id}'s vintages begin {info.vintages_from}, so "
             f"{ask.selector.label} cannot be read",
         )
-    if (
-        info.auth.kind is AuthKind.KEY
-        and info.auth.required
-        and not has_key(info.id)
-        and not snapshot_reader.active()
-    ):
+    if not has_credentials(info) and not snapshot_reader.active():
         return skip("key_missing", f"set {info.key_variable}")
     return None
 
@@ -866,6 +869,14 @@ def _exhausted(  # noqa: PLR0911 - one return per error that explains it
             llm_use=first.llm_use or LlmUse.FORBIDDEN,
             terms_url=first.terms_url,
             concept=concept.id,
+        )
+    if reasons == {"licence_refused"} and mode is not Mode.HOSTED:
+        # Only a paid source's plan refuses in library mode (ADR-0014 decision 6).
+        return LicenceError(
+            prefix + listing,
+            provider=skipped[0].provider,
+            licence=skipped[0].licence or LicenceClass.LIBRARY_ONLY,
+            terms_url=skipped[0].terms_url,
         )
     if reasons == {"licence_refused"} and mode is Mode.HOSTED:
         classes = sorted({s.licence.value for s in skipped if s.licence is not None})

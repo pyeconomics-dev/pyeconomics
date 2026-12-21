@@ -13,6 +13,7 @@ candidate was never asked.
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import json
 import secrets
@@ -40,6 +41,7 @@ from pyeconomics.data import (
     ConceptNotFoundError,
     CredentialError,
     DataError,
+    DataWarning,
     DateConvention,
     LicenceError,
     Mode,
@@ -372,14 +374,19 @@ def test_hosted_mode_refuses_each_class_it_must_before_any_request(
         )
     assert "classes found" in str(caught.value)
     assert calls_of(refused) == []
-    # The same concept resolves in library mode.
-    assert (
-        resolve(
+    # The same concept resolves in library mode, a paid source's first use with
+    # its terms notice (ADR-0014 decision 7).
+    notice = (
+        pytest.warns(DataWarning, match="terms_notice")
+        if licence is not LicenceClass.LIBRARY_ONLY
+        else contextlib.nullcontext()
+    )
+    with notice:
+        resolved = resolve(
             concept((Candidate(provider="alpha", series="A"),)),
             registry=registry_of(refused),
-        ).source.licence
-        is LicenceClass.LIBRARY_ONLY
-    )
+        )
+    assert resolved.source.licence is LicenceClass.LIBRARY_ONLY
 
 
 @pytest.mark.parametrize(

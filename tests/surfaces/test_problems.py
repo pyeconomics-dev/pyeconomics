@@ -85,6 +85,7 @@ ACCEPTED = {
     "BrowserFetchError": ("browser-cannot-fetch", 501, 7),
     "ResponseError": ("upstream-invalid-response", 502, 7),
     "RateLimitError": ("upstream-rate-limited", 503, 7),
+    "QuotaExceededError": ("quota-exceeded", 429, 7),
     "OfflineError": ("offline-cache-miss", 503, 7),
     "SourceDisabledError": ("source-disabled", 503, 7),
     "SnapshotMissingError": ("not-in-snapshot", 404, 7),

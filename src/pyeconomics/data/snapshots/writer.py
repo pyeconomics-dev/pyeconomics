@@ -82,6 +82,7 @@ from pyeconomics.data.errors import (
     LlmUseError,
     OfflineError,
     ProviderNotFoundError,
+    QuotaExceededError,
     RateLimitError,
     ResponseError,
     SeriesNotFoundError,
@@ -102,7 +103,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
     from pathlib import Path
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.registry import ProviderRegistry
     from pyeconomics.data.snapshots.set import Entry, SnapshotSet
     from pyeconomics.data.transport.base import Response, Transport
@@ -164,6 +165,7 @@ FAILURE_SLUGS: Final[Mapping[type[BaseException], str]] = {
     RateLimitError: "upstream-rate-limited",
     OfflineError: "offline-cache-miss",
     SourceDisabledError: "source-disabled",
+    QuotaExceededError: "quota-exceeded",
     ConfigError: "invalid-configuration",
     DataError: "data-unavailable",
     MissingOptionalDependencyError: "missing-extra",
@@ -271,7 +273,7 @@ class _RunTransport:
         self._clock = clock
 
     def send(
-        self, info: ProviderInfo, request: Request, *, key: str | Secret | None = None
+        self, info: ProviderInfo, request: Request, *, key: KeyArgument = None
     ) -> Response:
         """Answer a repeated request from memory; send any other in time."""
         asked = (info.id, request_key(request))

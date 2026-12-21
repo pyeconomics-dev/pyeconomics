@@ -63,21 +63,27 @@ import secrets
 import sys
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 from urllib.parse import quote, urlencode, urljoin, urlsplit
 
 import pyeconomics
-from pyeconomics.data import modes, redaction
+from pyeconomics.data import modes, quota, redaction
 from pyeconomics.data.config import settings
-from pyeconomics.data.credentials import resolve_key
+from pyeconomics.data.credentials import has_key, resolve_key
 from pyeconomics.data.errors import (
     BrowserFetchError,
     CredentialError,
     ResponseError,
     TransportError,
 )
-from pyeconomics.data.providers.base import AuthKind, KeyPlacement, sends_key
+from pyeconomics.data.providers.base import (
+    AuthKind,
+    KeyPlacement,
+    KeySlot,
+    sends_key,
+)
 from pyeconomics.data.transport.base import (
     KEPT_HEADERS,
     Request,
@@ -92,7 +98,7 @@ from pyeconomics.data.transport.ratelimit import DEFAULT_MAX_WAIT, RateLimiters
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import ProviderInfo
     from pyeconomics.data.transport.proxy import ProxyRoute
     from pyeconomics.data.transport.ratelimit import ProviderLimiter
@@ -290,7 +296,7 @@ class HttpTransport:
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
     ) -> Response:
         """Send one request on a provider's behalf and return the final answer.
 
@@ -331,7 +337,7 @@ class HttpTransport:
         check_host(info, request)
         self._proxies()
         wire = self._wire(info, request, key)
-        limiter = self._limiters.for_provider(info)
+        limiter = self._limiters.for_provider(info, quota.rate_limits(info))
         for attempt in range(1, self._max_attempts + 1):
             outcome = self._attempt(info, wire, limiter)
             last = attempt == self._max_attempts
@@ -370,9 +376,7 @@ class HttpTransport:
 
     # --- building the wire request -----------------------------------------------
 
-    def _wire(
-        self, info: ProviderInfo, request: Request, key: str | Secret | None
-    ) -> _Wire:
+    def _wire(self, info: ProviderInfo, request: Request, key: KeyArgument) -> _Wire:
         """Build the URL, headers and body, attaching the key or the contact."""
         params = list(request.params)
         headers = {
@@ -382,15 +386,7 @@ class HttpTransport:
         headers.update(request.headers)
         body: Any = request.body
         keyed = sends_key(info, key)
-        if keyed:
-            slot = info.auth.slot(request.key_placement)
-            if slot is None:
-                msg = (
-                    f"{info.id} declares no {request.key_placement} placement "
-                    "for its key"
-                )
-                raise CredentialError(msg, provider=info.id)
-            revealed = resolve_key(info.id, key).reveal()
+        for slot, revealed in self._credentials(info, request, key) if keyed else ():
             name, scheme = slot.name, slot.scheme
             if slot.placement is KeyPlacement.QUERY:
                 params.append((name, revealed))
@@ -409,6 +405,41 @@ class HttpTransport:
             headers["Content-Type"] = "application/json"
             payload = json.dumps(body, separators=(",", ":")).encode("ascii")
         return _Wire(request.method, url, headers, payload, keyed)
+
+    @staticmethod
+    def _credentials(
+        info: ProviderInfo, request: Request, key: KeyArgument
+    ) -> list[tuple[KeySlot, str]]:
+        """Return each slot a request's key goes in, with the key revealed.
+
+        A one-part key goes where the request asks (``key_placement``); each
+        part of a credential in parts goes in its own slot, an optional part
+        only when the argument or the chain holds it.
+        """
+        auth = info.auth
+        if not auth.parts:
+            slot = auth.slot(request.key_placement)
+            if slot is None:
+                msg = (
+                    f"{info.id} declares no {request.key_placement} placement "
+                    "for its key"
+                )
+                raise CredentialError(msg, provider=info.id)
+            revealed = resolve_key(info.id, key, aliases=auth.aliases).reveal()
+            return [(slot, revealed)]
+        given = key if isinstance(key, Mapping) else {}
+        return [
+            (
+                part.slot,
+                resolve_key(
+                    info.id, key, part=part.name, aliases=part.aliases
+                ).reveal(),
+            )
+            for part in auth.parts
+            if part.required
+            or given.get(part.name) is not None
+            or has_key(info.id, part=part.name, aliases=part.aliases)
+        ]
 
     def _contact(self, info: ProviderInfo) -> str | None:
         """Return the user's contact for a source that requires it."""

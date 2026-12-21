@@ -169,6 +169,16 @@ GUIDES: Final = {
         "Wait before asking again; a cached copy serves repeated requests "
         "where the source's terms allow storage.",
     ),
+    "quota-exceeded": Guide(
+        "A premium-local source counts each call against the plan named in the "
+        "plans setting, and this call would pass the plan's daily or monthly "
+        "limit, or its count of distinct symbols. It was refused before any "
+        "request, so nothing was charged.",
+        "Wait for the next day or month, name the plan you hold in the plans "
+        "setting (or PYECONOMICS_PLAN_<PROVIDER>), or run the call inside "
+        "pyeconomics.data.quota.override() if your vendor allows more. "
+        "pyeconomics data usage shows what was counted.",
+    ),
     "offline-cache-miss": Guide(
         "Offline mode serves only the cache, and the cache has no copy of the "
         "data asked for.",

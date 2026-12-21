@@ -72,6 +72,14 @@ follow its Prep Provider rules first. The Atlanta Fed's form text said the same 
 the start ("free today, and paid extras may come later"). Silence until 2027-01-12
 closes each issue as "no answer", and the source stays library-only.
 
+**Checked 2026-12-20 (Phase 6 Step 8): no new answer.** The maintainer's mail, read
+through the helper since 2026-12-14 (Spam and Trash included), holds nothing new from
+the IMF, the Cleveland Fed or CFA Institute; the Atlanta Fed's grant of 2026-12-14
+is recorded above. The close-out is a kickoff item of Phase 6 Step 9's task block:
+on or after 2027-01-12, read the mail again, close #311, #314 and #315 as "no
+answer" if still silent, and record any reply here; a grant is its own
+reclassification pull request.
+
 ## What each letter asks
 
 Every letter describes pyeconomics the same way and asks about the same four uses,

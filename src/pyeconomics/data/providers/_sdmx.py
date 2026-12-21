@@ -59,7 +59,7 @@ from pyeconomics.data.types import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.terms import Terms
     from pyeconomics.data.transport.base import Transport
 
@@ -374,7 +374,7 @@ class SdmxProvider(DataProvider):
         self,
         requests: Sequence[Request],
         *,
-        key: str | Secret | None,
+        key: KeyArgument,
         transport: Transport | None,
     ) -> Sequence[Response]:
         """Check dimension values before sending data; all traffic uses the adapter."""

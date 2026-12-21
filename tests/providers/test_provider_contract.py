@@ -36,6 +36,7 @@ from toys import ToyJson, ToyVintage
 from pyeconomics.data import (
     AuthKind,
     DataProvider,
+    LicenceClass,
     RateLimitError,
     TransportError,
     config,
@@ -57,6 +58,10 @@ ALL = (*TOYS, *REAL)
 #: limit there says nothing of this run or the provider, and it lifts by itself.
 #: Any other source's rate limit still raises the alarm.
 SHARED_QUOTA: Final = frozenset({"open_source_asset_pricing"})
+#: The classes the scheduled live run never reaches (Phase 6 Step 8, ADR-0014
+#: decision 9): a paid source runs live only on its owner's machine, with their
+#: own keys, through scripts/byok_smoke.py, which prints no value.
+PAID_CLASSES: Final = frozenset({LicenceClass.BYOK, LicenceClass.PREMIUM_LOCAL})
 
 
 def _id(provider: type[DataProvider]) -> str:
@@ -158,9 +163,23 @@ _NO_REAL = pytest.param(
 )
 
 
+def live_providers(
+    providers: tuple[type[DataProvider], ...],
+) -> tuple[type[DataProvider], ...]:
+    """The providers the live suite runs: every one but the paid, by class."""
+    return tuple(p for p in providers if p.info.terms.licence not in PAID_CLASSES)
+
+
 def _live(*, errors: bool) -> list[Any]:
-    found = _cases(REAL, errors=errors)
+    found = _cases(live_providers(REAL), errors=errors)
     return found or [_NO_REAL]
+
+
+def test_the_live_suite_skips_paid_sources_by_class() -> None:
+    from paid_toys import ToyByok, ToyPremium  # noqa: PLC0415 - the paid toys
+
+    assert live_providers((ToyByok, *TOYS, ToyPremium)) == TOYS
+    assert all(p.info.terms.licence not in PAID_CLASSES for p in live_providers(REAL))
 
 
 def _once_more_after_a_passing_failure(check: Callable[[], None]) -> None:

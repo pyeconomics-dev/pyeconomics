@@ -63,7 +63,8 @@ from pyeconomics.data.transport.base import Request, Response
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from pyeconomics.data import Query, Secret
+    from pyeconomics.data import Query
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.transport.base import Transport
 
 __all__ = ["STUB_WHEN", "Fail", "world_registry"]
@@ -270,7 +271,7 @@ def world_registry(fail: Fail | None = None) -> ProviderRegistry:
             self: DataProvider,
             requests: Sequence[Request],
             *,
-            key: str | Secret | None,
+            key: KeyArgument,
             transport: Transport | None,
         ) -> Sequence[Response]:
             if not os.environ.get("PYECONOMICS_CACHE_DIR"):

@@ -15,8 +15,9 @@ one before it, key by key:
    ``PYECONOMICS_SEC_CONTACT``, ``PYECONOMICS_PROXY``,
    ``PYECONOMICS_DISABLED_PROVIDERS`` (provider ids separated by commas or
    spaces), ``PYECONOMICS_ALLOW_UNCLEAR_LLM_USE``, ``PYECONOMICS_AI_ENABLED``,
-   ``PYECONOMICS_AI_PROVIDER``, ``PYECONOMICS_AI_MODEL`` and
-   ``PYECONOMICS_TTL_<PROVIDER>``.
+   ``PYECONOMICS_AI_PROVIDER``, ``PYECONOMICS_AI_MODEL``,
+   ``PYECONOMICS_CACHE_LICENSED``, ``PYECONOMICS_TRACK_USAGE``,
+   ``PYECONOMICS_TTL_<PROVIDER>`` and ``PYECONOMICS_PLAN_<PROVIDER>``.
 
 :func:`configure` then sets process-wide overrides on top, and
 :func:`settings` returns the result as a frozen :class:`Settings`.
@@ -54,6 +55,15 @@ start, as its :attr:`Settings.llm_use_policy`. It comes from the files or the
 environment only; :func:`configure` does not take it, and nothing a language
 model sends can set it.
 
+``plans``, ``cache_licensed`` and ``track_usage`` serve paid sources (Phase 6
+Step 8, ADR-0014 decisions 6 and 8): ``plans`` names the plan a ``byok`` or
+``premium-local`` provider is held to (``[plans] <provider> = "<plan>"``;
+:mod:`pyeconomics.data.quota` refuses an unknown provider or plan), and the
+free tier applies until it does; ``cache_licensed`` lets the cache keep such a
+source's data where its plan's terms allow; ``track_usage`` lets the usage
+ledger count a vendor whose terms forbid logging usage without the user's
+opt-in.
+
 ``ai_enabled``, ``ai_provider`` and ``ai_model`` configure the optional AI
 narrative (:mod:`pyeconomics.ai`, ADR-0012 decision 17): it is off until
 ``ai_enabled`` is true, and the provider and model default to the choice
@@ -71,7 +81,7 @@ to :func:`settings`; :func:`reset` forgets them and every override.
 Examples
 --------
 >>> Settings(offline=True, ttl={"bls": 3600})
-Settings(mode='library', offline=True, enable_yfinance=False, cache_dir=None, snapshot_dir=None, ttl={'bls': 3600}, disabled_providers=(), proxy=None, allow_unclear_llm_use=False, ai_enabled=False, ai_provider=None, ai_model=None)
+Settings(mode='library', offline=True, enable_yfinance=False, cache_dir=None, snapshot_dir=None, ttl={'bls': 3600}, disabled_providers=(), proxy=None, allow_unclear_llm_use=False, ai_enabled=False, ai_provider=None, ai_model=None, plans={}, cache_licensed=False, track_usage=False)
 >>> Settings(disabled_providers=["fred", "bls", "fred"]).disabled_providers
 ('bls', 'fred')
 
@@ -200,6 +210,15 @@ class Settings(BaseModel):
         The narrative's provider id, or ``None`` for the recorded default.
     ai_model
         The narrative's model id at that provider, or ``None`` for its default.
+    plans
+        The plan a paid provider is held to, by provider id; a provider not
+        named is held to its first plan, the free tier.
+    cache_licensed
+        Whether the cache may keep a ``byok`` or ``premium-local`` source's data
+        where its plan's terms allow storage; off by default.
+    track_usage
+        Whether the usage ledger counts a vendor whose terms forbid logging
+        usage without the user's opt-in; off by default.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
@@ -220,6 +239,9 @@ class Settings(BaseModel):
     ai_enabled: StrictBool = False
     ai_provider: str | None = None
     ai_model: Annotated[str, Field(pattern=_AI_MODEL)] | None = None
+    plans: dict[str, str] = Field(default_factory=dict)
+    cache_licensed: StrictBool = False
+    track_usage: StrictBool = False
 
     @property
     def llm_use_policy(self) -> LlmUsePolicy:
@@ -293,6 +315,18 @@ class Settings(BaseModel):
             except InputError as error:
                 raise ValueError(str(error)) from None
         return value
+
+    @field_validator("plans")
+    @classmethod
+    def _plans(cls, value: dict[str, str]) -> dict[str, str]:
+        checked: dict[str, str] = {}
+        for provider, plan in value.items():
+            try:
+                name = identifier(provider, "each provider id in plans")
+                checked[name] = identifier(plan, f"the plan named for {name}")
+            except InputError as error:
+                raise ValueError(str(error)) from None
+        return checked
 
     @field_validator("ai_provider")
     @classmethod
@@ -464,6 +498,8 @@ _ENVIRONMENT: Final[dict[str, tuple[str, Callable[[str, str], object]]]] = {
     "AI_ENABLED": ("ai_enabled", _flag),
     "AI_PROVIDER": ("ai_provider", lambda _name, value: value.lower()),
     "AI_MODEL": ("ai_model", lambda _name, value: value),
+    "CACHE_LICENSED": ("cache_licensed", _flag),
+    "TRACK_USAGE": ("track_usage", _flag),
 }
 # The hosted service's own secrets: the server reads the edge credential
 # (pyeconomics.server.edge) and the snapshot job its heartbeat URL
@@ -491,10 +527,21 @@ def snapshot_heartbeat() -> str | None:
     return value
 
 
+def _per_provider(
+    setting: str, name: str, value: str, ttl: dict[str, int], plans: dict[str, str]
+) -> None:
+    """Read a per-provider variable: ``TTL_<PROVIDER>`` or ``PLAN_<PROVIDER>``."""
+    if setting.startswith("TTL_"):
+        ttl[setting.removeprefix("TTL_").lower()] = _seconds(name, value)
+    elif setting.startswith("PLAN_"):
+        plans[setting.removeprefix("PLAN_").lower()] = value.lower()
+
+
 def _environment_layer() -> dict[str, object]:
     """Read the ``PYECONOMICS_*`` settings; empty variables are unset."""
     layer: dict[str, object] = {}
     ttl: dict[str, int] = {}
+    plans: dict[str, str] = {}
     for name, raw in sorted(os.environ.items()):
         if not name.startswith(ENV_PREFIX):
             continue
@@ -514,10 +561,12 @@ def _environment_layer() -> dict[str, object]:
         if setting in _ENVIRONMENT:
             field, convert = _ENVIRONMENT[setting]
             layer[field] = convert(name, value)
-        elif setting.startswith("TTL_"):
-            ttl[setting.removeprefix("TTL_").lower()] = _seconds(name, value)
+        else:
+            _per_provider(setting, name, value, ttl, plans)
     if ttl:
         layer["ttl"] = ttl
+    if plans:
+        layer["plans"] = plans
     return layer
 
 
@@ -606,6 +655,9 @@ def configure(  # noqa: PLR0913 - one argument per setting
     ai_provider: str | None = None,
     ai_model: str | None = None,
     proxy: str | None = None,
+    plans: Mapping[str, str] | None = None,
+    cache_licensed: bool | None = None,
+    track_usage: bool | None = None,
 ) -> Settings:
     """Override settings for the rest of the process, and return the result.
 
@@ -633,6 +685,15 @@ def configure(  # noqa: PLR0913 - one argument per setting
     proxy
         The proxy to use where no proxy variable names one: an address with
         no user name or password; ``None`` leaves it as it is.
+    plans
+        The plan each named paid provider is held to, replacing the configured
+        table (``{}`` names none); ``None`` leaves it as it is.
+    cache_licensed
+        Whether the cache may keep paid sources' data where their plans allow;
+        ``None`` leaves it as it is.
+    track_usage
+        Whether the usage ledger counts a vendor whose terms ask for the user's
+        opt-in; ``None`` leaves it as it is.
 
     Raises
     ------
@@ -650,6 +711,9 @@ def configure(  # noqa: PLR0913 - one argument per setting
             ("ai_provider", ai_provider),
             ("ai_model", ai_model),
             ("proxy", proxy),
+            ("plans", None if plans is None else dict(plans)),
+            ("cache_licensed", cache_licensed),
+            ("track_usage", track_usage),
         )
         if value is not None
     }

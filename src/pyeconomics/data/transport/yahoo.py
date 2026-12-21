@@ -26,7 +26,7 @@ from pyeconomics.data.transport.base import Response
 from pyeconomics.data.transport.cassette import synthetic_value
 
 if TYPE_CHECKING:
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
     from pyeconomics.data.providers.base import ProviderInfo
     from pyeconomics.data.transport.base import Request
 
@@ -78,7 +78,7 @@ class YahooTransport:
     """A local session, producing only a bounded numeric table-shaped response."""
 
     def send(
-        self, info: ProviderInfo, request: Request, *, key: str | Secret | None = None
+        self, info: ProviderInfo, request: Request, *, key: KeyArgument = None
     ) -> Response:
         """Hold the same mode/online gates even when called outside a provider."""
         del key

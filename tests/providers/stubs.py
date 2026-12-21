@@ -39,7 +39,7 @@ from pyeconomics.data.transport.base import Request, Response
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from pyeconomics.data.credentials import Secret
+    from pyeconomics.data.credentials import KeyArgument
 
 __all__ = [
     "HOST",
@@ -160,14 +160,14 @@ class Scripted:
 
     def __init__(self, *responses: Response) -> None:
         self.responses = list(responses)
-        self.sent: list[tuple[str, Request, str | Secret | None]] = []
+        self.sent: list[tuple[str, Request, KeyArgument]] = []
 
     def send(
         self,
         info: ProviderInfo,
         request: Request,
         *,
-        key: str | Secret | None = None,
+        key: KeyArgument = None,
     ) -> Response:
         """Record the request and return the next scripted response."""
         self.sent.append((info.id, request, key))

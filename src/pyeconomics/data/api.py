@@ -65,7 +65,6 @@ from pyeconomics.data.catalog.definitions import (
     Shape,
     Tier,
 )
-from pyeconomics.data.credentials import has_key
 from pyeconomics.data.errors import DataError, LlmUseError, ProviderNotFoundError
 from pyeconomics.data.modes import Mode, current_mode, is_disabled, require_allowed
 from pyeconomics.data.providers.base import (
@@ -73,6 +72,7 @@ from pyeconomics.data.providers.base import (
     AuthKind,
     Capability,
     ProviderInfo,
+    has_credentials,
 )
 from pyeconomics.data.resolver import Resolved, resolve, trim, widened_start
 from pyeconomics.data.types import Series
@@ -229,7 +229,7 @@ def _info(info: ProviderInfo, *, check_keys: bool = True) -> SourceInfo:
         cache=terms.cache,
         key_variable=info.key_variable,
         key_required=uses_key and info.auth.required,
-        key_configured=has_key(info.id) if uses_key and check_keys else None,
+        key_configured=has_credentials(info) if uses_key and check_keys else None,
         extra=info.extra,
         capabilities=tuple(c.value for c in info.capabilities),
         platforms=tuple(p.value for p in info.platforms),
@@ -638,9 +638,7 @@ def describe(
 
 def _needs_key(info: ProviderInfo) -> bool:
     """Say whether a provider needs a key and the chain has none."""
-    return (
-        info.auth.kind is AuthKind.KEY and info.auth.required and not has_key(info.id)
-    )
+    return not has_credentials(info)
 
 
 def _vintage_provider(
@@ -659,11 +657,7 @@ def _vintage_provider(
             continue
         if mode is Mode.HOSTED and not info.terms.licence.hosted_allowed:
             continue
-        if (
-            info.auth.kind is AuthKind.KEY
-            and info.auth.required
-            and not has_key(info.id)
-        ):
+        if not has_credentials(info):
             continue
         return chosen, candidate.series
     msg = f"{concept.id} has no candidate that keeps vintages and this mode may use"

@@ -7,7 +7,8 @@ Each rule has a slug, and each problem a rule reports names the provider and the
 slug (``<id>: [<rule>] <detail>``), so a failure says what to fix. The rules
 encode ADR-0005 (a licence class, terms and attribution are required, and a
 vendor's data is closed by default), ADR-0011 decisions 7 to 10 (terms, the
-provider contract, exact HTTPS hosts and published limits) and ADR-0003 (a
+provider contract, exact HTTPS hosts and published limits), ADR-0014 decisions 3
+and 6 (a credential in parts, and a paid source's plans) and ADR-0003 (a
 released id is permanent).
 
 ``ProviderInfo`` accepts what it is given, so a flaw is reported here, once and
@@ -33,15 +34,17 @@ from pyeconomics.core.provenance import (
     LicenceClass,
     LlmUse,
 )
-from pyeconomics.data.config import MAX_TTL_SECONDS
+from pyeconomics.data.config import ENV_PREFIX, MAX_TTL_SECONDS
 from pyeconomics.data.providers.base import (
     Access,
     Authentication,
     AuthKind,
     Capability,
     DataProvider,
+    KeyPart,
     KeyPlacement,
     KeySlot,
+    Plan,
     Platform,
     ProviderInfo,
     RateLimit,
@@ -76,6 +79,7 @@ RULES: Final = (
     "rate-limit",
     "capabilities",
     "auth",
+    "plans",
     "extra",
     "platforms",
     "size-cap",
@@ -111,6 +115,20 @@ _MAX_REQUESTS_PER_WINDOW: Final = 1_000_000
 _MIN_SIZE_CAP: Final = 1_024
 _MAX_SIZE_CAP: Final = 1_073_741_824
 _VENDOR_CLASSES: Final = frozenset({LicenceClass.BYOK, LicenceClass.PREMIUM_LOCAL})
+_ALIAS: Final = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
+_MAX_ALIASES: Final = 4
+_MIN_PARTS: Final = 2
+_MAX_PARTS: Final = 4
+_MAX_PLANS: Final = 12
+#: Each limit a plan may set, and its largest value.
+_PLAN_LIMITS: Final = {
+    "per_minute": _MAX_REQUESTS_PER_WINDOW,
+    "per_hour": _MAX_REQUESTS_PER_WINDOW,
+    "per_day": 1_000_000_000,
+    "per_month": 1_000_000_000,
+    "symbols_per_month": 1_000_000_000,
+}
+_PLAN_TERMS: Final = ("storage", "processing", "models")
 
 #: Each capability and the hook pairs a provider overrides to implement it.
 _HOOKS: Final = {
@@ -395,7 +413,89 @@ def _check_vintages_from(
         )
 
 
+def _check_aliases(aliases: object, report: _Report) -> list[str]:
+    """Check a vendor's own variable names, and return the good ones."""
+    if not isinstance(aliases, tuple) or len(aliases) > _MAX_ALIASES:
+        report.add("auth", f"aliases must be a tuple of at most {_MAX_ALIASES} names")
+        return []
+    good = [
+        alias
+        for alias in aliases
+        if isinstance(alias, str)
+        and _ALIAS.fullmatch(alias)
+        and not alias.startswith(ENV_PREFIX)
+    ]
+    if len(good) != len(aliases):
+        report.add(
+            "auth",
+            "an alias is the vendor's own environment variable, in capitals and "
+            f"outside {ENV_PREFIX}*, which holds the settings",
+        )
+    return good
+
+
+def _check_part(part: KeyPart, report: _Report) -> tuple[object, object]:
+    """Check one part of a credential; return its name and its slot's place."""
+    name, slot = _get(part, "name"), _get(part, "slot")
+    if not isinstance(name, str) or not _ID.fullmatch(name):
+        report.add("auth", f"a part's name, {name!r}, is not snake_case")
+    if not isinstance(_get(part, "required"), bool):
+        report.add("auth", f"part {name!r}: required is true or false")
+    if not isinstance(slot, KeySlot):
+        report.add("auth", f"part {name!r} declares the KeySlot it goes in")
+        return name, None
+    _check_slot(slot.placement, slot.name, slot.scheme, report)
+    slot_name = _get(slot, "name")
+    named = slot_name.casefold() if isinstance(slot_name, str) else None
+    return name, (slot.placement, named)
+
+
+def _check_parts(auth: Authentication, parts: object, report: _Report) -> None:
+    """Check a credential in parts (ADR-0014 decision 3)."""
+    if (
+        any(_get(auth, field) is not None for field in ("placement", "name", "scheme"))
+        or _get(auth, "alternates") != ()
+        or _get(auth, "aliases") != ()
+    ):
+        report.add(
+            "auth",
+            "a credential in parts gives each part its slot and aliases, and "
+            "declares none of its own",
+        )
+    if (
+        not isinstance(parts, tuple)
+        or not _MIN_PARTS <= len(parts) <= _MAX_PARTS
+        or not all(isinstance(part, KeyPart) for part in parts)
+    ):
+        report.add(
+            "auth",
+            f"parts must be a tuple of {_MIN_PARTS} to {_MAX_PARTS} KeyPart; one "
+            "key is Authentication.key",
+        )
+        return
+    places = [_check_part(part, report) for part in parts]
+    names = [str(name) for name, _ in places]
+    slots = [repr(slot) for _, slot in places if slot is not None]
+    aliases = [
+        alias for part in parts for alias in _check_aliases(part.aliases, report)
+    ]
+    if (
+        len(set(names)) != len(names)
+        or len(set(slots)) != len(slots)
+        or len(set(aliases)) != len(aliases)
+    ):
+        report.add("auth", "each part has its own name, slot and aliases")
+    needed = any(_get(part, "required") is True for part in parts)
+    if _get(auth, "required") is not needed:
+        report.add("auth", "a credential in parts is required when a part is")
+
+
 def _check_key_auth(auth: Authentication, report: _Report) -> None:
+    parts = _get(auth, "parts")
+    if parts != ():
+        _check_parts(auth, parts, report)
+        return
+    _check_aliases(_get(auth, "aliases"), report)
     _check_slot(
         _get(auth, "placement"), _get(auth, "name"), _get(auth, "scheme"), report
     )
@@ -457,10 +557,12 @@ def _check_auth(info: ProviderInfo, report: _Report) -> None:
     elif (
         any(_get(auth, field) is not None for field in ("placement", "name", "scheme"))
         or required is False
-        or _get(auth, "alternates") != ()
+        or any(_get(auth, field) != () for field in ("alternates", "parts", "aliases"))
     ):
         report.add(
-            "auth", f"a {kind.value} source declares no key placement, name or scheme"
+            "auth",
+            f"a {kind.value} source declares no key placement, name, scheme, part "
+            "or alias",
         )
     terms = _get(info, "terms")
     if (
@@ -469,6 +571,64 @@ def _check_auth(info: ProviderInfo, report: _Report) -> None:
         and not (kind is AuthKind.KEY and required is True)
     ):
         report.add("auth", "a byok source is on the user's own key: it requires one")
+
+
+def _check_plan(plan: Plan, report: _Report) -> str | None:
+    """Check one plan's name, limits and terms; return its name when good."""
+    name = _get(plan, "name")
+    good = name if isinstance(name, str) and _ID.fullmatch(name) else None
+    if good is None:
+        report.add("plans", f"a plan's name, {name!r}, is not snake_case")
+    for field, most in _PLAN_LIMITS.items():
+        value = _get(plan, field)
+        if value is not None and not _whole(value, 1, most):
+            report.add(
+                "plans",
+                f"plan {name!r}: {field} is a whole number from 1 to {most}, or None "
+                "where the plan sets no such limit",
+            )
+    for field in _PLAN_TERMS:
+        if not isinstance(_get(plan, field), bool):
+            report.add("plans", f"plan {name!r}: {field} is true or false")
+    if _get(plan, "models") is True and _get(plan, "processing") is not True:
+        report.add(
+            "plans",
+            f"plan {name!r}: feeding a model is processing, so a plan that allows "
+            "models allows processing",
+        )
+    return good
+
+
+def _check_plans(info: ProviderInfo, report: _Report) -> None:
+    """Check a paid source's plans (ADR-0014 decision 6)."""
+    plans, opt_in, terms = (
+        _get(info, "plans"),
+        _get(info, "usage_opt_in"),
+        _get(info, "terms"),
+    )
+    if not isinstance(opt_in, bool):
+        report.add("plans", "usage_opt_in is true or false")
+    if (
+        not isinstance(plans, tuple)
+        or len(plans) > _MAX_PLANS
+        or not all(isinstance(plan, Plan) for plan in plans)
+    ):
+        report.add("plans", f"plans must be a tuple of at most {_MAX_PLANS} Plan")
+        return
+    vendor = isinstance(terms, Terms) and _get(terms, "licence") in _VENDOR_CLASSES
+    if vendor and not plans:
+        report.add(
+            "plans",
+            "a byok or premium-local source lists its plans, the free tier first",
+        )
+    elif plans and not vendor:
+        report.add("plans", "only a byok or premium-local source has plans")
+    if opt_in is True and not plans:
+        report.add("plans", "usage_opt_in belongs to a source with plans")
+    names = [_check_plan(plan, report) for plan in plans]
+    good = [name for name in names if name is not None]
+    if len(set(good)) != len(good):
+        report.add("plans", "each plan has its own name")
 
 
 def _check_extra(info: ProviderInfo, distribution: Provider, report: _Report) -> None:
@@ -537,6 +697,7 @@ def check_provider(
     _check_rate_limits(info, report)
     _check_capabilities(provider, info, report)
     _check_auth(info, report)
+    _check_plans(info, report)
     _check_extra(info, distribution, report)
     _check_platforms_and_size(info, report)
     return report.problems

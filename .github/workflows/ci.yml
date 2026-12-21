@@ -952,11 +952,13 @@ jobs:
             exit 1
           fi
 
+          # The banned list is derived from the providers' classes and extras
+          # (Phase 6 Step 8): a client of a source hosted mode may not serve.
+          docker exec -i pyeconomics-smoke python - < scripts/checks/hosted_banned.py
+
           docker exec pyeconomics-smoke python -c "
           import importlib.metadata as md
           names = {d.metadata['Name'].lower() for d in md.distributions() if d.metadata['Name']}
-          for banned in ('yfinance', 'keyring', 'blpapi'):
-              assert not any(banned in n for n in names), f'forbidden distribution installed: {banned}'
           assert 'pyarrow' in names, 'expected pyarrow in container image'
           for hosted in ('sentry-sdk', 'opentelemetry-sdk', 'opentelemetry-exporter-otlp-proto-http'):
               assert hosted in names, f'expected the hosted group in the image: {hosted}'

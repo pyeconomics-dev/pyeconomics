@@ -315,6 +315,79 @@ From Phase 6 Step 6, which adds proxies and the Pyodide boundary (issues #113,
   constants patched. `errors.LOCAL_APP` is the command the site's `LOCAL_APP`
   gives (`tests/web/test_explorer_constants.py`).
 
+## Premium data rules
+
+From Phase 6 Step 8, which builds the bring-your-own-key framework (ADR-0014
+decisions 3 to 9; `docs/data/keys.md`, and "A paid provider" in
+`docs/data/writing-a-provider.md`):
+
+- A credential in parts is `Authentication.in_parts(KeyPart(...), ...)`: each
+  part is read as `<PROVIDER>_<PART>`, from the `.env` file and from the keyring
+  (user `<provider>:<part>`), and the transport puts each in its own slot. A
+  vendor's own variable names are `aliases`, taken only from its documentation
+  or SDK. The chain, per part: the argument, `session_key` (process memory
+  only, the current context), `<PROVIDER>_...`, the aliases, `.env`, the
+  keyring. A key is never a setting: `[keys]` in a settings file is
+  `ConfigError`. `keys set` prompts for each part (or reads one per line with
+  `--stdin`), `keys list` has a row per part and `keys delete` removes every
+  part.
+- A `byok` or `premium-local` provider declares `plans` (`Plan`: limits per
+  minute, hour, day and month, a monthly symbol limit, and `storage`,
+  `processing` and `models`), the most restrictive first, which holds a user
+  who names none; no other class may (`registry.validate()`'s `plans` rule).
+  The user names a plan in `[plans]` or `PYECONOMICS_PLAN_<PROVIDER>`; an
+  unknown provider or plan is `ConfigError`. In `DataProvider._gate`,
+  `quota.check_use` refuses what the plan forbids before any request
+  (`licence-refused`, naming the plan; a model's binding runs inside
+  `quota.for_model()`), and `quota.reserve` counts each call in the usage
+  ledger before it is sent: warning `quota_near` at 80% and `quota_exceeded`
+  past a limit, and for `premium-local` raising `QuotaExceededError`
+  (`quota-exceeded`, 429, exit 7) unless inside `quota.override()`. The
+  limiter adds the plan's per-minute and per-hour limits.
+- The ledger (`data/usage/ledger.py`) is one owner-only SQLite file beside the
+  cache, made on the first count: provider ids, plan names, UTC periods,
+  counts and salted digests of symbols, never a symbol, a series or a key. It
+  fails open with one `usage_ledger_unavailable` warning, and keeps nothing in
+  a browser. A vendor whose terms forbid tracking usage without consent sets
+  `usage_opt_in` and is counted only under `track_usage`. `pyeconomics data
+  usage` prints it.
+- The first fetch under a terms date that passes its checks warns
+  `terms_notice` once, recorded in the owner-only `notices.json` beside the
+  cache (`data/usage/notices.py`); a new `Terms.checked` shows it again.
+- A paid source's data is cached only with `cache_licensed`
+  (`PYECONOMICS_CACHE_LICENSED`) on and a plan whose `storage` allows it
+  (`cache._licensed`, through `may_store(terms, licensed=...)`). A plan that
+  forbids storage deletes the source's entries at its first lookup in a
+  process (`licensed_cache_purged`), the first stored frame warns
+  `licence_notice` once per process, and `CachePolicy.FORBIDDEN` terms win over
+  both.
+- A vendor reached through its own client, not HTTPS (a terminal's desktop
+  API), declares `access=Access.SESSION` and no hosts, overrides `exchange`,
+  and keeps the client in `data/transport/<vendor>.py`, imported lazily; its
+  extra stays out of `[all]`.
+- No licensed value reaches an agent session, the repository or the hosted
+  service. An agent never reads what a paid source sent live. The owner tools
+  print and keep none: `scripts/byok_smoke.py` prints counts, column names,
+  value kinds, warning codes and problem slugs; the recorder refuses a paid
+  cassette whose `synthesize()` left an observed number or free text
+  (`leftovers` names the path, never the value) and names a paid source's
+  failure by its class only. A paid source's live checks run on the
+  maintainer's machine only: `providers-live.yml` skips both classes
+  (`test_provider_contract.py live_providers`), and `test_live_workflows.py`
+  fails if its environment names a key that is not a free source's.
+- The container's banned list is derived (`scripts/checks/hosted_banned.py`):
+  the requirements of every extra that only providers which are not
+  hosted-safe declare, less what anything else needs, plus `keyring` and
+  `blpapi`. ci.yml's `container` job runs it inside the image and
+  `tests/server/test_container.py` holds the Dockerfile to it, so a new
+  vendor's client is banned by declaring its extra.
+- Hosted mode refuses a paid source before any request: at the provider gate,
+  in the resolver and in the snapshot set. `tests/providers/test_paid_boundary.py`
+  proves it, and runs every registered paid provider over a fake pool with a
+  socket guard and `LeakCheck`: its own hosts only, never a pyeconomics host.
+  Test with the toys in `tests/providers/paid_toys.py`; a test that is not
+  about the notice filters `terms_notice`.
+
 ## Snapshot rules
 
 From Phase 5 Step 8, which builds the hosted data plane (ADR-0013 decision 6):

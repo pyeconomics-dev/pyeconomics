@@ -4920,9 +4920,9 @@ less. New conversation per phase-boundary hygiene.
   request, an issue or a log, and the header commit changed copyright lines
   only.
 
-## Step 8 — Bring-Your-Own-Key Framework
+## Step 8 — Bring-Your-Own-Key Framework ✅
 
-**Status:** Not started
+**Status:** Complete — PR #488 (2026-12-20)
 
 > **Goal:** Build the contract every paid provider in this phase uses (ADR-0014
 > decisions 3 to 9), before any of them exists. `Authentication` gains named
@@ -4979,6 +4979,8 @@ pull request on.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-20: Quality Pick or Balanced Runner-up — Opus 5.5 · XHigh or High.
 
 **Conversation:** New
 
@@ -5487,7 +5489,13 @@ phase-boundary hygiene.
       banned by declaring it; (4) `providers-live.yml` skips
       `byok` and `premium-local` providers by class, and a
       workflow test fails if its environment names a key outside
-      the free sources'.
+      the free sources'. (Clarified 2026-12-20, in this step's pull
+      request: the banned list is the requirements of every extra
+      that only providers which are not `hosted-safe` declare, less
+      what the base or any other extra but `all` needs, plus
+      `blpapi` and `keyring` by name; names match exactly after
+      normalization, where the old loop matched substrings. Today
+      it equals the old list: `blpapi`, `keyring`, `yfinance`.)
     </requirement>
 
     <requirement>
@@ -5931,6 +5939,26 @@ New conversation per phase-boundary hygiene.
   <requirements>
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Permission close-out (added by Step 8, which ran on
+      2026-12-20): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
     </requirement>
 
     <requirement>
@@ -11433,7 +11461,7 @@ workflow above maps directly to the corresponding row below.
 | 5    | Long histories + gated binds   | Gemini 4 Argon | Complete — PR #453 |
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Complete — PR #455 |
 | 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Complete — PR #486 |
-| 8    | BYOK framework                 | Opus 5.5       | Not started        |
+| 8    | BYOK framework                 | Opus 5.5       | Complete — PR #488 |
 | 9    | Local app key settings         | Opus 5.5       | Not started        |
 | 10   | Market-data vendors            | Gemini 4 Argon | Not started        |
 | 11   | Fundamentals + dataset vendors | Gemini 4 Argon | Not started        |

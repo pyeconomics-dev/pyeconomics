@@ -159,9 +159,16 @@ class RateLimiters:
         ]
         self._limiters = {}
 
-    def for_provider(self, info: ProviderInfo) -> ProviderLimiter:
-        """Return the limiter for a provider's declared limits."""
-        limits = tuple(info.rate_limits)
+    def for_provider(
+        self, info: ProviderInfo, plan: Sequence[RateLimit] = ()
+    ) -> ProviderLimiter:
+        """Return the limiter for a provider's declared limits.
+
+        ``plan`` adds the limits of the plan the user chose for a vendor
+        (:func:`pyeconomics.data.quota.rate_limits`), so a change of plan gets a
+        limiter of its own.
+        """
+        limits = (*info.rate_limits, *plan)
         key = (
             info.id,
             tuple((limit.requests, limit.per, limit.without_key) for limit in limits),

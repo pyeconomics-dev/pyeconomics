@@ -92,7 +92,7 @@ from pyeconomics.core.transforms import (
     format_transform,
     parse_transform,
 )
-from pyeconomics.data import cache, catalog
+from pyeconomics.data import cache, catalog, quota
 from pyeconomics.data import registry as provider_registry
 from pyeconomics.data.catalog import transforms as tf
 from pyeconomics.data.catalog.definitions import Candidate, Concept, Derived, Shape
@@ -674,13 +674,17 @@ def _resolve(
             concept, ask.mode, ask.registry, llm_use=ask.llm_use, day=day
         )
     )
-    if real_time:
-        return resolve(concept, as_of=day, **common), False
-    # Revised data: the latest values, because the policy asks for them or no
-    # source usable in this mode keeps vintages. With no date there is nothing
-    # to be revised against, so a real-time bind of today's data is not.
-    revised = policy is VintagePolicy.LATEST or day is not None
-    return resolve(concept, vintage="latest", **common), revised
+    # A binding feeds a model: a paid source whose plan's terms do not allow that
+    # refuses before any request (ADR-0014 decision 6).
+    with quota.for_model():
+        if real_time:
+            return resolve(concept, as_of=day, **common), False
+        # Revised data: the latest values, because the policy asks for them or no
+        # source usable in this mode keeps vintages. With no date there is
+        # nothing to be revised against, so a real-time bind of today's data is
+        # not.
+        revised = policy is VintagePolicy.LATEST or day is not None
+        return resolve(concept, vintage="latest", **common), revised
 
 
 def _needed(concept: Concept, binding: Binding) -> int | None:

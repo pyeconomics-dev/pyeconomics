@@ -115,6 +115,34 @@ def test_the_keys_reach_only_the_pytest_step_of_the_live_job() -> None:
     assert "pytest -m live" in step
 
 
+#: A secret in the live workflow that is no provider's key.
+NOT_KEYS: Final = frozenset({"PYECONOMICS_SEC_CONTACT"})
+#: An environment entry that reads a repository secret.
+SECRET_ENTRY: Final = re.compile(
+    r"^\s*([A-Z][A-Z0-9_]*):\s*\$\{\{\s*secrets\.", re.MULTILINE
+)
+
+
+def test_the_live_workflow_names_only_the_free_sources_keys() -> None:
+    """Phase 6 Step 8: a paid source's key never reaches CI (ADR-0014 decision 9)."""
+    text = LIVE.read_text(encoding="utf-8")
+    infos = [registry.get(provider_id).info for provider_id in registry.ids()]
+    paid = {"byok", "premium-local"}
+    free = {
+        name
+        for info in infos
+        if info.terms.licence.value not in paid
+        for name in info.key_variables
+    }
+    named = set(SECRET_ENTRY.findall(text))
+    assert named, "the live workflow reads no secret"
+    assert named - NOT_KEYS <= free, sorted(named - NOT_KEYS - free)
+    for info in infos:
+        if info.terms.licence.value in paid:
+            for name in (*info.key_variables, *info.auth.aliases):
+                assert name not in text, f"{info.id}'s {name} is in the live run"
+
+
 def test_only_the_report_job_may_write_issues_in_the_live_workflow() -> None:
     jobs = "\n".join(top_level(LIVE.read_text(encoding="utf-8"), "jobs"))
     live = jobs[: jobs.index("  report:")]

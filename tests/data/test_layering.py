@@ -114,6 +114,8 @@ PURE_MODULES = (
     SRC / "data" / "snapshots" / "__init__.py",
     SRC / "data" / "snapshots" / "codec.py",
     SRC / "data" / "snapshots" / "set.py",
+    SRC / "data" / "quota.py",
+    SRC / "data" / "usage" / "__init__.py",
 )
 
 #: The data layer's I/O modules: the only ones that read files, the
@@ -133,6 +135,8 @@ IO_MODULES = (
     SRC / "data" / "snapshots" / "reader.py",
     SRC / "data" / "snapshots" / "writer.py",
     SRC / "data" / "snapshots" / "__main__.py",
+    SRC / "data" / "usage" / "ledger.py",
+    SRC / "data" / "usage" / "notices.py",
 )
 
 #: Imports that open a socket or speak a network protocol: the transport's alone.
