@@ -466,9 +466,11 @@ jobs:
           assert json.loads(body)["type"].endswith("/problems/not-in-snapshot"), body
 
           # 9. Phase 6 Step 9: hosted mode never mounts local key routes.
+          #    Direct origin refuses without the edge credential (403); through
+          #    the edge, hosted FastAPI answers 404 route-not-found.
           status, _, body = request(f"{origin_url}/local/keys")
-          assert status == 404, f"origin /local/keys returned {status}, expected 404"
-          assert json.loads(body)["type"].endswith("/problems/route-not-found"), body
+          assert status == 403, f"direct origin /local/keys returned {status}, expected 403"
+          assert json.loads(body)["type"].endswith("/problems/edge-required"), body
           status, _, body = request(f"{edge_base}/local/keys", headers=access_headers)
           assert status == 404, f"edge /local/keys returned {status}, expected 404"
           assert json.loads(body)["type"].endswith("/problems/route-not-found"), body
