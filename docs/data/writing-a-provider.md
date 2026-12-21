@@ -354,6 +354,8 @@ Run it against the real APIs with `uv run pytest -m live --force-enable-socket
 tests/providers` (deselected by default; the scheduled run skips a source whose
 terms bar automated collection).
 
+(a-paid-provider)=
+
 ## A paid provider
 
 A `byok` source (the user's own subscription, key and terms) or a
