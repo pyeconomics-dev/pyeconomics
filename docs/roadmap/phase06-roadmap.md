@@ -5555,9 +5555,9 @@ phase-boundary hygiene.
   (the ledger and the notice state included), and ci.yml's `container` job
   passed the derived banned list on this pull request.
 
-## Step 9 — Local App Key Settings
+## Step 9 — Local App Key Settings ✅
 
-**Status:** Not started
+**Status:** Complete — PR #493 (2026-12-21)
 
 > **Goal:** Give the local app a settings page for keys (ROADMAP §4 6.1;
 > ADR-0014 decision 17). The app wheel's build (`SITE_FLAVOUR=app`) gains
@@ -5606,6 +5606,8 @@ reaches users with the next release.
 Ranked for coding, high complexity, novel. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-21: Quality Runner-up — Gemini Neon · XHigh.
 
 **Conversation:** New
 
@@ -11571,7 +11573,7 @@ workflow above maps directly to the corresponding row below.
 | 6    | Proxies + Pyodide boundary     | Gemini 4 Argon | Complete — PR #455 |
 | 7    | Pyeconomics LLC + trademark    | Opus 5.5       | Complete — PR #486 |
 | 8    | BYOK framework                 | Opus 5.5       | Complete — PR #488 |
-| 9    | Local app key settings         | Opus 5.5       | Not started        |
+| 9    | Local app key settings         | Opus 5.5       | Complete — PR #493 |
 | 10   | Market-data vendors            | Opus 5.5       | Not started        |
 | 11   | Fundamentals + dataset vendors | Opus 5.5       | Not started        |
 | 12   | Bloomberg: session + budget    | Opus 5.5       | Deferred — #444    |
