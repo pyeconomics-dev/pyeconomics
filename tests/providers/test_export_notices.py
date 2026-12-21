@@ -35,7 +35,10 @@ from pyeconomics.exports import FORMATS, export_bytes
 if TYPE_CHECKING:
     from pyeconomics.data import DataProvider, Terms
 
-pytestmark = pytest.mark.filterwarnings("ignore:.*\\[yahoo_personal_use\\]")
+pytestmark = [
+    pytest.mark.filterwarnings("ignore:.*\\[yahoo_personal_use\\]"),
+    pytest.mark.filterwarnings(r"ignore:.*\[terms_notice\]"),
+]
 
 PROVIDERS: tuple[type[DataProvider], ...] = (
     ToyJson,

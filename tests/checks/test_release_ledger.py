@@ -112,6 +112,16 @@ def test_check_passes_with_complete_history(monkeypatch: pytest.MonkeyPatch) -> 
     released = ledger.extend(tm.toy_registry(), {}, "1.0.0a1")
     monkeypatch.setattr(ledger, "installed", tm.toy_registry)
     monkeypatch.setattr(ledger, "RELEASED", released)
+    monkeypatch.setattr(
+        ledger,
+        "PROVIDERS",
+        ledger.extend_ids(ledger.providers.ids(), ledger.PROVIDERS, "1.1.0"),
+    )
+    monkeypatch.setattr(
+        ledger,
+        "CONCEPTS",
+        ledger.extend_ids(ledger.concepts.ids(), ledger.CONCEPTS, "1.1.0"),
+    )
     assert ledger.main(["--check"]) == 0
 
 
@@ -129,7 +139,8 @@ def test_write_is_repeatable_and_changes_only_the_target(
     assert target.read_bytes() == first
     assert set(tmp_path.iterdir()) == {target, ledger.DATA_TARGET}
     assert ledger.DATA_TARGET.read_bytes() == ledger.render_data(
-        ledger.PROVIDERS, ledger.CONCEPTS
+        ledger.extend_ids(ledger.providers.ids(), ledger.PROVIDERS, "1.0.0a1"),
+        ledger.extend_ids(ledger.concepts.ids(), ledger.CONCEPTS, "1.0.0a1"),
     )
 
 

@@ -111,6 +111,7 @@ bea = "pyeconomics.data.providers.bea"
 bls = "pyeconomics.data.providers.bls"
 census = "pyeconomics.data.providers.census"
 fred = "pyeconomics.data.providers.fred"
+tiingo = "pyeconomics.data.providers.tiingo"
 
 # ADR-0002: each extra exists from Phase 1 Step 7 as an empty list, so the
 # names are stable before their contents arrive. [app] and [bloomberg] are

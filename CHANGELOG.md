@@ -15,6 +15,15 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Added
 
+- Tiingo BYOK market-data provider (`tiingo`, ADR-0014 decisions 1 to 9):
+  end-of-day US equities and funds (`Table` with CRSP adjustment note and
+  optional weekly/monthly/annual resampling), FX and crypto daily `Series`,
+  daily fundamentals (`Table`), `describe` and symbol `search`, over HTTPS with
+  `Authorization: Token <key>` (`TIINGO_API_KEY`). Declares Tiingo's `starter`
+  (no persistent storage, no model bindings), `power` and `power_commercial`
+  plans, `llm_use=unclear` (Tiingo Terms of Use §1.7(b)), opt-in usage counting
+  (`usage_opt_in=True`, Developer Program §5.1.4), and synthetic cassettes;
+  refused in hosted mode. Public API inventory: `sha256:886d6a294ad8b38d`.
 - Local app key settings (ADR-0014 decision 17): local-mode-only
   `GET /local/keys`, `PUT /local/keys/{provider}`, and
   `DELETE /local/keys/{provider}` routes (`pyeconomics.server.local_keys`,

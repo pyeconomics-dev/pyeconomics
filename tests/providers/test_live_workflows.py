@@ -92,11 +92,24 @@ def test_a_live_workflow_grants_nothing_at_the_top_level(path: Path) -> None:
 def test_every_collectable_providers_hosts_are_in_the_live_egress_allowlist() -> None:
     allowed = allowed_endpoints(LIVE.read_text(encoding="utf-8"), "live")
     providers = [registry.get(provider_id).info for provider_id in registry.ids()]
+    paid = {"byok", "premium-local"}
     wanted = {
-        host for info in providers if info.automated_collection for host in info.hosts
+        host
+        for info in providers
+        if info.automated_collection and info.terms.licence.value not in paid
+        for host in info.hosts
     }
+    paid_only = {
+        host
+        for info in providers
+        if info.terms.licence.value in paid
+        for host in info.hosts
+    } - wanted
     assert wanted, "no registered provider declares a host"
     assert wanted <= allowed, f"not in the allowlist: {sorted(wanted - allowed)}"
+    assert not (paid_only & allowed), (
+        f"paid hosts must not be in live allowlist: {sorted(paid_only & allowed)}"
+    )
 
 
 def test_the_live_job_lets_setup_uv_fetch_its_manifest_and_uv() -> None:

@@ -12805,3 +12805,12 @@ as the template for `verify-phase04.sh`._
   report job wrote from that file and which the check already requires to name
   `test_live_the_alarm_fails_only_when_a_failure_is_simulated`, is the record.
   Every other part of the check is unchanged.
+
+- Static check 30 (Phase 6 Step 10): Phase 6 adds paid (`byok`) providers to
+  `[project.entry-points."pyeconomics.providers"]` (beginning with `tiingo`),
+  and the next release will add their ids to `PROVIDERS` in
+  `src/pyeconomics/data/_released.py`. Check 30 now holds that every Phase 3
+  source-plan provider remains registered in `pyeconomics.providers` and in the
+  released-id ledger (`source_plan() <= set(providers)` and
+  `source_plan() <= released("PROVIDERS")`), while the 1.0.0a2 readiness table
+  still matches the 31-id Phase 3 source plan exactly.

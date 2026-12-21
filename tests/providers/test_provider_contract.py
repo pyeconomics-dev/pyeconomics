@@ -49,7 +49,10 @@ if TYPE_CHECKING:
     from pyeconomics.data.providers.base import Case
 
 TOYS: tuple[type[DataProvider], ...] = (ToyJson, ToyVintage)
-pytestmark = pytest.mark.filterwarnings("ignore:.*\\[yahoo_personal_use\\]")
+pytestmark = [
+    pytest.mark.filterwarnings("ignore:.*\\[yahoo_personal_use\\]"),
+    pytest.mark.filterwarnings(r"ignore:.*\[terms_notice\]"),
+]
 REAL: tuple[type[DataProvider], ...] = tuple(
     type(registry.get(provider_id)) for provider_id in registry.ids()
 )

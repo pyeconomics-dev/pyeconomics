@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:25eb57246a28f09c`
+Inventory fingerprint: `sha256:886d6a294ad8b38d`
 
 ## What is public
 
@@ -527,6 +527,7 @@ key GEMINI_API_KEY
 key OPENAI_API_KEY
 key OPENFIGI_API_KEY
 key OPENROUTER_API_KEY
+key TIINGO_API_KEY
 ```
 
 ## 8. Distributions, extras and plug-ins

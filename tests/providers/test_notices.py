@@ -311,6 +311,19 @@ NOTICES: dict[str, Row] = {
         terms_url="https://www.census.gov/data/developers/about/terms-of-service.html",
         checked=dt.date(2026, 10, 15),
     ),
+    # Tiingo Terms of Use (Last Updated 2026-12-03, §7.3) and Developer Program
+    # (§5.1.4), re-read 2026-12-21.
+    "tiingo": Row(
+        attribution="Data sourced by Tiingo (www.tiingo.com).",
+        notice=(
+            'Tiingo Terms of Use (§7.3): "All data via the API is for internal '
+            'consumption only." Tiingo Developer Program (§5.1.4): "Tiingo does not '
+            "endorse your software, library, or software created by you or your "
+            'organization."'
+        ),
+        terms_url="https://app.tiingo.com/tos/",
+        checked=dt.date(2026, 12, 21),
+    ),
     "toy_json": Row(
         attribution="Source: Toy JSON Agency (a test fixture with invented numbers).",
         notice=(

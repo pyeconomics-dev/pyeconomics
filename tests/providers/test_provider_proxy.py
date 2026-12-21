@@ -40,7 +40,10 @@ if TYPE_CHECKING:
     from pyeconomics.data.providers.base import Case
     from pyeconomics.data.transport.cassette import Cassette
 
-pytestmark = LOOPBACK_ONLY
+pytestmark = [
+    LOOPBACK_ONLY,
+    pytest.mark.filterwarnings(r"ignore:.*\[terms_notice\]"),
+]
 
 PROVIDERS: tuple[type[DataProvider], ...] = tuple(
     type(registry.get(provider_id))

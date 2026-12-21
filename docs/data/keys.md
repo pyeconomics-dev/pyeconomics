@@ -15,6 +15,7 @@ leaks. New to keys? {doc}`/tutorials/data-and-keys` walks through setting one.
 | BEA (Bureau of Economic Analysis) | `BEA_API_KEY` | [BEA API sign-up](https://apps.bea.gov/API/signup/); BEA calls the key a UserID |
 | US Census Bureau | `CENSUS_API_KEY` | [Census API key request](https://api.census.gov/data/key_signup.html); required on every query since May 2026 |
 | OpenFIGI | `OPENFIGI_API_KEY` | Optional, for higher rate limits: sign up as the [OpenFIGI documentation](https://www.openfigi.com/api/documentation) describes |
+| Tiingo (`byok`) | `TIINGO_API_KEY` | Sign up at [tiingo.com](https://www.tiingo.com/account/api/token); sent as `Authorization: Token <key>`; default plan `starter` (no persistent storage or model bindings; `power` or `power_commercial` enables both); usage counted only under `track_usage = true` |
 
 Every variable is the provider's id in capitals followed by `_API_KEY`:
 
@@ -93,8 +94,8 @@ active plan, UTC usage counts, terms link, and read-only `cache_licensed` and
 browser storage, cookies, URLs, or server logs, and neither `/settings/` nor
 `/local/keys` exists on pyeconomics.dev.
 
-The user name is the provider id: `fred`, `bls`, `bea`, `census` or
-`openfigi`. macOS uses the Keychain, Windows the Credential Manager, and
+The user name is the provider id: `fred`, `bls`, `bea`, `census`, `openfigi` or
+`tiingo`. macOS uses the Keychain, Windows the Credential Manager, and
 Linux the Secret Service (GNOME Keyring or KWallet). If the keyring cannot
 be read, pyeconomics skips it with a `keyring_backend_failed` warning that
 names the backend.
@@ -342,7 +343,7 @@ file as public:
 1. **Replace it at the source.** Request a new key, and delete the old one
    where the source allows it: FRED's
    [API keys page](https://fredaccount.stlouisfed.org/apikeys), or a new
-   registration with BLS, BEA, the Census Bureau or OpenFIGI.
+   registration with BLS, BEA, the Census Bureau, OpenFIGI or Tiingo.
 2. **Update where you keep it.** Run `pyeconomics keys set <provider>`
    again, or edit the environment variable or the `.env` file. Run
    `pyeconomics keys delete <provider>` to remove a stored key.
