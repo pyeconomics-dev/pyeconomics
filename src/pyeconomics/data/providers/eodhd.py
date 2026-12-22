@@ -393,6 +393,11 @@ def _request_spec(
     return request_path("api", endpoint, target.symbol), tuple(params)
 
 
+def _counts_shares(name: str) -> bool:
+    """Whether a line item is a count of shares, not money: EODHD names one so."""
+    return name.casefold().endswith("sharesoutstanding")
+
+
 def _reports(
     body: dict[str, Any], reports: str
 ) -> list[tuple[dt.date, dict[str, Any]]]:
@@ -833,7 +838,7 @@ class Eodhd(DataProvider):
         columns = tuple(
             ColumnMeta(
                 name=name,
-                unit=_SHARES_UNIT if "shares" in name.casefold() else money,
+                unit=_SHARES_UNIT if _counts_shares(name) else money,
                 seasonal_adjustment=SeasonalAdjustment.NOT_APPLICABLE,
             )
             for name in items

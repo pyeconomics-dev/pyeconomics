@@ -571,6 +571,22 @@ def test_a_quarterly_statement_is_named_in_the_id_and_reads_the_openapi_shape() 
     assert listed.meta.notes == ("period: annual", BASIS_NOTE)
 
 
+def test_only_the_shares_outstanding_are_a_count_and_not_money() -> None:
+    report = {
+        "date": "2025-09-30",
+        "preferredSharesRedeemed": "10.00",
+        "commonStockSharesOutstanding": "5.00",
+    }
+    table = _fetch(
+        "balance_sheet:AAPL.US",
+        {"currency_symbol": "USD", "yearly": {"2025-09-30": report}},
+    )
+    assert {col.name: col.unit.kind for col in table.columns} == {
+        "preferredSharesRedeemed": UnitKind.MONEY,
+        "commonStockSharesOutstanding": UnitKind.COUNT,
+    }
+
+
 @pytest.mark.parametrize("body", [[], {}, {"currency_symbol": "USD", "yearly": {}}])
 def test_a_ticker_without_the_statement_is_not_found(body: object) -> None:
     with pytest.raises(SeriesNotFoundError, match=r"income_statement:VTI\.US"):
