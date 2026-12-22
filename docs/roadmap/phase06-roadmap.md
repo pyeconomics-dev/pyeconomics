@@ -6701,8 +6701,8 @@ makes unnecessary. New conversation per phase-boundary hygiene.
 **Branch:** `feature/phase06-step11-vendors-fundamentals`
 
 **Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
-registers the five providers and refuses them; users get them with the next
-release.
+registers the providers this step ships (`eodhd` and `nasdaq_data_link`) and
+refuses them; users get them with the next release.
 
 |               |          | Cost              | Balanced          | Quality           |
 | ------------- | -------- | ----------------- | ----------------- | ----------------- |
@@ -7238,18 +7238,22 @@ conversation per phase-boundary hygiene.
 
 ### Step 11 acceptance criteria
 
-- `fmp`, `eodhd`, `finnhub`, `alpha_vantage` and `nasdaq_data_link` register,
-  pass the registry's validation and the shared contract suite over synthetic
+- `eodhd` and `nasdaq_data_link`, the vendors this step ships, register, pass
+  the registry's validation and the shared contract suite over synthetic
   cassettes, and appear in `data sources`, the keys guide and their generated
-  pages.
+  pages. Each other vendor is deferred to its own issue under this task's own
+  rules (edited 2026-12-22, when the step ran): `fmp` to #509, because its
+  terms effective 2026-11-17 class developing or testing a product made
+  available to others as Commercial Use; `finnhub` to #503 and `alpha_vantage`
+  to #504, because no key is held.
 - Statements carry their period, basis and currency; each provider records its
   terms, class, `llm_use`, cache policy, plans and aliases with dates.
 - Each passed the maintainer's owner smoke, recorded as pass or fail only; no
   cassette holds an observed number, free text or credential.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token, a series
-  request naming each of the five providers answers 403 `licence-refused` before
-  any request, while `/version` reports the merge commit's SHA.
+  request naming each provider this step shipped answers 403 `licence-refused`
+  before any request, while `/version` reports the merge commit's SHA.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
   dependency audit clean — LeakCheck covers every provider's keys, the cassette
@@ -8686,6 +8690,21 @@ checklist already demands. New conversation per phase-boundary hygiene.
       paid-provider pattern; Step 8 the framework (credentials in
       parts suit a username and a key, or a client id and a
       secret).
+    - As shipped (written by Step 11, 2026-12-22): Steps 12 and 13
+      are deferred (#444), so no session transport exists yet;
+      the paid providers on `main` are `tiingo` (Step 10), `eodhd`
+      and `nasdaq_data_link` (Step 11). Deferred
+      by issue: Massive #495, Twelve Data #496, Finnhub #503, Alpha
+      Vantage #504 (no key held for either) and Financial Modeling
+      Prep #509 (its terms class testing a product made available
+      to others as Commercial Use). AGENTS.md's "Premium data
+      rules" has Step 11's rules: a query-only key's parameter name
+      joins redaction and the cassette scan first; what chooses a
+      paid series travels in its id; an error is classed by what
+      the source answers a made-up key, not by its published table;
+      every registered paid provider has its own check in
+      `deploy-staging.yml`, held by
+      `tests/server/test_server_hosted.py`.
     - Facts read 2026-11-30 (Step 2 records them in ADR-0014;
       re-check each at kickoff):
       - Databento: historical data at `https://hist.databento.com`
@@ -9244,7 +9263,14 @@ already enforces. New conversation per phase-boundary hygiene.
       Tiingo, Massive, Alpaca, FMP, EODHD, Finnhub, Alpha Vantage
       and Nasdaq Data Link, as ADR-0014 decision 1 admitted them;
       batch 2 likewise), each with synthetic cassettes, owner
-      smoke runs and no catalog candidates yet.
+      smoke runs and no catalog candidates yet. Of batch 1, Steps
+      10 and 11 shipped `tiingo`, `eodhd` and `nasdaq_data_link`
+      (written by Step 11, 2026-12-22); Massive (#495), Twelve Data
+      (#496), Finnhub (#503), Alpha Vantage (#504) and FMP (#509)
+      are deferred by issue, and Alpaca is carried into Step 14.
+      Nasdaq Data Link's data is never stored and a table is read
+      one request at a time (#510), which a fallback or a
+      premium-only dataset over it must allow for.
     - `SERIES_OPTIONS` is `start`, `end`, `as_of`, `vintage`,
       `provider`, `transform`;
       `tests/surfaces/test_series_options.py` holds the OpenAPI
@@ -10256,6 +10282,9 @@ unnecessary. New conversation per phase-boundary hygiene.
       (15% of referred payments) run cash referral programmes;
       Twelve Data's gives account credits only; none was found for
       Tiingo, Massive, Alpha Vantage, Finnhub or Nasdaq Data Link.
+      A guide or a link is only for a provider on `main`: Financial
+      Modeling Prep is not one (#509; written by Step 11,
+      2026-12-22).
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Documentation rules, Premium data rules);
