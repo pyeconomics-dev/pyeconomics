@@ -1812,3 +1812,9 @@ dependencies"; each phase roadmap's "Parallel-phase rule"):
   the change.
 - Windows has no executable bit. Mark a script executable in the index with
   `git update-index --chmod=+x <path>`.
+- Start `web/`'s Vitest from a directory whose drive letter is upper case: in
+  Git Bash, `cd /e/.../web` in the same command. A shell an editor starts in
+  `e:\...` hands Node that spelling, Vite then loads Vitest's runner under both
+  spellings, and every file fails at its first `describe` with "Cannot read
+  properties of undefined (reading 'config')" and "no tests" (seen 2026-12-22:
+  the same build passed from `E:\...`). It is the shell, not the site.
