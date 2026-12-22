@@ -71,6 +71,48 @@ def _key_setup(info: ProviderInfo) -> str:
     return "No key is needed."
 
 
+def _plans(info: ProviderInfo) -> str:
+    if not info.plans:
+        return ""
+    rows = []
+    for plan in info.plans:
+        limits = (
+            ", ".join(
+                f"{value:,}{suffix}"
+                for value, suffix in (
+                    (plan.per_minute, "/min"),
+                    (plan.per_hour, "/hr"),
+                    (plan.per_day, "/day"),
+                    (plan.per_month, "/month"),
+                    (plan.symbols_per_month, " symbols/month"),
+                )
+                if value is not None
+            )
+            or "none declared"
+        )
+        rows.append(
+            f"| `{plan.name}` | {limits} | "
+            f"{'yes' if plan.storage else 'no'} | "
+            f"{'yes' if plan.models else 'no'} |"
+        )
+    opt_in = (
+        "\nUsage counting requires `track_usage = true` (vendor terms forbid "
+        "non-opt-in usage tracking).\n"
+        if info.usage_opt_in
+        else ""
+    )
+    table = "\n".join(rows)
+    return (
+        "\n## Plans\n\n"
+        "The first plan is the default until you set `[plans]` in "
+        f"`pyeconomics.toml`; see the [keys guide]({_KEYS_GUIDE}).\n\n"
+        "| Plan | Limits | Storage (`cache_licensed`) | Model bindings |\n"
+        "|------|--------|----------------------------|----------------|\n"
+        f"{table}\n"
+        f"{opt_in}"
+    )
+
+
 def render(info: ProviderInfo) -> str:
     """Return the Markdown page for one provider."""
     terms = info.terms
@@ -105,7 +147,8 @@ def render(info: ProviderInfo) -> str:
         "## Key and contact\n\n"
         f"{_key_setup(info)}\n\n"
         "## Rate limits\n\n"
-        f"{_rate_limits(info)}\n\n"
+        f"{_rate_limits(info)}\n"
+        f"{_plans(info)}\n"
         "## Hosts\n\n"
         f"{hosts}\n"
     )

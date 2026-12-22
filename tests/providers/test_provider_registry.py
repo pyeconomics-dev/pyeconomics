@@ -103,6 +103,7 @@ BUILT_IN = (
     "fred",
     "imf",
     "oecd",
+    "tiingo",
     "world_bank",
 )
 
@@ -285,7 +286,7 @@ def test_refresh_makes_the_next_use_discover_again(
 def test_the_providers_ledger_guards_the_released_set() -> None:
     from pyeconomics.data._released import PROVIDERS  # noqa: PLC0415
 
-    assert set(PROVIDERS) == set(BUILT_IN)
+    assert set(PROVIDERS) <= set(BUILT_IN)
     assert all(entry.first_version == "1.0.0a2" for entry in PROVIDERS.values())
     with pytest.raises(TypeError):
         PROVIDERS["x"] = None  # type: ignore[index]

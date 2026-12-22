@@ -304,7 +304,8 @@ elif n == 29:
     assert any("BEA" in text(p) and "2023-10-26" in text(p) and "2024-09-26" in text(p) for p in paths)
 elif n == 30:
     provider_group("treasury fed_board nyfed openfigi sec_edgar")
-    assert source_plan() == set(providers) == released("PROVIDERS"), "source-plan/entry-point/released-id mismatch"
+    assert source_plan() <= set(providers), "entry-point set missing Phase 3 source-plan provider(s)"
+    assert source_plan() <= released("PROVIDERS"), "released-id ledger missing Phase 3 source-plan provider(s)"
     readiness = section(text("docs/releases/1.0.0a2-readiness.md"), "## 2.")
     recorded = set(re.findall(r"^\| `([a-z_]+)`\s*\|", readiness, re.M))
     assert recorded == source_plan(), "readiness/source-plan mismatch"

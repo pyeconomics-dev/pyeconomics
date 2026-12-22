@@ -383,7 +383,12 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
               with <code>pyeconomics data usage</code>:
             </p>
             <div className="mt-1.5 flex flex-wrap items-start gap-2">
-              <pre className="min-w-0 flex-1 overflow-x-auto rounded-md border bg-muted/40 p-2.5 text-xs">
+              <pre
+                role="region"
+                aria-label={`${provider.name} plan configuration`}
+                tabIndex={0}
+                className="min-w-0 flex-1 overflow-x-auto rounded-md border bg-muted/40 p-2.5 text-xs"
+              >
                 <code>{planConfigSnippet(provider.id, provider.plan.name)}</code>
               </pre>
               <CopyButton
@@ -483,7 +488,12 @@ function KeySettingsInner() {
                 variables before starting <code>pyeconomics serve</code>:
               </p>
               <div className="mt-2 flex flex-wrap items-start gap-2">
-                <pre className="min-w-0 flex-1 overflow-x-auto rounded-md border bg-muted/40 p-3 text-xs">
+                <pre
+                  role="region"
+                  aria-label="Local configuration snippet"
+                  tabIndex={0}
+                  className="min-w-0 flex-1 overflow-x-auto rounded-md border bg-muted/40 p-3 text-xs"
+                >
                   <code>{CONFIG_SNIPPET}</code>
                 </pre>
                 <CopyButton text={CONFIG_SNIPPET} label="Copy" ariaLabel="Copy local configuration snippet" size="xs" />

@@ -139,6 +139,19 @@ def test_a_malformed_id_cannot_escape_the_directory(
     assert not (tmp_path / "pages").exists()
 
 
+def test_a_paid_provider_page_lists_plans_and_usage_opt_in(
+    generator: ModuleType,
+) -> None:
+    from pyeconomics.data.providers.tiingo import Tiingo  # noqa: PLC0415
+
+    page = generator.render(Tiingo.info)
+    assert "## Plans\n" in page
+    assert "| `starter` |" in page
+    assert "| `power` |" in page
+    assert "| `power_commercial` |" in page
+    assert "track_usage = true" in page
+
+
 def test_a_duplicate_id_is_refused(generator: ModuleType, tmp_path: Path) -> None:
     class Fake:
         def infos(self) -> tuple[ProviderInfo, ...]:

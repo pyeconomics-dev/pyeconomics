@@ -31,8 +31,8 @@ Examples
 --------
 >>> from pyeconomics import data
 >>> info = data.sources()
->>> sorted({s.licence.value for s in info})[:2]
-['hosted-safe', 'library-only']
+>>> sorted({s.licence.value for s in info})[:3]
+['byok', 'hosted-safe', 'library-only']
 >>> data.describe("us.unemployment.rate").concept.title
 'Unemployment rate'
 >>> data.search("unemployment rate", 3, providers=()).hits[0].id
