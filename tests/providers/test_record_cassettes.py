@@ -228,6 +228,57 @@ def test_an_invalid_key_case_sends_a_made_up_key_that_is_not_recorded() -> None:
     assert seen[0] not in made.document().decode()
 
 
+class Echoes:
+    """Answers a toy_json case as recorded, with members that repeat a key."""
+
+    def __init__(self, case: Any, members: dict[str, str]) -> None:
+        self.case = case
+        self.members = members
+
+    def send(self, info: Any, request: Request, *, key: Any = None) -> Response:
+        answer = replay("toy_json", self.case).send(info, request)
+        payload = {**json.loads(answer.body), **self.members}
+        return Response(
+            answer.status,
+            json.dumps(payload).encode(),
+            answer.retrieved_at,
+            answer.headers,
+        )
+
+
+@pytest.mark.parametrize("name", ["fetch_ok", "error_unauthorized"])
+def test_a_key_a_source_echoes_in_its_answer_is_scrubbed_from_the_body(
+    name: str,
+) -> None:
+    # Some sources repeat the request's key in what they answer (a limit notice
+    # at HTTP 200, a refusal that quotes the key it was sent). The recorder
+    # scrubs every registered secret from a response body, whatever its status.
+    case = case_named(ToyJson, name)
+    held = canary("toy_json")
+    echo = Echoes(case, {"Note": f"Thank you for using key {held.value} today."})
+    made = recorder.record_case(ToyJson(), case, echo, NOW)
+    check = LeakCheck(held)
+    check.add("cassette", made.document())
+    check.add("canonical_json", made.canonical_json())
+    check.assert_clean()
+    (record,) = made.requests
+    kept = json.loads(record.response.body)
+    assert kept["Note"] == "Thank you for using key [redacted] today."
+
+
+def test_a_request_address_echoed_with_its_key_is_not_written() -> None:
+    # The key is scrubbed first; what is left still reads as a credential
+    # parameter, so the scan refuses the cassette and names no value.
+    case = case_named(ToyJson, "fetch_ok")
+    held = canary("toy_json")
+    echo = Echoes(case, {"Information": f"https://x.example/q?apikey={held.value}"})
+    with pytest.raises(recorder.RecordingError, match="credential-parameter") as caught:
+        recorder.record_case(ToyJson(), case, echo, NOW)
+    check = LeakCheck(held)
+    check.add("error", str(caught.value))
+    check.assert_clean()
+
+
 # --- the command line ---------------------------------------------------------
 
 
