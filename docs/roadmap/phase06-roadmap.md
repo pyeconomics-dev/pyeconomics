@@ -6675,9 +6675,9 @@ makes unnecessary. New conversation per phase-boundary hygiene.
   dependency audit clean — LeakCheck covers every provider's keys, the cassette
   scan finds no credential, and no live answer reached the agent's session.
 
-## Step 11 — Fundamentals and Dataset Vendors
+## Step 11 — Fundamentals and Dataset Vendors ✅
 
-**Status:** Not started
+**Status:** Complete — PR #511 (2026-12-22)
 
 > **Goal:** Add the rest of batch 1 (ROADMAP §4 6.3; ADR-0014 decisions 1 and
 > 2), each a `byok` `DataProvider` over HTTPS on Step 8's framework with no
@@ -6725,6 +6725,8 @@ refuses them; users get them with the next release.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-22: Quality Runner-up — Fable 5.2 · XHigh.
 
 **Conversation:** New
 
@@ -11734,7 +11736,7 @@ workflow above maps directly to the corresponding row below.
 | 8    | BYOK framework                 | Opus 5.5        | Complete — PR #488 |
 | 9    | Local app key settings         | Opus 5.5        | Complete — PR #493 |
 | 10   | Market-data vendors            | Opus 5.5        | Complete — PR #497 |
-| 11   | Fundamentals + dataset vendors | GPT-6.3 Astra   | Not started        |
+| 11   | Fundamentals + dataset vendors | GPT-6.3 Astra   | Complete — PR #511 |
 | 12   | Bloomberg: session + budget    | GPT-6.3 Astra   | Deferred — #444    |
 | 13   | Bloomberg: mappings, consensus | GPT-6.3 Astra   | Deferred — #444    |
 | 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Not started        |
