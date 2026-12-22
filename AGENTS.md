@@ -424,6 +424,18 @@ and Nasdaq Data Link):
   series of its own answers 403 `licence-refused` with its terms page);
   `tests/server/test_server_hosted.py` fails on one that has none, and asks
   each through the REST route in hosted mode.
+- A paid cassette keeps no `ETag`: it is a fingerprint of the answer the source
+  sent, never of the made-up body. The recorder drops it
+  (`FINGERPRINT_HEADERS`), and `tests/providers/test_record_paid.py` fails on a
+  committed paid cassette that holds one. Read a new vendor's first recordings
+  for what its headers carry, not only its bodies.
+- The first-use notice (`data/usage/notices.py`) says what a source's cache
+  policy means: one whose terms forbid storage is never kept, whatever
+  `cache_licensed` says, and the notice must not offer the setting.
+- A case that reads the maintainer's own account is chosen from what that
+  account answers: a filter the key holds no rows for records an empty table,
+  which proves nothing. Count the rows of a first recording before fixing a
+  case.
 
 ## Snapshot rules
 

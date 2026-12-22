@@ -25,7 +25,9 @@ line feed:
   and CSV cell the hook left as it was must be a date, a boolean, a null, a short
   code or something the request itself named (:func:`leftovers`), and a body of
   another kind must change as a whole; a failure names where, never what, and
-  such a source's failures name the error's class only;
+  such a source's failures name the error's class only; its ``ETag`` headers
+  are dropped, because each is a fingerprint of the answer the source sent,
+  not of the body the cassette keeps;
 - a case that expects an error (``Case.expect``) must raise exactly it, and one
   that does not must not; only a series the provider refuses before asking
   (``SeriesNotFoundError`` for an id outside its allowlist) is written with no
@@ -56,6 +58,7 @@ import json
 import re
 import secrets
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
@@ -90,12 +93,14 @@ if TYPE_CHECKING:
 
 __all__ = [
     "CASSETTES",
+    "FINGERPRINT_HEADERS",
     "RecordingTransport",
     "SimulatingTransport",
     "leftovers",
     "main",
     "needs_synthetic",
     "record_case",
+    "without_fingerprints",
 ]
 
 CASSETTES: Final = (
@@ -297,6 +302,31 @@ def _check_paid(
         raise RecordingError(msg)
 
 
+#: Response headers that fingerprint the body a source sent. A paid source's
+#: cassette keeps none: an ETag is computed from every value of that body.
+FINGERPRINT_HEADERS: Final = frozenset({"etag"})
+
+
+def without_fingerprints(
+    exchanges: Sequence[tuple[Request, Response]],
+) -> list[tuple[Request, Response]]:
+    """Drop the headers that fingerprint what a paid source sent."""
+    return [
+        (
+            request,
+            replace(
+                response,
+                headers=tuple(
+                    (name, value)
+                    for name, value in response.headers
+                    if name.casefold() not in FINGERPRINT_HEADERS
+                ),
+            ),
+        )
+        for request, response in exchanges
+    ]
+
+
 def made_up_key(provider: DataProvider) -> KeyArgument:
     """Random keys no account holds: one for each part of a credential in parts."""
     names = provider.info.auth.part_names
@@ -425,6 +455,7 @@ def record_case(
     paying = _paid_licence(provider, terms)
     if paying is not None and not simulated:
         _check_paid(case, paying, recorder.exchanges, exchanges)
+        exchanges = without_fingerprints(exchanges)
     cassette = Cassette.from_exchanges(
         provider.info.id,
         now.replace(microsecond=0),

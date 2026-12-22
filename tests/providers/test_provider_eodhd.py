@@ -290,10 +290,13 @@ def test_every_plan_allows_a_model_binding_and_usage_is_counted() -> None:
 
 def test_first_fetch_emits_terms_notice_once_per_terms_date() -> None:
     transport = _Canned(_bars())
-    with pytest.warns(UserWarning, match=r"\[terms_notice\]"):
+    with pytest.warns(UserWarning, match=r"\[terms_notice\]") as caught:
         Eodhd().fetch(EodhdQuery(series=("AAPL.US",)), transport=transport)
     Eodhd().fetch(EodhdQuery(series=("AAPL.US",)), transport=transport)
     assert notices.path().exists()
+    # EODHD's terms allow storage, so the notice names the setting that turns it on.
+    text = " ".join(str(warning.message) for warning in caught)
+    assert "keeps none of it on disk unless you turn cache_licensed on" in text
 
 
 # --- bars ----------------------------------------------------------------------

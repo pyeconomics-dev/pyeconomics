@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Final
 from pyeconomics.core.provenance import LicenceClass
 from pyeconomics.data.config import cache_dir
 from pyeconomics.data.errors import DataWarning
+from pyeconomics.data.terms import CachePolicy
 
 if TYPE_CHECKING:
     from pyeconomics.data.providers.base import ProviderInfo
@@ -116,11 +117,15 @@ def shown(provider: str) -> str | None:
 
 def _message(info: ProviderInfo) -> str:
     terms = info.terms
+    if terms.cache is CachePolicy.FORBIDDEN:  # no setting stores such a source
+        storage = "never keeps any of it on disk, whatever cache_licensed says"
+    else:
+        storage = "keeps none of it on disk unless you turn cache_licensed on"
     return (
         f"{info.name} ({info.id}) is {terms.licence.value} data, yours to use only "
         f"under its terms ({terms.terms_url}, read {terms.checked.isoformat()}) "
-        "and your plan: pyeconomics keeps none of it on disk unless you turn "
-        "cache_licensed on, never sends it to a hosted service, and hands it to a "
+        f"and your plan: pyeconomics {storage}, never sends it to a hosted "
+        "service, and hands it to a "
         f"language model only as its terms say (llm_use {terms.llm_use.value}); "
         f"the attribution it asks for is {terms.attribution!r}"
     )

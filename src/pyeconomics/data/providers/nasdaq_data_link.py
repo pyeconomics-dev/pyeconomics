@@ -522,7 +522,9 @@ class NasdaqDataLink(DataProvider):
             operation=Capability.FETCH,
             argument=NasdaqDataLinkQuery(
                 series=("SHARADAR/SF1",),
-                filters=(("ticker", "AAPL"), ("dimension", "MRQ")),
+                filters=(("ticker", "AAPL"), ("dimension", "MRY")),
+                columns=("revenue", "netinc", "eps"),
+                date_column="datekey",
                 max_observations=4,
             ),
         ),

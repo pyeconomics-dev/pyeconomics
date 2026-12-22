@@ -246,12 +246,16 @@ def test_every_plan_allows_a_model_binding_and_usage_is_counted() -> None:
 
 def test_first_fetch_emits_terms_notice_once_per_terms_date() -> None:
     transport = _Canned(_table())
-    with pytest.warns(UserWarning, match=r"\[terms_notice\]"):
+    with pytest.warns(UserWarning, match=r"\[terms_notice\]") as caught:
         NasdaqDataLink().fetch(
             NasdaqDataLinkQuery(series=(SERIES,)), transport=transport
         )
     NasdaqDataLink().fetch(NasdaqDataLinkQuery(series=(SERIES,)), transport=transport)
     assert notices.path().exists()
+    # The notice promises no storage a setting could turn on: none ever stores it.
+    text = " ".join(str(warning.message) for warning in caught)
+    assert "never keeps any of it on disk, whatever cache_licensed says" in text
+    assert "unless you turn" not in text
 
 
 # --- tables ----------------------------------------------------------------------
@@ -666,6 +670,17 @@ def test_the_recorded_tables_and_metadata_parse() -> None:
         assert len(table.columns) > 1
         assert table.meta.notes[0].startswith("index_column: ")
         assert any(note.startswith("filters: ticker=AAPL") for note in table.meta.notes)
+    # The second case names its filters, its columns and its date column as fields.
+    asked, whole = results["fetch_filters"], results["fetch_table"]
+    assert isinstance(asked, Table)
+    assert isinstance(whole, Table)
+    assert asked.meta.notes[0] == "index_column: datekey"
+    assert tuple(column.name for column in asked.columns) == (
+        "revenue",
+        "netinc",
+        "eps",
+    )
+    assert whole.meta.notes[0] == "index_column: calendardate"
     described = results["describe_ok"]
     assert isinstance(described, SeriesMeta)
     assert described.title.startswith("Synthetic table")

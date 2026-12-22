@@ -222,6 +222,11 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- The first-use notice of a paid source whose terms forbid storage (Nasdaq Data
+  Link, the first such) says pyeconomics never keeps its data on disk, whatever
+  `cache_licensed` says. It said the data was kept only with `cache_licensed`
+  on, which is true of every other paid source and was never true of this one:
+  no setting stores it.
 - Hosted mode binds `macro.okun_law`, `macro.output_gap` and the BLS and CBO
   fields of `macro.phillips_curve` over their whole default windows (120 and 60
   quarters), from BLS and CBO; they raised for want of history there before

@@ -122,8 +122,8 @@ you have stored one, FRED's source is `none`; afterwards it is `keyring`:
 
 ```console
 $ pyeconomics keys list
-Provider    Variable            Required  Source
-fred        FRED_API_KEY        yes       none
+Provider          Variable                  Required  Source
+fred              FRED_API_KEY              yes       none
 ```
 
 {doc}`/data/keys` covers the other places a key can live, and what to do if one
