@@ -107,15 +107,21 @@ repos:
         pass_filenames: false
 
   # Dependency audit: known vulnerabilities in every package pylock.toml pins.
-  # --timeout 60 waits out a slow PyPI (its default of 15 seconds failed the
-  # gate on 2026-11-18, issue #364); a request that never answers still fails
-  # the hook after that wait, so an audit that could not run is never a pass.
-  # security.yml's gate-deps runs this hook by id, so CI waits the same.
-  - repo: https://github.com/pypa/pip-audit
-    rev: 8894eb8cee033531a1fbd9f2fb160892531c14e3 # frozen: v2.10.1
+  # scripts/checks/pip_audit.py runs `pip-audit --locked --timeout 60 --format
+  # json .` (issue #364) and applies the reviewed, dated entries of
+  # scripts/checks/pip_audit_exceptions.toml, for an advisory with no patched
+  # release outside the runtime closure (issue #500): never for a runtime
+  # package, never once a patched release exists, never past its date, and
+  # never once it matches nothing. security.yml's gate-deps runs this hook by
+  # id, so CI enforces the same rules.
+  - repo: local
     hooks:
       - id: pip-audit
-        args: [--locked, --progress-spinner, "off", --timeout, "60", "."]
+        name: pip-audit
+        language: python
+        additional_dependencies: [pip-audit==2.10.1]
+        entry: python scripts/checks/pip_audit.py
+        pass_filenames: false
         always_run: true
 
   # Dependency audit of the Node workspace (tools/node, Phase 4 Step 7):
