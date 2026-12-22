@@ -229,6 +229,23 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   id> (accessed on <date>).") in place of the citation templates their terms
   quote.
 
+### Security
+
+- Upgraded the `docs` dependency group to `sphinx>=9.2.0` (`requires-python =
+  ">=3.13"` for the `docs` group only; the library remains `>=3.12`) and
+  `docutils 0.23.2`, resolving `CVE-2026-144963` and `CVE-2026-144966` in
+  `docutils 0.22.4`.
+- The Python dependency audit takes reviewed, dated exceptions (issue #500),
+  mirroring `scripts/checks/npm_audit.py`. `scripts/checks/pip_audit.py` runs
+  `pip-audit --locked --timeout 60 --format json .` for the `pip-audit` hook
+  and applies `scripts/checks/pip_audit_exceptions.toml`: an entry never covers
+  a package in the cross-platform runtime closure (project dependencies, extras
+  or `hosted`), fails as soon as a patched release exists, lasts 45 days at
+  most, fails after its date and fails once it matches nothing. The one
+  maintainer-approved entry covers unpatched `pillow 13.0.0` (`CVE-2026-137940`
+  / `GHSA-rr9w-vmjp-9cg9`, `docs` group only via `sphinx-gallery`) until
+  2027-01-21.
+
 ## [1.0.0] - 2026-11-28
 
 The first stable release of pyeconomics 1.0 (Phase 5 Step 21; ADR-0013
