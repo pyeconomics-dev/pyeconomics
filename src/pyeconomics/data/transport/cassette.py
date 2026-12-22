@@ -108,12 +108,13 @@ SECRET_PATTERNS: Final = {
     ),
     "bearer-credential": re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{20,}"),
     "credential-assignment": re.compile(
-        r"(?i)\b(?:api[_-]?key|registrationkey|access[_-]?token|client[_-]?secret"
-        r"|secret|password|authorization)\b[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9_./+=-]{16,}"
+        r"(?i)\b(?:api[_-]?key|api[_-]?token|registrationkey|access[_-]?token"
+        r"|client[_-]?secret|secret|password|authorization)\b[\"']?\s*[:=]\s*[\"']?"
+        r"[A-Za-z0-9_./+=-]{16,}"
     ),
     "credential-parameter": re.compile(
-        r"(?i)[?&;](?:access_token|api_key|apikey|key|registrationkey|token|userid)="
-        r"[^&;\s\"'<>]{6,}"
+        r"(?i)[?&;](?:access_token|api_key|api_token|apikey|key|registrationkey"
+        r"|token|userid)=[^&;\s\"'<>]{6,}"
     ),
 }
 

@@ -326,6 +326,16 @@ def test_every_pattern_has_a_sample() -> None:
     assert set(samples()) == set(SECRET_PATTERNS)
 
 
+def test_the_scan_finds_a_key_under_a_vendors_token_parameter() -> None:
+    # EODHD's only slot for a key is the query parameter ``api_token``.
+    short = random_text(URLSAFE, 8)  # too short for the assignment pattern
+    assert scan_text(f"/api/eod/X?fmt=json&api_token={short}") == [
+        "credential-parameter"
+    ]
+    longer = random_text(URLSAFE, 24)
+    assert "credential-assignment" in scan_text(f'"api_token": "{longer}"')
+
+
 @pytest.mark.parametrize(
     "benign",
     [

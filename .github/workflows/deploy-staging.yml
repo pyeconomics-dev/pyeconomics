@@ -485,6 +485,21 @@ jobs:
           byok_refusal = json.loads(body)
           assert byok_refusal["type"].endswith("/problems/licence-refused"), byok_refusal
           assert byok_refusal.get("terms") == "https://app.tiingo.com/tos/", byok_refusal
+
+          # 11. Phase 6 Step 11: the fundamentals and dataset vendors are
+          #     refused the same way, each naming its own terms page.
+          for target, terms in (
+              ("eodhd:AAPL.US", "https://eodhd.com/financial-apis/terms-conditions"),
+              ("nasdaq_data_link:SHARADAR/SF1", "https://data.nasdaq.com/terms"),
+          ):
+              status, _, body = request(
+                  f"{edge_base}/v1/series/{target}",
+                  headers=access_headers,
+              )
+              assert status == 403, f"edge BYOK {target} returned {status}, expected 403"
+              byok_refusal = json.loads(body)
+              assert byok_refusal["type"].endswith("/problems/licence-refused"), byok_refusal
+              assert byok_refusal.get("terms") == terms, byok_refusal
           print("All origin and edge staging checks passed.")
           PY
 

@@ -144,6 +144,7 @@ def test_parameters_are_pairs_of_plain_text() -> None:
         "UserID",
         "token",
         "access_token",
+        "api_token",
     ],
 )
 def test_a_credential_parameter_is_refused(name: str) -> None:

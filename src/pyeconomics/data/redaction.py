@@ -82,10 +82,20 @@ MIN_SECRET_LENGTH: Final = 8
 MAX_MESSAGE_LENGTH: Final = 1_000
 
 #: Query parameters that carry a credential, compared without case: FRED's
-#: ``api_key``, BLS's ``registrationkey``, BEA's ``UserID``, Census's ``key``
-#: and the common ``apikey``, ``token`` and ``access_token``.
+#: ``api_key``, BLS's ``registrationkey``, BEA's ``UserID``, Census's ``key``,
+#: EODHD's ``api_token`` and the common ``apikey``, ``token`` and
+#: ``access_token``.
 CREDENTIAL_PARAMETERS: Final = frozenset(
-    {"access_token", "api_key", "apikey", "key", "registrationkey", "token", "userid"}
+    {
+        "access_token",
+        "api_key",
+        "api_token",
+        "apikey",
+        "key",
+        "registrationkey",
+        "token",
+        "userid",
+    }
 )
 #: Headers that carry a credential or a session, compared without case.
 CREDENTIAL_HEADERS: Final = frozenset(

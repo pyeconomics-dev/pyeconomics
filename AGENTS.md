@@ -388,6 +388,38 @@ decisions 3 to 9; `docs/data/keys.md`, and "A paid provider" in
   Test with the toys in `tests/providers/paid_toys.py`; a test that is not
   about the notice filters `terms_notice`.
 
+From Phase 6 Step 11, which adds the fundamentals and dataset vendors (EODHD
+and Nasdaq Data Link):
+
+- A vendor that takes its key only in the query string (EODHD's `api_token`)
+  has the parameter's name in `redaction.CREDENTIAL_PARAMETERS` and in both of
+  the cassette scan's patterns (`credential-assignment` and
+  `credential-parameter` in `transport/cassette.py`) before its provider is
+  written: `registry.validate()` refuses a slot the redaction layer does not
+  know, and `tests/providers/test_cassette.py` holds the scan to the name.
+- The surfaces hand a provider a series id and a window, nothing else, so what
+  chooses a paid series travels in its id: a statement's period
+  (`income_statement:AAPL.US:quarterly`), a table's filters
+  (`SHARADAR/SF1:ticker=AAPL:dimension=MRY`). A `Query` subclass may take the
+  same choice as a field, for Python callers.
+- A statement is a `Table` by fiscal period end, `IRREGULAR`, under the
+  vendor's own line-item names, with `period:`, `basis:` and
+  `reporting_currency:` notes and the currency as each money column's unit.
+  Where the vendor does not say whether its figures are as reported or
+  restated, the basis note says so, never a guess.
+- A dataset vendor's table (Nasdaq Data Link) is read one request at a time,
+  with no cursor paging: an answer with more rows than a request reads, or two
+  rows for one date, is a `DataError` that says what to narrow. Its terms keep
+  the data on the subscriber's machine, so its cache policy is `FORBIDDEN`, no
+  plan allows storage, and its notice and the keys guide say so.
+- A paid table's synthetic answer keeps a date, a boolean, a null and a text
+  the request itself named (a filter's value); every other number and text is
+  replaced, and a column keeps its name and type only.
+- Every registered paid provider has its own check in `deploy-staging.yml` (a
+  series of its own answers 403 `licence-refused` with its terms page);
+  `tests/server/test_server_hosted.py` fails on one that has none, and asks
+  each through the REST route in hosted mode.
+
 ## Snapshot rules
 
 From Phase 5 Step 8, which builds the hosted data plane (ADR-0013 decision 6):

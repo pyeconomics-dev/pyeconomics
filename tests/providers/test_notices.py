@@ -324,6 +324,42 @@ NOTICES: dict[str, Row] = {
         terms_url="https://app.tiingo.com/tos/",
         checked=dt.date(2026, 12, 21),
     ),
+    # EODHD Terms & Conditions ("Personal Use of Information"; the page is
+    # undated), read 2026-12-22. The terms ask for no attribution wording.
+    "eodhd": Row(
+        attribution="Source: EODHD (eodhd.com).",
+        notice=(
+            'EODHD Terms & Conditions: "Non-Professional Users are permitted to '
+            "store, manipulate, and analyze the data for private, non-commercial "
+            "purposes. However, they are prohibited from: [...] Selling, reselling, "
+            "retransmitting, redistributing, displaying, or granting access to the "
+            'Information or Services, whether in its original or repackaged form." '
+            "Use as part of a business activity needs one of EODHD's commercial "
+            "plans."
+        ),
+        terms_url="https://eodhd.com/financial-apis/terms-conditions",
+        checked=dt.date(2026, 12, 22),
+    ),
+    # Nasdaq Data License Terms and Conditions (§1.1, §1.3, §1.4(b), §1.4(e))
+    # and the Data Artificial Intelligence Policy (Version 1.1, 2026-06-01),
+    # read 2026-12-22.
+    "nasdaq_data_link": Row(
+        attribution="Source: Nasdaq Data Link (data.nasdaq.com).",
+        notice=(
+            "This data stays on the subscriber's machine. Nasdaq Data License "
+            'Terms and Conditions: use is "for internal business purposes only '
+            'unless otherwise detailed in the applicable Service Order" (§1.1); no '
+            'redistribution, "incorporation in a database" included (§1.4(b)); no '
+            'use "in any software-as-a-service (SaaS), cloud-based, distributed, '
+            "or other technology platform or service that is not under the "
+            "Client's exclusive ownership and control\" (§1.4(e)). Nasdaq Data "
+            'Artificial Intelligence Policy: "Use of Information with AI may '
+            "require additional licensing.\" Each publisher's own terms apply as "
+            "well (§1.3)."
+        ),
+        terms_url="https://data.nasdaq.com/terms",
+        checked=dt.date(2026, 12, 22),
+    ),
     "toy_json": Row(
         attribution="Source: Toy JSON Agency (a test fixture with invented numbers).",
         notice=(
