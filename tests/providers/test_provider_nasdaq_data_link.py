@@ -592,8 +592,11 @@ def test_describe_of_sparse_metadata_falls_back_to_the_tables_code() -> None:
     [
         (400, _error("QEAx01"), CredentialError, "NASDAQ_DATA_LINK_API_KEY"),
         (401, b"", CredentialError, "NASDAQ_DATA_LINK_API_KEY"),
-        (403, _error("QEPx04"), CredentialError, "subscriptions do not include"),
+        (403, _error("QEPx04"), CredentialError, "not valid for this table"),
         (403, b"<html>Forbidden</html>", CredentialError, "subscriptions"),
+        # Nasdaq's answer to a key it does not recognise (asked 2026-12-22).
+        (429, _error("QELx06"), CredentialError, "does not accept the API key"),
+        (403, _error("QELx06"), CredentialError, "does not accept the API key"),
         (404, _error("QECx02"), SeriesNotFoundError, "SHARADAR/SF1"),
         (404, b"", SeriesNotFoundError, "SHARADAR/SF1"),
         (400, _error("QECx05"), SeriesNotFoundError, "SHARADAR/SF1"),
@@ -606,6 +609,7 @@ def test_describe_of_sparse_metadata_falls_back_to_the_tables_code() -> None:
         (503, _error("QEMx01"), TransportError, "503"),
         (418, b"{}", ResponseError, "418"),
         (418, b'{"quandl_error": {"code": 7}}', ResponseError, "418"),
+        (418, _error("QEZ"), ResponseError, "418"),
         (200, b"<!DOCTYPE html><title>Maintenance</title>", TransportError, "HTML"),
     ],
 )

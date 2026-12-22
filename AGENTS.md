@@ -412,6 +412,11 @@ and Nasdaq Data Link):
   rows for one date, is a `DataError` that says what to narrow. Its terms keep
   the data on the subscriber's machine, so its cache policy is `FORBIDDEN`, no
   plan allows storage, and its notice and the keys guide say so.
+- An error is classed by what the source answers, asked with a made-up key
+  before the provider's cases are fixed: Nasdaq Data Link answers a key it does
+  not recognise HTTP 429 `QELx06` ("your account has temporarily been
+  disabled"), which the provider reads as `CredentialError`, never as a limit
+  to wait out. A vendor's published error table is a guide, not the record.
 - A paid table's synthetic answer keeps a date, a boolean, a null and a text
   the request itself named (a filter's value); every other number and text is
   replaced, and a column keeps its name and type only.

@@ -66,7 +66,13 @@ Terms and plans (read 2026-12-22)
   are those ten-minute limits spread evenly.
 - **Errors:** a JSON ``quandl_error`` whose code's letter names its kind, as
   Nasdaq's client reads it: L a limit, A the key, P a permission, C a table
-  not found, S an invalid request, M and X the service.
+  not found, S an invalid request, M and X the service. Asked on 2026-12-22,
+  the API answered a request with no key HTTP 403 ``QEPx04`` ("A valid API
+  key is required to retrieve data") and a key it does not recognise HTTP
+  429 ``QELx06`` ("You have exceeded the API speed limit and your account has
+  temporarily been disabled"). So ``QELx06`` is read as a refusal of the key,
+  which it is for an unknown key and for a disabled account alike, never as
+  a limit to wait out.
 
 Examples
 --------
@@ -192,7 +198,10 @@ _TABLE: Final = re.compile(r"([A-Za-z0-9]{1,32})/([A-Za-z0-9_]{1,32})")
 _COLUMN: Final = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}")
 _FILTER: Final = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}(?:\.(?:gt|gte|lt|lte))?")
 _FILTER_VALUE: Final = re.compile(r"[A-Za-z0-9._+*@/^, -]{1,256}")
-_ERROR_CODE: Final = re.compile(r"QE([A-Za-z])x")
+_ERROR_CODE: Final = re.compile(r"QE[A-Z]x\d{1,3}")
+#: The code of an account Nasdaq has disabled, which is also its answer to a
+#: key it does not recognise (asked on 2026-12-22): a refusal of the key.
+_DISABLED: Final = "QELx06"
 #: A date or a time as the API writes one, which a synthetic answer keeps.
 _DATE: Final = re.compile(r"\d{4}-\d{2}-\d{2}([T ][0-9:.]+)?(Z|[+-]\d{2}:?\d{2})?")
 #: A declared type whose column holds text or dates, never a table's numbers.
@@ -211,8 +220,14 @@ _REFUSALS: Final = {
         "run pyeconomics keys set nasdaq_data_link"
     ),
     "P": (
-        "nasdaq_data_link refused the request: the key's subscriptions do not "
-        "include this table"
+        "nasdaq_data_link refused the request: the API key is not valid for "
+        "this table, or its subscriptions do not include it"
+    ),
+    "D": (
+        "nasdaq_data_link does not accept the API key: Nasdaq answers this way "
+        "a key it does not recognise and an account it has disabled for "
+        "exceeding its speed limit; check the key (pyeconomics keys set "
+        "nasdaq_data_link)"
     ),
 }
 
@@ -429,16 +444,16 @@ def _names_note(code: str, names: Sequence[str]) -> str:
     return f"{code}: {shown}" + (f" and {more} more" if more > 0 else "")
 
 
-def _error_letter(response: Response) -> str | None:
-    """Return the letter of a ``quandl_error`` code, which names its kind."""
+def _error_code(response: Response) -> str | None:
+    """Return a ``quandl_error`` code, whose third letter names its kind."""
     try:
         body = response.json()
     except ValueError:
         return None
     error = body.get("quandl_error") if isinstance(body, dict) else None
     code = error.get("code") if isinstance(error, dict) else None
-    found = _ERROR_CODE.match(code) if isinstance(code, str) else None
-    return None if found is None else found.group(1).upper()
+    found = _ERROR_CODE.fullmatch(code) if isinstance(code, str) else None
+    return None if found is None else found.group(0)
 
 
 def _named(request: Request) -> frozenset[str]:
@@ -719,11 +734,14 @@ class NasdaqDataLink(DataProvider):
         if response.ok:
             return None
         status = response.status
-        kind = (
-            "L"
-            if status == _HTTP_TOO_MANY
-            else _error_letter(response) or _KIND_BY_STATUS.get(status)
-        )
+        code = _error_code(response)
+        kind: str | None
+        if code == _DISABLED:
+            kind = "D"
+        elif status == _HTTP_TOO_MANY:
+            kind = "L"
+        else:
+            kind = code[2] if code else _KIND_BY_STATUS.get(status)
         if kind == "L":
             wait = retry_after_seconds(
                 response.header("retry-after"), response.retrieved_at
