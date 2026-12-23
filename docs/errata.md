@@ -1,5 +1,41 @@
 # Errata
 
+## 2026-12-22: Svensson fits that stopped in the wrong valley (#149)
+
+Affected: version 1 of `fixed_income.curve_fitting`, in packages `1.0.0a2` to
+`1.0.0`. Corrected in package `1.1.0.dev1`, version 2 of the model. Its
+permanent id is unchanged.
+
+The `fit` calculation scores a fixed grid of decays and refines the best
+points jointly. Version 1 refined the eight best. For some Svensson curves
+those eight lie side by side in one valley of the sum of squares while the
+curve's own decays lie in another; a refinement from the first valley stops at
+its floor, so the fit returned that floor, with no warning. A fit to the
+noise-free yields of a Svensson curve with two identifiable humps could then
+miss those yields: 10 of 20,000 such curves drawn in a survey, by 5.5e-6 to
+2.7e-4 (up to 2.7 basis points).
+
+For the zero yields of `beta0 = 0`, `beta1 = 0.0078125`, `beta2 = 0.01`,
+`beta3 = 0.03125`, `tau1 = 0.3125` and `tau2 = 7.375` at 0.25, 0.5, 1, 2, 3, 5,
+7, 10, 20 and 30 years, version 1 returned fitted yields up to 1.6e-4 from the
+yields it was given, with an `rmse` of 7.0e-5. Version 2 returns them to within
+1e-16, with an `rmse` below 1e-17: a curve of the fitted form has a residual
+of zero, so a least-squares fit must return its yields.
+
+Version 2 also starts from up to eight of the grid's basins, the points no
+worse than every neighbour on the grid, where they are not among the eight
+best. It keeps version 1's starts and their order, so a fit returns version
+1's answer unless a new start reaches a lower sum of squares. `evaluations`
+counts the added starts (its upper bound moves from 8528 to 10144) and a fit
+takes longer: half as long again on the survey's curves (0.09 s to 0.14 s),
+and up to two and a half times on the longest. Version 2 recovered every one
+of the survey's 20,000 curves to within 1e-7.
+
+A regression golden case (the curve above), a test of ten curves version 1
+missed and the model's property test, which now pins the issue's curve, guard
+the correction. See
+[issue #149](https://github.com/pyeconomics-dev/pyeconomics/issues/149).
+
 ## 2026-10-14: IRR roots at inclusive bracket endpoints (#85)
 
 Affected: version 1 of `foundations.time_value`,

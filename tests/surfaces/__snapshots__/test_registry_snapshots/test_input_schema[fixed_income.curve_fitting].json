@@ -192,7 +192,7 @@
       "type": "string"
     }
   },
-  "$id": "urn:pyeconomics:model:fixed_income.curve_fitting:1:input",
+  "$id": "urn:pyeconomics:model:fixed_income.curve_fitting:2:input",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "Zero yields, forward rates and par yields of Nelson-Siegel and Svensson curves, and least-squares fits of either curve to observed yields.",
   "discriminator": {

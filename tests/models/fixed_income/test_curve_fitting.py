@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 import pytest
 import QuantLib as ql  # type: ignore[import-untyped]  # noqa: N813 - oracle docs use ql
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from pyeconomics.core import DomainError, InputError, run_model
@@ -32,6 +32,23 @@ module = importlib.import_module("pyeconomics.models.fixed_income.curve_fitting"
 MATURITIES = (0.25, 0.5, 1.0, 2.0, 3.0, 5.0, 7.0, 10.0, 20.0, 30.0)
 PERIODS = {"annual": 1, "semiannual": 2, "quarterly": 4, "monthly": 12}
 BETA = st.floats(min_value=-0.08, max_value=0.08)
+NAMES = ("beta0", "beta1", "beta2", "beta3", "tau1", "tau2")
+#: Svensson curves inside ``identifiable`` whose zero yields version 1 of the
+#: model missed by 3e-6 to 3e-4: the first is issue #149's, the rest a survey's
+#: of drawn curves. Each curve's own decays lie in a valley of the sum of
+#: squares apart from the one the grid's eight best starts shared.
+SECOND_VALLEY = (
+    (0.0, 0.0078125, 0.01, 0.03125, 0.3125, 7.375),
+    (0.040852, 0.0026576, 0.01, 0.05, 0.3, 9.5068),
+    (0.042217, -0.026846, -0.01, -0.034422, 1.0182, 12.0),
+    (0.072586, -0.02883, -0.01, -0.04274, 1.0745, 10.52),
+    (0.08, -0.015631, -0.012286, -0.04488, 0.56672, 12.0),
+    (0.0, 0.026693, 0.012203, 0.05, 1.2469, 12.0),
+    (0.078666, 0.05, 0.0136, -0.016524, 0.64963, 1.6241),
+    (0.08, -0.05, -0.01, 0.049966, 1.8704, 4.676),
+    (0.015422, -0.05, -0.017008, -0.05, 0.97446, 12.0),
+    (0.074875, 0.045616, 0.013132, 0.037207, 1.1194, 12.0),
+)
 
 
 def run(**inputs: Any) -> Any:  # noqa: ANN401 - the calculation's outputs
@@ -63,6 +80,13 @@ def identifiable(draw: st.DrawFn, *, svensson: bool = True) -> dict[str, float]:
         found["beta3"] = hump()
         found["tau2"] = draw(st.floats(min_value=2.5 * tau1, max_value=12.0))
     return found
+
+
+@st.composite
+def noise_free(draw: st.DrawFn) -> tuple[str, dict[str, float]]:
+    """A form and an identifiable curve of that form."""
+    form = draw(st.sampled_from(["nelson_siegel", "svensson"]))
+    return form, draw(identifiable(svensson=form == "svensson"))
 
 
 @st.composite
@@ -169,17 +193,17 @@ def test_a_zero_beta3_gives_nelson_siegel(
 
 @pytest.mark.invariant("fixed_income.curve_fitting", "fit_recovers_noise_free_curve")
 @settings(deadline=None)
-@given(
-    data=st.data(),
-    form=st.sampled_from(["nelson_siegel", "svensson"]),
-    yield_type=st.sampled_from(["zero", "par"]),
+@given(curve=noise_free(), yield_type=st.sampled_from(["zero", "par"]))
+@example(
+    curve=("svensson", dict(zip(NAMES, SECOND_VALLEY[0], strict=True))),
+    yield_type="zero",
 )
 def test_a_fit_recovers_a_noise_free_curve(
-    data: st.DataObject, form: str, yield_type: str
+    curve: tuple[str, dict[str, float]], yield_type: str
 ) -> None:
-    params = data.draw(identifiable(svensson=form == "svensson"))
-    curve = run(calculation="evaluate", maturities=MATURITIES, **params)
-    observed = curve.zero_yields if yield_type == "zero" else curve.par_yields
+    form, params = curve
+    drawn = run(calculation="evaluate", maturities=MATURITIES, **params)
+    observed = drawn.zero_yields if yield_type == "zero" else drawn.par_yields
     fit = run(
         calculation="fit",
         maturities=MATURITIES,
@@ -188,6 +212,26 @@ def test_a_fit_recovers_a_noise_free_curve(
         form=form,
     )
     # Compared on yields: the parameters need not be unique.
+    for fitted, given_yield in zip(fit.fitted_yields, observed, strict=True):
+        assert abs(fitted - given_yield) <= 1e-7
+    assert fit.rmse <= 1e-7
+
+
+@pytest.mark.parametrize("yield_type", ["zero", "par"])
+@pytest.mark.parametrize("truth", SECOND_VALLEY)
+def test_a_fit_reaches_a_curve_in_another_valley_than_its_best_starts(
+    truth: tuple[float, ...], yield_type: str
+) -> None:
+    params = dict(zip(NAMES, truth, strict=True))
+    drawn = run(calculation="evaluate", maturities=MATURITIES, **params)
+    observed = drawn.zero_yields if yield_type == "zero" else drawn.par_yields
+    fit = run(
+        calculation="fit",
+        maturities=MATURITIES,
+        yields=observed,
+        yield_type=yield_type,
+        form="svensson",
+    )
     for fitted, given_yield in zip(fit.fitted_yields, observed, strict=True):
         assert abs(fitted - given_yield) <= 1e-7
     assert fit.rmse <= 1e-7

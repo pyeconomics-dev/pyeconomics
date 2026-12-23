@@ -13,6 +13,11 @@ kind = "official"
 citation = "European Central Bank. Euro area yield curves, AAA-rated central government bonds (series YC.B.U2.EUR.4F.G_N_A.SV_C_YM.*): the Svensson parameters BETA0-BETA3 (percent) and TAU1-TAU2 (years), spot rates SR_ and instantaneous forwards IF_ (continuously compounded, percent) and par yields PY_, from the ECB Data Portal, accessed 2026-10-19. Until 2023-05-18 PY is the par yield with monthly coupons, (1 - d(T)) / (sum of d(j/12) / 12), and values carry full double precision; from 2023-05-19 PY uses continuous coupons and values print 10 decimals."
 url = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A+G_N_C.SV_C_YM.?startPeriod=2020-03-12&endPeriod=2020-03-12&format=csvdata"
 
+[[sources]]
+key = "svensson_formula"
+kind = "identity"
+citation = "Svensson's zero yield, y(n) = b0 + b1 L1 + b2 (L1 - exp(-n/t1)) + b3 (L2 - exp(-n/t2)) with Lk = (1 - exp(-n/tk)) / (n/tk), evaluated in double precision at chosen parameters: a least-squares fit of the same form to those yields has a residual of zero, so it returns them."
+
 [[cases]]
 id = "gsw_1998_06_30"
 source = "gsw_file"
@@ -69,3 +74,12 @@ inputs = { calculation = "fit", maturities = [1.0, 2.0, 5.0, 10.0, 20.0, 30.0], 
 expected = { fitted_yields = [0.05424475753042, 0.05473390415719, 0.0545139327851, 0.05541302071325, 0.05696263351145, 0.05697815639418], rmse = 0.0, beta0 = 0.0454243435239687, beta3 = 0.0362680862260655, tau1 = 1.10004075932404, tau2 = 15.4469529636509 }
 tolerance = { fitted_yields = { abs = 1e-12 }, rmse = { abs = 1e-12 }, beta0 = { abs = 1e-9 }, beta3 = { abs = 1e-9 }, tau1 = { abs = 1e-7 }, tau2 = { abs = 1e-7 } }
 note = "Six zero yields of the file's own Svensson curve: the fit recovers the yields, and here the Board's parameters too, to the precision a least-squares solve resolves them."
+
+[[cases]]
+id = "fit_recovers_svensson_second_valley"
+source = "svensson_formula"
+edge = true
+inputs = { calculation = "fit", maturities = [0.25, 0.5, 1.0, 2.0, 3.0, 5.0, 7.0, 10.0, 20.0, 30.0], yields = [0.008285587210546938, 0.007878809874739668, 0.006868409145130001, 0.006305762868166155, 0.006723620836437613, 0.007943595319166306, 0.008879506395894516, 0.009610833728789413, 0.008961051042223226, 0.007201510106390761], yield_type = "zero", form = "svensson" }
+expected = { fitted_yields = [0.008285587210546938, 0.007878809874739668, 0.006868409145130001, 0.006305762868166155, 0.006723620836437613, 0.007943595319166306, 0.008879506395894516, 0.009610833728789413, 0.008961051042223226, 0.007201510106390761], rmse = 0.0 }
+tolerance = { fitted_yields = { abs = 1e-12 }, rmse = { abs = 1e-12 } }
+note = "The yields of beta0 = 0, beta1 = 0.0078125, beta2 = 0.01, beta3 = 0.03125, tau1 = 0.3125 and tau2 = 7.375 (issue #149). The grid's eight best starts lie together in one valley of the sum of squares and the curve's own decays in another: version 1 stopped at the first valley's floor, up to 1.6e-4 from these yields."

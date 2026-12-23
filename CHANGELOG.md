@@ -222,6 +222,16 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- `fixed_income.curve_fitting` is version 2: a fit also starts from up to eight
+  of the grid's basins (the points no worse than every neighbour), not from its
+  eight best points alone. Version 1's starts could all lie in one valley of the
+  sum of squares while a Svensson curve's own decays lay in another, so a fit to
+  the noise-free yields of a Svensson curve could return yields up to 2.7 basis
+  points from them, with no warning (issue #149; see `docs/errata.md`). A fit
+  returns version 1's answer unless a new start reaches a lower sum of squares.
+  `evaluations` counts the added starts, its upper bound is 10144 (it was
+  8528), and a fit takes about half as long again: typically one or two tenths
+  of a second.
 - The first-use notice of a paid source whose terms forbid storage (Nasdaq Data
   Link, the first such) says pyeconomics never keeps its data on disk, whatever
   `cache_licensed` says. It said the data was kept only with `cache_licensed`
