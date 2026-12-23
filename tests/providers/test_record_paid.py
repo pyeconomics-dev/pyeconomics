@@ -214,6 +214,23 @@ def test_json_leaves_kept_as_sent_are_found_by_path() -> None:
     assert found == ["$.name", "$.close", "$.volume", "$.rows[0].value", "$.[?]"]
 
 
+def test_a_forms_fields_are_what_the_request_named() -> None:
+    form = Request(
+        host="api.toybyok.example.org",
+        path="/v1/resolve",
+        method="POST",
+        body={"symbols": "Toy Front Month Contract", "limit": "24"},
+        form=True,
+        expects="json",
+    )
+    answer = {"symbols": ["Toy Front Month Contract"], "limit": 24, "close": 101.25}
+    found = recorder.leftovers(form, as_json(answer), as_json(answer))
+    assert found == ["$.close"]
+    # The same answer to a request that named nothing keeps all three.
+    found = recorder.leftovers(request(), as_json(answer), as_json(answer))
+    assert found == ["$.symbols[0]", "$.limit", "$.close"]
+
+
 @pytest.mark.parametrize(
     ("text", "kept"),
     [

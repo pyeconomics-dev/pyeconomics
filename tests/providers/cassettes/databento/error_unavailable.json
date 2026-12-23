@@ -1,0 +1,1 @@
+{"provider":"databento","recorded_on":"2026-12-23T03:10:19+00:00","requests":[{"body":null,"method":"GET","parameters":[["dataset","XNAS.ITCH"]],"response":{"body":"","encoding":"utf-8","headers":{"retry-after":"60"},"status":503},"url":"https://hist.databento.com/v0/metadata.get_dataset_range"}],"synthetic":true}

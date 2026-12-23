@@ -180,6 +180,21 @@ def test_a_statement_vendors_page_lists_its_plans_from_the_free_tier(
     assert "`EODHD_API_KEY`" in page
 
 
+def test_a_usage_billed_vendors_page_says_each_request_is_billed(
+    generator: ModuleType,
+) -> None:
+    from pyeconomics.data.providers.databento import Databento  # noqa: PLC0415
+
+    page = generator.render(Databento.info)
+    assert "* - Language-model use\n  - `unclear`" in page
+    assert "bills the account for what each time-series request sends" in page
+    # The agreement is the same on every plan, so each differs in name only.
+    for plan in ("usage_based", "standard", "plus", "unlimited"):
+        assert f"| `{plan}` | none declared | yes | yes |" in page
+    assert "`DATABENTO_API_KEY`" in page
+    assert "track_usage = true" not in page
+
+
 def test_a_duplicate_id_is_refused(generator: ModuleType, tmp_path: Path) -> None:
     class Fake:
         def infos(self) -> tuple[ProviderInfo, ...]:

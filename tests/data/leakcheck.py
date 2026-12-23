@@ -37,6 +37,7 @@ names and compare the list with ``[]``, as :meth:`LeakCheck.found_in` does.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import importlib
 import logging
@@ -70,6 +71,7 @@ __all__ = [
     "LeakCheck",
     "Many",
     "Needles",
+    "basic_token",
     "canary",
     "contact_canary",
     "log_urllib3_request",
@@ -93,6 +95,11 @@ URLLIB3_RETRY_LINE: Final = "Retrying (%r) after connection broken by '%r': %s"
 def _encoded(value: str) -> tuple[str, ...]:
     """A value and the forms URL encoding gives it, without repeats."""
     return tuple(dict.fromkeys((value, quote(value, safe=""), quote_plus(value))))
+
+
+def basic_token(user: str) -> str:
+    """RFC 7617 credentials for a user name with no password, as the transport sends."""
+    return base64.b64encode(f"{user}:".encode()).decode("ascii")
 
 
 class Needles(Protocol):
@@ -120,8 +127,12 @@ class Canary:
         return self.held.provider
 
     def needles(self) -> tuple[str, ...]:
-        """The key and the forms URL encoding gives it."""
-        return _encoded(self.value)
+        """The key, its URL-encoded forms and the token HTTP Basic makes of it.
+
+        A source that takes its key as a Basic user name (Databento) sends the
+        base64 of ``<key>:``, which opens the account as the key does.
+        """
+        return (*_encoded(basic_token(self.value)), *_encoded(self.value))
 
 
 @dataclass(frozen=True)

@@ -97,6 +97,7 @@ BUILT_IN = (
     "bis",
     "bls",
     "census",
+    "databento",
     "dbnomics",
     "ecb",
     "eodhd",

@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:a6ed62db50aa0b2b`
+Inventory fingerprint: `sha256:2fa5797d7c50e7e6`
 
 ## What is public
 
@@ -522,6 +522,7 @@ key ANTHROPIC_API_KEY
 key BEA_API_KEY
 key BLS_API_KEY
 key CENSUS_API_KEY
+key DATABENTO_API_KEY
 key EODHD_API_KEY
 key FRED_API_KEY
 key GEMINI_API_KEY

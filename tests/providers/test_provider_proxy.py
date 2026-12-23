@@ -82,8 +82,19 @@ class Replaying:
             if name not in self.slots
         )
         body: Any = None
+        form = False
         if received.body:
-            body = json.loads(received.body)
+            try:
+                body = json.loads(received.body)
+            except ValueError:
+                # The transport sends JSON or an HTML form, nothing else
+                # (``Request(form=True)``, which Databento's endpoints read).
+                fields = parse_qsl(
+                    received.body.decode("ascii"),
+                    keep_blank_values=True,
+                    strict_parsing=True,
+                )
+                body, form = dict(fields), True
             if isinstance(body, dict):
                 body = {k: v for k, v in body.items() if k not in self.slots}
         return Request(
@@ -92,6 +103,7 @@ class Replaying:
             method=received.method,
             params=params,
             body=body,
+            form=form,
         )
 
     def __call__(

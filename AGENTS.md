@@ -437,6 +437,48 @@ and Nasdaq Data Link):
   which proves nothing. Count the rows of a first recording before fixing a
   case.
 
+From Phase 6 Step 14, which adds Databento, the one batch-2 vendor admitted:
+
+- A vendor that takes its key as HTTP Basic credentials declares
+  `Authentication.key("Authorization", KeyPlacement.HEADER, scheme="Basic")`.
+  The transport sends the key as the user name with no password, encodes the
+  pair and registers the encoded token with redaction; a key that holds `:` is
+  `CredentialError`. A provider never builds the header. A canary's needles
+  (`tests/data/leakcheck.py`) hold the token's forms too, so `LeakCheck` finds
+  the key in a sink as written or as encoded.
+- A source that reads an HTML form gets `Request(form=True)`: a `POST` whose
+  body is a flat mapping of plain names to text, sent as
+  `application/x-www-form-urlencoded`. The recorder counts a form's values as
+  what the request named (`_asked`), so a synthetic answer may keep a symbol
+  the request itself sent.
+- A vendor that bills for what a request sends is asked as little as the
+  answer needs (`databento.exchange`): the dataset's range under the key
+  first, the window kept inside it, and no time-series request at all for a
+  window outside it. Its bars answer an unknown symbol and a window with no
+  trade alike (HTTP 206 with the header row and nothing under it, as recorded
+  on 2026-12-23, where its error table says 404), so the vendor's symbology
+  decides: only a symbol it does not map is `SeriesNotFoundError`, and an
+  `exchange` that asked symbology in the bars' place returns that answer in
+  the bars' slot.
+- What a vendor answers "given the user's entitlements" is the account's, a
+  date included. Databento's dataset range ends at the instant the key could
+  read up to when it asked, so `synthesize()` keeps each end's day and no time
+  of day, which is all the provider reads. Read a first recording for what
+  only that account could have answered, not only for numbers and free text,
+  then record again: the recorder's leftover check passes a date.
+- A test harness that rebuilds a request off the wire reads a form as well as
+  JSON (`test_provider_proxy.py Replaying.request`): the first form-encoded
+  provider stopped its source thread there, which showed as a read timeout.
+- A daily bar built from one dataset's trades over a UTC day is not an
+  exchange's session bar and holds no official close or settlement price: the
+  frame says so in its notes (`bar_basis`, `price_basis`), and it is no exact
+  candidate for a concept that means an exchange's close.
+- A vendor's licence and pins move between a roadmap and its step: re-read
+  each client on PyPI at kickoff (`ib_async` went from "Other/Proprietary" with
+  a `tzdata` pin to `BSD-2-Clause` without one in three weeks), and record
+  what a page said only with the date it was read. A deferred vendor's issue
+  says which facts were re-read and which are an earlier reading.
+
 ## Snapshot rules
 
 From Phase 5 Step 8, which builds the hosted data plane (ADR-0013 decision 6):

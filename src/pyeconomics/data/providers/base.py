@@ -367,7 +367,9 @@ class Authentication:
     name: str | None = None
     """The query parameter, body field or header that carries the key."""
     scheme: str | None = None
-    """A header value's prefix, such as ``Bearer``."""
+    """A header value's prefix, such as ``Bearer``. ``Basic`` is RFC 7617's
+    scheme instead: the transport sends the key as the user name of Basic
+    credentials, with no password."""
     required: bool = True
     """Whether a fetch fails without a key; ``False`` for a key that only raises
     limits (OpenFIGI, BLS), which is sent when the chain has one."""
