@@ -87,6 +87,16 @@ def test_an_annuity_due_is_worth_one_plus_r_times_more(
 ) -> None:
     assume(abs(periods * math.log1p(rate)) < 13)
     assume(abs(periods * math.log1p(growth)) < 13)
+    # A growing annuity's present value compounds neither rate alone but their
+    # ratio q = (1 + g) / (1 + r): PV = P / (1 + r) * (q^n - 1) / (q - 1), and
+    # (q^n - 1) / (q - 1) is n * x^(n - 1) for an x between 1 and q, at most
+    # n * max(3, q^n) here (q is 1/3 at least). With q^n under e^13 the value
+    # stays under 2 * 1e6 * 200 * e^13, about 1.8e14, inside the model's money
+    # bound of 1e15. The two lines above bound each rate and so the future
+    # value, each of whose terms compounds for n - 1 periods in all; they let
+    # q^n reach e^26, which issue #143's draw did (the refusal is pinned in
+    # test_inputs_with_no_answer_raise_a_domain_error).
+    assume(periods * (math.log1p(growth) - math.log1p(rate)) < 13)
     common = {"rate": rate, "periods": periods, "payment": payment, "growth": growth}
     arrears = run(calculation="present_value", **common).present_value
     due = run(calculation="present_value", due=True, **common).present_value
@@ -257,6 +267,13 @@ def test_an_xirr_with_one_sign_is_undefined() -> None:
             "present_value": 1,
             "payment": 1e12,
         },
+        {
+            "calculation": "present_value",
+            "rate": -0.1015625,
+            "periods": 114.0,
+            "payment": 35620.0,
+            "growth": 0.09375,
+        },
     ],
     ids=[
         "perpetuity_rate_below_growth",
@@ -270,6 +287,7 @@ def test_an_xirr_with_one_sign_is_undefined() -> None:
         "periods_where_the_payment_only_covers_interest",
         "payment_over_zero_periods",
         "future_value_out_of_bounds_in_solve",
+        "growing_annuity_out_of_bounds",
     ],
 )
 def test_inputs_with_no_answer_raise_a_domain_error(inputs: dict[str, Any]) -> None:

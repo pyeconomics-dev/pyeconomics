@@ -448,7 +448,13 @@ def _frontier(inputs: FrontierInputs) -> FrontierOutputs:
     # With z = (m - mean) / unit, the frontier's variance is 1/A + s z^2 / q
     # and its weights w_g + z y / q, in the scaled quantities.
     z = (targets - found.mean) / found.unit
-    variances = found.variance + found.scale * (z * z) / found.q
+    # A target many spreads of the expected returns from the minimum-variance
+    # return (returns that differ by 1e-213, a target of 1) has a z whose
+    # square passes the largest double. Its weights, of z's size, and its
+    # infinite variance are refused by their bounds below, so the overflow is
+    # that refusal's cause and not a warning for the caller (issue #151).
+    with np.errstate(over="ignore"):
+        variances = found.variance + found.scale * (z * z) / found.q
     rows = tuple(
         found.checked_weights(found.weights + (step / found.q) * found.direction)
         for step in z

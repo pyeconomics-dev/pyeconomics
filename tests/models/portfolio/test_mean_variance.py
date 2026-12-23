@@ -365,3 +365,20 @@ def test_a_frontier_of_tiny_but_distinct_returns() -> None:
         covariance=[[0.04, 0, 0], [0, 0.04, 0], [0, 0, 0.04]],
     )
     assert math.isclose(found.variances[0], 0.04 / 3, rel_tol=1e-12)
+
+
+def test_targets_far_beyond_nearly_equal_returns_are_a_domain_error() -> None:
+    # Issue #151: the targets lie about 1e213 spreads of the expected returns
+    # from the minimum-variance return. Squaring that overflowed, a NumPy
+    # RuntimeWarning (an error in this suite) ahead of the refusal the bounds
+    # give; the model answers a valid input with a result or a DomainError only.
+    with pytest.raises(DomainError, match="outside its bounds"):
+        run(
+            calculation="frontier",
+            expected_returns=[0.0, 2.37e-213],
+            volatilities=[0.1, 0.2],
+            correlations=[[1.0, 0.3], [0.3, 1.0]],
+            min_return=0.0,
+            max_return=1.0,
+            points=3,
+        )

@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 import pytest
 import QuantLib as ql  # type: ignore[import-untyped]  # noqa: N813 - oracle docs use ql
-from hypothesis import assume, given, reject, settings
+from hypothesis import assume, example, given, reject, settings
 from hypothesis import strategies as st
 
 from pyeconomics.core import ConvergenceError, DomainError, InputError, run_model
@@ -234,17 +234,44 @@ def _kwf_tree(par: list[float], sigma: float, m: int) -> list[list[float]]:
     return tree
 
 
+#: The highest node rate a calibration reports: past it, the model refuses.
+NODE_RATE_MAX = 10.0
+
+
 @pytest.mark.oracle("fixed_income.interest_rate_tree")
 @settings(deadline=None, max_examples=40)
 @given(curve=curves())
+# Issue #348: at a volatility of 25% the highest of 24 semiannual nodes is
+# e^(0.25 * sqrt(2) * 23), about 3,400 times the lowest, and passes the bound.
+@example(
+    curve={
+        "curve_tenors": [float(k) for k in range(1, 13)],
+        "par_yields": [0.08] * 11 + [0.08390625],
+        "volatility": 0.25,
+        "frequency": "semiannual",
+    }
+)
 def test_calibration_agrees_with_kwf_backward_induction(curve: dict[str, Any]) -> None:
     assume(not _negative_forwards(curve))
     m = PERIODS[curve["frequency"]]
     years = curve["curve_tenors"][-1]
     assume(years * m <= 24)
-    out = run(calculation="calibrate", years=years, **curve)
-    par = list(out.par_yields)
+    periods = [(k + 1) / m for k in range(int(years * m))]
+    par = [
+        float(c) for c in np.interp(periods, curve["curve_tenors"], curve["par_yields"])
+    ]
     oracle = _kwf_tree(par, curve["volatility"], m)
+    highest = max(row[-1] for row in oracle)
+    # At the bound itself, rounding decides which side a tree falls on.
+    assume(not math.isclose(highest, NODE_RATE_MAX, rel_tol=1e-9))
+    if highest > NODE_RATE_MAX:
+        # The reference's own tree passes the bound on a reported node rate, so
+        # the model has nothing to report, and says so.
+        with pytest.raises(DomainError, match="highest node rates exceed"):
+            run(calculation="calibrate", years=years, **curve)
+        return
+    out = run(calculation="calibrate", years=years, **curve)
+    assert np.allclose(out.par_yields, par, rtol=1e-12, atol=0.0)
     for ours, theirs in zip(out.node_rates, oracle, strict=True):
         for a, b in zip(ours, theirs, strict=True):
             assert math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-11)

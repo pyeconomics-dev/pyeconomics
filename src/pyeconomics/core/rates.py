@@ -23,6 +23,7 @@ Examples
 from __future__ import annotations
 
 import math
+from decimal import Context, Decimal
 from typing import Final
 
 from pyeconomics.core.errors import InputError
@@ -43,6 +44,11 @@ PERCENT_PER_UNIT: Final = 100.0
 #: Basis points in one unit: 1.0 is 10,000 bp.
 BASIS_POINTS_PER_UNIT: Final = 10_000.0
 _MAX_DECIMALS: Final = 10
+#: Room for every digit of a double's shortest text (17 at most) and of its
+#: hundredth, so the decimal division below is exact whatever decimal context
+#: the caller has set.
+_EXACT: Final = Context(prec=40)
+_PERCENT: Final = Decimal(100)
 
 
 def _finite(value: float, what: str) -> float:
@@ -53,7 +59,16 @@ def _finite(value: float, what: str) -> float:
 
 
 def percent_to_decimal(value: float) -> float:
-    """Convert a percentage to a decimal.
+    """Convert a percentage to a decimal: the double nearest its hundredth.
+
+    A source publishes a percentage as decimal text, such as ``4.57``. Dividing
+    the double that text parses to by 100 rounds a second time, and can land
+    one unit in the last place from the double nearest ``0.0457``, which then
+    prints as a long run of digits. The division is therefore done in decimal,
+    exactly, on the shortest text that identifies the double (the text the
+    source published, for any figure of up to 15 significant digits), and
+    rounded once, to the nearest double. Nothing is rounded to a number of
+    places.
 
     Parameters
     ----------
@@ -74,9 +89,12 @@ def percent_to_decimal(value: float) -> float:
     --------
     >>> percent_to_decimal(-0.5)
     -0.005
+    >>> percent_to_decimal(4.57)
+    0.0457
 
     """
-    return _finite(value, "a percentage") / PERCENT_PER_UNIT
+    text = repr(float(_finite(value, "a percentage")))
+    return float(_EXACT.divide(Decimal(text), _PERCENT))
 
 
 def decimal_to_percent(value: float) -> float:

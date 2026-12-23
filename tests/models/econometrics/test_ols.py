@@ -30,7 +30,7 @@ import pytest
 import scipy.stats
 import statsmodels.api  # noqa: F401 - paid here, not in a test's first example
 import strategies
-from hypothesis import given, reject, settings
+from hypothesis import example, given, reject, settings
 from hypothesis import strategies as st
 
 from pyeconomics import registry
@@ -106,7 +106,6 @@ def covariance(inputs: dict[str, Any], kind: str, lags: int = 0) -> NDArray[Any]
     x, _, _, e, bread, n, k = fit(inputs)
     if kind == "nonrobust":
         return np.asarray(float(e @ e) / (n - k) * bread, dtype=np.float64)
-    leverage = np.einsum("ij,jk,ik->i", x, bread, x)
     if kind == "hac":
         u = x * e[:, None]
         meat = u.T @ u
@@ -115,13 +114,44 @@ def covariance(inputs: dict[str, Any], kind: str, lags: int = 0) -> NDArray[Any]
             cross = u[lag:].T @ u[:-lag]
             meat += weight * (cross + cross.T)
         return np.asarray(bread @ meat @ bread, dtype=np.float64)
-    scale = {
-        "hc0": e**2,
-        "hc1": e**2 * n / (n - k),
-        "hc2": e**2 / (1 - leverage),
-        "hc3": e**2 / (1 - leverage) ** 2,
-    }[kind]
+    # Only the kind asked for: HC2 and HC3 divide by 1 - h, which is zero at an
+    # observation the fit passes through, whatever kind the caller wanted
+    # (issue #452).
+    if kind == "hc0":
+        scale = e**2
+    elif kind == "hc1":
+        scale = e**2 * n / (n - k)
+    else:
+        scale = e**2 / (1 - leverages(x, bread)) ** (1 if kind == "hc2" else 2)
     return np.asarray(bread @ (x.T * scale) @ x @ bread, dtype=np.float64)
+
+
+def leverages(x: NDArray[np.float64], bread: NDArray[np.float64]) -> NDArray[Any]:
+    """Each observation's leverage, the diagonal of X (X'X)^-1 X'."""
+    return np.asarray(np.einsum("ij,jk,ik->i", x, bread, x), dtype=np.float64)
+
+
+def singular(middle: NDArray[np.float64]) -> bool:
+    """Return whether a covariance of the slopes is singular to working precision.
+
+    It is when a variance is zero, or when the slopes' correlations have a
+    condition number past 1e12: the Wald statistic solves with this matrix, and
+    a design this test draws (a condition number of 1e4 at most) gives its
+    classical covariance one of 1e8 at most.
+    """
+    spread = np.sqrt(np.clip(np.diag(middle), 0.0, None))
+    if np.any(spread == 0):
+        return True
+    return bool(np.linalg.cond(middle / np.outer(spread, spread)) > 1e12)
+
+
+def sparse(response: list[float], *rows: list[float]) -> dict[str, Any]:
+    """Three empty observations, then ``rows``: the designs of issue #139."""
+    return {
+        "response": [0.0, 0.0, 0.0, *response],
+        "design": [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], *rows],
+        "add_constant": False,
+    }
 
 
 def close(found: Any, expected: Any, rel: float = 1e-7, absolute: float = 1e-9) -> bool:  # noqa: ANN401
@@ -185,29 +215,128 @@ def test_reordering_rows_keeps_the_coefficients(
     lags=st.integers(0, 4),
     alpha=st.floats(0.01, 0.2),
 )
+# Issue #139's six designs. Each has an observation the fit passes through, so
+# the reference inverted a singular matrix, divided zero by zero, or compared a
+# statistic the model reports as undefined.
+@example(
+    inputs=sparse(
+        [0.0, 0.0, 1.0], [0.0, 1.0], [6.625, 0.0], [2.4225606207451983e-72, 1.0]
+    ),
+    kind="hc0",
+    lags=0,
+    alpha=0.125,
+)
+@example(
+    inputs=sparse([0.0, 0.0, 1.0], [0.0, 1.0], [2.625, 1.0], [0.0, 1.0]),
+    kind="hc0",
+    lags=0,
+    alpha=0.125,
+)
+@example(
+    inputs=sparse([0.0, 0.0, 1.0], [0.0, 1.0], [1.0, 5.625], [0.0, 1.0]),
+    kind="hc0",
+    lags=0,
+    alpha=0.125,
+)
+@example(
+    inputs=sparse([0.0, 1.0, 1.0], [0.0, 1.0], [1.0, 3.0], [0.0, 0.0]),
+    kind="hc0",
+    lags=0,
+    alpha=0.125,
+)
+@example(
+    inputs=sparse([0.0, 0.0, 1.0], [0.0, 1.0], [1.0, 3.0], [0.0, 0.0]),
+    kind="hc0",
+    lags=0,
+    alpha=0.125,
+)
+@example(
+    inputs=sparse([0.0, 1.0, 0.0], [0.0, 1.0], [0.0, 0.0], [1.0, 0.0]),
+    kind="hc0",
+    lags=0,
+    alpha=0.125,
+)
+# Issue #452: the same leverage of one under HC2 and HC3, which the model
+# refuses, and under the classical covariance, which it does not touch.
+@example(
+    inputs=sparse([0.0, 1.0, 0.0], [0.0, 1.0], [0.0, 0.0], [1.0, 0.0]),
+    kind="hc2",
+    lags=0,
+    alpha=0.125,
+)
+@example(
+    inputs=sparse([0.0, 0.0, 1.0], [0.0, 1.0], [2.625, 1.0], [0.0, 1.0]),
+    kind="hc3",
+    lags=0,
+    alpha=0.125,
+)
+@example(
+    inputs=sparse([0.0, 0.0, 1.0], [0.0, 1.0], [2.625, 1.0], [0.0, 1.0]),
+    kind="nonrobust",
+    lags=0,
+    alpha=0.125,
+)
 def test_coefficients_and_covariances_match_numpy(
     inputs: dict[str, Any], kind: str, lags: int, alpha: float
 ) -> None:
-    out = run(**inputs, covariance=kind, hac_lags=lags, alpha=alpha)
-    x, _, b, _, _, n, k = fit(inputs)
-    if (
-        kind in {"hc2", "hc3"}
-        and np.max(np.einsum("ij,jk,ik->i", x, np.linalg.inv(x.T @ x), x)) > 1 - 1e-6
-    ):
-        reject()
+    x, _, b, e, bread, n, k = fit(inputs)
+    # An observation the fit passes through: its leverage is one, and its
+    # residual is rounding error.
+    pinned = bool(np.max(leverages(x, bread)) > 1 - 1e-6)
+    arguments = {**inputs, "covariance": kind, "hac_lags": lags, "alpha": alpha}
+    if pinned and kind in {"hc2", "hc3"}:
+        # HC2 and HC3 divide by 1 - h. The model refuses a leverage of one, to
+        # within 1e-12 (issue #452); short of that, 1 / (1 - h) multiplies the
+        # reference's rounding by a million and more, and it has no number to
+        # compare.
+        try:
+            run(**arguments)
+        except DomainError as refusal:
+            message = str(refusal)
+        else:
+            reject()
+        assert "leverage one" in message
+        return
+    found = result(**arguments)
+    out = found.outputs
+    codes = {w.code for w in found.warnings}
     cov = covariance(inputs, kind, lags)
-    errors = np.sqrt(np.diag(cov))
+    # A variance that is zero can round a hair below it.
+    errors = np.sqrt(np.clip(np.diag(cov), 0.0, None))
     assert close(out.coefficients, b, 1e-8, 1e-9)
     assert close(out.standard_errors, errors, 1e-6, 1e-9)
     margin = scipy.stats.t.ppf(1 - alpha / 2, n - k) * errors
     assert close(out.conf_lower, b - margin, 1e-6, 1e-8)
-    assert close(out.t_statistics, b / errors, 1e-6, 1e-8)
-    p = 2 * scipy.stats.t.sf(np.abs(b / errors), n - k)
-    assert close(out.p_values, p, 1e-5, 1e-9)
+    # A robust variance is a sum of squared residuals. Where every residual it
+    # weighs is rounding error (the observations the fit passes through), so is
+    # the standard error, and its ratio to a coefficient is no t statistic: it
+    # is resolved only when it is a millionth of the classical standard error,
+    # which weighs the same observations by the residual variance instead. The
+    # model reports an error of exactly zero as no t statistic at all, with a
+    # warning (ADR-0008 decision 10; issue #139).
+    classical = np.sqrt(float(e @ e) / (n - k) * np.diag(bread))
+    resolved = errors > 1e-6 * classical
+    if out.t_statistics is None:
+        assert out.p_values is None
+        assert "zero_standard_error" in codes
+        assert not np.all(resolved)
+    else:
+        t = b[resolved] / errors[resolved]
+        assert close(np.asarray(out.t_statistics)[resolved], t, 1e-6, 1e-8)
+        p = 2 * scipy.stats.t.sf(np.abs(t), n - k)
+        assert close(np.asarray(out.p_values)[resolved], p, 1e-5, 1e-9)
     slopes = np.eye(k)[1:] if inputs["add_constant"] else np.eye(k)
-    rb = slopes @ b
-    wald = float(rb @ np.linalg.solve(slopes @ cov @ slopes.T, rb)) / len(slopes)
-    assert math.isclose(out.f_statistic, wald, rel_tol=1e-6, abs_tol=1e-9)
+    middle = slopes @ cov @ slopes.T
+    degenerate = singular(middle) or not np.all(resolved)
+    if out.f_statistic is None:
+        # The squared residuals of the remaining observations span too few
+        # directions for a Wald test of every slope.
+        assert "f_undefined" in codes
+        assert degenerate
+    elif not degenerate:
+        rb = slopes @ b
+        wald = float(rb @ np.linalg.solve(middle, rb)) / len(slopes)
+        assert math.isclose(out.f_statistic, wald, rel_tol=1e-6, abs_tol=1e-9)
     assert out.hac_lags == (lags if kind == "hac" else 0)
 
 

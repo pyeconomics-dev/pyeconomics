@@ -427,6 +427,13 @@ Bad:
 - Amended before merge, 2026-10-09, by the maintainer: `periods` take the
   money and years tolerance (10⁻⁹ absolute and relative) instead of an
   exact one, because a number of periods may be fractional (decision 2).
+- Amended 2026-12-22 (Phase 7 Step 1, issue #256): `percent_to_decimal`
+  returns the double nearest the hundredth of the percentage as written. It
+  divides in decimal, on the shortest text that identifies the double, so a
+  published 4.57 is `0.0457`; binary division landed one unit in the last
+  place away for about one published rate in four. Decision 1 is otherwise
+  as accepted: the other three converters still multiply and divide in
+  binary (issue #525).
 - Sources, all accessed 2026-10-09:
   - [S1] pandas 3.0.0 release notes ("Copy-on-Write", "Dedicated string
     data type", "Datetime resolution inference", the renamed offset
