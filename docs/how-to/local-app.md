@@ -51,8 +51,8 @@ refuse cross-origin or non-loopback requests even when `--allow-remote` is set.
 
 ```console
 $ pyeconomics keys list
-Provider    Variable            Required  Source
-fred        FRED_API_KEY        yes       none
+Provider          Variable                  Required  Source
+fred              FRED_API_KEY              yes       none
 ```
 
 ## What changes from the public site

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import secrets
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -23,12 +24,15 @@ from leakcheck import LeakCheck
 from paid_planted import NOW, Planted
 from paid_toys import ToyByok, ToyPremium
 
+from pyeconomics.data import registry as provider_registry
 from pyeconomics.data.transport.base import Request, Response
 
 if TYPE_CHECKING:
     from types import ModuleType
 
     from pyeconomics.data import DataProvider
+    from pyeconomics.data.credentials import KeyArgument
+    from pyeconomics.data.providers.base import ProviderInfo
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "record_cassettes.py"
 
@@ -75,6 +79,68 @@ def test_a_paid_cassette_keeps_no_planted_value(provider: type[DataProvider]) ->
     check = LeakCheck(planted)
     check.add("cassette", cassette.document())
     check.assert_clean()
+
+
+class Fingerprinted(Planted):
+    """A planted source that sends an ETag of its answer, as Nasdaq Data Link does."""
+
+    etag: str = ""
+
+    def send(
+        self, info: ProviderInfo, request: Request, *, key: KeyArgument = None
+    ) -> Response:
+        answer = super().send(info, request, key=key)
+        self.etag = f'W/"{secrets.token_hex(16)}"'
+        headers = (
+            ("content-type", "application/json"),
+            ("etag", self.etag),
+            ("last-modified", "Sat, 19 Dec 2026 00:00:00 GMT"),
+        )
+        return Response(answer.status, answer.body, answer.retrieved_at, headers)
+
+
+@pytest.mark.parametrize("provider", [ToyByok, ToyPremium])
+def test_a_paid_cassette_keeps_no_fingerprint_of_the_answer(
+    provider: type[DataProvider],
+) -> None:
+    # An ETag is computed from every value the source sent: it describes the
+    # licensed answer, never the made-up body the cassette keeps.
+    planted = Fingerprinted()
+    cassette = recorder.record_case(
+        provider(), case_named(provider, "fetch_ok"), planted, NOW
+    )
+    document = json.loads(cassette.document())
+    (exchange,) = document["requests"]
+    assert sorted(exchange["response"]["headers"]) == ["content-type", "last-modified"]
+    assert planted.etag
+    assert planted.etag.strip('W/"') not in cassette.document().decode()
+
+
+def test_only_an_etag_is_a_fingerprint_and_every_spelling_of_it_goes() -> None:
+    asked = request()
+    kept = ("content-type", "application/json")
+    answer = Response(200, b"{}", NOW, (kept, ("etag", '"abc"')))
+    ((same, cleaned),) = recorder.without_fingerprints([(asked, answer)])
+    assert same is asked
+    assert cleaned.headers == (kept,)
+    assert cleaned.body == answer.body
+    assert sorted(recorder.FINGERPRINT_HEADERS) == ["etag"]
+
+
+def test_no_committed_paid_cassette_holds_a_fingerprint_of_an_answer() -> None:
+    root = Path(__file__).resolve().parent / "cassettes"
+    cassettes = sorted(
+        path
+        for provider_id in provider_registry.ids()
+        if provider_registry.get(provider_id).info.terms.licence in recorder.PAID
+        for path in (root / provider_id).glob("*.json")
+    )
+    assert cassettes, "no paid provider's cassette was found"
+    for path in cassettes:
+        for exchange in json.loads(path.read_bytes())["requests"]:
+            sent = {name.casefold() for name in exchange["response"]["headers"]}
+            kept = sorted(sent & recorder.FINGERPRINT_HEADERS)
+            assert not kept, f"{path.parent.name}/{path.name} keeps {kept}"
 
 
 def test_a_synthesize_hook_that_leaves_free_text_is_refused() -> None:

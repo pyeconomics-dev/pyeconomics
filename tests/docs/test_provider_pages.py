@@ -152,6 +152,34 @@ def test_a_paid_provider_page_lists_plans_and_usage_opt_in(
     assert "track_usage = true" in page
 
 
+def test_a_dataset_vendors_page_says_the_data_stays_on_the_subscribers_machine(
+    generator: ModuleType,
+) -> None:
+    from pyeconomics.data.providers.nasdaq_data_link import (  # noqa: PLC0415
+        NasdaqDataLink,
+    )
+
+    page = generator.render(NasdaqDataLink.info)
+    assert "> This data stays on the subscriber's machine." in page
+    assert "* - Caching\n  - `forbidden`" in page
+    # No plan allows storage, and counting needs no opt-in.
+    assert "| `standard` | 200/min, 50,000/day | no | yes |" in page
+    assert "| `premium` | 500/min, 720,000/day | no | yes |" in page
+    assert "track_usage = true" not in page
+
+
+def test_a_statement_vendors_page_lists_its_plans_from_the_free_tier(
+    generator: ModuleType,
+) -> None:
+    from pyeconomics.data.providers.eodhd import Eodhd  # noqa: PLC0415
+
+    page = generator.render(Eodhd.info)
+    assert "| `free` | 20/min, 20/day | yes | yes |" in page
+    assert "| `subscription` | 1,000/min, 100,000/day | yes | yes |" in page
+    assert "| `enterprise` | 1,000/min | yes | yes |" in page
+    assert "`EODHD_API_KEY`" in page
+
+
 def test_a_duplicate_id_is_refused(generator: ModuleType, tmp_path: Path) -> None:
     class Fake:
         def infos(self) -> tuple[ProviderInfo, ...]:

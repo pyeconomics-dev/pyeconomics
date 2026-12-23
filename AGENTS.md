@@ -388,6 +388,55 @@ decisions 3 to 9; `docs/data/keys.md`, and "A paid provider" in
   Test with the toys in `tests/providers/paid_toys.py`; a test that is not
   about the notice filters `terms_notice`.
 
+From Phase 6 Step 11, which adds the fundamentals and dataset vendors (EODHD
+and Nasdaq Data Link):
+
+- A vendor that takes its key only in the query string (EODHD's `api_token`)
+  has the parameter's name in `redaction.CREDENTIAL_PARAMETERS` and in both of
+  the cassette scan's patterns (`credential-assignment` and
+  `credential-parameter` in `transport/cassette.py`) before its provider is
+  written: `registry.validate()` refuses a slot the redaction layer does not
+  know, and `tests/providers/test_cassette.py` holds the scan to the name.
+- The surfaces hand a provider a series id and a window, nothing else, so what
+  chooses a paid series travels in its id: a statement's period
+  (`income_statement:AAPL.US:quarterly`), a table's filters
+  (`SHARADAR/SF1:ticker=AAPL:dimension=MRY`). A `Query` subclass may take the
+  same choice as a field, for Python callers.
+- A statement is a `Table` by fiscal period end, `IRREGULAR`, under the
+  vendor's own line-item names, with `period:`, `basis:` and
+  `reporting_currency:` notes and the currency as each money column's unit.
+  Where the vendor does not say whether its figures are as reported or
+  restated, the basis note says so, never a guess.
+- A dataset vendor's table (Nasdaq Data Link) is read one request at a time,
+  with no cursor paging: an answer with more rows than a request reads, or two
+  rows for one date, is a `DataError` that says what to narrow. Its terms keep
+  the data on the subscriber's machine, so its cache policy is `FORBIDDEN`, no
+  plan allows storage, and its notice and the keys guide say so.
+- An error is classed by what the source answers, asked with a made-up key
+  before the provider's cases are fixed: Nasdaq Data Link answers a key it does
+  not recognise HTTP 429 `QELx06` ("your account has temporarily been
+  disabled"), which the provider reads as `CredentialError`, never as a limit
+  to wait out. A vendor's published error table is a guide, not the record.
+- A paid table's synthetic answer keeps a date, a boolean, a null and a text
+  the request itself named (a filter's value); every other number and text is
+  replaced, and a column keeps its name and type only.
+- Every registered paid provider has its own check in `deploy-staging.yml` (a
+  series of its own answers 403 `licence-refused` with its terms page);
+  `tests/server/test_server_hosted.py` fails on one that has none, and asks
+  each through the REST route in hosted mode.
+- A paid cassette keeps no `ETag`: it is a fingerprint of the answer the source
+  sent, never of the made-up body. The recorder drops it
+  (`FINGERPRINT_HEADERS`), and `tests/providers/test_record_paid.py` fails on a
+  committed paid cassette that holds one. Read a new vendor's first recordings
+  for what its headers carry, not only its bodies.
+- The first-use notice (`data/usage/notices.py`) says what a source's cache
+  policy means: one whose terms forbid storage is never kept, whatever
+  `cache_licensed` says, and the notice must not offer the setting.
+- A case that reads the maintainer's own account is chosen from what that
+  account answers: a filter the key holds no rows for records an empty table,
+  which proves nothing. Count the rows of a first recording before fixing a
+  case.
+
 ## Snapshot rules
 
 From Phase 5 Step 8, which builds the hosted data plane (ADR-0013 decision 6):
@@ -1775,3 +1824,9 @@ dependencies"; each phase roadmap's "Parallel-phase rule"):
   the change.
 - Windows has no executable bit. Mark a script executable in the index with
   `git update-index --chmod=+x <path>`.
+- Start `web/`'s Vitest from a directory whose drive letter is upper case: in
+  Git Bash, `cd /e/.../web` in the same command. A shell an editor starts in
+  `e:\...` hands Node that spelling, Vite then loads Vitest's runner under both
+  spellings, and every file fails at its first `describe` with "Cannot read
+  properties of undefined (reading 'config')" and "no tests" (seen 2026-12-22:
+  the same build passed from `E:\...`). It is the shell, not the site.

@@ -1,0 +1,1 @@
+{"provider":"eodhd","recorded_on":"2026-12-22T20:52:53+00:00","requests":[{"body":null,"method":"GET","parameters":[["fmt","json"],["from","2025-12-01"],["to","2025-12-15"]],"response":{"body":"Ticker Not Found.","encoding":"utf-8","headers":{"content-type":"text/html; charset=utf-8"},"status":404},"url":"https://eodhd.com/api/eod/ZZZNOTATICKER99.US"}],"synthetic":true}

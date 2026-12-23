@@ -102,6 +102,8 @@ PURE_MODULES = (
     SRC / "data" / "providers" / "census.py",
     SRC / "data" / "providers" / "fred.py",
     SRC / "data" / "providers" / "tiingo.py",
+    SRC / "data" / "providers" / "eodhd.py",
+    SRC / "data" / "providers" / "nasdaq_data_link.py",
     SRC / "data" / "providers" / "rules.py",
     SRC / "data" / "redaction.py",
     SRC / "data" / "registry.py",

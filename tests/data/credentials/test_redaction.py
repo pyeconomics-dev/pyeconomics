@@ -95,6 +95,10 @@ def test_a_longer_key_holding_a_shorter_one_is_replaced_whole() -> None:
         ("&KEY=VALUE;", "&KEY=[redacted];"),
         ("#access_token=VALUE&state=1", "#access_token=[redacted]&state=1"),
         ('"/x?token=VALUE" 200', '"/x?token=[redacted]" 200'),
+        (
+            "/api/eod/X?api_token=VALUE&fmt=json",
+            "/api/eod/X?api_token=[redacted]&fmt=json",
+        ),
         ("monkey=VALUE&keys=2", "monkey=VALUE&keys=2"),
     ],
 )

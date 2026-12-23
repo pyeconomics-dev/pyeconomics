@@ -15,6 +15,26 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Added
 
+- EODHD BYOK provider (`eodhd`, ADR-0014 decisions 1 to 9): end-of-day bars
+  (`Table`, daily, weekly or monthly, with the adjustment note), dividends and
+  splits as tables, and the income statement, balance sheet and cash flow as
+  tables by fiscal period end under EODHD's own line-item names, with
+  `period:`, `basis:` and `reporting_currency:` notes
+  (`income_statement:AAPL.US:quarterly`); `describe` and symbol `search`. The
+  key (`EODHD_API_KEY`) travels as the `api_token` query parameter, which the
+  redaction layer and the cassette scan now scrub. Declares the `free`,
+  `subscription` and `enterprise` plans and `llm_use=unclear`; HTTP 402 is
+  `upstream-rate-limited`, naming the day's limit; synthetic cassettes;
+  refused in hosted mode.
+- Nasdaq Data Link BYOK provider (`nasdaq_data_link`): the Tables API's
+  tables as a `Table` by date, with the table's filters in the series id
+  (`SHARADAR/SF1:ticker=AAPL:dimension=MRY`) or in `NasdaqDataLinkQuery`
+  (`filters`, `columns`, `date_column`), and `describe` from the table's
+  metadata. The key (`NASDAQ_DATA_LINK_API_KEY`) travels in the `x-api-token`
+  header. The data stays on the subscriber's machine: cache policy
+  `forbidden`, no plan allows storage, `llm_use=unclear` (Nasdaq's AI
+  policy); one request's rows (10,000) per fetch; synthetic cassettes;
+  refused in hosted mode. Public API inventory: `sha256:a6ed62db50aa0b2b`.
 - Tiingo BYOK market-data provider (`tiingo`, ADR-0014 decisions 1 to 9):
   end-of-day US equities and funds (`Table` with CRSP adjustment note and
   optional weekly/monthly/annual resampling), FX and crypto daily `Series`,
@@ -202,6 +222,11 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- The first-use notice of a paid source whose terms forbid storage (Nasdaq Data
+  Link, the first such) says pyeconomics never keeps its data on disk, whatever
+  `cache_licensed` says. It said the data was kept only with `cache_licensed`
+  on, which is true of every other paid source and was never true of this one:
+  no setting stores it.
 - Hosted mode binds `macro.okun_law`, `macro.output_gap` and the BLS and CBO
   fields of `macro.phillips_curve` over their whole default windows (120 and 60
   quarters), from BLS and CBO; they raised for want of history there before

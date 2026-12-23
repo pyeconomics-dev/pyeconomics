@@ -1,0 +1,1 @@
+{"provider":"eodhd","recorded_on":"2026-12-22T20:52:53+00:00","requests":[{"body":null,"method":"GET","parameters":[["fmt","json"],["from","2100-01-04"],["to","2100-01-08"]],"response":{"body":"[]","encoding":"utf-8","headers":{"content-type":"application/json"},"status":200},"url":"https://eodhd.com/api/eod/AAPL.US"}],"synthetic":true}

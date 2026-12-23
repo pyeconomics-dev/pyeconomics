@@ -16,6 +16,8 @@ leaks. New to keys? {doc}`/tutorials/data-and-keys` walks through setting one.
 | US Census Bureau | `CENSUS_API_KEY` | [Census API key request](https://api.census.gov/data/key_signup.html); required on every query since May 2026 |
 | OpenFIGI | `OPENFIGI_API_KEY` | Optional, for higher rate limits: sign up as the [OpenFIGI documentation](https://www.openfigi.com/api/documentation) describes |
 | Tiingo (`byok`) | `TIINGO_API_KEY` | Sign up at [tiingo.com](https://www.tiingo.com/account/api/token); sent as `Authorization: Token <key>`; default plan `starter` (no persistent storage or model bindings; `power` or `power_commercial` enables both); usage counted only under `track_usage = true` |
+| EODHD (`byok`) | `EODHD_API_KEY` | [Sign up at eodhd.com](https://eodhd.com/register) for an API token; EODHD takes it only as the `api_token` query parameter, which pyeconomics scrubs from every message, log and recording; default plan `free` (20 calls a day, and a financial statement costs 10); name `subscription` or `enterprise` for a paid plan's limits |
+| Nasdaq Data Link (`byok`) | `NASDAQ_DATA_LINK_API_KEY` | Your [account profile](https://data.nasdaq.com/account/profile) shows the key; sent in the `x-api-token` header; the data stays on your machine and is never cached, whatever `cache_licensed` says; default plan `standard`, or `premium` if you subscribe to a premium table |
 
 Every variable is the provider's id in capitals followed by `_API_KEY`:
 
@@ -94,10 +96,10 @@ active plan, UTC usage counts, terms link, and read-only `cache_licensed` and
 browser storage, cookies, URLs, or server logs, and neither `/settings/` nor
 `/local/keys` exists on pyeconomics.dev.
 
-The user name is the provider id: `fred`, `bls`, `bea`, `census`, `openfigi` or
-`tiingo`. macOS uses the Keychain, Windows the Credential Manager, and
-Linux the Secret Service (GNOME Keyring or KWallet). If the keyring cannot
-be read, pyeconomics skips it with a `keyring_backend_failed` warning that
+The user name is the provider id: `fred`, `bls`, `bea`, `census`, `openfigi`,
+`tiingo`, `eodhd` or `nasdaq_data_link`. macOS uses the Keychain, Windows the
+Credential Manager, and Linux the Secret Service (GNOME Keyring or KWallet).
+If the keyring cannot be read, pyeconomics skips it with a `keyring_backend_failed` warning that
 names the backend.
 
 ### An environment variable
@@ -307,7 +309,9 @@ shows once for each date, recorded in `notices.json` beside the cache
 stored in a process warns `licence_notice`. Name a plan that forbids storage,
 and that source's cached data is deleted at its next lookup
 (`licensed_cache_purged`). A source whose terms forbid storage outright is
-never cached, whatever the setting.
+never cached, whatever the setting. Nasdaq Data Link is one: its terms license
+the data for internal use on systems under your own control, so the data stays
+on your machine, in memory only, and each fetch asks Nasdaq again.
 
 ## What is never logged or stored
 
@@ -318,7 +322,8 @@ never cached, whatever the setting.
   which carry FRED's key in the query string. It is also scrubbed from
   pyeconomics' own warnings and error messages.
 - The query parameters that carry keys (`api_key`, `registrationkey`,
-  `UserID`, `key`, `token`) are removed from any URL before a message or a
+  `UserID`, `key`, `token`, `api_token`) are removed from any URL before a
+  message or a
   log line holds it, and the `Authorization`, `Cookie` and key headers are
   dropped.
 - Errors name a provider, a variable, a setting or a line number. They never
@@ -343,7 +348,8 @@ file as public:
 1. **Replace it at the source.** Request a new key, and delete the old one
    where the source allows it: FRED's
    [API keys page](https://fredaccount.stlouisfed.org/apikeys), or a new
-   registration with BLS, BEA, the Census Bureau, OpenFIGI or Tiingo.
+   registration with BLS, BEA, the Census Bureau, OpenFIGI or Tiingo, or
+   through your account with EODHD or Nasdaq Data Link.
 2. **Update where you keep it.** Run `pyeconomics keys set <provider>`
    again, or edit the environment variable or the `.env` file. Run
    `pyeconomics keys delete <provider>` to remove a stored key.

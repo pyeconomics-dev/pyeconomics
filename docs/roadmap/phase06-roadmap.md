@@ -6675,9 +6675,9 @@ makes unnecessary. New conversation per phase-boundary hygiene.
   dependency audit clean — LeakCheck covers every provider's keys, the cassette
   scan finds no credential, and no live answer reached the agent's session.
 
-## Step 11 — Fundamentals and Dataset Vendors
+## Step 11 — Fundamentals and Dataset Vendors ✅
 
-**Status:** Not started
+**Status:** Complete — PR #511 (2026-12-22)
 
 > **Goal:** Add the rest of batch 1 (ROADMAP §4 6.3; ADR-0014 decisions 1 and
 > 2), each a `byok` `DataProvider` over HTTPS on Step 8's framework with no
@@ -6701,8 +6701,8 @@ makes unnecessary. New conversation per phase-boundary hygiene.
 **Branch:** `feature/phase06-step11-vendors-fundamentals`
 
 **Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
-registers the five providers and refuses them; users get them with the next
-release.
+registers the providers this step ships (`eodhd` and `nasdaq_data_link`) and
+refuses them; users get them with the next release.
 
 |               |          | Cost              | Balanced          | Quality           |
 | ------------- | -------- | ----------------- | ----------------- | ----------------- |
@@ -6725,6 +6725,8 @@ release.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-22: Quality Runner-up — Fable 5.2 · XHigh.
 
 **Conversation:** New
 
@@ -7238,18 +7240,22 @@ conversation per phase-boundary hygiene.
 
 ### Step 11 acceptance criteria
 
-- `fmp`, `eodhd`, `finnhub`, `alpha_vantage` and `nasdaq_data_link` register,
-  pass the registry's validation and the shared contract suite over synthetic
+- `eodhd` and `nasdaq_data_link`, the vendors this step ships, register, pass
+  the registry's validation and the shared contract suite over synthetic
   cassettes, and appear in `data sources`, the keys guide and their generated
-  pages.
+  pages. Each other vendor is deferred to its own issue under this task's own
+  rules (edited 2026-12-22, when the step ran): `fmp` to #509, because its
+  terms effective 2026-11-17 class developing or testing a product made
+  available to others as Commercial Use; `finnhub` to #503 and `alpha_vantage`
+  to #504, because no key is held.
 - Statements carry their period, basis and currency; each provider records its
   terms, class, `llm_use`, cache policy, plans and aliases with dates.
 - Each passed the maintainer's owner smoke, recorded as pass or fail only; no
   cassette holds an observed number, free text or credential.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token, a series
-  request naming each of the five providers answers 403 `licence-refused` before
-  any request, while `/version` reports the merge commit's SHA.
+  request naming each provider this step shipped answers 403 `licence-refused`
+  before any request, while `/version` reports the merge commit's SHA.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
   dependency audit clean — LeakCheck covers every provider's keys, the cassette
@@ -8686,6 +8692,21 @@ checklist already demands. New conversation per phase-boundary hygiene.
       paid-provider pattern; Step 8 the framework (credentials in
       parts suit a username and a key, or a client id and a
       secret).
+    - As shipped (written by Step 11, 2026-12-22): Steps 12 and 13
+      are deferred (#444), so no session transport exists yet;
+      the paid providers on `main` are `tiingo` (Step 10), `eodhd`
+      and `nasdaq_data_link` (Step 11). Deferred
+      by issue: Massive #495, Twelve Data #496, Finnhub #503, Alpha
+      Vantage #504 (no key held for either) and Financial Modeling
+      Prep #509 (its terms class testing a product made available
+      to others as Commercial Use). AGENTS.md's "Premium data
+      rules" has Step 11's rules: a query-only key's parameter name
+      joins redaction and the cassette scan first; what chooses a
+      paid series travels in its id; an error is classed by what
+      the source answers a made-up key, not by its published table;
+      every registered paid provider has its own check in
+      `deploy-staging.yml`, held by
+      `tests/server/test_server_hosted.py`.
     - Facts read 2026-11-30 (Step 2 records them in ADR-0014;
       re-check each at kickoff):
       - Databento: historical data at `https://hist.databento.com`
@@ -8782,6 +8803,45 @@ checklist already demands. New conversation per phase-boundary hygiene.
 
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Permission close-out (added by Step 11, which ran on
+      2026-12-22): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
+    </requirement>
+
+    <requirement>
+      Carried Alpaca provider (added by Step 11, which ran on
+      2026-12-22, from Step 10): Alpaca's 30-day advance written
+      notice went by email on 2026-12-02 (UTC), so 30 days elapse on
+      2027-01-01 (Alpaca Support replied 2026-12-02 that a library
+      each user runs with their own credentials for personal analysis
+      fits personal, non-commercial use; a multi-user or public app
+      needs written approval). If this step runs on or after
+      2027-01-01, include `alpaca` here (`https://data.alpaca.markets`,
+      `/v2` US stock bars and `/v1beta3` crypto bars; two-part
+      header credentials `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY`
+      via `Authentication.in_parts`; Basic 200/min, Algo Trader Plus
+      10,000/min; `X-RateLimit-Limit`, `-Remaining` and `-Reset`;
+      no referral link because Alpaca Securities LLC is FINRA CRD
+      288202; synthetic cassettes, notices, docs and owner smoke),
+      with its key in this step's kickoff request; otherwise carry
+      this requirement into the next Phase 6 step's task block.
     </requirement>
 
     <requirement>
@@ -9205,7 +9265,14 @@ already enforces. New conversation per phase-boundary hygiene.
       Tiingo, Massive, Alpaca, FMP, EODHD, Finnhub, Alpha Vantage
       and Nasdaq Data Link, as ADR-0014 decision 1 admitted them;
       batch 2 likewise), each with synthetic cassettes, owner
-      smoke runs and no catalog candidates yet.
+      smoke runs and no catalog candidates yet. Of batch 1, Steps
+      10 and 11 shipped `tiingo`, `eodhd` and `nasdaq_data_link`
+      (written by Step 11, 2026-12-22); Massive (#495), Twelve Data
+      (#496), Finnhub (#503), Alpha Vantage (#504) and FMP (#509)
+      are deferred by issue, and Alpaca is carried into Step 14.
+      Nasdaq Data Link's data is never stored and a table is read
+      one request at a time (#510), which a fallback or a
+      premium-only dataset over it must allow for.
     - `SERIES_OPTIONS` is `start`, `end`, `as_of`, `vintage`,
       `provider`, `transform`;
       `tests/surfaces/test_series_options.py` holds the OpenAPI
@@ -10217,6 +10284,9 @@ unnecessary. New conversation per phase-boundary hygiene.
       (15% of referred payments) run cash referral programmes;
       Twelve Data's gives account credits only; none was found for
       Tiingo, Massive, Alpha Vantage, Finnhub or Nasdaq Data Link.
+      A guide or a link is only for a provider on `main`: Financial
+      Modeling Prep is not one (#509; written by Step 11,
+      2026-12-22).
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Documentation rules, Premium data rules);
@@ -11666,7 +11736,7 @@ workflow above maps directly to the corresponding row below.
 | 8    | BYOK framework                 | Opus 5.5        | Complete — PR #488 |
 | 9    | Local app key settings         | Opus 5.5        | Complete — PR #493 |
 | 10   | Market-data vendors            | Opus 5.5        | Complete — PR #497 |
-| 11   | Fundamentals + dataset vendors | GPT-6.3 Astra   | Not started        |
+| 11   | Fundamentals + dataset vendors | GPT-6.3 Astra   | Complete — PR #511 |
 | 12   | Bloomberg: session + budget    | GPT-6.3 Astra   | Deferred — #444    |
 | 13   | Bloomberg: mappings, consensus | GPT-6.3 Astra   | Deferred — #444    |
 | 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Not started        |
