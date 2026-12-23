@@ -1,6 +1,6 @@
 # Phase 7 Roadmap — Catalog Completion & Website Experience
 
-**Status:** Not started
+**Status:** In progress
 
 ## Overview
 
@@ -1448,9 +1448,9 @@ I, CAIA® Level I and CIPM® targets; then the FRM Part II, CAIA Level II and th
 wider canon. Step 46 follows Step 45. A batch Step 6 adds to a wave by amendment
 (the Plan rule) joins that wave's parallel set.
 
-## Step 1 — Baseline and Carried Model Fixes
+## Step 1 — Baseline and Carried Model Fixes ✅
 
-**Status:** Not started
+**Status:** Complete — PR #528 (2026-12-23)
 
 > **Goal:** Land this roadmap, mark Phase 7 in progress here and in
 > `docs/roadmap/ROADMAP.md`, keep the version files at whatever `main` carries
@@ -1494,6 +1494,8 @@ fixed rates only as the snapshot reads it again (#523, Step 8).
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-22: Quality Runner-up — Fable 5.2 · XHigh.
 
 **Conversation:** New
 
@@ -23522,7 +23524,7 @@ workflow above maps directly to the corresponding row below.
 
 | Step | Scope                         | Model         | Status      |
 | ---- | ----------------------------- | ------------- | ----------- |
-| 1    | Baseline + carried fixes      | GPT-6.3 Astra | Not started |
+| 1    | Baseline + carried fixes      | GPT-6.3 Astra | Complete — PR #528 |
 | 2    | Website baseline + tasks      | Fable 5.2     | Not started |
 | 3    | ADR-0015: website experience  | GPT-6.3 Astra | Not started |
 | 4    | ADR-0016: catalog completion  | GPT-6.3 Astra | Not started |
