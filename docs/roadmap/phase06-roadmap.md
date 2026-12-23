@@ -8336,9 +8336,9 @@ New conversation per phase-boundary hygiene.
   dependency audit clean — the ledger holds no Terminal value, and hosted mode
   refuses every premium candidate and the new profile under tests.
 
-## Step 14 — Institutional and SDK Vendors
+## Step 14 — Institutional and SDK Vendors ✅
 
-**Status:** Not started
+**Status:** Complete — PR #526 (2026-12-22)
 
 > **Goal:** Add the batch-2 vendors ADR-0014 decision 1 admits — those of
 > Databento, Interactive Brokers, Trading Economics and FactSet for which the
@@ -8396,6 +8396,8 @@ xbbg.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-22: Quality Runner-up — Fable 5.2 · XHigh.
 
 **Conversation:** New
 
@@ -11804,7 +11806,7 @@ workflow above maps directly to the corresponding row below.
 | 11   | Fundamentals + dataset vendors | GPT-6.3 Astra   | Complete — PR #511 |
 | 12   | Bloomberg: session + budget    | GPT-6.3 Astra   | Deferred — #444    |
 | 13   | Bloomberg: mappings, consensus | GPT-6.3 Astra   | Deferred — #444    |
-| 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Not started        |
+| 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Complete — PR #526 |
 | 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Not started        |
 | 16   | OpenBB bridge                  | GPT-6.3 Astra   | Not started        |
 | 17   | Guides + referral links        | GPT-6.3 Astra   | Not started        |
