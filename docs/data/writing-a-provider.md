@@ -153,8 +153,10 @@ decisions 2 to 6); the contract suite checks them.
   frame's frequency. A source that dates months and quarters by their first day
   (FRED, BLS, BEA) is converted, and `source_dating` records what the source did.
 - **Rates are decimals.** `0.05`, not `5`: convert percent with
-  `pyeconomics.core.rates.percent_to_decimal` in `parse`. A `rate`, `return`,
-  `probability` or `volatility` unit has scale 1.
+  `pyeconomics.core.rates.percent_to_decimal` in `parse`, never by dividing by
+  100: it returns the double nearest the decimal the source published (`4.57`
+  gives `0.0457`). A `rate`, `return`, `probability` or `volatility` unit has
+  scale 1.
 - **Missing values are `None`**, never NaN. Each provider maps its source's marker
   (FRED's `.`, say) to `None`.
 - **Every frame is labelled.** Units (as published, with a unit kind, scale and

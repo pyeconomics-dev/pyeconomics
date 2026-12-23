@@ -75,7 +75,7 @@ The phase lands in 46 layers:
    CI's cost measured per model, projected to the plan's size and split to
    ADR-0016's budget; the MCP tool list halved (#197); nullable arrays' item
    bounds (#245); a warmed worker for a cold bound run (#454); configurable
-   web-suite ports.
+   web-suite ports; and Step 1's three carry-overs (#523, #524, #525).
 9. **Navigation, menus, search access and footer (7A)** — the frame every page
    shares, rebuilt on the kit at every width (findings 04, 05, 33, 34; #372).
 10. **Worked examples and study paths (7B)** — the recorder in `core`,
@@ -1295,7 +1295,8 @@ Step 7   (7A design system)              tokens and kit for three layouts;
                                          → implement
   ↓
 Step 8   (7B scale)                      1,500 synthetic entries; CI budget;
-                                         #197 #245 #454; configurable ports
+                                         #197 #245 #454; configurable ports;
+                                         #523 #524 #525 from Step 1
                                          → implement
   ↓
 Step 9   (7A navigation)                 header, phone menu, search access,
@@ -1397,7 +1398,8 @@ V4   ADR-0016 Accepted; targets set; Catalog rules in AGENTS.md.
 V5   stale-result, export, availability and 320 px checks pass.
 V6   syllabus files and plan validate; coverage statuses generated.
 V7   tokens, target-size, focus and late-font checks pass.
-V8   synthetic build; CI within budget; #197 #245 #454 closed.
+V8   synthetic build; CI within budget; #197 #245 #454 closed; #523 #524
+     #525 closed.
 V9   header, menu and footer checks pass at every width.
 V10  worked examples equal the models' values; study paths built.
 V11  home page answers on a phone's first screen; hand-off intact.
@@ -1468,7 +1470,8 @@ wider canon. Step 46 follows Step 45. A batch Step 6 adds to a wave by amendment
 
 **Deploys:** staging — the merge's own `deploy-staging.yml` run serves the fixed
 rates and any corrected model; production changes at the next release (Step 18,
-or a Phase 6 release that tags first).
+or a Phase 6 release that tags first). A windowed series' kept history takes the
+fixed rates only as the snapshot reads it again (#523, Step 8).
 
 |               |          | Cost              | Balanced          | Quality           |
 | ------------- | -------- | ----------------- | ----------------- | ----------------- |
@@ -1901,7 +1904,10 @@ hygiene.
   commit succeeded, and through the edge with the Access service token
   `https://staging.pyeconomics.dev/version` reports this commit's SHA; a staging
   read of the 10-year Treasury yield concept answers values with no binary noise
-  in its JSON.
+  in its JSON for every row the snapshot has read again since the deploy (its
+  last 45 days). The older rows the snapshot keeps are as an earlier version
+  parsed them until their history is read again: #523, found by this step and
+  owned by Step 8, which this criterion as first written did not foresee.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
   dependency audit clean — and no golden tolerance moved; every changed bound or
@@ -4666,9 +4672,12 @@ New conversation per phase-boundary hygiene.
 > evaluation rerun; nullable array fields' schemas corrected (#245); a cold
 > worker's first bound `INSTANT` run kept within its budget (#454); registry
 > discovery, `registry.validate()`, the site export and Pagefind measured at the
-> projected size; and the web suites' ports made configurable, so parallel batch
-> worktrees can run them at once. Parent: ROADMAP §4 7.1 (scale), 7.6 (discovery
-> with 1,500 entries); `docs/phase05-qa-findings.md` (#197, #245).
+> projected size; the web suites' ports made configurable, so parallel batch
+> worktrees can run them at once; and the three findings Step 1 carried here: a
+> hosted snapshot that reads a windowed series' kept history again (#523), a
+> failing property test that prints its values (#524) and one rule for the four
+> rate converters (#525). Parent: ROADMAP §4 7.1 (scale), 7.6 (discovery with
+> 1,500 entries); `docs/phase05-qa-findings.md` (#197, #245).
 
 **Branch:** `feature/phase07-step8-scale`
 
@@ -4993,6 +5002,19 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
       `playwright.visual.config.ts`, `package.json`'s `serve`),
       8798 (`playwright.local.config.ts`) and 8799
       (`tests/web/e2e_api.py`, or `E2E_API_PORT`).
+    - Carried from Step 1 (the carry-over checklist): the
+      snapshot writer reads again only the last 45 days of a
+      windowed series (`writer.REFRESH`, `writer._fetch`), so
+      a parser fix and a source's revision older than that
+      never reach the kept history, and `current.json` does
+      not record which version wrote a series (#523: after
+      #256, staging kept the old rates in every older row);
+      with the `fuzz` group installed, schemathesis's pytest
+      plugin blanks the values of a failing property test's
+      example (#524); and `decimal_to_percent`,
+      `basis_points_to_decimal` and `decimal_to_basis_points`
+      still round in binary, the first inside
+      `macro.recession_probability` (#525).
 
     Files to read (every file before drafting):
     - `AGENTS.md` (MCP rules, Surface rules, Web rules, Testing,
@@ -5006,7 +5028,13 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
       `web/scripts/require-data.ts`.
     - `scripts/mcp/agent_tasks.py`, `scripts/mcp_agent_eval.py`,
       `docs/mcp-evaluations.md`.
-    - Issues #197, #245, #454.
+    - Issues #197, #245, #454, #523, #524 and #525.
+    - For #523: `AGENTS.md` (Snapshot rules),
+      `src/pyeconomics/data/snapshots/writer.py`, `codec.py`
+      and `set.py`, `src/pyeconomics/data/history.py` and
+      `tests/data/snapshots/`. For #525: `core/rates.py`,
+      ADR-0008 decision 1 and
+      `models/macro/recession_probability.py`.
   </context>
 
   <goal>
@@ -5017,7 +5045,10 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
     present size with every tool's name and accepted inputs
     unchanged and the evaluation rerun; nullable arrays carry item
     bounds; a cold worker's first `INSTANT` run meets its budget;
-    and every web suite takes its port from the environment.
+    every web suite takes its port from the environment; and the
+    hosted snapshot's kept history follows a parser fix and a
+    source's revision, a failing property test prints its values,
+    and the four rate converters follow one rule.
   </goal>
 
   <requirements>
@@ -5075,6 +5106,36 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
       defaults, and update AGENTS.md's port rule: two sessions may
       run the suites at once only on different ports.
     </requirement>
+
+    <requirement>
+      Fix #523: a windowed series' kept history is read again,
+      whole, when the pyeconomics version that wrote it is not
+      the writer's, and on a schedule that covers each source's
+      revision window (BLS revises five years of its seasonally
+      adjusted series each January and February), while the
+      hosted site keeps serving the history it has. Record what
+      wrote each series in the snapshot (a change of
+      `codec.FORMAT`, read back compatibly), test it with
+      scripted providers (a history kept under one version comes
+      back as the next parses it; a revision thirteen months
+      back reaches the snapshot), rehearse the writer against
+      the sources into a temporary directory as AGENTS.md's
+      Snapshot rules require, with the observation counts in
+      the pull request, and update those rules.
+    </requirement>
+
+    <requirement>
+      Fix #524: schemathesis's pytest plugin loads only where
+      the API fuzz runs, and a test holds that a failing
+      property test's report names its values with every group
+      installed. Decide #525 with the maintainer's word,
+      recorded in the pull request: either the other three
+      converters return the nearest double as
+      `percent_to_decimal` does (property tests as its own;
+      `macro.recession_probability` moves to version 2 with a
+      changelog entry if any output changes), or ADR-0008 says
+      why they do not.
+    </requirement>
   </requirements>
 </task>
 ```
@@ -5092,6 +5153,12 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
   `docs/public-api.md`.
 - A cold worker's first bound `INSTANT` run on staging finishes within 2 s in
   five scale-from-zero trials (#454 closed).
+- A kept history written by another version, or older than its source's
+  revision window allows, is read again whole under scripted-provider tests,
+  the writer's rehearsal against the sources is in the pull request, and on
+  staging the 10-year Treasury yield's whole history answers with no binary
+  noise (#523 closed); a failing property test prints its values with every
+  group installed (#524 closed); and #525 is closed with the decision recorded.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded; through the edge with the Access service token, staging's
   MCP endpoint answers `tools/list` at the new size, and a bound `INSTANT` run
@@ -23029,7 +23096,7 @@ workflow above maps directly to the corresponding row below.
 ### V8 — The catalog at scale
 
 > **Automated in CI.** `phase-verify.yml` → V8.1; `--python` → V8.2; `--node` →
-> V8.3; `--live` → V8.4.
+> V8.3; `--live` → V8.4 and V8.5.
 
 | ID    | Check                                            | Run by       |
 | ----- | ------------------------------------------------ | ------------ |
@@ -23037,6 +23104,7 @@ workflow above maps directly to the corresponding row below.
 | V8.2  | Tool-list size and nullable-array tests          | `--python`   |
 | V8.3  | Synthetic build; no synthetic entry published    | `--node`     |
 | V8.4  | Staging's cold bound run within 2 s              | `--live`     |
+| V8.5  | #523, #524 and #525 closed                       | `--live`     |
 
 ### V9 — Navigation, menus, search access and footer
 
@@ -24194,6 +24262,16 @@ whatever is still open here.
 - From the website review (`docs/design/phase07-ux-review.md`, PR #487): its 36
   findings — Steps 5, 7, 9 and 11 to 16, ledgered by Step 2 and closed or owned
   by Step 17.
+- From Step 1 (found while it ran; Step 8's `<task>` was patched in Step 1's
+  pull request):
+  - #523, the hosted snapshot never reads a windowed series' older history
+    again, so a parser fix (#256's) and a source's revision older than 45 days
+    do not reach it — Step 8, verified in production by the release that
+    carries it;
+  - #524, schemathesis's pytest plugin blanks the values of a failing property
+    test's example when every group is installed — Step 8;
+  - #525, three of the four rate converters still round in binary — Step 8,
+    with the maintainer's decision.
 - Contract additions under the contract-change rule: none yet; each step that
   makes one records it here with the step that owns it.
 
