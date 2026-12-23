@@ -8370,7 +8370,10 @@ New conversation per phase-boundary hygiene.
 
 **Deploys:** staging — the merge's `deploy-staging.yml` run deploys an API that
 registers each admitted provider and refuses it, and an image whose derived
-banned list holds each new client; users get them with the next release.
+banned list holds each new client; users get them with the next release. As
+shipped (edited 2026-12-22, when the step ran): `databento` alone, read over
+HTTPS with no client, so the banned list gains nothing and keeps `blpapi` and
+xbbg.
 
 |               |          | Cost              | Balanced          | Quality           |
 | ------------- | -------- | ----------------- | ----------------- | ----------------- |
@@ -8901,12 +8904,16 @@ checklist already demands. New conversation per phase-boundary hygiene.
 
 - Every admitted batch-2 vendor registers, passes the registry's validation and
   the contract suite over synthetic cassettes, and passed its owner smoke,
-  recorded as pass or fail only.
+  recorded as pass or fail only. Databento (`databento`) is the one admitted
+  (edited 2026-12-22, when the step ran).
 - Each client is imported only inside its session transport, each extra's
   closure passes pip-audit and the licence allowlist, and any wheel gap is a
-  marker with its issue and asserted gap.
+  marker with its issue and asserted gap. No vendor is reached through a
+  client in this step, so it adds no extra, no dependency and no session
+  transport (edited 2026-12-22).
 - Each vendor not admitted has its issue with the recorded research, listed in
-  Not-in-scope.
+  Not-in-scope: Interactive Brokers #519, Trading Economics #520, FactSet #516,
+  LSEG Workspace #517, WRDS #518, Macrobond #521 and Morningstar Direct #522.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded; through the edge with the Access service token, a series
   request naming each admitted provider answers 403 `licence-refused`, and
@@ -9269,10 +9276,23 @@ already enforces. New conversation per phase-boundary hygiene.
       10 and 11 shipped `tiingo`, `eodhd` and `nasdaq_data_link`
       (written by Step 11, 2026-12-22); Massive (#495), Twelve Data
       (#496), Finnhub (#503), Alpha Vantage (#504) and FMP (#509)
-      are deferred by issue, and Alpaca is carried into Step 14.
+      are deferred by issue, and Alpaca is carried into this step
+      (its requirement below).
       Nasdaq Data Link's data is never stored and a table is read
       one request at a time (#510), which a fallback or a
-      premium-only dataset over it must allow for.
+      premium-only dataset over it must allow for. Of batch 2,
+      Step 14 shipped `databento` (written by Step 14, 2026-12-22):
+      daily bars for one symbol of one dataset
+      (`XNAS.ITCH:AAPL`, `GLBX.MDP3:ES.c.0:continuous`). A bar is
+      one UTC day of that dataset's own trades, with no official
+      close or settlement price and no adjustment, so it is no
+      exact substitute for a concept that is an exchange's daily
+      close, and Databento bills its account for each time-series
+      request, which a fallback that reaches it must say.
+      Interactive Brokers (#519), Trading Economics (#520) and
+      FactSet (#516) are deferred by issue, as are LSEG Workspace
+      (#517), WRDS (#518), Macrobond (#521) and Morningstar Direct
+      (#522).
     - `SERIES_OPTIONS` is `start`, `end`, `as_of`, `vintage`,
       `provider`, `transform`;
       `tests/surfaces/test_series_options.py` holds the OpenAPI
@@ -9326,6 +9346,45 @@ already enforces. New conversation per phase-boundary hygiene.
 
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Permission close-out (added by Step 14, which ran on
+      2026-12-22): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
+    </requirement>
+
+    <requirement>
+      Carried Alpaca provider (added by Step 14, which ran on
+      2026-12-22, from Step 10): Alpaca's 30-day advance written
+      notice went by email on 2026-12-02 (UTC), so 30 days elapse on
+      2027-01-01 (Alpaca Support replied 2026-12-02 that a library
+      each user runs with their own credentials for personal analysis
+      fits personal, non-commercial use; a multi-user or public app
+      needs written approval). If this step runs on or after
+      2027-01-01, include `alpaca` here (`https://data.alpaca.markets`,
+      `/v2` US stock bars and `/v1beta3` crypto bars; two-part
+      header credentials `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY`
+      via `Authentication.in_parts`; Basic 200/min, Algo Trader Plus
+      10,000/min; `X-RateLimit-Limit`, `-Remaining` and `-Reset`;
+      no referral link because Alpaca Securities LLC is FINRA CRD
+      288202; synthetic cassettes, notices, docs and owner smoke),
+      with its key in this step's kickoff request; otherwise carry
+      this requirement into the next Phase 6 step's task block.
     </requirement>
 
     <requirement>
@@ -10286,7 +10345,13 @@ unnecessary. New conversation per phase-boundary hygiene.
       Tiingo, Massive, Alpha Vantage, Finnhub or Nasdaq Data Link.
       A guide or a link is only for a provider on `main`: Financial
       Modeling Prep is not one (#509; written by Step 11,
-      2026-12-22).
+      2026-12-22). Step 14 added `databento` (written by Step 14,
+      2026-12-22): its guide says that Databento bills the account
+      for each time-series request, that a bar is a UTC day of one
+      dataset's trades and not an exchange's session, and that its
+      agreement ends every use of the data with the account;
+      whether Databento runs a referral programme was not read.
+      Interactive Brokers is deferred (#519), so it has no guide.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Documentation rules, Premium data rules);
@@ -12050,15 +12115,19 @@ Additionally not in scope for this phase:
 - Live data in the browser: Step 6 refuses a fetch under Pyodide and keeps the
   cache closed there (#114, #116); a later phase may prove a source that allows
   cross-origin reads.
-- LSEG Workspace, WRDS, Macrobond and Morningstar Direct: deferred by ADR-0014
-  decision 1 whatever the accounts, because `lseg-data`, `wrds` and
-  `morningstar-data` pin pandas below 3 and LSEG's and Morningstar's terms ask a
-  developer or distribution licence, WRDS is academic-only with an LGPL
-  dependency, and Macrobond's licence bars automated downloads through
-  third-party software and agents without its data feed; and any of Databento,
-  Interactive Brokers, Trading Economics and FactSet for which the maintainer
-  holds no account at Step 14. Each keeps its research in its own issue for a
-  later phase.
+- LSEG Workspace (#517), WRDS (#518), Macrobond (#521) and Morningstar Direct
+  (#522): deferred by ADR-0014 decision 1 whatever the accounts, because
+  `lseg-data`, `wrds` and `morningstar-data` pin pandas below 3 and LSEG's and
+  Morningstar's terms ask a developer or distribution licence, WRDS is
+  academic-only with an LGPL dependency, and Macrobond's licence bars automated
+  downloads through third-party software and agents without its data feed.
+  Each keeps its research, as re-read by Step 14 on 2026-12-22, in its own
+  issue for a later phase.
+- Interactive Brokers (#519), Trading Economics (#520) and FactSet (#516): the
+  batch-2 vendors for which the maintainer holds no account at Step 14, each
+  deferred to its own issue with the research re-read on 2026-12-22. Step 14
+  built Databento's provider alone, over its HTTPS API, so this phase builds no
+  vendor client and no session transport.
 - OpenBB Workspace and FINOS Workspace: OpenBB's hosted Workspace now redirects
   to BrightQuery's product and FINOS's stewardship of the Workspace code is
   only planned (re-read 2026-12-01, ADR-0014 decision 18), so this phase builds
@@ -12098,6 +12167,13 @@ whatever is still open here.
   to #444, Steps 12 and 13 marked Deferred, and Steps 14 to 19 told what to
   skip; the keys held recorded in Steps 10 and 11; batch 2 narrowed to Databento
   in Step 14.
+- From Step 14 (2026-12-22): seven vendors deferred by issue (#516 to #522,
+  above); the permission close-out and the carried Alpaca provider copied into
+  Step 15's task block; and what Step 14 shipped written into Step 15's and
+  Step 17's context. Facts the roadmap recorded that had moved by 2026-12-22,
+  each in its issue: `ib_async` 3.1.0 declares `BSD-2-Clause` and no longer
+  pins `tzdata` below 2026, Interactive Brokers now releases its own TWS API
+  client under the GPL (#519), and `tradingeconomics` is 4.6.0 (#520).
 - From the maintainer (2026-12-03): the operator switch to Pyeconomics LLC,
   which this roadmap had listed as outside its steps, together with the
   assignment of the project's intellectual property and the trademark filing —

@@ -9,6 +9,7 @@ from bytes) and a fake clock: nothing here opens a socket.
 
 from __future__ import annotations
 
+import base64
 import gzip
 import io
 import json
@@ -38,6 +39,7 @@ from pyeconomics.data import (
     TransportError,
     config,
     configure,
+    redaction,
 )
 from pyeconomics.data.transport.base import Request
 from pyeconomics.data.transport.http import MAX_ATTEMPTS, HttpTransport, user_agent
@@ -188,6 +190,51 @@ def test_a_key_in_a_header_without_a_scheme_is_sent_bare() -> None:
     assert pool.calls[0].headers["X-Api-Key"] == KEY
 
 
+def test_a_basic_scheme_sends_the_key_as_a_user_name_with_no_password() -> None:
+    # RFC 7617: the credentials are base64 of "<user>:<password>"; Databento's
+    # key is the user name and the password is empty.
+    info = replace(
+        KEYED,
+        auth=Authentication.key("Authorization", KeyPlacement.HEADER, scheme="basic"),
+    )
+    transport, pool, _ = make(ok())
+    transport.send(info, REQUEST, key=KEY)
+    scheme, _, token = pool.calls[0].headers["Authorization"].partition(" ")
+    assert scheme == "Basic"
+    assert base64.b64decode(token, validate=True) == f"{KEY}:".encode()
+    assert (KEY in pool.calls[0].url) is False
+
+
+def test_a_basic_token_is_scrubbed_from_an_error_as_the_key_is() -> None:
+    info = replace(
+        KEYED,
+        auth=Authentication.key("Authorization", KeyPlacement.HEADER, scheme="Basic"),
+    )
+    key = secrets.token_hex(16)
+    token = base64.b64encode(f"{key}:".encode()).decode("ascii")
+    leaky = OSError(f"request with Authorization: Basic {token} failed")
+    transport, _, _ = make(*[leaky] * 5)
+    with pytest.raises(TransportError) as caught:
+        transport.send(info, REQUEST, key=key)
+    text = str(caught.value) + repr(caught.value)
+    assert (token in text) is False
+    assert (key in text) is False
+    assert (token in redaction.scrub_text(f"a log line holding {token}")) is False
+
+
+def test_a_basic_key_with_a_colon_is_refused_before_anything_is_sent() -> None:
+    info = replace(
+        KEYED,
+        auth=Authentication.key("Authorization", KeyPlacement.HEADER, scheme="Basic"),
+    )
+    key = f"{secrets.token_hex(8)}:{secrets.token_hex(8)}"
+    transport, pool, _ = make(BANNED)
+    with pytest.raises(CredentialError, match="colon") as caught:
+        transport.send(info, REQUEST, key=key)
+    assert pool.calls == []
+    assert (key in str(caught.value)) is False
+
+
 def test_a_key_in_a_body_is_added_to_the_json_object() -> None:
     info = replace(KEYED, auth=Authentication.key("registrationkey", KeyPlacement.BODY))
     request = Request(
@@ -231,6 +278,40 @@ def test_a_post_body_is_sent_as_compact_json() -> None:
     transport, pool, _ = make(ok())
     transport.send(stub_info(), request)
     assert pool.calls[0].body == b'{"a":"\\u00e9","b":[1,2]}'
+
+
+def test_a_form_body_is_sent_url_encoded() -> None:
+    request = Request(
+        host=HOST,
+        path="/v0/timeseries.get_range",
+        method="POST",
+        body={"dataset": "XNAS.ITCH", "symbols": "BRK.B", "note": "a b&c=é"},
+        form=True,
+    )
+    transport, pool, _ = make(ok())
+    transport.send(stub_info(), request)
+    call = pool.calls[0]
+    assert call.method == "POST"
+    assert call.headers["Content-Type"] == "application/x-www-form-urlencoded"
+    assert call.body == b"dataset=XNAS.ITCH&note=a%20b%26c%3D%C3%A9&symbols=BRK.B"
+    assert "?" not in call.url
+
+
+def test_a_body_key_joins_a_form_as_one_more_field() -> None:
+    info = replace(KEYED, auth=Authentication.key("registrationkey", KeyPlacement.BODY))
+    request = Request(
+        host=info.hosts[0],
+        path="/v2/timeseries",
+        method="POST",
+        body={"seriesid": "A"},
+        form=True,
+    )
+    transport, pool, _ = make(ok())
+    transport.send(info, request, key=KEY)
+    assert dict(parse_qsl((pool.calls[0].body or b"").decode())) == {
+        "seriesid": "A",
+        "registrationkey": KEY,
+    }
 
 
 def test_an_optional_key_is_sent_only_when_the_chain_has_one(

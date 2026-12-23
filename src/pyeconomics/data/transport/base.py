@@ -246,6 +246,11 @@ class Request:
     body
         A JSON-ready body for a ``POST``; the transport sends it as JSON. A
         field named like a credential is refused.
+    form
+        Whether the body goes as an HTML form
+        (``application/x-www-form-urlencoded``) in place of JSON, for a source
+        whose ``POST`` endpoints read their parameters that way (Databento's).
+        The body is then a flat mapping of plain names to text.
     headers
         Extra non-credential headers, such as ``Accept``.
     series
@@ -267,6 +272,7 @@ class Request:
     method: str = "GET"
     params: tuple[tuple[str, str], ...] = ()
     body: Any = None
+    form: bool = False
     headers: tuple[tuple[str, str], ...] = ()
     series: str | None = None
     key_placement: str | None = None
@@ -299,12 +305,36 @@ class Request:
             self, "headers", _pairs(self.headers, "headers", _HEADER, headers=True)
         )
         object.__setattr__(self, "body", _body(self.body))
+        f.flag(self.form, "form")
+        if self.form:
+            _check_form(self.body)
         f.optional_text(self.series, "series", max_length=128)
         if self.key_placement not in {None, *KEY_PLACEMENTS}:
             msg = f"a key placement is one of {', '.join(KEY_PLACEMENTS)}"
             raise f.fail(msg)
         if self.expects not in {None, *BODY_KINDS}:
             msg = f"a request expects one of {', '.join(BODY_KINDS)}"
+            raise f.fail(msg)
+
+
+def _check_form(body: object) -> None:
+    """Refuse a form body that is not a flat mapping of plain names to text."""
+    if not isinstance(body, dict) or not body:
+        msg = "a form request has a body of fields: a mapping of names to text"
+        raise f.fail(msg)
+    for name, value in body.items():
+        if not _NAME.fullmatch(name):
+            msg = f"a form holds a name that is not a plain token: {name!r}"
+            raise f.fail(msg)
+        if (
+            not isinstance(value, str)
+            or len(value) > _MAX_VALUE_LENGTH
+            or _CONTROL.search(value)
+        ):
+            msg = (
+                f"the form value of {name!r} is text of at most "
+                f"{_MAX_VALUE_LENGTH} characters with no control character"
+            )
             raise f.fail(msg)
 
 

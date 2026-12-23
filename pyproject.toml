@@ -114,6 +114,7 @@ fred = "pyeconomics.data.providers.fred"
 tiingo = "pyeconomics.data.providers.tiingo"
 eodhd = "pyeconomics.data.providers.eodhd"
 nasdaq_data_link = "pyeconomics.data.providers.nasdaq_data_link"
+databento = "pyeconomics.data.providers.databento"
 
 # ADR-0002: each extra exists from Phase 1 Step 7 as an empty list, so the
 # names are stable before their contents arrive. [app] and [bloomberg] are

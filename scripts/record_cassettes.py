@@ -188,6 +188,8 @@ def needs_synthetic(provider: type[DataProvider]) -> bool:
 def _asked(request: Request) -> frozenset[str]:
     """Return the texts the request itself named: a body may echo them."""
     named = {value for _, value in request.params}
+    if isinstance(request.body, dict):  # a form's fields, or a flat JSON body's
+        named.update(value for value in request.body.values() if isinstance(value, str))
     named.update(part for part in request.path.split("/") if part)
     if request.series:
         named.add(request.series)

@@ -228,6 +228,46 @@ def test_json_ready_bodies_are_accepted(body: Any) -> None:
     assert request(method="POST", body=body).body == body
 
 
+def test_a_form_is_a_flat_mapping_of_plain_names_to_text() -> None:
+    fields = {"dataset": "XNAS.ITCH", "symbols": "AAPL"}
+    posted = request(method="POST", body=fields, form=True)
+    assert posted.form is True
+    assert posted.body == fields
+    # The form is how the body travels, not what it holds: replay matches on
+    # the body's hash either way.
+    assert request_key(posted) == request_key(request(method="POST", body=fields))
+    assert request(method="POST", body=fields).form is False
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        None,
+        {},
+        ["dataset", "XNAS.ITCH"],
+        "dataset=XNAS.ITCH",
+        {"dataset": 5},
+        {"dataset": ["XNAS.ITCH"]},
+        {"dataset": {"nested": "x"}},
+        {"a name": "x"},
+        {"dataset": "line\nbreak"},
+        pytest.param({"dataset": "x" * 2_049}, id="over-the-value-cap"),
+    ],
+)
+def test_a_form_refuses_anything_but_plain_fields(body: Any) -> None:
+    with pytest.raises(InputError, match="form"):
+        request(method="POST", body=body, form=True)
+
+
+def test_a_form_refuses_a_credential_field_and_a_get() -> None:
+    with pytest.raises(InputError, match="credential"):
+        request(method="POST", body={"api_key": "x"}, form=True)
+    with pytest.raises(InputError, match="form"):
+        request(form=True)
+    with pytest.raises(InputError, match="true or false"):
+        request(method="POST", body={"a": "b"}, form="yes")
+
+
 def test_the_series_a_request_concerns_is_text() -> None:
     assert request(series="GDP").series == "GDP"
     with pytest.raises(InputError):

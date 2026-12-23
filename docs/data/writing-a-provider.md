@@ -240,10 +240,17 @@ describes the behaviour; offline mode needs nothing from a provider either, beca
 
 `Authentication.key("api_key", KeyPlacement.QUERY)` says where the transport puts
 the key: a query parameter, a body field or a header (with a `scheme` such as
-`Bearer`). The key comes from the key chain as a `Secret`; **provider code never
-sees it.** A `Request` refuses a parameter, body field or header named like a
-credential. `Authentication.contact()` is for a source that wants the user's name
-and email in the User-Agent (SEC EDGAR). Its requests then carry
+`Bearer`). The scheme `Basic` is RFC 7617's: the transport sends the key as
+the user name with no password, encodes the pair and registers the encoded
+token with redaction, so neither form of the key reaches a message or a
+recording (Databento). The key comes from the key chain as a `Secret`;
+**provider code never sees it.** A `Request` refuses a parameter, body field or
+header named like a credential. A `POST` sends its `body` as JSON; a source
+that reads an HTML form instead gets `Request(..., form=True)`, whose body is a
+flat mapping of plain names to text.
+
+`Authentication.contact()` is for a source that wants the user's name and
+email in the User-Agent (SEC EDGAR). Its requests then carry
 `pyeconomics/<version> <contact>`, without the project URL the other sources
 see, because EDGAR refuses a declared User-Agent that holds a URL. The
 environment variable is `<PROVIDER>_API_KEY`.

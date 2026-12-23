@@ -15,6 +15,30 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Added
 
+- Databento BYOK provider (`databento`, ADR-0014 decisions 1 to 9 and its
+  batch 2): daily bars (`ohlcv-1d`) for one symbol of one dataset as a `Table`
+  of open, high, low, close and volume (`XNAS.ITCH:AAPL`, or a continuous
+  contract as `GLBX.MDP3:ES.c.0:continuous`), and `describe`, over
+  Databento's historical HTTPS API with no client library. A bar is one UTC
+  day of the dataset's own trades, dated by that day: it is not an exchange
+  session's bar and holds no official close or settlement price (the
+  `bar_basis` and `price_basis` notes). A fetch asks the dataset's range under
+  the key first, keeps the window inside it, and asks Databento's symbology
+  whether a symbol with no bar exists, so a window with no trade is an empty
+  table and only an unknown symbol is `SeriesNotFoundError`. The key
+  (`DATABENTO_API_KEY`) travels as the user name of HTTP Basic authentication.
+  Declares the `usage_based`, `standard`, `plus` and `unlimited` plans,
+  `llm_use=unclear` (User Agreement section 1.5(e)) and storage only under
+  `cache_licensed`; synthetic cassettes; refused in hosted mode. Databento
+  bills its account for what a time-series request sends. Interactive
+  Brokers, Trading Economics, FactSet, LSEG Workspace, WRDS, Macrobond and
+  Morningstar Direct are deferred, each to its own issue. Public API
+  inventory: `sha256:2fa5797d7c50e7e6`.
+- `Authentication.key(..., scheme="Basic")` sends a key as the user name of
+  RFC 7617 Basic authentication with no password; the transport registers the
+  encoded token with redaction. `Request(form=True)` sends a `POST` body as an
+  HTML form (`application/x-www-form-urlencoded`): a flat mapping of plain
+  names to text.
 - EODHD BYOK provider (`eodhd`, ADR-0014 decisions 1 to 9): end-of-day bars
   (`Table`, daily, weekly or monthly, with the adjustment note), dividends and
   splits as tables, and the income statement, balance sheet and cash flow as

@@ -14,8 +14,11 @@ request goes or leak what it carries:
   else is refused. No input reaches the scheme or the host.
 - **The key is attached here.** From the provider's authentication spec: a query
   parameter, a body field or a header, or the user's contact in the User-Agent.
-  The key chain supplies it as a :class:`~pyeconomics.data.credentials.Secret`;
-  it is revealed in this module only.
+  A header whose scheme is ``Basic`` carries the key as RFC 7617 credentials,
+  the user name with no password, and that token is registered with redaction
+  as the key is. The key chain supplies the key as a
+  :class:`~pyeconomics.data.credentials.Secret`; it is revealed in this module
+  only.
 - **Bounded.** Connect and read timeouts, a per-provider response size cap that
   also bounds decompression, and at most five attempts.
 - **Retried politely.** Connection errors, 429 and 5xx back off exponentially with
@@ -54,6 +57,7 @@ its own authority.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import datetime as dt
 import json
@@ -115,6 +119,8 @@ _HTTPS_PORT: Final = 443
 _TOO_MANY: Final = 429
 _SERVER_ERROR: Final = 500
 _PROXY_AUTHENTICATION: Final = 407
+#: The scheme of RFC 7617, compared without case.
+_BASIC: Final = "basic"
 #: How http.client reports a proxy's refusal of a CONNECT request.
 _TUNNEL_STATUS: Final = re.compile(r"Tunnel connection failed: (\d{3})")
 #: Whether this process runs in a browser, through Pyodide, where nothing is sent.
@@ -171,6 +177,35 @@ def _shared_pool() -> Any:  # noqa: ANN401 - a urllib3 PoolManager
                 num_pools=16, maxsize=4, retries=False, ssl_context=_trust_context()
             )
         return pool
+
+
+def _credential_header(info: ProviderInfo, scheme: str | None, revealed: str) -> str:
+    """Return the value of the header a key goes in: bare, or after its scheme.
+
+    ``Basic`` is RFC 7617's scheme, not a prefix: the key is the user name and
+    the password is empty (Databento's convention), so the value is the base64
+    of ``<key>:``. That token opens the account as the key does; it is
+    registered with redaction before it is used, so no scrubber misses it.
+
+    Raises
+    ------
+    CredentialError
+        For a key with a colon, which a Basic user name cannot hold. The
+        message never holds the key.
+    """
+    if scheme is None:
+        return revealed
+    if scheme.casefold() != _BASIC:
+        return f"{scheme} {revealed}"
+    if ":" in revealed:
+        msg = (
+            f"{info.id} takes its key as a user name, which holds no colon: "
+            "check the key"
+        )
+        raise CredentialError(msg, provider=info.id)
+    token = base64.b64encode(f"{revealed}:".encode()).decode("ascii")
+    redaction.register(token)
+    return f"Basic {token}"
 
 
 def _tunnel_status(error: BaseException) -> int | None:
@@ -391,7 +426,7 @@ class HttpTransport:
             if slot.placement is KeyPlacement.QUERY:
                 params.append((name, revealed))
             elif slot.placement is KeyPlacement.HEADER:
-                headers[name] = f"{scheme} {revealed}" if scheme else revealed
+                headers[name] = _credential_header(info, scheme, revealed)
             elif body is None or isinstance(body, dict):  # the body placement
                 body = {**(body or {}), name: revealed}
             else:
@@ -401,7 +436,10 @@ class HttpTransport:
         if params:
             url += "?" + urlencode(params, quote_via=quote)
         payload = None
-        if body is not None:
+        if body is not None and request.form:
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+            payload = urlencode(body, quote_via=quote).encode("ascii")
+        elif body is not None:
             headers["Content-Type"] = "application/json"
             payload = json.dumps(body, separators=(",", ":")).encode("ascii")
         return _Wire(request.method, url, headers, payload, keyed)

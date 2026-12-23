@@ -18,6 +18,7 @@ leaks. New to keys? {doc}`/tutorials/data-and-keys` walks through setting one.
 | Tiingo (`byok`) | `TIINGO_API_KEY` | Sign up at [tiingo.com](https://www.tiingo.com/account/api/token); sent as `Authorization: Token <key>`; default plan `starter` (no persistent storage or model bindings; `power` or `power_commercial` enables both); usage counted only under `track_usage = true` |
 | EODHD (`byok`) | `EODHD_API_KEY` | [Sign up at eodhd.com](https://eodhd.com/register) for an API token; EODHD takes it only as the `api_token` query parameter, which pyeconomics scrubs from every message, log and recording; default plan `free` (20 calls a day, and a financial statement costs 10); name `subscription` or `enterprise` for a paid plan's limits |
 | Nasdaq Data Link (`byok`) | `NASDAQ_DATA_LINK_API_KEY` | Your [account profile](https://data.nasdaq.com/account/profile) shows the key; sent in the `x-api-token` header; the data stays on your machine and is never cached, whatever `cache_licensed` says; default plan `standard`, or `premium` if you subscribe to a premium table |
+| Databento (`byok`) | `DATABENTO_API_KEY` | Your [API keys page](https://databento.com/portal/keys) shows the key; sent as the user name of HTTP Basic authentication, with no password; Databento bills the account for what each time-series request sends, so a fetch costs money; default plan `usage_based`, or `standard`, `plus` or `unlimited` for the subscription you hold (the limits and terms are the same on each) |
 
 Every variable is the provider's id in capitals followed by `_API_KEY`:
 
@@ -97,8 +98,9 @@ browser storage, cookies, URLs, or server logs, and neither `/settings/` nor
 `/local/keys` exists on pyeconomics.dev.
 
 The user name is the provider id: `fred`, `bls`, `bea`, `census`, `openfigi`,
-`tiingo`, `eodhd` or `nasdaq_data_link`. macOS uses the Keychain, Windows the
-Credential Manager, and Linux the Secret Service (GNOME Keyring or KWallet).
+`tiingo`, `eodhd`, `nasdaq_data_link` or `databento`. macOS uses the Keychain,
+Windows the Credential Manager, and Linux the Secret Service (GNOME Keyring or
+KWallet).
 If the keyring cannot be read, pyeconomics skips it with a `keyring_backend_failed` warning that
 names the backend.
 
@@ -311,7 +313,10 @@ and that source's cached data is deleted at its next lookup
 (`licensed_cache_purged`). A source whose terms forbid storage outright is
 never cached, whatever the setting. Nasdaq Data Link is one: its terms license
 the data for internal use on systems under your own control, so the data stays
-on your machine, in memory only, and each fetch asks Nasdaq again.
+on your machine, in memory only, and each fetch asks Nasdaq again. Databento's
+agreement has no clause on storage, so its bars are cached under
+`cache_licensed`; it ends every use of the data with the account, so empty the
+cache (`pyeconomics cache clear --provider databento`) when you close yours.
 
 ## What is never logged or stored
 
@@ -349,7 +354,7 @@ file as public:
    where the source allows it: FRED's
    [API keys page](https://fredaccount.stlouisfed.org/apikeys), or a new
    registration with BLS, BEA, the Census Bureau, OpenFIGI or Tiingo, or
-   through your account with EODHD or Nasdaq Data Link.
+   through your account with EODHD, Nasdaq Data Link or Databento.
 2. **Update where you keep it.** Run `pyeconomics keys set <provider>`
    again, or edit the environment variable or the `.env` file. Run
    `pyeconomics keys delete <provider>` to remove a stored key.

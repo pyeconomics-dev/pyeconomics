@@ -360,6 +360,22 @@ NOTICES: dict[str, Row] = {
         terms_url="https://data.nasdaq.com/terms",
         checked=dt.date(2026, 12, 22),
     ),
+    # Databento User Agreement (effective 2024-01-31; §1.5(e), §1.6 and §9.3),
+    # read 2026-12-22. §1.6 gives the attribution's wording as an example.
+    "databento": Row(
+        attribution="Data Provided by Databento (databento.com).",
+        notice=(
+            'Databento User Agreement (§1.5(e)): "Customer agrees to limit all use '
+            "of Third-Party Data by itself and its Authorized Users to internal "
+            "Customer purposes and not to engage in any Redistribution of "
+            'Third-Party Data". When the account ends (§9.3), "Customer may no '
+            'longer download, access, or use any Third-Party Data": delete what '
+            "was kept. Databento bills the account for what each time-series "
+            "request sends."
+        ),
+        terms_url="https://databento.com/legal/user-agreement",
+        checked=dt.date(2026, 12, 22),
+    ),
     "toy_json": Row(
         attribution="Source: Toy JSON Agency (a test fixture with invented numbers).",
         notice=(
