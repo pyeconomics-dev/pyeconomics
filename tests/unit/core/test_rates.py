@@ -6,8 +6,10 @@
 from __future__ import annotations
 
 import math
+from decimal import Decimal, Inexact, localcontext
 from typing import TYPE_CHECKING
 
+import numpy as np
 import pytest
 
 from pyeconomics.core import (
@@ -30,6 +32,56 @@ if TYPE_CHECKING:
 )
 def test_percent_to_decimal(percent: float, decimal: float) -> None:
     assert percent_to_decimal(percent) == pytest.approx(decimal, rel=1e-15)
+
+
+@pytest.mark.parametrize(
+    ("published", "decimal"),
+    [
+        # Treasury's 10-year par yield for 2 January 2025 (issue #256): the
+        # binary quotient 4.57 / 100 is one unit in the last place above.
+        ("4.57", 0.0457),
+        ("0.07", 0.0007),
+        ("1.1", 0.011),
+        ("5.33", 0.0533),
+        ("-0.29", -0.0029),
+        ("14.59", 0.1459),
+        ("3", 0.03),
+        ("1e-07", 1e-09),
+        ("2.5E+3", 25.0),
+    ],
+)
+def test_a_published_percentage_becomes_the_nearest_double(
+    published: str, decimal: float
+) -> None:
+    # Exact equality: the literal on the right is the double nearest the
+    # decimal, which is what a reader of the source expects to see printed.
+    assert percent_to_decimal(float(published)) == decimal
+    assert repr(percent_to_decimal(float(published))) == repr(decimal)
+
+
+def test_the_binary_quotient_is_not_always_the_nearest_double() -> None:
+    # What the conversion replaced, kept as the reason for it.
+    assert 4.57 / 100 != 0.0457
+    assert percent_to_decimal(4.57) == 0.0457
+
+
+def test_percent_to_decimal_ignores_the_callers_decimal_context() -> None:
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = True
+        assert percent_to_decimal(4.5712345) == float(Decimal("0.045712345"))
+
+
+@pytest.mark.parametrize("value", [5, np.float64(4.57), np.float32(0.5)])
+def test_percent_to_decimal_takes_any_real_number(value: float) -> None:
+    converted = percent_to_decimal(value)
+    assert type(converted) is float
+    assert converted == float(Decimal(repr(float(value))) / 100)
+
+
+def test_percent_to_decimal_keeps_the_sign_of_zero() -> None:
+    assert math.copysign(1.0, percent_to_decimal(-0.0)) == -1.0
+    assert math.copysign(1.0, percent_to_decimal(0.0)) == 1.0
 
 
 @pytest.mark.parametrize(
