@@ -27,7 +27,7 @@ from typing import Any
 
 import pytest
 import QuantLib as ql  # type: ignore[import-untyped]  # noqa: N813 - oracle docs use ql
-from hypothesis import given, reject, settings
+from hypothesis import example, given, reject, settings
 from hypothesis import strategies as st
 
 from pyeconomics.core import DomainError, run_model
@@ -122,9 +122,65 @@ def test_european_parity_holds_on_the_tree(steps: int, **option: float) -> None:
     assert math.isclose(call - put, asset - cash, abs_tol=1e-10 * max(asset, cash))
 
 
+def crr_error_coefficient(  # noqa: PLR0913, PLR0917 - the option's inputs
+    spot: float,
+    moneyness: float,
+    years: float,
+    rate: float,
+    dividend: float,
+    vol: float,
+) -> float:
+    """Return the largest coefficient of ``1/n`` in the tree's error for an option.
+
+    Chang and Palmer (2007, "Smooth convergence in the binomial model", Finance
+    and Stochastics 11(1), 91-105, doi:10.1007/s00780-006-0020-6) expand the
+    Cox-Ross-Rubinstein price of a European call in the number of steps ``n``::
+
+        C_n = C_BS + S e^(-qT) e^(-d1^2 / 2) / (24 sigma sqrt(2 pi T))
+                     * (A - 12 sigma^2 T (D_n^2 - 1)) / n + O(n^(-3/2))
+        A = -sigma^2 T (6 + d1^2 + d2^2) + 4 T (d1^2 - d2^2) b - 12 T^2 b^2
+
+    with ``b = r - q`` the drift, and ``D_n`` in [-1, 1] the strike's place
+    between the two final nodes around it. ``D_n`` moves with ``n``, which is
+    why the error oscillates and can vanish at one step count and not the next.
+    (They write it without a dividend yield; a yield ``q`` discounts the asset
+    by ``e^(-qT)`` and leaves the tree that of the rate ``r - q``.) ``D_n^2``
+    lies in [0, 1], so the bracket lies between ``A`` and ``A + 12 sigma^2 T``,
+    and the coefficient is at most the larger of the two in magnitude. A put's
+    error is the call's, since parity holds on the tree (european_parity_holds).
+    """
+    drift = rate - dividend
+    spread = vol * math.sqrt(years)
+    d1 = (-math.log(moneyness) + (drift + vol * vol / 2) * years) / spread
+    d2 = d1 - spread
+    front = (
+        spot
+        * math.exp(-dividend * years - d1 * d1 / 2)
+        / (24 * vol * math.sqrt(2 * math.pi * years))
+    )
+    smooth = (
+        -spread * spread * (6 + d1 * d1 + d2 * d2)
+        + 4 * years * (d1 * d1 - d2 * d2) * drift
+        - 12 * years * years * drift * drift
+    )
+    return front * max(abs(smooth), abs(smooth + 12 * spread * spread))
+
+
 @pytest.mark.invariant("derivatives.binomial_tree", "converges_to_black_scholes")
 @settings(deadline=None, max_examples=30)
 @given(kind=KINDS, **MODERATE)
+# Issues #112, #137, #234 and #416: a deep out-of-the-money call on a high
+# dividend yield whose 10- and 11-step trees both land within 1e-4 of the
+# Black-Scholes price, by the oscillation, while 1,000 steps are 3e-5 away.
+@example(
+    kind="call",
+    spot=1.0,
+    moneyness=1.390625,
+    years=5.5,
+    rate=0.0,
+    dividend=0.15625,
+    vol=0.84375,
+)
 def test_a_european_price_converges_to_black_scholes(
     kind: str, **option: float
 ) -> None:
@@ -137,11 +193,16 @@ def test_a_european_price_converges_to_black_scholes(
         priced: float = tree(exercise="european", steps=steps, **common).price
         return abs(priced - exact)
 
-    coarse = max(error(10), error(11))
-    fine = error(1000)
-    # The error falls roughly as 1/n, with an oscillation that never makes up a
-    # hundredfold increase in steps.
-    assert fine <= coarse / 5 or fine <= 1e-9 * option["spot"]
+    # The error falls as 1/n under an envelope the theory gives: at most the
+    # published coefficient over n, to first order. Half as much again leaves
+    # room for the terms of order n^(-3/2); over 24,000 draws from this box,
+    # and its corners, the error reached 1.02 of the coefficient over n at 100
+    # steps and 1.0002 at 1,000. One step count against another cannot say this:
+    # the error at a coarse count can be nearly zero by the oscillation alone.
+    coefficient = crr_error_coefficient(**option)
+    rounding = 1e-9 * option["spot"]
+    for steps in (100, 1000):
+        assert error(steps) <= 1.5 * coefficient / steps + rounding
 
 
 def test_the_five_step_american_put_matches_the_textbook_tree() -> None:

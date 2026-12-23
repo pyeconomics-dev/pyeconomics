@@ -18,7 +18,7 @@ from typing import Any
 import numpy as np
 import pytest
 import statsmodels.api as sm
-from hypothesis import assume, given, settings
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 from pyeconomics.core import (
@@ -30,6 +30,8 @@ from pyeconomics.core import (
 )
 from pyeconomics.core.regression import COLUMNS_MAX, LAGS_MAX, ROWS_MAX
 
+EPSILON = float(np.finfo(np.float64).eps)
+
 #: statsmodels' arguments for each of our covariance types.
 STATSMODELS: dict[str, dict[str, Any]] = {
     "classical": {},
@@ -38,20 +40,28 @@ STATSMODELS: dict[str, dict[str, Any]] = {
 }
 
 
-@st.composite
-def regressions(draw: st.DrawFn) -> tuple[np.ndarray, np.ndarray, bool, int]:
+def regression(
+    rows: int, width: int, seed: int, scale: float, shift: float
+) -> tuple[np.ndarray, np.ndarray]:
     """A response with autocorrelated, heteroskedastic errors and its design."""
-    rows = draw(st.integers(8, 120))
-    width = draw(st.integers(1, 4))
-    seed = draw(st.integers(0, 2**32 - 1))
     rng = np.random.default_rng(seed)
-    scale = draw(st.sampled_from([1e-6, 1.0, 1e6]))
-    x = rng.normal(size=(rows, width)) * scale + draw(st.floats(-5.0, 5.0))
+    x = rng.normal(size=(rows, width)) * scale + shift
     errors = np.zeros(rows)
     for t in range(1, rows):
         errors[t] = 0.5 * errors[t - 1] + rng.normal() * (1.0 + abs(x[t, 0]) / scale)
     beta = rng.normal(size=width)
     y = 2.0 + x @ beta / scale + errors
+    return y, x
+
+
+@st.composite
+def regressions(draw: st.DrawFn) -> tuple[np.ndarray, np.ndarray, bool, int]:
+    """Draw a regression, with or without a constant, and a lag."""
+    rows = draw(st.integers(8, 120))
+    width = draw(st.integers(1, 4))
+    seed = draw(st.integers(0, 2**32 - 1))
+    scale = draw(st.sampled_from([1e-6, 1.0, 1e6]))
+    y, x = regression(rows, width, seed, scale, draw(st.floats(-5.0, 5.0)))
     constant = draw(st.booleans())
     lags = draw(st.integers(0, min(12, rows - 1)))
     return y, x, constant, lags
@@ -194,6 +204,8 @@ def test_an_exact_line_is_recovered_and_has_no_t_statistic(
 
 @settings(max_examples=50, deadline=None)
 @given(drawn=regressions())
+# Issue #457: a response of 820.87 in a row whose fitted value is 4.9 million.
+@example(drawn=(*regression(53, 1, 0, 1e-6, -3.5), False, 0))
 def test_residuals_are_orthogonal_to_the_regressors(
     drawn: tuple[np.ndarray, np.ndarray, bool, int],
 ) -> None:
@@ -201,12 +213,20 @@ def test_residuals_are_orthogonal_to_the_regressors(
     design = np.column_stack([np.ones(len(y)), x]) if constant else x
     assume(np.linalg.cond(design / np.max(np.abs(design), axis=0)) < 1e6)
     fit = least_squares(y, x, constant=constant)
-    residuals = np.asarray(fit.residuals)
+    fitted, residuals = np.asarray(fit.fitted), np.asarray(fit.residuals)
     scale = np.max(np.abs(design), axis=0) * np.max(np.abs(y)) * len(y)
     assert np.all(np.abs(design.T @ residuals) <= 1e-10 * scale)
-    np.testing.assert_allclose(
-        np.asarray(fit.fitted) + residuals, y, rtol=1e-12, atol=1e-12
-    )
+    # The fitted value and the residual recombine into y to rounding, and the
+    # rounding is theirs, not y's. The fit divides y by its largest magnitude,
+    # takes the residual as that less the fitted value and scales both back,
+    # and the sum below rounds once more: five roundings of half an epsilon
+    # each, two of y, one of the fitted value and two of the residual, which is
+    # no larger than the other two together. That is 3.5 epsilon of the larger
+    # of |y| and the fitted value at most; over 4,000 regressions it reached
+    # 2.3. A fixed 1e-12 of y asked more than a double holds wherever a small
+    # y is the difference of a large fitted value and a large residual.
+    room = 4 * EPSILON * np.maximum(np.abs(y), np.abs(fitted))
+    assert np.all(np.abs(fitted + residuals - y) <= room)
 
 
 def test_r_squared_is_uncentered_without_a_constant() -> None:

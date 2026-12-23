@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 import pytest
 import quantecon
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from statsmodels.tsa.filters.bk_filter import bkfilter
 from statsmodels.tsa.filters.cf_filter import cffilter
@@ -29,6 +29,7 @@ from pyeconomics.models.macro import output_gap
 FREQUENCIES = ("annual", "quarterly", "monthly")
 PER_YEAR = {"annual": 1, "quarterly": 4, "monthly": 12}
 LAMBDA = {"annual": 6.25, "quarterly": 1600.0, "monthly": 129_600.0}
+EPSILON = float(np.finfo(np.float64).eps)
 BAND = {"annual": (2, 8, 3), "quarterly": (6, 32, 12), "monthly": (18, 96, 36)}
 FILTERS = ("hp", "hamilton", "baxter_king", "christiano_fitzgerald")
 
@@ -94,12 +95,25 @@ def test_the_trend_and_the_gap_recombine_into_the_series(
     size=st.integers(3, 200),
     frequency=st.sampled_from(FREQUENCIES),
 )
+# Issue #152: 141 months at a level near 2e8, where the cycle is 1.0004e-9.
+@example(level=184356973.0, growth=0.0234375, size=141, frequency="monthly")
 def test_the_hp_filter_leaves_no_cycle_in_constant_growth(
     level: float, growth: float, size: int, frequency: str
 ) -> None:
     series = [level * math.exp(growth * t) for t in range(size)]
     outputs = run(calculation="hp", series=series, frequency=frequency, form="log")
-    assert max(abs(c) for c in outputs.cycle) < 1e-9
+    # The trend solves (I + lambda D'D) tau = x for the log series x, and the
+    # trend of a line is the line, so this cycle is the solve's rounding error.
+    # The matrix's eigenvalues lie between 1 and 1 + 16 lambda (D'D, the squared
+    # second difference, has none above 16), and a stable solve leaves an error
+    # of the order of epsilon times that condition number times the size of x.
+    # So the bound follows lambda and the level: about 6e-13 for annual data at
+    # the highest level drawn, 1.5e-10 for quarterly and 1.2e-8 for monthly,
+    # where a fixed 1e-9 was too loose for the first and too tight for the last.
+    # Over 30,000 series the cycle reached a quarter of it.
+    size_of_x = max(1.0, *(abs(math.log(value)) for value in series))
+    bound = EPSILON * (1 + 16 * LAMBDA[frequency]) * size_of_x
+    assert max(abs(c) for c in outputs.cycle) <= bound
 
 
 @pytest.mark.invariant("macro.output_gap", "band_pass_removes_linear_trend")
