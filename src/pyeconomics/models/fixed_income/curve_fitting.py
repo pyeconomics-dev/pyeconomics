@@ -113,6 +113,9 @@ _TAU_SEPARATION: Final = 1.5
 _PAR_PASSES: Final = 2
 #: How many starting points a fit refines jointly, the best of the grid's.
 _STARTS: Final = 8
+#: How many of the grid's basins a fit also starts from, the best of them: the
+#: points no worse than every neighbour, where they are not among the best.
+_BASINS: Final = 8
 #: The decays the grid of starting points tries, in years.
 _TAU_GRID: Final = tuple(
     float(t) for t in np.geomspace(_TAU_GRID_LOW, _TAU_GRID_HIGH, _TAU_GRID_SIZE)
@@ -121,9 +124,9 @@ _TAU_GRID: Final = tuple(
 _WHOLE: Final = 1e-9
 #: The most evaluations a fit can count: the grid's, scored once and again for
 #: each par pass, and the joint refinements' (each at most its cap and two more).
-_EVALUATIONS_MAX: Final = (1 + _PAR_PASSES) * _TAU_GRID_SIZE**2 + _STARTS * (
-    _EVALUATIONS_PER_START + 2
-)
+_EVALUATIONS_MAX: Final = (1 + _PAR_PASSES) * _TAU_GRID_SIZE**2 + (
+    _STARTS + _BASINS
+) * (_EVALUATIONS_PER_START + 2)
 #: scipy refuses tolerances at or below machine epsilon.
 _TOLERANCE: Final = 1e-14
 
@@ -488,6 +491,16 @@ def _evaluate(inputs: EvaluateInputs) -> EvaluateOutputs:
 # --- the fit -----------------------------------------------------------------
 
 
+def _is_basin(cell: tuple[int, int], scores: dict[tuple[int, int], float]) -> bool:
+    """Return whether no neighbour of a grid point scores below it."""
+    here = scores[cell]
+    return all(
+        here <= scores.get((cell[0] + across, cell[1] + along), math.inf)
+        for across in (-1, 0, 1)
+        for along in (-1, 0, 1)
+    )
+
+
 class _Problem:
     """One fit: the observed yields and the map from parameters to residuals."""
 
@@ -540,7 +553,7 @@ class _Problem:
         return lower, upper
 
     def starts(self) -> list[_Vector]:
-        """Return the best points of a dense grid of decays, betas by least squares.
+        """Return the starts a dense grid of decays gives, betas by least squares.
 
         For given decays the zero yields are linear in the betas, so each point
         of the grid is scored by linear least squares against zero yields. A par
@@ -549,8 +562,9 @@ class _Problem:
         yields of the best start, so the grid is scored against the zero curve
         the par yields imply. Svensson pairs keep the second decay at least 1.5
         times the first: nearly equal decays make the two humps collinear, and
-        huge offsetting betas would mimic a better fit. The grid and its order are
-        fixed, so the starts, and the fit, are deterministic.
+        huge offsetting betas would mimic a better fit. The starts are the grid's
+        best points and the best of its basins (:meth:`scored`). The grid and its
+        order are fixed, so the starts, and the fit, are deterministic.
         """
         found = self.scored(self.observed)
         if self.schedule is not None:
@@ -561,14 +575,30 @@ class _Problem:
         return found
 
     def scored(self, target: _Vector) -> list[_Vector]:
-        """Return the grid's best starts against zero yields ``target``."""
+        """Return the grid's starts against zero yields ``target``, the best first.
+
+        The starts are the grid's best points and, after them, the best of its
+        basins: the points no worse than every neighbour on the grid. The best
+        points lie together, in one valley of the sum of squares. Where the
+        curve's own decays lie in another valley, a refinement from the first
+        stops at that valley's floor, and only a start in the other reaches
+        them.
+        """
         grid = _TAU_GRID
+        size = len(grid)
         if self.svensson:
-            pairs = [(a, b) for a in grid for b in grid if b >= _TAU_SEPARATION * a]
+            cells = [
+                (i, j)
+                for i in range(size)
+                for j in range(size)
+                if grid[j] >= _TAU_SEPARATION * grid[i]
+            ]
         else:
-            pairs = [(a, a) for a in grid]
-        scored: list[tuple[float, int, _Vector]] = []
-        for order, (tau1, tau2) in enumerate(pairs):
+            cells = [(i, i) for i in range(size)]
+        scores: dict[tuple[int, int], float] = {}
+        scored: list[tuple[float, int, tuple[int, int], _Vector]] = []
+        for order, cell in enumerate(cells):
+            tau1, tau2 = grid[cell[0]], grid[cell[1]]
             level1, decay1 = _loadings(self.times, tau1)
             columns = [np.ones_like(self.times), level1, level1 - decay1]
             if self.svensson:
@@ -579,12 +609,15 @@ class _Problem:
             betas = np.clip(betas, -_BETA_FIT_LIMIT, _BETA_FIT_LIMIT)
             residuals = design @ betas - target
             taus = [tau1, tau2] if self.svensson else [tau1]
-            scored.append(
-                (float(residuals @ residuals), order, np.concatenate([betas, taus]))
-            )
-        self.evaluations += len(pairs)
+            scores[cell] = float(residuals @ residuals)
+            scored.append((scores[cell], order, cell, np.concatenate([betas, taus])))
+        self.evaluations += len(cells)
         scored.sort(key=lambda item: (item[0], item[1]))
-        return [x for _, _, x in scored[:_STARTS]]
+        best = scored[:_STARTS]
+        basins = [item for item in scored if _is_basin(item[2], scores)][:_BASINS]
+        taken = {cell for _, _, cell, _ in best}
+        others = [item for item in basins if item[2] not in taken]
+        return [x for *_, x in best + others]
 
 
 def _fit(inputs: FitInputs) -> FitOutputs:
@@ -687,7 +720,7 @@ _ECB = Reference(
 
 @model(
     id="fixed_income.curve_fitting",
-    version=1,
+    version=2,
     title="Nelson-Siegel and Svensson yield curves",
     summary=(
         "Zero yields, forward rates and par yields of Nelson-Siegel and Svensson "
@@ -740,7 +773,9 @@ _ECB = Reference(
             "[0.05, 30] years and its betas in [-1, 1]; it scores a fixed grid "
             "of 48 decays (Svensson pairs at least 1.5 apart as a ratio) by linear "
             "least squares against the zero curve the observed yields imply, "
-            "refines the eight best jointly and keeps the lowest sum of squares."
+            "refines jointly the eight best and up to eight more of the grid's "
+            "basins (points no worse than every neighbour on the grid), and "
+            "keeps the lowest sum of squares."
         ),
         (
             "Profile: default binds the evaluate calculation to the Board's GSW "
@@ -777,9 +812,9 @@ _ECB = Reference(
     ),
     references=(_NELSON_SIEGEL, _SVENSSON, _GSW, _ECB),
     evidence=Evidence.STANDARD,
-    # An evaluation takes milliseconds; a fit is an optimisation, typically a
-    # tenth of a second and a few seconds at worst (60 par yields to 100 years
-    # with monthly coupons), so the model is budgeted as heavy.
+    # An evaluation takes milliseconds; a fit is an optimisation, typically one
+    # or two tenths of a second and a few seconds at worst (60 par yields to 100
+    # years with monthly coupons), so the model is budgeted as heavy.
     cost=CostClass.HEAVY,
     tags=(
         "yield curve",
@@ -862,7 +897,13 @@ _ECB = Reference(
         Binding("tau2", "us.treasury.gsw_tau2"),
         Binding("yields", "us.treasury.par_curve", tenors="maturities"),
     ),
-    changelog=(ChangelogEntry(version=1, note="First version."),),
+    changelog=(
+        ChangelogEntry(version=1, note="First version."),
+        ChangelogEntry(
+            version=2,
+            note="Start fits from the grid's basins as well as its best points (#149).",
+        ),
+    ),
 )
 def curve_fitting(inputs: CurveFittingInputs) -> CurveFittingOutputs:
     """Run the calculation the inputs select."""

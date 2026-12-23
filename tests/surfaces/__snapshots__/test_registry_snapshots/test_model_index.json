@@ -117,7 +117,7 @@
   {
     "domain": "fixed_income",
     "id": "fixed_income.curve_fitting",
-    "version": 1
+    "version": 2
   },
   {
     "domain": "fixed_income",
