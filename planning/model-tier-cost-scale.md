@@ -263,33 +263,33 @@ the two agree.
 
 | Model (file id)       | Input | Output | Adj. price | Correct Tier | Current Tier | Status |
 | --------------------- | ----- | ------ | ---------- | ------------ | ------------ | ------ |
-| claude-opus-5-5       | $4.00 | $20.00 | $40.08     | Very High    | Very High    | ✓      |
-| claude-fable-5.2      | $8.00 | $40.00 | $36.15     | Very High    | Very High    | ✓      |
-| gpt-6.2-astra         | $8.00 | $40.00 | $25.34     | Very High    | Very High    | ✓      |
-| gpt-6.3-astra         | $8.00 | $40.00 | $25.34     | Very High    | Very High    | ✓      |
-| gemini-4-carbon       | $4.00 | $20.00 | $22.29     | High         | High         | ✓      |
-| gemini-4-neon         | $3.00 | $15.00 | $20.33     | High         | High         | ✓      |
-| muse-wonder           | $4.00 | $20.00 | $11.71     | Medium       | Medium       | ✓      |
-| gemini-4-hydrogen     | $1.50 | $7.50  | $10.54     | Medium       | Medium       | ✓      |
-| claude-sonnet-5-5     | $2.00 | $10.00 | $7.94      | Low          | Low          | ✓      |
-| kimi-k3               | $3.00 | $15.00 | $7.72      | Low          | Low          | ✓      |
-| grok-4.7              | $2.00 | $6.00  | $7.57      | Low          | Low          | ✓      |
-| gpt-6.2-sol           | $2.00 | $10.00 | $6.27      | Low          | Low          | ✓      |
-| glm-5.3               | $1.40 | $4.40  | $4.68      | Low          | Low          | ✓      |
-| gemini-helium         | $1.50 | $7.50  | $4.12      | Low          | Low          | ✓      |
-| muse-spark-1.3        | $1.25 | $4.25  | $3.60      | Low          | Low          | ✓      |
-| gemini-3.8-flash      | $0.75 | $3.75  | $3.16      | Low          | Low          | ✓      |
-| gpt-6.1-terra         | $1.00 | $5.00  | $2.34      | Low          | Low          | ✓      |
+| claude-opus-5-5       | $4.00 | $20.00 | $39.08     | Very High    | Very High    | ✓      |
+| claude-fable-5.2      | $8.00 | $40.00 | $34.61     | Very High    | Very High    | ✓      |
+| gpt-6.2-astra         | $8.00 | $40.00 | $25.23     | Very High    | Very High    | ✓      |
+| gemini-4-carbon       | $4.00 | $20.00 | $22.57     | High         | High         | ✓      |
+| gemini-4-neon         | $3.00 | $15.00 | $20.05     | High         | High         | ✓      |
+| gpt-6.3-astra         | $8.00 | $40.00 | $13.05     | Medium       | Medium       | ✓      |
+| muse-wonder           | $4.00 | $20.00 | $11.67     | Medium       | Medium       | ✓      |
+| gemini-4-hydrogen     | $1.50 | $7.50  | $10.65     | Medium       | Medium       | ✓      |
+| claude-sonnet-5-5     | $2.00 | $10.00 | $7.86      | Low          | Low          | ✓      |
+| gemini-helium         | $1.50 | $7.50  | $7.78      | Low          | Low          | ✓      |
+| kimi-k3               | $3.00 | $15.00 | $7.60      | Low          | Low          | ✓      |
+| grok-4.7              | $2.00 | $6.00  | $7.32      | Low          | Low          | ✓      |
+| gpt-6.2-sol           | $2.00 | $10.00 | $6.30      | Low          | Low          | ✓      |
+| glm-5.3               | $1.40 | $4.40  | $4.61      | Low          | Low          | ✓      |
+| muse-spark-1.3        | $1.25 | $4.25  | $3.58      | Low          | Low          | ✓      |
+| gemini-3.8-flash      | $0.75 | $3.75  | $3.14      | Low          | Low          | ✓      |
+| gemini-3.5-flash-lite | $0.30 | $2.50  | $2.49      | Low          | Low          | ✓      |
+| gpt-6.1-terra         | $1.00 | $5.00  | $2.37      | Low          | Low          | ✓      |
 | claude-haiku-5-5      | $0.10 | $0.50  | $1.93      | Low          | Low          | ✓      |
 | kimi-k2.7-code        | $0.95 | $4.00  | $1.71      | Low          | Low          | ✓      |
 | mistral-large-4       | $0.70 | $2.10  | $1.05      | Low          | Low          | ✓      |
 | composer-2.5          | $0.50 | $2.50  | $1.00      | Low          | Low          | ✓      |
-| gemini-3.5-flash-lite | $0.30 | $2.50  | $0.85      | Low          | Low          | ✓      |
-| deepseek-flash        | $0.15 | $0.60  | $0.69      | Low          | Low          | ✓      |
+| deepseek-flash        | $0.15 | $0.60  | $0.67      | Low          | Low          | ✓      |
 | gpt-oss-120b          | $0.15 | $0.60  | $0.61      | Low          | Low          | ✓      |
-| gpt-oss-20b           | $0.07 | $0.30  | $0.51      | Low          | Low          | ✓      |
+| gpt-oss-20b           | $0.07 | $0.30  | $0.52      | Low          | Low          | ✓      |
+| glm-5.3-flash         | $0.15 | $0.50  | $0.45      | Low          | Low          | ✓      |
 | mistral-small-4       | $0.15 | $0.60  | $0.26      | Low          | Low          | ✓      |
-| glm-5.3-flash         | $0.15 | $0.50  | $0.24      | Low          | Low          | ✓      |
 | gpt-6-luna            | $0.10 | $0.50  | $0.23      | Low          | Low          | ✓      |
 
 
@@ -447,3 +447,5 @@ model per line, in exactly this form:
 - mistral/Ministral 3 3B — named by one source only; re-checked each run (declined 2026-12-09)
 - mistral/Ministral 3 8B — named by one source only; re-checked each run (declined 2026-12-09)
 - google/Gemini Nano Banana 2.1 — an image, audio, video, embedding, robotics or computer-use model; the catalog rates general text models (declined 2026-12-15)
+- anthropic/Claude Opus 5.6 — named by one source only; re-checked each run (declined 2026-12-21)
+- anthropic/Claude Sonnet 5.6 — named by one source only; re-checked each run (declined 2026-12-21)

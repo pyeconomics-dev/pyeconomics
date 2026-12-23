@@ -88,6 +88,13 @@ backup's own platform and dial. Use the selector the same way wherever
 else the roadmap names a model or platform, and never name an older
 version of a series (GPT-6 Sol where GPT-6.1 Sol runs).
 
+For each phase, follow either table layout with **When to run:**
+and one **Suggested command** before the rationale. Check both
+against §5 Sequencing & dependencies. Name all prerequisites and
+any explicitly parallel phases. Put the exact command on its own
+line, e.g. `/roadmap-phase 2`. Add only a necessary output path.
+Phase planning never takes `--worktree`.
+
 Honor the template's style rules: 80-column prose, no `<PLACEHOLDER>`
 tokens left, every `<!-- ... -->` guidance block stripped, numbers
 marked "TBD" rather than invented, every phase carrying

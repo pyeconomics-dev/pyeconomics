@@ -138,6 +138,15 @@ Settings table's Backup row with the backup's own platform and dial,
 and never name an older version of a series (GPT-6 Sol where GPT-6.1
 Sol runs, Opus 5 where Opus 5.5 does).
 
+For every step including QA, follow either table layout with
+**When to run:** and one **Suggested command** before the rationale.
+Check both against Execution Order and the parent's Sequencing &
+dependencies. Name all prerequisites (every branch at a join) and
+any explicitly parallel peers. Put the exact command on its own line,
+e.g. `/roadmap-step 2 4` for serial work or `/roadmap-step 2 4 --worktree`
+for a parallel step in a separate chat. Include any necessary path
+as the template directs. Use the actual phase ID and step number.
+
 Honor the template's style rules: 80-column prose, zero `{{...}}`
 tokens left, `**Status:** Not started` directly under the title and
 directly under every `## Step` heading (the step's own PR flips it and

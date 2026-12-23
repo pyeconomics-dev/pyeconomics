@@ -85,6 +85,13 @@ reasoning rung — because a phase roadmap fixes every step after it. The
 operator picks the option; `prompts/phase-roadmap.md` checks the session is
 one of them before it writes anything.
 
+Each table has a **When to run:** note and a **Suggested command**.
+Check the named prerequisites first. `/roadmap-phase 2` writes a plan.
+`/roadmap-step 2 4` executes a step. For steps explicitly drawn in
+parallel, use each step's `--worktree` command in a separate chat.
+Wait for all incoming branches before starting a step that needs
+their results. In Codex use `$roadmap-step 2 4` for the same step.
+
 ## Paste-prompt
 
 Do not type the ask each time. Open `prompts/phase-roadmap.md` (or
