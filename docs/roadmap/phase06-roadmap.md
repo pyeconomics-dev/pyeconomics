@@ -9289,8 +9289,11 @@ already enforces. New conversation per phase-boundary hygiene.
       one UTC day of that dataset's own trades, with no official
       close or settlement price and no adjustment, so it is no
       exact substitute for a concept that is an exchange's daily
-      close, and Databento bills its account for each time-series
-      request, which a fallback that reaches it must say.
+      close (as recorded on 2026-12-23, a US equity's bars held a
+      Saturday: Friday's last hour of extended trading, after
+      midnight UTC), and Databento bills its account for each
+      time-series request, which a fallback that reaches it must
+      say.
       Interactive Brokers (#519), Trading Economics (#520) and
       FactSet (#516) are deferred by issue, as are LSEG Workspace
       (#517), WRDS (#518), Macrobond (#521) and Morningstar Direct
