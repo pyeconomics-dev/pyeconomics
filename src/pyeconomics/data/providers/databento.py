@@ -90,6 +90,14 @@ This is an AI review of the published terms, not counsel's.
   or a requested symbol does not exist"; 422 for a request it will not
   process; 429 with ``Retry-After``. The body is ``{"detail": ...}``, whose
   ``case`` names the error; no message of it is ever quoted.
+- **What an account answered** (recorded 2026-12-23): the bars of a symbol
+  the dataset never had came back HTTP 206 with the header row and nothing
+  under it, not the table's 404, and the symbology then listed the symbol
+  under ``not_found``. So the status of the bars never decides whether a
+  symbol exists; the symbology does. A US equity's bars held a Saturday: the
+  last hour of Friday's extended trading, which falls after midnight UTC.
+  The range's ``end`` was an instant of the read itself, which a recording
+  keeps only the day of.
 
 Examples
 --------
@@ -222,6 +230,8 @@ _DATASET: Final = re.compile(r"[A-Z0-9]{2,16}\.[A-Z0-9]{2,16}")
 _SYMBOL: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+*=@/^-]{0,63}")
 _INSTANT: Final = re.compile(r"(\d{4}-\d{2}-\d{2})(T[0-9:.]+)?Z?")
 _NONZERO: Final = re.compile(r"[1-9]")
+#: A day's first instant, as Databento writes one (``pretty_ts``).
+_MIDNIGHT: Final = "T00:00:00." + "0" * 9 + "Z"
 _ALL_SYMBOLS: Final = "ALL_SYMBOLS"
 _ONE_DAY: Final = dt.timedelta(days=1)
 #: The statuses of a bars request that symbology explains: an unknown symbol.
@@ -783,9 +793,18 @@ class Databento(DataProvider):
     def synthesize(
         self, request: Request, response: Response, *, seed: str
     ) -> Response:
-        """Replace every price, volume and identifier; keep the days and the shape."""
-        if request.path == RANGE_PATH or not response.body.strip():
-            return response  # a range holds dates alone
+        """Replace every price, volume and identifier; keep the days and the shape.
+
+        A range keeps its days and loses the time of day of each end: that
+        instant is when the key's own entitlements let the data be read, which
+        is the account's and no test's.
+        """
+        if not response.body.strip():
+            return response
+        if request.path == RANGE_PATH:
+            if not response.ok:
+                return response
+            return replace(response, body=_synth_range(s.body_object(response, _ID)))
         if request.path == BARS_PATH:
             return replace(response, body=_synth_bars(_table(response), seed))
         return replace(
@@ -795,6 +814,25 @@ class Databento(DataProvider):
 
 def _json_bytes(value: object) -> bytes:
     return json.dumps(value, separators=(",", ":")).encode()
+
+
+def _synth_range(body: dict[str, Any]) -> bytes:
+    """Set each span's end to its day's midnight; the provider reads the day alone.
+
+    The starts are the days Databento publishes for a dataset. An end is the
+    instant, to the microsecond, up to which this key could read when it
+    asked.
+    """
+    schemas = body.get("schema")
+    spans = [body, *(schemas.values() if isinstance(schemas, dict) else ())]
+    for span in spans:
+        if not isinstance(span, dict):
+            continue
+        end = span.get("end")
+        matched = _INSTANT.fullmatch(end) if isinstance(end, str) else None
+        if matched is not None:
+            span["end"] = f"{matched.group(1)}{_MIDNIGHT}"
+    return _json_bytes(body)
 
 
 class _Lines:

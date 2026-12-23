@@ -455,9 +455,20 @@ From Phase 6 Step 14, which adds Databento, the one batch-2 vendor admitted:
   answer needs (`databento.exchange`): the dataset's range under the key
   first, the window kept inside it, and no time-series request at all for a
   window outside it. Its bars answer an unknown symbol and a window with no
-  trade alike, so the vendor's symbology decides: only a symbol it does not
-  map is `SeriesNotFoundError`, and an `exchange` that asked symbology in the
-  bars' place returns that answer in the bars' slot.
+  trade alike (HTTP 206 with the header row and nothing under it, as recorded
+  on 2026-12-23, where its error table says 404), so the vendor's symbology
+  decides: only a symbol it does not map is `SeriesNotFoundError`, and an
+  `exchange` that asked symbology in the bars' place returns that answer in
+  the bars' slot.
+- What a vendor answers "given the user's entitlements" is the account's, a
+  date included. Databento's dataset range ends at the instant the key could
+  read up to when it asked, so `synthesize()` keeps each end's day and no time
+  of day, which is all the provider reads. Read a first recording for what
+  only that account could have answered, not only for numbers and free text,
+  then record again: the recorder's leftover check passes a date.
+- A test harness that rebuilds a request off the wire reads a form as well as
+  JSON (`test_provider_proxy.py Replaying.request`): the first form-encoded
+  provider stopped its source thread there, which showed as a read timeout.
 - A daily bar built from one dataset's trades over a UTC day is not an
   exchange's session bar and holds no official close or settlement price: the
   frame says so in its notes (`bar_basis`, `price_basis`), and it is no exact

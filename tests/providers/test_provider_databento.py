@@ -857,16 +857,59 @@ def test_synthesize_keeps_the_days_and_no_value_databento_sent() -> None:
         resolve, Response(200, b"{}", FIXED_NOW), seed=AAPL
     ).body == (b'{"result":{}}')
 
-    # A range holds dates alone, and an empty answer nothing: both are kept.
-    answer = Response(200, _bytes(_range()), FIXED_NOW)
-    assert provider.synthesize(ranged, answer, seed=AAPL) is answer
-    assert recorder.leftovers(ranged, answer.body, answer.body) == []
+    # A refusal and an empty answer are kept as they came.
+    refused = Response(401, _refusal("auth_authentication_failed", 401), FIXED_NOW)
+    assert provider.synthesize(ranged, refused, seed=AAPL) is refused
     empty = Response(200, b"", FIXED_NOW)
     assert provider.synthesize(bars, empty, seed=AAPL) is empty
     header_only = Response(200, _csv(), FIXED_NOW)
     assert _cells(provider.synthesize(bars, header_only, seed=AAPL).body) == [
         HEADER.split(",")
     ]
+
+
+def test_a_synthetic_range_keeps_its_days_and_no_time_of_day() -> None:
+    recorder = _load_recorder()
+    provider = Databento()
+    ranged = provider.build_requests(Query(series=(AAPL,)))[0]
+
+    # A range keeps its days. The time of day of an end is the instant the
+    # key could read up to when it asked, so it goes; the provider reads the
+    # same days from either.
+    late = "2025-12-20T21:32:06.841849000Z"
+    sent = {
+        "start": _stamp("2018-05-01"),
+        "end": late,
+        "schema": {
+            SCHEMA: {"start": _stamp("2018-05-01"), "end": late},
+            "trades": "none",
+            "mbo": {"start": _stamp("2018-05-01"), "end": None},
+        },
+    }
+    answer = Response(200, _bytes(sent), FIXED_NOW)
+    made = provider.synthesize(ranged, answer, seed=AAPL)
+    assert recorder.leftovers(ranged, answer.body, made.body) == []
+    assert json.loads(made.body) == {
+        "start": _stamp("2018-05-01"),
+        "end": _stamp("2025-12-20"),
+        "schema": {
+            SCHEMA: {"start": _stamp("2018-05-01"), "end": _stamp("2025-12-20")},
+            "trades": "none",
+            "mbo": {"start": _stamp("2018-05-01"), "end": None},
+        },
+    }
+    assert late.encode() not in made.body
+    from pyeconomics.data.providers import databento as module  # noqa: PLC0415
+
+    available = module._available  # noqa: SLF001 - the days the provider reads
+    assert available(made, AAPL) == available(answer, AAPL)
+    bare = Response(
+        200, _bytes({"start": _stamp("2020-01-01"), "end": late}), FIXED_NOW
+    )
+    assert json.loads(provider.synthesize(ranged, bare, seed=AAPL).body) == {
+        "start": _stamp("2020-01-01"),
+        "end": _stamp("2025-12-20"),
+    }
 
 
 def test_a_synthetic_value_is_never_the_one_databento_sent() -> None:
