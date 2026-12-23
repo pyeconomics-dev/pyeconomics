@@ -139,6 +139,19 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Changed
 
+- A rate read from a source's percentage is the double nearest its decimal.
+  `percent_to_decimal` divides the percentage as written, in decimal
+  arithmetic, so a published 4.57 is `0.0457`, not the double one unit in the
+  last place away that binary division gave and JSON showed as a long run of
+  digits (issue #256). Nothing is rounded to a number of places. About one
+  published rate in four changes in its last digit, in every provider that
+  converts a percentage and in results computed from such a rate, so output
+  compared with an earlier release's (a stored result, a parity check against
+  a deployed service, a snapshot) can differ there, by about one part in
+  10^16. The hosted site's kept history of a series it reads by window
+  (Treasury's curves, the federal funds rate, five BLS series) takes the new
+  values only as that history is read again (issue #523).
+
 - The hosted image's banned list (ci.yml's `container` job and
   `tests/server/test_container.py`) is derived from the providers' extras by
   `scripts/checks/hosted_banned.py`, matched by exact normalized name, so a
@@ -222,6 +235,11 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- `portfolio.mean_variance` refuses frontier targets far beyond nearly equal
+  expected returns with its `DomainError` alone. The frontier's variances
+  overflowed first, and NumPy's `RuntimeWarning` reached the caller ahead of
+  the refusal (an error wherever warnings are errors). The refusal and every
+  output are unchanged (issue #151).
 - `fixed_income.curve_fitting` is version 2: a fit also starts from up to eight
   of the grid's basins (the points no worse than every neighbour), not from its
   eight best points alone. Version 1's starts could all lie in one valley of the
