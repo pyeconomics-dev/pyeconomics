@@ -8925,9 +8925,9 @@ checklist already demands. New conversation per phase-boundary hygiene.
   dependency audit clean, every new closure within the licence allowlist — and
   no credential or live answer reached a log, a cassette or the agent's session.
 
-## Step 15 — Fallback Policy and Premium-Only Datasets
+## Step 15 — Fallback Policy and Premium-Only Datasets ✅
 
-**Status:** Not started
+**Status:** Complete — PR #563 (2026-12-23)
 
 > **Goal:** Wire the paid providers into the catalog under one fallback policy
 > (ROADMAP §4 6.5; ADR-0014 decision 16). `catalog.definitions.Tier` gains
@@ -8977,6 +8977,8 @@ MCP endpoint whose series routes take `strict`; production at the next release.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-23: Quality Runner-up — Fable 5.2 · XHigh.
 
 **Conversation:** New
 
@@ -11849,7 +11851,7 @@ workflow above maps directly to the corresponding row below.
 | 12   | Bloomberg: session + budget    | GPT-6.3 Astra   | Deferred — #444    |
 | 13   | Bloomberg: mappings, consensus | GPT-6.3 Astra   | Deferred — #444    |
 | 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Complete — PR #526 |
-| 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Not started        |
+| 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Complete — PR #563 |
 | 16   | OpenBB bridge                  | GPT-6.3 Astra   | Not started        |
 | 17   | Guides + referral links        | GPT-6.3 Astra   | Not started        |
 | 18   | Release: the next minor        | GPT-6.3 Astra   | Not started        |
