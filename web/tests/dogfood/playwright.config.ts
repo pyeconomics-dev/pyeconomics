@@ -1,6 +1,6 @@
 // web/tests/dogfood/playwright.config.ts
 // The dogfooding harness (docs/design/dogfooding.md section 5): every page
-// type at three widths in both themes, and the scripted task states, into the
+// type at five widths in both themes, and the scripted task states, into the
 // git-ignored web/dogfood-out/<run>/. Not part of the end-to-end run, whose
 // testDir is tests/e2e. Chromium is launched without --hide-scrollbars, so
 // scrollbars are drawn as on Windows, where #319 showed. Against the local

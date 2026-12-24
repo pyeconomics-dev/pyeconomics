@@ -4,12 +4,15 @@
 // accessibility tree, and a record of load timings, fonts, horizontal
 // overflow, boxes that scroll without a maximum height (#319's class),
 // console errors and policy violations. A phone's width is emulated as a
-// phone. The harness records what it sees; it fails only when a page does not
-// answer with its status, so a round always gets every capture it can.
+// phone; 320 pixels is a desktop window with its scrollbar drawn (pages.ts). A
+// paragraph with a mail address is masked in every picture and replaced in the
+// accessibility tree. The harness records what it sees; it fails only when a
+// page does not answer with its status, so a round always gets every capture
+// it can.
 import { expect, test } from "@playwright/test";
 
 import { THEMES, VIEWPORTS, pageTypes } from "./pages.ts";
-import { APP, measure, prepare, screenshots, scrollThrough, write, writeRecord } from "./support.ts";
+import { APP, measure, prepare, redact, screenshots, scrollThrough, write, writeRecord } from "./support.ts";
 
 for (const type of pageTypes(APP)) {
   for (const viewport of VIEWPORTS) {
@@ -30,7 +33,7 @@ for (const type of pageTypes(APP)) {
         const measures = await measure(page);
         const stem = `pages/${type.id}/${viewport.name}-${theme}`;
         const shots = await screenshots(page, stem);
-        const aria = write(`${stem}.aria.yml`, await page.locator("body").ariaSnapshot());
+        const aria = write(`${stem}.aria.yml`, redact(await page.locator("body").ariaSnapshot()));
         writeRecord({
           kind: "page",
           id: type.id,
