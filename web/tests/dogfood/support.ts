@@ -12,7 +12,10 @@
 // it (Phase 5 Step 20). Nothing here prints, logs or writes it, and a record
 // holds no request header at all. On a deployed site the analytics tracker is
 // switched off before any page script runs, so a round adds nothing to the
-// Gate G2 counts. Output goes to the git-ignored web/dogfood-out/<run>/.
+// Gate G2 counts. No picture or record holds personal data: a paragraph with a
+// mail address is masked in every picture (`personal`), and text a record keeps
+// has an address replaced (`redact`). Output goes to the git-ignored
+// web/dogfood-out/<run>/.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,6 +66,20 @@ export function write(relativePath: string, data: string | Buffer): string {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, data);
   return relativePath;
+}
+
+/**
+ * What a picture must not show: a paragraph with a mail address in it, masked
+ * as the visual baselines mask it (Phase 7 Step 2). The block a mask draws is
+ * the harness's, not the site's.
+ */
+export function personal(page: Page): Locator[] {
+  return [page.locator("p:has(a[href^='mailto:'])")];
+}
+
+/** Text as a record keeps it: a mail address replaced by words. */
+export function redact(text: string): string {
+  return text.replaceAll(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[mail address]");
 }
 
 /** What a page raised while it was watched. */
@@ -278,14 +295,15 @@ export async function measure(page: Page): Promise<Measures> {
 /** The first screen, the whole page and the page as viewport-high tiles. */
 export async function screenshots(page: Page, stem: string): Promise<{ first: string; full: string; tiles: string[] }> {
   const size = page.viewportSize() ?? { width: 1440, height: 900 };
-  const first = write(`${stem}.first.png`, await page.screenshot());
-  const full = write(`${stem}.full.png`, await page.screenshot({ fullPage: true }));
+  const mask = personal(page);
+  const first = write(`${stem}.first.png`, await page.screenshot({ mask }));
+  const full = write(`${stem}.full.png`, await page.screenshot({ fullPage: true, mask }));
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const tiles: string[] = [];
   for (let index = 0; index * size.height < height && index < MAX_TILES; index += 1) {
     const y = index * size.height;
     const clip = { x: 0, y, width: size.width, height: Math.min(size.height, height - y) };
-    tiles.push(write(`${stem}.tile-${String(index + 1).padStart(2, "0")}.png`, await page.screenshot({ fullPage: true, clip })));
+    tiles.push(write(`${stem}.tile-${String(index + 1).padStart(2, "0")}.png`, await page.screenshot({ fullPage: true, clip, mask })));
   }
   return { first, full, tiles };
 }
@@ -303,6 +321,8 @@ export interface CaptureRecord {
   measures: Measures | null;
   violations: Watch["violations"];
   errors: string[];
+  /** What a task saw on the way: a count, an address, whether a value was kept. */
+  notes?: string[];
 }
 
 export function writeRecord(record: CaptureRecord): void {

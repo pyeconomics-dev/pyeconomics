@@ -18,25 +18,36 @@ stopped, what it cost and what is left.
 | [3](round-3.md) | 2026-11-16 | 7.38 | −0.13 | 0 | 0 | 13 | 19 | 17, 4, 0 |
 | [Confirmation](confirmation.md), on staging | 2026-11-18 | 7.38 | 0.00 | 0 | 1 | 19 | 27 | 20, 1, 0 |
 | [Production](production.md), the readiness gate's | 2026-11-27 | 7.38 | 0.00 | 0 | 0 | 11 | 13 | 18, 3, 0 |
+| [Phase 7 baseline](phase07-baseline.md), on production 1.0.0 | 2026-12-23 | 7.38 | 0.00 | 0 | 0 | 10 | 17 | 19, 2, 0 |
 
 The median is the median of the five evaluators' means over the rubric's eight
 dimensions. By dimension:
 
-| Dimension | Round 0 | Round 1 | Round 2 | Round 3 | Confirmation | Production |
-| --- | --- | --- | --- | --- | --- | --- |
-| D1 First impression and identity | 5 | 8 | 8 | 8 | 8 | 8 |
-| D2 Hierarchy and layout | 5 | 7 | 7 | 7 | 7 | 7 |
-| D3 Typography and formulas | 6 | 8 | 8 | 8 | 8 | 8 |
-| D4 Colour, contrast and theming | 5 | 8 | 8 | 7 | 8 | 7 |
-| D5 Interaction, feedback and motion | 6 | 7 | 7 | 7 | 7 | 7 |
-| D6 Navigation and findability | 6 | 6 | 7 | 7 | 7 | 7 |
-| D7 Content and microcopy | 6 | 6 | 7 | 6 | 7 | 7 |
-| D8 Trust and polish | 6 | 7 | 8 | 8 | 7 | 8 |
+| Dimension | Round 0 | Round 1 | Round 2 | Round 3 | Confirmation | Production | Phase 7 baseline | Its Phase 7 tasks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D1 First impression and identity | 5 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| D2 Hierarchy and layout | 5 | 7 | 7 | 7 | 7 | 7 | 7 | 7 |
+| D3 Typography and formulas | 6 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| D4 Colour, contrast and theming | 5 | 8 | 8 | 7 | 8 | 7 | 7 | 7 |
+| D5 Interaction, feedback and motion | 6 | 7 | 7 | 7 | 7 | 7 | 7 | 6 |
+| D6 Navigation and findability | 6 | 6 | 7 | 7 | 7 | 7 | 7 | 6 |
+| D7 Content and microcopy | 6 | 6 | 7 | 6 | 7 | 7 | 7 | 7 |
+| D8 Trust and polish | 6 | 7 | 8 | 8 | 7 | 8 | 8 | 6 |
 
 The readiness gate's round (Phase 5 Step 20) ran on production, on the release
 candidate `1.0.0rc2`, with fresh evaluators: median 7.38, as round 3's, with no
 Blocker or High, so the design and UX criterion passed. Its findings are in issue
 #408 and the issues it names.
+
+The Phase 7 baseline (Phase 7 Step 2) ran on production again, on the release
+`1.0.0`, before any of the website's redesign: median 7.38 once more, with no
+Blocker or High on the 21 tasks every round asks. The row above counts those
+tasks. It also asked the five tasks the protocol gained that day, one for each
+persona, for the pages the redesign builds: scored a second time, their median is
+6.63, with one pass, three hard and one fail, and three High findings, each a
+finding the website review already rates High. Its findings are rows of
+[the findings ledger](../phase07-findings.md); Phase 7 Step 17 is held to 7.38
+and asks the five tasks again.
 
 ## The trend
 

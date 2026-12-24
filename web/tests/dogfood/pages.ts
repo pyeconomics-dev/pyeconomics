@@ -1,8 +1,9 @@
 // web/tests/dogfood/pages.ts
 // What the dogfooding harness captures (docs/design/dogfooding.md section 5):
-// one page of every type, at a phone's, a tablet's and a desktop's width, in
-// light and dark. Steps 17, 18 and 20 run this list unchanged; a new page type
-// joins it in the same pull request as the protocol's change log.
+// one page of every type, at a narrow window's, two phones', a tablet's and a
+// desktop's width, in light and dark. Steps 17, 18 and 20 of Phase 5 ran this
+// list at three widths; Phase 7 Step 2 added 320 and 412 pixels. A new page
+// type joins it in the same pull request as the protocol's change log.
 
 /** One page type and the page that stands for it. */
 export interface PageType {
@@ -59,11 +60,27 @@ export interface Viewport {
   phone: boolean;
 }
 
+// 320 pixels is a desktop window, its scrollbar drawn: what a 1280-pixel
+// window shows at 400% zoom (WCAG 2.2, 1.4.10 Reflow), where the scrollbar
+// leaves the page 305 pixels. The Phase 7 review's finding 32 showed only
+// there. 412 pixels is a current Android phone, the width issue #409 showed at.
 export const VIEWPORTS: readonly Viewport[] = [
+  { name: "320x568", width: 320, height: 568, phone: false },
   { name: "390x844", width: 390, height: 844, phone: true },
+  { name: "412x915", width: 412, height: 915, phone: true },
   { name: "820x1180", width: 820, height: 1180, phone: false },
   { name: "1440x900", width: 1440, height: 900, phone: false },
 ];
+
+/**
+ * The sizes the scripted task states are captured at: a phone's and a
+ * desktop's, as in every round since Phase 5 Step 17. The widths Phase 7 Step 2
+ * added are for the page captures; a task state is an interaction, and its
+ * round stays the size of the earlier ones.
+ */
+export const TASK_VIEWPORTS: readonly Viewport[] = VIEWPORTS.filter((viewport) =>
+  ["390x844", "1440x900"].includes(viewport.name),
+);
 
 export const THEMES = ["light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];

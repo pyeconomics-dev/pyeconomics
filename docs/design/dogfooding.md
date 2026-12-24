@@ -82,6 +82,39 @@ On a phone in a train, on a slow and patchy connection.
 4. "Open the menu of domains and go to one."
 5. "Read a long formula on a model page."
 
+### The Phase 7 tasks
+
+Added on 2026-12-23 (Phase 7 Step 2), before any of the pages they are for
+exists: a home page that opens on a worked answer, a page that starts from a
+question, a calculator that knows when its result is out of date, a catalog too
+large to read through, and a series page that offers a chart here or a command
+to run at home (ADR-0015 decides their shape). Each task is asked of the site as
+it stands, so a later round measures the new pages against what a visitor could
+do before them. There is one for each persona, numbered after that persona's
+own tasks:
+
+- **P1, task 5.** "I do not know what the model is called. My question is: if
+  yields rise by one percentage point, how much does a bond's price fall? Start
+  from the question and find the page that answers it."
+- **P2, task 6.** "There are dozens of models. Narrow the list to the
+  fixed-income ones that run instantly, open one, then go back: is the list
+  still narrowed the way I left it?"
+- **P3, task 5.** "I need US consumer prices over a century or more. Find that
+  series, and decide whether I can look at it as a chart on the site or must
+  run a command on my own computer, and which command."
+- **P4, task 5.** "The home page shows a calculation already filled in. Change
+  one of its numbers and see the new answer, then go to that model's full
+  calculator: is my number still there?"
+- **P5, task 6.** "Run a calculator, then change one input. Does the page tell
+  me that the answer on the screen is for the old numbers? Then type something
+  impossible, and get back to a correct answer."
+
+An evaluator does its Phase 7 task **after** it has returned its scores for the
+tasks above, and then scores the eight dimensions a second time, for the pages
+that task used. The second set never changes the first, so a round's median
+stays comparable with every round before these tasks existed. A round's record
+gives the two sets side by side (section 6).
+
 ## 2. The rubric
 
 Each evaluator scores each of the eight dimensions from 1 to 10 for the pages they
@@ -126,7 +159,7 @@ explains it.
 - **In a real browser.** The evaluator does its tasks with the `visit` tool, at
   the widths and themes its persona implies (P5 at 390 wide; the others at 1440
   and at least once at 390), and reads the harness's screenshots for every page
-  type at all three widths in both themes.
+  type at all five widths in both themes.
 - **Returns** one JSON document, and nothing else counts:
 
 ```json
@@ -140,7 +173,7 @@ explains it.
   "findings": [
     {
       "page": "/models/fixed-income/duration/",
-      "viewport": "390x844 | 820x1180 | 1440x900 | all",
+      "viewport": "320x568 | 390x844 | 412x915 | 820x1180 | 1440x900 | all",
       "theme": "light | dark | both",
       "severity": "Blocker | High | Medium | Low",
       "dimension": "D1 … D8",
@@ -162,13 +195,27 @@ You have:
 - a browser tool: `node tests/dogfood/visit.ts --help` (run from web/), which
   opens pages in Chromium at a width and theme you choose, follows steps you give
   it (click, fill, select, press, scroll) and saves screenshots you can read;
-- the harness's screenshots of every page type at 390, 820 and 1440 wide in light
-  and dark, listed in <harness index>.
+- the harness's screenshots of every page type at 320, 390, 412, 820 and 1440
+  wide in light and dark, listed in <harness index>.
 
 Rules: do not read any source code, diff, git history, pull request or anything
 under docs/design/ or web/src/; judge only what a visitor sees. Never print,
 log or write an environment variable. Score the site with this rubric
 <sections 2 and 3>. Return only the JSON document in <section 4's schema>.
+```
+
+Its Phase 7 task reaches an evaluator in a second message, once that document
+is in:
+
+```text
+Your scores and findings are recorded and will not change. One more task, for
+the same visitor, on the same site, with the same tools and rules: <the
+persona's Phase 7 task>.
+
+Do it in the browser. Then score the eight dimensions again, with the same
+rubric, for the pages this task used and nothing else. Return only a JSON
+document in the same schema: this task's number, outcome and notes, the eight
+scores, and the findings this task raised.
 ```
 
 ## 5. The harness
@@ -180,9 +227,10 @@ scrollbars are drawn as they are on Windows (issue #319 showed only there).
 ```text
 cd web
 npm run build                       # the local build
-npm run dogfood                     # every page type: 3 widths x 2 themes
+npm run dogfood                     # every page type: 5 widths x 2 themes
 npm run dogfood -- --grep tasks     # the scripted interaction states only
 node tests/dogfood/visit.ts --help  # the evaluators' browser tool
+node tests/dogfood/baseline.ts --help  # Phase 7's measurements of a copy
 ```
 
 - **Local** (the default): `wrangler dev` serves `dist/` on 127.0.0.1:8788 and
@@ -212,11 +260,42 @@ node tests/dogfood/visit.ts --help  # the evaluators' browser tool
   serve), `/data/`, a concept, `/coverage/`, `/search/`, a problem page,
   `/newsletter/`, `/pro/`, a legal page, `/sources/` and the 404 page. They are
   listed in `web/tests/dogfood/pages.ts`.
-- **Widths and themes:** 390x844, 820x1180 and 1440x900, each in light and dark.
-- **Task states** (`tasks.spec.ts`): a calculator before and after a run, a run
-  with a chart, a family's calculation switched, a problem shown for a bad input,
-  the explorer's chart, a search, the domains menu open on a phone, and the
-  library-only notice. Sign-up forms are always captured empty.
+- **Widths and themes:** 320x568, 390x844, 412x915, 820x1180 and 1440x900, each
+  in light and dark. 390 and 412 are phones (touch, a scrollbar that takes no
+  room). 320 is a desktop window that narrow, with its scrollbar drawn: the
+  width WCAG 2.2's reflow criterion (1.4.10) names, at which a page must not
+  scroll sideways. A contact sheet shows one page type's first screen at the
+  five widths, light above dark.
+- **Pictures an agent can read.** An agent's tools pass a picture on as it is
+  only while it is under about half a megabyte and no side is longer than
+  2,000 pixels; a heavier or longer one is recompressed or shrunk on the way,
+  and the maintainer's machine withholds a picture that is no longer the file
+  it allowed. So a contact sheet heavier than 450 KB is drawn as one sheet for
+  each theme, `index.md` lists every other picture over either limit under
+  "Pictures too large to read whole", and a whole page (`.full.png`) is for a
+  person's eye: an agent reads its tiles.
+- **Task states** (`tasks.spec.ts`), at 390 and 1440 wide: a calculator before
+  and after a run, a run with a chart, a family's calculation switched, a
+  problem shown for a bad input, the explorer's chart, a search, the domains
+  menu open on a phone, and the library-only notice. Sign-up forms are always
+  captured empty. For the Phase 7 tasks: a search by a question and by its key
+  words, the home page's calculation changed and its model's page opened after
+  it, a result with the form edited after the run and with an impossible value,
+  the list of models filtered and returned to, and a series the site charts
+  beside one it does not. A state that has something to tell beyond its picture
+  (whether a change came along, whether a filter was kept) says it in
+  `index.md`, under "What the tasks saw".
+- **No personal data.** A paragraph that holds a mail address is masked in
+  every picture, and an address in a page's text is replaced before the
+  accessibility tree or a `visit` reading is written (`support.ts personal`
+  and `redact`), as the visual baselines mask theirs.
+- **Phase 7's measurements** (`baseline.ts`): where the home page's Try
+  section, its Run button and "Where to start" are, how tall the page and the
+  footer are, where the first model on `/models/` is, and whether a page is
+  wider than its window, at 320, 390, 412 and 1440 wide in both themes, before
+  and after a run. `docs/design/phase07-baseline.md` records them for the
+  release Phase 7 starts from; a website step measures its change with the same
+  tool.
 
 ## 6. Merging a round
 
@@ -239,6 +318,12 @@ five evaluators' means over the eight dimensions. Step 18's stopping rule reads
 it: stop after the first round, from round 2 on, that finds no Blocker or High
 issue and raises the median by less than 0.5 over the round before, and at round
 6 regardless.
+
+From 2026-12-23 a round's record also gives the Phase 7 tasks (section 1): a
+second score table, one column per persona, with the median of the five means
+over it beside the round's own median, and the five outcomes in the task table's
+last column. The round's median, the one every rule above reads, is still the
+first table's. Findings from both passes are merged into one list.
 
 ## Changes to this protocol
 
@@ -307,3 +392,37 @@ issue and raises the median by less than 0.5 over the round before, and at round
   (`APP_PAGE_TYPES` with `/settings/`, `key-settings` task state against
   `tests/web/e2e_api.py --local`), for Phase 6 Step 18's dogfooding round. The
   default local, staging and production harness runs stay unchanged.
+- 2026-12-23 (Phase 7 Step 2, the baseline for the website's redesign): tasks
+  and widths added, nothing taken away. The personas, their tasks, the rubric,
+  the severity scale and the page list are as they were, so every earlier
+  median stays comparable.
+  - **The Phase 7 tasks** (section 1): one more task for each persona, for the
+    page types the redesign builds (a question that finds a model, a worked
+    answer changed and carried to the full calculator, an edit after a run, a
+    filtered list returned to, a chart or a local command for a series). An
+    evaluator does its own after its first scores are in and scores the eight
+    dimensions a second time; a record reports the two sets side by side
+    (sections 4 and 6). The harness captures their states (section 5).
+  - **Widths:** the captures add 320x568 and 412x915 to 390, 820 and 1440, and
+    `web/tests/e2e/pages.spec.ts` checks sideways scrolling at 320, 390 and 412
+    (at 320 as an expected failure on every page until Phase 7 Step 5 narrows
+    the header: finding 32). The evaluators' prompt names the five widths.
+  - **Personal data:** a paragraph with a mail address is masked in every
+    picture and replaced in every text the harness writes, as the visual
+    baselines already did. No capture held one that a page does not publish;
+    the rule is now the harness's, not the reader's.
+  - **`baseline.ts`:** the review's measurements as a tool
+    (`docs/design/phase07-baseline.md`).
+  - **Pictures an agent can read** (section 5): five first screens on a sheet,
+    in two themes, made 14 of the 18 page sheets 550 to 680 KB, and none of
+    them reached an agent (489 KB was read and 567 KB was not; a picture 1,934
+    pixels long was read and one 2,247 long was not). A sheet that heavy is
+    now drawn once for each theme, the index names any other picture too large
+    to read whole, and a run drawn again clears the sheets of the run before.
+    This is the harness writing pictures of a size the tools pass on, not a
+    way round what withholds one.
+  - **`visit.ts`**, the evaluators' browser: a step `{"back": true}` presses
+    the browser's Back button, which the filtered-list task asks for, and
+    `select` takes an option by its words or by how they begin ("Fixed income"
+    for "Fixed income (8)"), and says at once which options a list offers where
+    it waited thirty seconds before.

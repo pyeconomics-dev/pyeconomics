@@ -4,24 +4,30 @@
 // the evaluator chooses, follows the steps it is given, and saves screenshots
 // to web/dogfood-out/<run>/visits/<name>/. It prints what it saved, the text
 // it was asked to read, and any console error or policy violation; never a
-// request header, so the Access token it may send stays unprinted.
+// request header, so the Access token it may send stays unprinted. A width the
+// captures use opens as they open it (pages.ts): 390 and 412 as phones, 320 as
+// a desktop window with its scrollbar drawn. A paragraph with a mail address is
+// masked in every picture, and an address in text it prints is replaced.
 //
 //     node tests/dogfood/visit.ts --help
 import { parseArgs } from "node:util";
 
 import { chromium, type Locator, type Page } from "@playwright/test";
 
-import { BASE_URL, LAUNCH, choose, measure, prepare, settled, write } from "./support.ts";
+import { VIEWPORTS } from "./pages.ts";
+import { BASE_URL, LAUNCH, choose, measure, personal, prepare, redact, settled, write } from "./support.ts";
 
 const HELP = `Usage: node tests/dogfood/visit.ts --path <page> [options]
 
 Opens <page> on ${BASE_URL} in Chromium and follows --steps, a JSON array:
   {"goto": "/models/"}                       open another page of the site
+  {"back": true}                             the browser's Back button
   {"click": "Run"}                           click the button, link or disclosure with that name
                                              (exactly that name if one has it, else one containing it)
   {"click": {"role": "radio", "name": "Live data"}}   any ARIA role and name
   {"fill": {"label": "Coupon rate", "value": "0.04"}} type into a labelled field
   {"select": {"label": "Start from an example", "option": "par"}}
+                                             an option by its words, or by how they begin
   {"press": "Tab"}                           a key, as Playwright names it
   {"type": "sharpe"}                         type into the focused element
   {"scroll": "bottom" | "top" | 1200 | {"to": "Calculator"}}  to a heading's text
@@ -35,8 +41,11 @@ MSYS_NO_PATHCONV=1, or Git Bash rewrites --path /models/ into a Windows path.
 
 Options:
   --path <page>     the first page, such as /models/ (required)
-  --width <px>      390 (a phone, emulated as one), 820 or 1440 (default 1440)
-  --height <px>     default 844 at 390, 1180 at 820, 900 otherwise
+  --width <px>      390 or 412 (a phone, emulated as one), 320 (a narrow desktop
+                    window, its scrollbar drawn, as at 400% zoom), 820 or 1440
+                    (default 1440)
+  --height <px>     default: the captures' height at that width (568 at 320,
+                    844 at 390, 915 at 412, 1180 at 820), 900 otherwise
   --theme <scheme>  light or dark (default light)
   --steps <json>    the steps, as JSON text
   --name <name>     the folder for this visit's screenshots (default: visit)
@@ -83,6 +92,9 @@ async function labelled(page: Page, label: string): Promise<Locator> {
 async function follow(page: Page, step: Step, shoot: (name: string, full: boolean) => Promise<void>): Promise<string | null> {
   if (typeof step.goto === "string") {
     await page.goto(step.goto, { waitUntil: "load" });
+  } else if (step.back === true) {
+    // A visitor's way back to a list they narrowed (Phase 7 Step 2's tasks).
+    await page.goBack({ waitUntil: "load" });
   } else if ("click" in step) {
     await (await by(page, step.click)).click();
   } else if ("fill" in step) {
@@ -90,7 +102,19 @@ async function follow(page: Page, step: Step, shoot: (name: string, full: boolea
     await (await labelled(page, label)).fill(value);
   } else if ("select" in step) {
     const { label, option } = step.select as { label: string; option: string };
-    await choose(page, await labelled(page, label), { label: option });
+    const picker = await labelled(page, label);
+    // An option is named as it reads. One that only begins with the words, or
+    // holds them, is taken where none reads exactly so: a filter's option
+    // carries its count ("Fixed income (8)"), and a select's open list is
+    // drawn outside the page, where no screenshot shows it (Phase 7 Step 2).
+    const offered = await picker.locator("option").evaluateAll((all) => all.map((entry) => (entry.textContent ?? "").replaceAll(/\s+/g, " ").trim()));
+    const wanted = option.trim().toLowerCase();
+    const named =
+      offered.find((text) => text.toLowerCase() === wanted) ??
+      offered.find((text) => text.toLowerCase().startsWith(wanted)) ??
+      offered.find((text) => text.toLowerCase().includes(wanted));
+    if (named === undefined) throw new Error(`"${label}" offers no option "${option}": it offers ${offered.join(" | ").slice(0, 1500)}`);
+    await choose(page, picker, { label: named });
   } else if (typeof step.press === "string") {
     await page.keyboard.press(step.press);
   } else if (typeof step.type === "string") {
@@ -106,9 +130,9 @@ async function follow(page: Page, step: Step, shoot: (name: string, full: boolea
   } else if (typeof step.shot === "string") {
     await shoot(step.shot, step.full === true);
   } else if (typeof step.read === "string") {
-    return (await page.locator(step.read).first().innerText()).slice(0, 6000);
+    return redact(await page.locator(step.read).first().innerText()).slice(0, 6000);
   } else if (typeof step.aria === "string") {
-    return (await page.locator(step.aria).first().ariaSnapshot()).slice(0, 8000);
+    return redact(await page.locator(step.aria).first().ariaSnapshot()).slice(0, 8000);
   } else {
     throw new Error(`unknown step ${JSON.stringify(step)}`);
   }
@@ -141,8 +165,10 @@ async function main(): Promise<number> {
   if (values.run) process.env.DOGFOOD_RUN = values.run;
   if (!/^[\w-]+$/.test(values.name)) throw new Error("--name may hold letters, digits, '_' and '-' only");
   const width = Number(values.width);
-  const phone = width <= 480;
-  const height = Number(values.height ?? (phone ? 844 : width <= 900 ? 1180 : 900));
+  // A width the captures use opens as they open it; any other, as a phone up to 480.
+  const known = VIEWPORTS.find((viewport) => viewport.width === width);
+  const phone = known ? known.phone : width <= 480;
+  const height = Number(values.height ?? known?.height ?? (phone ? 844 : width <= 900 ? 1180 : 900));
   const theme = values.theme === "dark" ? "dark" : "light";
   const steps = JSON.parse(values.steps) as Step[];
 
@@ -163,7 +189,7 @@ async function main(): Promise<number> {
     count += 1;
     const file = `visits/${values.name}/${String(count).padStart(2, "0")}-${name.replace(/[^\w-]/g, "_")}-${String(width)}-${theme}.png`;
     await settled(page);
-    saved.push(write(file, await page.screenshot({ fullPage: full })));
+    saved.push(write(file, await page.screenshot({ fullPage: full, mask: personal(page) })));
   };
   const output: string[] = [];
   let failed = false;

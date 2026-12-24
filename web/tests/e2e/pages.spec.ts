@@ -54,6 +54,26 @@ const SAMPLE = [
   NOT_FOUND,
 ];
 
+/**
+ * The widths no page may scroll sideways at: 320 pixels is what a window 1,280
+ * wide shows at 400% zoom (WCAG 2.2, 1.4.10 Reflow), 390 and 412 are phones.
+ */
+const NARROW = [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+] as const;
+
+/**
+ * The 320-pixel check was added before the site passed it (Phase 7 Step 2, the
+ * review's finding 32): the header is wider than the window there, so every
+ * page is. Each page fails as expected until Phase 7 Step 5 makes the header
+ * reflow; a page that starts to fit fails its expectation, so its path joins
+ * REFLOWS_AT_320 with the change that fixed it, and Step 5 ends with both gone.
+ */
+const REFLOW_PENDING = "the header is wider than 320 pixels: docs/design/phase07-findings.md, finding 32 (Phase 7 Step 5)";
+const REFLOWS_AT_320: readonly string[] = [];
+
 test("the sample pages all exist in the build", () => {
   const built = pages();
   for (const path of SAMPLE.filter((p) => p !== NOT_FOUND)) expect(built, path).toContain(path);
@@ -135,22 +155,26 @@ for (const path of SAMPLE) {
     // scrolls or wraps in its own box. The islands load first, with what they
     // ask the API for: a concept's chart and its citation, which Step 18's
     // round 2 found four pixels too wide, are there only once its series is
-    // (so `api`, which answers it).
-    test("does not scroll sideways at a phone's width", async ({ page, api }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(path);
-      await page.waitForLoadState("load");
-      const height = await page.evaluate(() => document.documentElement.scrollHeight);
-      for (let y = 0; y < height; y += 800) {
-        await page.evaluate((top) => window.scrollTo(0, top), y);
-        await page.waitForTimeout(100);
-      }
-      await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
-      await page.waitForTimeout(300);
-      const widths = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-      expect(widths[0], path).toBeLessThanOrEqual(widths[1] ?? 0);
-      expect(api.requests.every((request) => request.method === "GET")).toBe(true);
-    });
+    // (so `api`, which answers it). Phase 7 Step 2 added 412 pixels (issue
+    // #409's phone) and 320 (WCAG 2.2's reflow width: NARROW).
+    for (const size of NARROW) {
+      test(`does not scroll sideways at ${String(size.width)} pixels`, async ({ page, api }) => {
+        test.fail(size.width === 320 && !REFLOWS_AT_320.includes(path), REFLOW_PENDING);
+        await page.setViewportSize(size);
+        await page.goto(path);
+        await page.waitForLoadState("load");
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        for (let y = 0; y < height; y += 800) {
+          await page.evaluate((top) => window.scrollTo(0, top), y);
+          await page.waitForTimeout(100);
+        }
+        await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
+        await page.waitForTimeout(300);
+        const widths = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+        expect(widths[0], path).toBeLessThanOrEqual(widths[1] ?? 0);
+        expect(api.requests.every((request) => request.method === "GET")).toBe(true);
+      });
+    }
 
     // Issue #319's class: a box scrolls vertically only when it is given a
     // maximum height (a code panel). Any other box that overflows by a few

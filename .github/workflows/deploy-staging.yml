@@ -839,7 +839,7 @@ jobs:
         run: npx --no-install playwright test --config playwright.staging.config.ts
 
       # Phase 5 Step 17: the dogfooding harness (docs/design/dogfooding.md
-      # section 5) captures every page type at three widths in both themes
+      # section 5) captures every page type at five widths in both themes
       # through Access, failing on a page that does not answer; its index
       # records each capture's console errors, policy violations and sideways
       # scroll. The screenshots show the site's pages with empty forms; the
