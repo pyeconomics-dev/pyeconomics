@@ -1562,6 +1562,43 @@ From Phase 5 Step 18, which ran the dogfooding loop and locked its result in
   3's. What returned each round and belongs to the models is issues #350 and
   #351; what was disputed each time is listed in the summary, with its reason.
 
+From Phase 7 Step 2, which measured the released site before its redesign
+(`docs/design/phase07-baseline.md`; the round is
+`docs/design/rounds/phase07-baseline.md`: median 7.38 on the tasks every round
+asks, which Step 17 is held to, and 6.63 on the Phase 7 tasks):
+
+- `docs/design/phase07-findings.md` is the ledger of the website review's 36
+  findings and the ten inherited issues, each with its issue, its owning step,
+  the review's check and what was measured on 1.0.0. A website step fills the
+  Status of the rows it owns (`Closed`, `No longer applies` or `Decided`, as
+  the ledger's first section says), and a website finding a later step owns
+  joins it as a `B` row with its own issue. A capture is named there, never
+  committed.
+- The harness captures five widths (320, 390, 412, 820 and 1440), and
+  `web/tests/e2e/pages.spec.ts` checks sideways scrolling at 320, 390 and 412.
+  At 320 the check is an expected failure on every sample page
+  (`REFLOW_PENDING`; a page that reflows joins `REFLOWS_AT_320`) until Step 5
+  narrows the header. An expected failure that passes fails the suite, so the
+  list cannot fall behind the site.
+- `node tests/dogfood/baseline.ts` (in `web/`, with `DOGFOOD_BASE_URL` for a
+  deployed copy) repeats the review's measurements and writes them, with first
+  screens, under the run's `baseline/` folder: use it to show that a row's
+  figure has moved.
+- No picture or text the harness writes holds a mail address: `support.ts`
+  masks a paragraph that has one in every picture (`personal`) and replaces it
+  in every text (`redact`), and `visit.ts` does the same.
+- A picture reaches an agent only under about half a megabyte and 2,000 pixels
+  a side (2026-12-23: 489 KB was read and 567 KB was not; 1,934 pixels and not
+  2,247). The teardown draws a contact sheet over 450 KB once for each theme
+  and lists any other picture too large in `index.md`; read a page's tiles,
+  never its `.full.png`.
+- An evaluator does its Phase 7 task after its first scores are in and scores
+  the eight dimensions a second time; the round's median is still the first
+  set's, and a record gives both. Its brief is a file under the run's
+  `prompts/`: the protocol's prompt word for word, then the working notes.
+  `visit.ts` takes `{"back": true}` for the browser's Back button and chooses
+  a select's option by its words or by how they begin.
+
 ## Documentation rules
 
 From Phase 5 Step 11, which builds the tutorials, how-to guides, study paths and

@@ -555,6 +555,20 @@ corrects the map in the ledger and in this roadmap:
 | 25–27, 29, 30 | #374, #375, #408 | 14 Workbench series |
 | 35, 36 | #376 | 16 Remaining pages |
 
+Step 2 confirmed the map on release 1.0.0 (2026-12-23): no finding moves.
+Findings 25 and 26 have two owners (Step 5 ends the defect, Step 14 builds the
+page that shows the right action), as has 33 (Step 7 sets the target-size and
+focus rules, Step 9 applies them to the menu), and 27 stays with Step 14. The
+baseline added five rows of its own to the ledger, B1 to B5, each with an issue:
+
+| Row | Issue | Step |
+| --- | --- | --- |
+| B1 a filtered address paints the whole list of models first | #564 | 12 Discovery |
+| B2 a code box draws `<<` as one glyph | #565 | 7 Design system |
+| B3 the long-run consumer price index is listed under "Equity markets" | #566 | 12 Discovery |
+| B4 a question a model answers is not answered in words | #567 | 15 Field Guide |
+| B5 `fixed_income.convexity` declares two units for one kind of output | #568 | none: the model's own issue |
+
 **Catalog batch rules.** Every batch step (Steps 20 to 26, 28 to 34 and 36 to
 44) follows these rules, which Step 4 writes into `AGENTS.md` as the Catalog
 rules with ADR-0016's accepted decisions:
@@ -1093,7 +1107,7 @@ build derives its own from the registry and the catalog.
   1.0.0 and six projection pages: 36 findings in six groups (home and navigation
   01–06, discovery and coverage 07–12, calculator and method 13–18, results and
   recovery 19–24, data and sources 25–30, presentation and access 31–36;
-  thirteen High), the ten inherited issues (#359, #371 to #377, #408, #409)
+  fourteen High), the ten inherited issues (#359, #371 to #377, #408, #409)
   mapped to them, and the checks a release must pass. On a 390 × 844 phone, Run
   on the home page sat 2,681 px down, the page was 7,615 px tall, the first
   model on `/models/` started at 823 px and the footer took 905 px; at 320 px
@@ -2238,7 +2252,7 @@ conversation per phase-boundary hygiene.
     Current state (as of Phase 6, after Phase 7 Step 1):
 
     - `docs/design/phase07-ux-review.md` holds the 36 findings
-      (01–36, thirteen High), the inherited issues table and the
+      (01–36, fourteen High), the inherited issues table and the
       checks a release must pass; its measurements describe
       release 1.0.0 on 2026-12-20. Production may now serve a
       later release (Phase 6's): measure what it serves and record
@@ -3575,7 +3589,9 @@ conversation per phase-boundary hygiene.
       its parameters.
     - The header is `web/src/components/Header.astro`;
       `web/tests/e2e/pages.spec.ts` checks widths from 390 px
-      (Step 2 added 320 and 412).
+      (Step 2 added 320 and 412: 320 as an expected failure on
+      every sample page, its `REFLOW_PENDING` and
+      `REFLOWS_AT_320`).
     - The findings ledger (`docs/design/phase07-findings.md`)
       assigns 19, 20, 25, 26 and 32 to this step.
 
@@ -3644,8 +3660,9 @@ conversation per phase-boundary hygiene.
       Make the header and every page reflow at 320 CSS px with
       scrollbars visible and at 400% zoom of a 1280 px window,
       wide content (a formula, a table, code) scrolling in its own
-      box; extend `pages.spec.ts` to fail on any page that scrolls
-      sideways at 320 px.
+      box; take out the failure `pages.spec.ts` expects at 320 px
+      (Step 2's `REFLOW_PENDING`), so that it fails on any page
+      that scrolls sideways there.
     </requirement>
 
     <requirement>
@@ -4574,8 +4591,8 @@ New conversation per phase-boundary hygiene.
     - `web/tests/unit/tokens.test.ts`,
       `web/tests/e2e/late-fonts.spec.ts`, `motion.spec.ts`,
       `select-lists.spec.ts`, `pages.spec.ts`.
-    - `docs/design/phase07-findings.md` rows 31 and 33, and issues
-      #359 and #409.
+    - `docs/design/phase07-findings.md` rows 31, 33 and B2 (#565),
+      and issues #359 and #409.
   </context>
 
   <goal>
@@ -4627,7 +4644,7 @@ New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Update rows 31 and 33 of `docs/design/phase07-findings.md`
+      Update rows 31, 33 and B2 of `docs/design/phase07-findings.md`
       and look at each changed picture the web job draws (Design
       rules: a picture is looked at, not only measured).
     </requirement>
@@ -4645,7 +4662,7 @@ New conversation per phase-boundary hygiene.
 - #409 is closed with `late-fonts.spec.ts` passing at 412 px; #359 is closed or
   carries a dated comment with the measured remainder per platform and its
   owner.
-- Rows 31 and 33 of the findings ledger carry their passing checks.
+- Rows 31, 33 and B2 of the findings ledger carry their passing checks.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token the
   harness's captures of the sample pages at 390 and 1440 px in both themes show
@@ -6785,8 +6802,8 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       `catalog.test.ts`; `web/tests/site/site.test.ts`.
     - `scripts/web/synthetic_catalog.py`, `syllabi/plan.toml`,
       `scripts/web/syllabi.py`.
-    - `docs/design/phase07-findings.md` rows 07–12 and 28; issues
-      #371, #375, #408.
+    - `docs/design/phase07-findings.md` rows 07–12, 28, B1 and B3
+      (#564, #566); issues #371, #375, #408.
   </context>
 
   <goal>
@@ -6847,7 +6864,7 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Update rows 07–12 and 28 of the findings ledger; let CI
+      Update rows 07–12, 28, B1 and B3 of the findings ledger; let CI
       redraw the changed baselines and look at each.
     </requirement>
   </requirements>
@@ -6866,7 +6883,8 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
   the top, and names no program awaiting its issuer's answer, under a dist test.
 - The discovery suite passes over 1,500 synthetic entries, and none reaches a
   published build.
-- Rows 07–12 and 28 of the findings ledger carry their passing checks.
+- Rows 07–12, 28, B1 and B3 of the findings ledger carry their passing
+  checks.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token a staging
   search for "TVM" lists `foundations.time_value` first and `/coverage/` shows
@@ -8081,6 +8099,9 @@ hygiene.
       `web/src/pages/models/[domain]/[name].astro`.
     - `web/tests/e2e/pages.spec.ts`, `layout-shift.spec.ts`;
       `web/tests/site/site.test.ts`; `web/tests/visual/sample.ts`.
+    - `docs/design/phase07-findings.md` row B4 (#567) and
+      `docs/design/rounds/phase07-baseline.md`: the question the
+      baseline round's candidate could not get answered in words.
   </context>
 
   <goal>
@@ -8126,6 +8147,13 @@ hygiene.
       together) and to the protocol's pages, and hold them to the
       layout-shift, width, accessibility and Lighthouse checks.
     </requirement>
+
+    <requirement>
+      Update row B4 of `docs/design/phase07-findings.md`: the
+      baseline round's question (a bond's price when yields rise
+      by one percentage point) reaches a worked example that
+      states its answer in a sentence.
+    </requirement>
   </requirements>
 </task>
 ```
@@ -8141,6 +8169,7 @@ hygiene.
 - The new pages pass axe at WCAG 2.2 AA in both themes, the width and
   layout-shift checks, and Lighthouse at 90 or above in all four categories;
   they are in the visual and Lighthouse samples.
+- Row B4 of the findings ledger carries its passing check.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token the
   harness changes the assumption on the time value of money's Field Guide page,
