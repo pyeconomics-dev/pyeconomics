@@ -1931,9 +1931,9 @@ hygiene.
 
 ---
 
-## Step 2 — 7A Website Baseline and Visitor Tasks
+## Step 2 — 7A Website Baseline and Visitor Tasks ✅
 
-**Status:** Not started
+**Status:** Complete — PR #569 (2026-12-23)
 
 > **Goal:** Establish the baseline the redesign is measured against, before any
 > interface changes (ROADMAP §4 7.6 item 1): repeat
@@ -1977,6 +1977,9 @@ hygiene.
 Ranked for multimodal, high complexity. Price: list $ per 1M tokens (3 in : 1
 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-23: Quality Pick — Fable 5.2 · XHigh or Balanced Backup — Fable
+> 5.2 · Low.
 
 **Conversation:** New
 
@@ -23554,7 +23557,7 @@ workflow above maps directly to the corresponding row below.
 | Step | Scope                         | Model         | Status      |
 | ---- | ----------------------------- | ------------- | ----------- |
 | 1    | Baseline + carried fixes      | GPT-6.3 Astra | Complete — PR #528 |
-| 2    | Website baseline + tasks      | Fable 5.2     | Not started |
+| 2    | Website baseline + tasks      | Fable 5.2     | Complete — PR #569 |
 | 3    | ADR-0015: website experience  | GPT-6.3 Astra | Not started |
 | 4    | ADR-0016: catalog completion  | GPT-6.3 Astra | Not started |
 | 5    | Stale results + availability  | GPT-6.3 Astra | Not started |
