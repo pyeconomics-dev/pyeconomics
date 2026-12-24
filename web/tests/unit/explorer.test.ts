@@ -5,11 +5,14 @@
 // local mode; the transforms each frequency allows and their text, held to
 // core/transforms.py's canonical form; the default range; the series route's
 // path and query; the request, its bytes kept; the server's mode; and the
-// chart, whose attribution and as-of date are drawn on it as escaped text.
+// chart, whose attribution and as-of date are drawn on it as escaped text;
+// and the words for a candidate's tier (Phase 6 Step 15).
 import { describe, expect, it } from "vitest";
 
 import {
+  PAID_TIERS,
   SERIES_TRANSFORMS,
+  TIER_LABELS,
   TRANSFORM_LABELS,
   availability,
   chartNote,
@@ -26,6 +29,7 @@ import {
   seriesFigure,
   seriesPath,
   seriesQuery,
+  tierLabel,
   topicAnchor,
   transformText,
   transformsFor,
@@ -89,6 +93,29 @@ describe("concept pages", () => {
       expect((model?.bindings as { concept: string }[]).some((b) => b.concept === "us.treasury.nominal_10y")).toBe(true);
     }
     expect(modelsReading("no.such.concept", registryData.models)).toEqual([]);
+  });
+});
+
+describe("a candidate's tier (Phase 6 Step 15)", () => {
+  it("is named in words, and a tier with no name fails the build", () => {
+    expect([...TIER_LABELS.keys()]).toEqual(["originator", "aggregator", "vendor", "premium"]);
+    const tiers = new Set(conceptData.flatMap((entry) => entry.candidates.map((candidate) => candidate.tier)));
+    expect(tiers.size).toBeGreaterThan(1);
+    for (const tier of tiers) expect(tierLabel(tier).startsWith(tier), tier).toBe(true);
+    expect(() => tierLabel("reseller")).toThrow(/has no label/);
+  });
+
+  it("marks what a visitor pays for, which the hosted site never serves", () => {
+    expect([...PAID_TIERS]).toEqual(["vendor", "premium"]);
+    const paid = conceptData.filter((entry) => entry.candidates.some((candidate) => PAID_TIERS.has(candidate.tier)));
+    expect(paid.map((entry) => entry.id)).toContain("us.equity.spy_adjusted_close");
+    for (const entry of paid) {
+      // A vendor-only concept: nothing the snapshot holds, so the page gives the local command.
+      if (entry.candidates.every((candidate) => PAID_TIERS.has(candidate.tier))) {
+        expect(entry.snapshot, entry.id).toBe(false);
+        expect(availability(entry, "hosted").kind, entry.id).not.toBe("fetch");
+      }
+    }
   });
 });
 

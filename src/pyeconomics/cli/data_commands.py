@@ -176,6 +176,7 @@ def get_data(  # noqa: PLR0913 - the data API's options
     vintage: str | None = None,
     provider: str | None = None,
     transform: Annotated[str | None, Parameter(metavar="TRANSFORM")] = None,
+    strict: Annotated[bool, Parameter(negative="")] = False,
     output_format: Annotated[RunFormat, Parameter(name="--format")] = "json",
     out: OutOption = None,
     context: ContextParameter,
@@ -201,6 +202,9 @@ def get_data(  # noqa: PLR0913 - the data API's options
         Apply one transform to the series: pct_change, yoy, diff, lag, log or
         convert, with its arguments, such as pct_change(periods=12) or
         convert(to=annual,method=mean). Each source record lists it.
+    strict
+        For a concept, read its first candidate only: no fallback to another
+        source.
     output_format
         json for the frame, its source records and attributions; table; or an
         export: csv, xlsx, parquet or arrow.
@@ -216,6 +220,7 @@ def get_data(  # noqa: PLR0913 - the data API's options
         vintage=vintage,
         provider=provider,
         transform=transform,
+        strict=strict,
     )
     if output_format == "json":
         emit_json(context.streams, data_document(resolved), out)

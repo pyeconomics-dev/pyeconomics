@@ -115,6 +115,16 @@ def test_the_staging_deploy_checks_every_registered_paid_provider() -> None:
         assert terms_url in workflow, f"{provider_id}: terms page not checked"
 
 
+def test_the_staging_deploy_checks_strict_on_the_route_and_the_tool() -> None:
+    # Phase 6 Step 15's Deployed & verified: a strict concept through the edge,
+    # and `strict` in get_series' input schema as tools/list gives it there.
+    workflow = STAGING.read_text(encoding="utf-8")
+    assert "/v1/series/us.prices.cpi?strict=true" in workflow
+    assert '["fallback_chain"] == ["bls"]' in workflow
+    assert '"Mcp-Method": "tools/list"' in workflow
+    assert '["inputSchema"]["properties"].get("strict")' in workflow
+
+
 @pytest.mark.parametrize("licence", REFUSED, ids=lambda licence: licence.value)
 def test_a_bound_run_on_a_refused_class_is_403_and_never_asks(
     licence: LicenceClass, monkeypatch: pytest.MonkeyPatch

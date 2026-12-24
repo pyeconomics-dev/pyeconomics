@@ -235,6 +235,14 @@ def test_a_series_key_may_hold_slashes(world: None) -> None:
             422,
             "invalid-input",
         ),
+        ("/v1/series/us.unemployment.rate?strict=1", 422, "invalid-input"),
+        ("/v1/series/us.unemployment.rate?strict=True", 422, "invalid-input"),
+        ("/v1/series/us.unemployment.rate?strict", 422, "invalid-input"),
+        (
+            "/v1/series/us.unemployment.rate?strict=true&strict=false",
+            422,
+            "invalid-input",
+        ),
     ],
     ids=[
         "url",
@@ -246,6 +254,10 @@ def test_a_series_key_may_hold_slashes(world: None) -> None:
         "two-series-transform",
         "code-as-transform",
         "repeated-transform",
+        "strict-as-a-number",
+        "strict-capitalised",
+        "strict-without-a-value",
+        "repeated-strict",
     ],
 )
 def test_a_bad_series_request_is_a_problem(
@@ -256,6 +268,27 @@ def test_a_bad_series_request_is_a_problem(
         response = api.get(path)
     assert response.status_code == status
     assert problem(response)["type"].endswith(f"/{slug}")
+
+
+def test_strict_reads_a_concepts_first_candidate_only(world: None) -> None:
+    del world
+    # As of a past date the originator, which keeps no vintages, is passed over
+    # for the aggregator; with strict the request stops at the originator.
+    path = "/v1/series/us.unemployment.rate"
+    with client() as api:
+        loose = api.get(path, params={"as_of": PAST})
+        unset = api.get(path, params={"as_of": PAST, "strict": "false"})
+        strict = api.get(path, params={"as_of": PAST, "strict": "true"})
+        first = api.get(path, params={"strict": "true"})
+    assert (loose.status_code, unset.content) == (200, loose.content)
+    assert loose.json()["sources"][0]["fallback_chain"] == ["bls", "fred"]
+    assert strict.status_code == 422
+    body = problem(strict)
+    assert body["type"].endswith("/data-unavailable")
+    assert "cannot be resolved strictly: bls LNS14000000" in body["detail"]
+    assert "fred" not in body["detail"]
+    assert first.status_code == 200
+    assert first.json()["sources"][0]["fallback_chain"] == ["bls"]
 
 
 def test_hosted_mode_refuses_a_library_only_source(world: None) -> None:

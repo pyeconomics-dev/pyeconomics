@@ -4,7 +4,7 @@
 // entry of concepts.json at its conceptPath (`us.unemployment.rate` is
 // /data/us/unemployment/rate/). The panel is built here: the definition, unit,
 // frequency and seasonal adjustment; each candidate in fallback order with its
-// licence class, whether hosted mode may use it and its terms page, and beside
+// tier by name, its licence class, whether hosted mode may use it and its terms page, and beside
 // them any disclaimer their terms ask for, as text (#406); whether the
 // hosted site serves the concept from its snapshot; and the models whose
 // bindings read it, linked. The chart and the downloads are the island
@@ -14,7 +14,7 @@
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import SeriesExplorer from "@/components/explorer/SeriesExplorer";
 import Base from "@/layouts/Base.astro";
-import { LOCAL_APP, modelsReading } from "@/lib/explorer";
+import { LOCAL_APP, PAID_TIERS, modelsReading, tierLabel } from "@/lib/explorer";
 import { ORIGIN, domainTitle, modelPath } from "@/lib/models";
 import { conceptDescription, DATA_INDEX } from "@/lib/pages";
 import { DATA_PATH, conceptPath } from "@/lib/paths";
@@ -49,6 +49,7 @@ const names = Object.fromEntries(
 );
 const localSlugs = problemData.filter((problem) => problem.local_command !== null).map((problem) => problem.slug);
 const words = (text: string) => text.replaceAll("_", " ");
+const paid = concept.candidates.some((candidate) => PAID_TIERS.has(candidate.tier));
 const sectionClass = "mt-12 flex flex-col gap-4";
 const headingClass = "text-2xl font-semibold";
 ---
@@ -120,7 +121,9 @@ const headingClass = "text-2xl font-semibold";
         The sources that can answer this concept, in the order they are tried. This website reads only a source
         whose terms let it serve the data ("On this site: yes"); every source is read when you run pyeconomics on
         your own computer ({LOCAL_APP}). An originator is the body that publishes the series; an aggregator
-        republishes it. <a href="/sources/#classes">What each licence class means</a>.
+        republishes it.{" "}
+        {paid && "A vendor sells the series, and is read only with your own key for it, on your own computer. "}
+        <a href="/sources/#classes">What each licence class means</a>.
       </p>
       <div class="overflow-x-auto" role="region" aria-label="Sources of this concept" tabindex="0">
         <table class="w-full border-collapse text-left text-sm">
@@ -142,7 +145,9 @@ const headingClass = "text-2xl font-semibold";
                   <tr class="border-b align-top" data-candidate={candidate.provider}>
                     <th scope="row" class="py-2 pr-4 font-normal">
                       {source?.name ?? candidate.provider}
-                      <span class="block text-muted-foreground">{candidate.tier}</span>
+                      <span class="block text-muted-foreground" data-tier={candidate.tier}>
+                        {tierLabel(candidate.tier)}
+                      </span>
                     </th>
                     <td class="py-2 pr-4">
                       <code>{candidate.series}</code>

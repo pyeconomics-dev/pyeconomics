@@ -479,6 +479,58 @@ From Phase 6 Step 14, which adds Databento, the one batch-2 vendor admitted:
   what a page said only with the date it was read. A deferred vendor's issue
   says which facts were re-read and which are an earlier reading.
 
+From Phase 6 Step 15, which builds the fallback policy (ROADMAP §4 6.5;
+ADR-0014 decision 16; `docs/data/fallback.md`):
+
+- A concept's candidates run in four tiers (`catalog.definitions.Tier`):
+  `originator`, `aggregator`, `vendor` (a `byok` provider) and `premium` (a
+  `premium-local` provider). `registry.validate()` holds the catalog to them
+  (`catalog/checks.py`): `tier-order` refuses candidates that go back a tier,
+  and `tier-class` a candidate whose tier and provider's class disagree. A
+  `Concept` no longer checks the order when it is built, so a test of a
+  backwards concept asks `checks.problems(registry, concepts=...)`. No
+  `premium` candidate exists while Bloomberg is deferred (#444).
+- Hosted mode refuses a paid tier (`Tier.paid`) by the tier itself, before any
+  request: in `resolver._refusal` and `_try_derived`, whatever class the
+  provider declares, and `CandidateInfo.hosted_allowed` says so. The snapshot
+  set takes originators only; a new concept leaves its pinned size alone unless
+  it adds a hosted-safe originator.
+- A vendor's series joins a concept only where its definition is identical on
+  five points: measure, unit, frequency, seasonal adjustment and timing. Check
+  each against the vendor's own documentation, and record the page and the day
+  it was read in the candidate's `note` and in the checklist of
+  `docs/data/fallback.md`, row by row of ROADMAP §4 6.5. A series that differs
+  is a vendor-only concept of its own, with a permanent id and notes that say
+  so, or stays a provider series with the reason in the checklist. Two
+  vendors' adjusted closes are two series, never candidates of one concept.
+- A new vendor candidate is read once through its concept by the owner smoke,
+  on the maintainer's machine: `uv run --no-config python scripts/byok_smoke.py
+  <provider> --concept <id> [--param name=value]`. Record pass or fail and the
+  date in the fallback page's table, and nothing the source sent.
+- `strict` is a flag among the series options (`surfaces/series.py
+  FLAG_OPTIONS`): its text is exactly `true` or `false` (`flag_text`), MCP's
+  `get_series` takes a JSON boolean only, and the command line's `--strict`
+  has no negative form. It keeps the first candidate after `provider=` has
+  narrowed them. `bind` and `bind_model` pass it to every field, and a strict
+  bind as of a past date judges vintages by each field's first candidate alone
+  (`_serves_vintages(strict=)`). A model's run takes no `strict` on any
+  surface: only the series routes and Python's `bind` do.
+- A source record's chain (`fallback_chain` and the `skipped_<provider>_<reason>`
+  codes) holds provider ids and reasons only.
+  `tests/data/catalog/test_fallback_tiers.py` runs every registered paid
+  provider through a four-tier chain under `LeakCheck`, so a new paid provider
+  is covered by being registered.
+- A concept added after a release joins `data/_released.py` with the release
+  that first ships it, not in its step: `UNRELEASED` in
+  `tests/data/catalog/test_catalog_contents.py` lists such ids until then. A
+  test that resolves a concept with a paid candidate filters `terms_notice`,
+  and the stand-in world's `KEYED` (`test_world_resolution.py`) names the
+  provider.
+- `deploy-staging.yml`'s check 12 asks the deployed service for a strict
+  concept and for `strict` in `get_series`' schema; `test_server_hosted.py`
+  holds the workflow to it, and `test_server_snapshots.py` and
+  `test_mcp_transports.py` send the same two requests locally.
+
 ## Snapshot rules
 
 From Phase 5 Step 8, which builds the hosted data plane (ADR-0013 decision 6):
@@ -542,7 +594,8 @@ decision 15):
 - A concept is exact. Every candidate must deliver the concept's unit kind,
   frequency and seasonal adjustment (with the declared transforms), and the
   resolver fails over only between candidates that do. List the originator
-  first, then a library-only aggregator, then premium sources (Phase 6). A
+  first, then a library-only aggregator, then a vendor, then a premium source
+  (the four tiers; "The fallback policy" under Premium data rules). A
   hosted-mode request resolves an originator or refuses with a `LicenceError`; it
   never falls back to an aggregator.
 - Verify a new concept three ways: `uv run python -c "from pyeconomics.data

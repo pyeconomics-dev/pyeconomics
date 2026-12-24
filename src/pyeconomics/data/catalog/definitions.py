@@ -6,20 +6,25 @@
 A :class:`Concept` is one quantity in one vocabulary (ADR-0011 decision 15): an
 id such as ``us.inflation.pce_core.yoy``, a definition in our own words, and the
 unit kind, observation frequency and seasonal adjustment every answer
-guarantees. It lists its :class:`Candidate` series in fallback order: the
-originator first, then a library-only aggregator on the user's own key, then
-premium-only sources (Phase 6 fills that tier). Each candidate names a provider,
-the provider's series key, an optional table column and the transforms that
-make the series match the definition exactly, because the resolver fails over
-only between identical definitions (ROADMAP §4 6.5). A derived candidate,
-:class:`Derived`, combines the answers of other concepts instead.
+guarantees. It lists its :class:`Candidate` series in fallback order, one
+:class:`Tier` after another: the originator first, then a library-only
+aggregator on the user's own key, then a commercial vendor on the user's own
+paid key, then a premium-only source (ADR-0014 decision 16). Each candidate
+names a provider, the provider's series key, an optional table column and the
+transforms that make the series match the definition exactly, because the
+resolver fails over only between identical definitions (ROADMAP §4 6.5). A
+derived candidate, :class:`Derived`, combines the answers of other concepts
+instead.
 
 Everything here is plain, frozen data checked at import: ids against the
-grammar, transforms against :mod:`pyeconomics.core.transforms`, tiers in
-order, and every ``{placeholder}`` in a series key against the concept's
-declared :class:`Parameter`. Whether a candidate's provider is registered, and
-whether a derived concept's operands exist, is
-:func:`pyeconomics.data.catalog.validate`'s job, because it needs the registry.
+grammar, transforms against :mod:`pyeconomics.core.transforms`, and every
+``{placeholder}`` in a series key against the concept's declared
+:class:`Parameter`. What needs more than one concept's own fields is
+``pyeconomics.data.registry.validate()``'s job
+(:mod:`pyeconomics.data.catalog.checks`): that the tiers run in order
+(``tier-order``) and suit their providers' licence classes (``tier-class``),
+that a candidate's provider is registered, and that a derived concept's
+operands exist.
 
 Examples
 --------
@@ -76,14 +81,37 @@ _OPTION_VALUE = str | int | bool
 
 
 class Tier(StrEnum):
-    """Where a candidate stands in the fallback order (ADR-0011 decision 15)."""
+    """Where a candidate stands in the fallback order, earliest first.
+
+    The members' order is the order (ADR-0011 decision 15; ADR-0014 decision
+    16): free data first, then the user's own keys, then a terminal. Hosted
+    mode never tries a ``vendor`` or a ``premium`` candidate.
+
+    Examples
+    --------
+    >>> [tier.value for tier in Tier]
+    ['originator', 'aggregator', 'vendor', 'premium']
+    """
 
     ORIGINATOR = "originator"
     """The body that publishes the data, on its own terms."""
     AGGREGATOR = "aggregator"
     """A library-only aggregator reached on the user's own key, such as FRED."""
+    VENDOR = "vendor"
+    """A commercial source on the user's own paid key (a ``byok`` provider)."""
     PREMIUM = "premium"
-    """A premium-only source; Phase 6 adds the first."""
+    """A premium-only source on the user's own terminal (``premium-local``)."""
+
+    @property
+    def paid(self) -> bool:
+        """Whether the tier holds paid sources, which hosted mode never tries.
+
+        Examples
+        --------
+        >>> [tier.value for tier in Tier if tier.paid]
+        ['vendor', 'premium']
+        """
+        return self in {Tier.VENDOR, Tier.PREMIUM}
 
 
 class Shape(StrEnum):
@@ -294,7 +322,7 @@ class Concept:
     """The heading the concept's page is filed under."""
 
     def __post_init__(self) -> None:
-        """Check the id, the texts, the shape and the candidates' order."""
+        """Check the id, the texts, the shape and the candidates."""
         if not CONCEPT_ID_PATTERN.fullmatch(self.id):
             msg = f"{self.id!r} is not a concept id (dotted snake_case, 3 or 4 parts)"
             raise f.fail(msg)
@@ -327,20 +355,11 @@ class Concept:
             msg = f"{self.id}: repeats a parameter"
             raise f.fail(msg)
         used: set[str] = set()
-        previous = Tier.ORIGINATOR
-        order = tuple(Tier)
         for candidate in self.candidates:
             checked: object = candidate
             if not isinstance(checked, Candidate | Derived):
                 msg = f"{self.id}: a candidate is a Candidate or a Derived"
                 raise f.fail(msg)
-            if order.index(candidate.tier) < order.index(previous):
-                msg = (
-                    f"{self.id}: candidates run originator, then aggregator, then "
-                    "premium; this one is out of order"
-                )
-                raise f.fail(msg)
-            previous = candidate.tier
             used |= self._check_shape(candidate)
         if used != declared:
             msg = (

@@ -4,11 +4,14 @@
 """The owner smoke (scripts/byok_smoke.py) prints counts and names, never a value.
 
 It runs over :class:`~paid_planted.Planted`, whose answers carry planted values
-that must appear nowhere in what the script prints.
+that must appear nowhere in what the script prints. Its concept mode (Phase 6
+Step 15) reads a catalog concept from one provider's candidate: the tests give
+the catalog a toy concept on ``toy_byok`` and hold canary keys for the block.
 """
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import importlib.util
 import sys
@@ -17,15 +20,25 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from leakcheck import LeakCheck
+from leakcheck import Canary, LeakCheck, Many, canary
 from paid_planted import Planted
 from paid_toys import ToyByok, ToyPremium
 from toys import ToyJson
 
-from pyeconomics.data import SeriesNotFoundError, registry
+from pyeconomics.core import UnitKind
+from pyeconomics.data import (
+    ObservationFrequency,
+    SeasonalAdjustment,
+    SeriesNotFoundError,
+    catalog,
+    registry,
+)
+from pyeconomics.data.catalog.definitions import Candidate, Concept, Parameter, Tier
+from pyeconomics.data.credentials import session_key
 from pyeconomics.data.registry import ProviderRegistry
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
     from types import ModuleType
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "byok_smoke.py"
@@ -140,3 +153,135 @@ def test_the_shape_of_other_results_names_fields_and_kinds() -> None:
     assert smoke.shape(dates) == (2, ("value",), ("date",))
     rows = (Row(dt.date(2026, 1, 1), "a"), Row(dt.date(2026, 1, 2), None))
     assert smoke.shape(rows) == (2, ("label", "when"), ("date", "null", "str"))
+
+
+# --- a catalog candidate, read through data.get (Phase 6 Step 15) -------------
+
+FIXED = "us.toy.vendor_series"
+BY_SYMBOL = "us.toy.vendor_symbol"
+
+
+def _toy_concept(concept_id: str, series: str, **fields: object) -> Concept:
+    return Concept(
+        id=concept_id,
+        title="A toy vendor series",
+        definition="A concept made for a test of the owner smoke.",
+        unit_kind=UnitKind.COUNT,
+        frequency=ObservationFrequency.MONTHLY,
+        seasonal_adjustment=SeasonalAdjustment.NOT_SEASONALLY_ADJUSTED,
+        candidates=(Candidate(provider="toy_byok", series=series, tier=Tier.VENDOR),),
+        **fields,  # type: ignore[arg-type]
+    )
+
+
+@pytest.fixture
+def toy_concepts(monkeypatch: pytest.MonkeyPatch) -> None:
+    symbol = Parameter(
+        name="symbol", pattern=r"[A-Z]{4,6}", summary="A toy symbol.", example="TOYA"
+    )
+    concepts = {
+        FIXED: _toy_concept(FIXED, "TOYA"),
+        BY_SYMBOL: _toy_concept(BY_SYMBOL, "{symbol}", parameters=(symbol,)),
+    }
+    monkeypatch.setattr(catalog, "CONCEPTS", concepts)
+
+
+@contextlib.contextmanager
+def toy_keys() -> Generator[tuple[Canary, ...]]:
+    """Hold a canary key for each part of the toy vendor's credential."""
+    names = ToyByok.info.auth.part_names
+    planted = tuple(canary("toy_byok") for _ in names)
+    with contextlib.ExitStack() as stack:
+        for name, key in zip(names, planted, strict=True):
+            stack.enter_context(session_key("toy_byok", key.held, part=name))
+        yield planted
+
+
+@pytest.mark.usefixtures("toy_concepts")
+def test_a_concept_is_read_from_the_providers_candidate_and_prints_no_value(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    planted = Planted()
+    with toy_keys() as keys:
+        code, lines, err = run(
+            capsys, "toy_byok", "--concept", FIXED, "--concept", BY_SYMBOL,
+            transport=planted,
+        )  # fmt: skip
+    assert (code, err) == (0, "")
+    shape = ["pass", "rows=3", "columns=date,value", "types=date,float"]
+    assert [line[:5] for line in lines] == [[FIXED, *shape], [BY_SYMBOL, *shape]]
+    # The parameter took the catalog's example, and each read asked the source.
+    assert [request.series for _, request, _ in planted.sent] == ["TOYA", "TOYA"]
+    check = LeakCheck(Many((planted, *keys)))
+    check.add("stdout", "\n".join("\t".join(line) for line in lines))
+    check.add("stderr", err)
+    check.assert_clean()
+
+
+@pytest.mark.usefixtures("toy_concepts")
+def test_a_concept_the_candidate_cannot_answer_fails_by_its_problem_slug(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    planted = Planted()
+    with toy_keys():
+        code, lines, _ = run(
+            capsys, "toy_byok", "--concept", BY_SYMBOL, "--param", "symbol=NOSUCH",
+            transport=planted,
+        )  # fmt: skip
+    assert code == 1
+    # The resolver's own problem: the one candidate asked could not answer.
+    assert [line[:3] for line in lines] == [
+        [BY_SYMBOL, "fail", "problem=data-unavailable"]
+    ]
+    assert [request.series for _, request, _ in planted.sent] == ["NOSUCH"]
+    check = LeakCheck(planted)
+    check.add("stdout", str(lines))
+    check.assert_clean()
+
+
+@pytest.mark.usefixtures("toy_concepts")
+def test_a_concept_without_its_key_fails_before_any_request(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    planted = Planted()
+    code, lines, _ = run(capsys, "toy_byok", "--concept", FIXED, transport=planted)
+    assert code == 1
+    assert [line[:3] for line in lines] == [
+        [FIXED, "fail", "problem=credential-unavailable"]
+    ]
+    assert planted.sent == []
+
+
+@pytest.mark.usefixtures("toy_concepts")
+@pytest.mark.parametrize(
+    ("argv", "message"),
+    [
+        (("toy_byok", "fetch_ok", "--concept", FIXED), "cases or --concept, not both"),
+        (("toy_byok", "--concept", "us.no.such"), "concept-not-found: us.no.such"),
+        (
+            ("toy_premium", "--concept", FIXED),
+            f"{FIXED} has no candidate from toy_premium",
+        ),
+        (
+            ("toy_byok", "--concept", BY_SYMBOL, "--param", "ticker=TOYA"),
+            f"{BY_SYMBOL} takes no parameter 'ticker'",
+        ),
+        (
+            ("toy_byok", "--concept", BY_SYMBOL, "--param", "symbol"),
+            f"{BY_SYMBOL} takes no parameter 'symbol'",
+        ),
+        (
+            ("toy_byok", "--concept", BY_SYMBOL, "--param", "symbol=toy a"),
+            "the parameter 'symbol' does not match the catalog's pattern",
+        ),
+        (("toy_byok", "--param", "symbol=TOYA"), "--param goes with --concept"),
+    ],
+)
+def test_it_refuses_a_concept_it_cannot_ask(
+    capsys: pytest.CaptureFixture[str], argv: tuple[str, ...], message: str
+) -> None:
+    planted = Planted()
+    code, lines, err = run(capsys, *argv, transport=planted)
+    assert (code, lines) == (2, [])
+    assert message in err
+    assert planted.sent == []

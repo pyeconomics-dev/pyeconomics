@@ -124,11 +124,14 @@ def test_candidates_are_counted_ordered_and_matched_to_parameters() -> None:
             seasonal_adjustment=SeasonalAdjustment.NOT_APPLICABLE,
             candidates=(),
         )
-    with pytest.raises(InputError, match="out of order"):
-        concept(
-            Candidate(provider="a", series="A", tier=Tier.AGGREGATOR),
-            Candidate(provider="b", series="B", tier=Tier.ORIGINATOR),
-        )
+    # Candidates that go back a tier are a concept the constructor still makes:
+    # registry.validate() reports them under ``tier-order`` (Phase 6 Step 15;
+    # tests/data/catalog/test_fallback_tiers.py), with every other problem.
+    backwards = concept(
+        Candidate(provider="a", series="A", tier=Tier.AGGREGATOR),
+        Candidate(provider="b", series="B", tier=Tier.ORIGINATOR),
+    )
+    assert [c.tier for c in backwards.candidates] == [Tier.AGGREGATOR, Tier.ORIGINATOR]
     with pytest.raises(InputError, match="a Candidate or a Derived"):
         concept("not a candidate")  # type: ignore[arg-type]
     meeting = Parameter(name="meeting", pattern=r"\d+", summary="n", example="1")

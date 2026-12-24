@@ -34,7 +34,7 @@ $ pyeconomics --version
 | `models run ID --batch FILE` | Run a model once per row of a CSV or JSON Lines file |
 | `models run ID [OPTIONS] --narrate` | Also explain the result with the optional AI narrative ({doc}`ai`) |
 | `data search TEXT [--limit N]` | Search catalog concepts, then providers' series |
-| `data get TARGET [--start] [--end] [--as-of] [--vintage] [--provider] [--transform]` | Get a concept's or a series' data, transformed if asked |
+| `data get TARGET [--start] [--end] [--as-of] [--vintage] [--provider] [--transform] [--strict]` | Get a concept's or a series' data, transformed if asked; `--strict` reads a concept's first candidate only, with no fallback |
 | `data describe TARGET` | Describe a concept, a series or a provider |
 | `data vintages TARGET` | List the dates a series changed |
 | `data sources [--check-keys]` | List the providers with their licences and keys |

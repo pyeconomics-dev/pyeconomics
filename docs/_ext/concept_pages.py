@@ -31,6 +31,7 @@ _ID = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*){2,3}")
 _ESCAPED = re.compile(r"([\\`*_{}\[\]<>#|~$])")
 _PROVIDERS = "../providers"
 _DATA_GUIDE = "../../data/index.md"
+_FALLBACK = "../../data/fallback.md"
 
 
 class Source(Protocol):
@@ -159,13 +160,15 @@ def render(concept: Concept, by_mode: dict[str, tuple[CandidateInfo, ...]]) -> s
         f"{_glance(concept)}\n"
         "## Candidates in library mode\n\n"
         "Library mode runs on your machine under your own keys. The resolver tries "
-        "these in order and uses the first that can answer; it fails over only "
-        "between identical definitions, and records every candidate it passed over.\n\n"
+        "these in order (an originator, then an aggregator, then a vendor on your "
+        "own paid key) and uses the first that can answer; it fails over only "
+        "between identical definitions, and records every candidate it passed over. "
+        f"`strict` reads the first only: see [the fallback policy]({_FALLBACK}).\n\n"
         f"{_table(by_mode['library'])}\n"
         "## Candidates in hosted mode\n\n"
         "Hosted mode serves only `hosted-safe` and `user-supplied` data, so it "
         "resolves the originator or refuses; it never falls back to a library-only "
-        "aggregator.\n\n"
+        "aggregator, and it tries no vendor or premium candidate.\n\n"
         f"{_table(by_mode['hosted'])}"
         f"{notes_section}\n"
         "## See also\n\n"

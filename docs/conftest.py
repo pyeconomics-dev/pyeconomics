@@ -194,6 +194,7 @@ PAGES: Final = Sybil(
         "notices.md",
         "changelog.md",
         "bindings.md",
+        "fallback.md",
         "keys.md",
         "cache.md",
         "networks.md",

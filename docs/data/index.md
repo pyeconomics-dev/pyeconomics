@@ -1,9 +1,9 @@
 # Data sources and keys
 
-pyeconomics reads economic and market data from free public sources. This guide
-explains how to ask for data, what you get back, which sources are open to which
-uses, how the library and hosted modes differ, and where keys, attribution and
-the cache fit in. The reference pages it links to are generated from the same
+pyeconomics reads economic and market data from free public sources and, on
+your own paid key, from commercial vendors. This guide explains how to ask for
+data, what you get back, which sources are open to which uses, how the library
+and hosted modes differ, and where keys, attribution and the cache fit in. The reference pages it links to are generated from the same
 metadata the code reads, so they cannot disagree with it.
 
 ## Two ways to ask
@@ -88,7 +88,21 @@ of where it came from.
 A concept's answer is exactly its definition. The resolver fails over only
 between candidates that deliver the same thing, and checks each answer's
 frequency, seasonal adjustment and unit against the concept before it accepts
-one. `strict=True` tries only the first candidate and never falls back.
+one.
+
+## Fallback order and `strict`
+
+A concept lists its candidates in four tiers: the `originator` that produces the
+data, an `aggregator` that republishes it for free (FRED), a `vendor` read on
+your own paid key, and a `premium` source licensed to one machine. The resolver
+tries them in that order and records every one it passed over, so a missing key
+moves it to the next source without a word from you.
+
+`strict=True` reads the first candidate only and never falls back. Every surface
+takes it: `data.get(..., strict=True)`, `pyeconomics.bind(model, strict=True)`,
+the command line's `--strict`, the REST API's `?strict=true` and `strict` in
+MCP's `get_series`. [The fallback policy](fallback.md) has the rules, the record
+each answer keeps, and the table of where each kind of data can come from.
 
 ## Transforms, windows and alignment
 
@@ -119,8 +133,8 @@ where its data may flow.
 |-------|---------|-------------|
 | `hosted-safe` | The terms let a third-party service display the data, with attribution. | Served |
 | `library-only` | Personal-use, non-commercial, no-caching or scraped terms. The data stays on your machine, under your own key. | Refused |
-| `byok` | Your own paid subscription (arrives with the premium sources). | Refused |
-| `premium-local` | Licensed to one machine or seat (arrives with the premium sources). | Refused |
+| `byok` | Your own paid subscription to a commercial vendor, read with your own key. | Refused |
+| `premium-local` | Licensed to one machine or seat, such as a terminal. No such source ships yet. | Refused |
 | `user-supplied` | Your own files. | Served |
 
 A series can be marked more strictly than its source: FRED tags each series'
@@ -135,8 +149,8 @@ keys and your acceptance of each source's terms, and any source may answer.
 **Hosted mode** (`PYECONOMICS_MODE=hosted` or `configure(mode="hosted")`) is for
 a public service: it serves only `hosted-safe` and `user-supplied` data, so it
 resolves a concept's originator or refuses. It never falls back to an aggregator
-such as FRED, and it checks the class before any request is sent, again in the
-provider, and again on the series' own terms.
+such as FRED, tries no vendor or premium candidate, and checks the class before
+any request is sent, again in the provider, and again on the series' own terms.
 
 When hosted mode finds no source it may serve, it raises a `LicenceError` that
 names the classes it found, instead of quietly reading a library-only source:

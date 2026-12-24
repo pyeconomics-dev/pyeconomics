@@ -331,8 +331,22 @@ def series_input() -> dict[str, Any]:
                 "pct_change(periods=12) or convert(to=annual,method=mean). Each "
                 "source record lists it.",
             },
+            "strict": {
+                "type": "boolean",
+                "default": False,
+                "description": "For a concept, read its first candidate only: "
+                "no fallback to another source.",
+            },
         },
-        optional=("start", "end", "as_of", "vintage", "provider", "transform"),
+        optional=(
+            "start",
+            "end",
+            "as_of",
+            "vintage",
+            "provider",
+            "transform",
+            "strict",
+        ),
     )
     return _document("get_series: inputs", "The series to read.", body, {})
 

@@ -19817,6 +19817,15 @@
             }
           },
           {
+            "description": "For a concept, read its first candidate only: no fallback to another source. Exactly true or false.",
+            "in": "query",
+            "name": "strict",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
             "description": "json (the default), or a download: csv, xlsx, parquet, arrow. Parquet and Arrow need pyarrow.",
             "in": "query",
             "name": "format",

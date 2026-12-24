@@ -134,6 +134,15 @@ def test_the_tool_list_over_http_is_sorted_and_cacheable() -> None:
     assert (result["ttlMs"], result["cacheScope"]) == (3_600_000, "public")
 
 
+def test_the_hosted_tool_list_over_http_gives_get_series_its_strict_flag() -> None:
+    # The request deploy-staging.yml sends through the edge (its check 12).
+    with client(mode="hosted") as api:
+        result = post(api, modern("tools/list")).json()["result"]
+    tools = {tool["name"]: tool for tool in result["tools"]}
+    strict = tools["get_series"]["inputSchema"]["properties"]["strict"]
+    assert (strict["type"], strict["default"]) == ("boolean", False)
+
+
 @pytest.mark.parametrize("version", HANDSHAKE)
 def test_an_earlier_revisions_client_initializes_lists_and_calls(version: str) -> None:
     init = {

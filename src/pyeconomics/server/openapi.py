@@ -516,6 +516,12 @@ def series_operation() -> dict[str, Any]:
                 "pct_change(periods=12) or convert(to=annual,method=mean).",
                 {"type": "string", "minLength": 1, "maxLength": 256},
             ),
+            _query(
+                "strict",
+                "For a concept, read its first candidate only: no fallback to "
+                "another source. Exactly true or false.",
+                {"type": "boolean", "default": False},
+            ),
             _format_parameter(formats.SERIES_FORMATS),
         ],
         "responses": {

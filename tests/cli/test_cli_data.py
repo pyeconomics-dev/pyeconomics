@@ -156,6 +156,27 @@ def test_data_get_applies_a_transform_as_the_data_api_does() -> None:
     assert record["transforms"] == ["diff"]
 
 
+def test_data_get_strict_reads_the_first_candidate_only() -> None:
+    # As of a past date the originator keeps no vintages and the aggregator
+    # answers; --strict stops at the originator, as data.get(strict=True) does.
+    loose = cli("data", "get", "us.unemployment.rate", "--as-of", PAST)
+    assert json.loads(loose.stdout)["sources"][0]["fallback_chain"] == ["bls", "fred"]
+    strict = cli("data", "get", "us.unemployment.rate", "--as-of", PAST, "--strict")
+    assert (strict.code, strict.stdout) == (7, b"")
+    assert strict.stderr.startswith(
+        "data-unavailable: us.unemployment.rate cannot be resolved strictly: bls "
+    )
+    with pytest.raises(data.DataError, match="cannot be resolved strictly"):
+        data.get("us.unemployment.rate", as_of=dt.date(2024, 3, 20), strict=True)
+    first = cli("data", "get", "us.unemployment.rate", "--strict")
+    assert first.code == 0
+    resolved = data.get("us.unemployment.rate", strict=True)
+    assert first.stdout == canonical_json(data_document(resolved)) + b"\n"
+    assert json.loads(first.stdout)["sources"][0]["fallback_chain"] == ["bls"]
+    # A flag with no opposite: leaving it out is how a caller asks for fallback.
+    assert cli("data", "get", "us.unemployment.rate", "--no-strict").code == 2
+
+
 def test_data_get_refuses_a_transform_that_combines_series() -> None:
     outcome = cli("data", "get", "bls:LNS14000000", "--transform", "ratio")
     assert outcome.code == 3

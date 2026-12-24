@@ -292,8 +292,14 @@ def test_candidate_series_keys_hold_only_declared_placeholders() -> None:
 # --- the released-concept ledger ----------------------------------------------
 
 
+#: Concepts added since the last release, which the next release's ledger takes
+#: (``scripts/release_ledger.py``): Phase 6 Step 15's two vendor-only concepts.
+UNRELEASED = {"us.equity.adjusted_close", "us.equity.spy_adjusted_close"}
+
+
 def test_the_shipped_ledger_guards_the_released_catalog_and_validate_passes() -> None:
-    assert set(RELEASED_CONCEPTS) == set(catalog.ids())
+    assert set(RELEASED_CONCEPTS) <= set(catalog.ids())
+    assert set(catalog.ids()) - set(RELEASED_CONCEPTS) == UNRELEASED
     assert len(RELEASED_CONCEPTS) == 171
     assert all(entry.first_version == "1.0.0a2" for entry in RELEASED_CONCEPTS.values())
     registry.validate()
@@ -378,6 +384,8 @@ def test_the_catalog_structure_rules_each_catch_a_toy_flaw(
     assert ("us.toy.orphan", "concept-operand") in found
     assert ("us.toy.badkey", "concept-series") in found
     assert set(checks.RULES) == {
+        "tier-order",
+        "tier-class",
         "concept-provider",
         "concept-series",
         "concept-operand",

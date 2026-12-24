@@ -11,6 +11,8 @@ reason recorded, when
   checked here before any request and again in the provider,
 - hosted mode refuses its licence class (``licence_refused``), checked here
   before any request and again in the provider and on the series' own terms,
+  or its tier: hosted mode never tries a ``vendor`` or a ``premium`` candidate,
+  whatever its provider says of itself (ADR-0014 decision 16),
 - an ``llm_use`` policy does not permit its source's terms or the series' own
   (``llm_use``): the MCP server and the AI narrative pass one, so data whose
   terms forbid language models, or leave them unclear without the user's
@@ -27,6 +29,10 @@ reason recorded, when
 - or its answer does not match the concept's definition
   (``definition_mismatch``): the resolver fails over only between identical
   definitions.
+
+The candidates run originator, then aggregator, then vendor, then premium
+(``registry.validate()``'s ``tier-order`` rule): free data first, then the
+user's own keys, then a terminal.
 
 ``strict=True`` tries the first candidate only. When none answers the error says
 why: :class:`~pyeconomics.data.errors.LicenceError` naming the classes found
@@ -82,7 +88,13 @@ from pyeconomics.core.transforms import parse_transform
 from pyeconomics.data import catalog
 from pyeconomics.data import registry as provider_registry
 from pyeconomics.data.catalog import transforms as tf
-from pyeconomics.data.catalog.definitions import Candidate, Concept, Derived, Shape
+from pyeconomics.data.catalog.definitions import (
+    Candidate,
+    Concept,
+    Derived,
+    Shape,
+    Tier,
+)
 from pyeconomics.data.errors import (
     CredentialError,
     DataError,
@@ -563,7 +575,12 @@ def _llm_skip(
 
 
 def _refusal(  # noqa: PLR0911 - one return per refusal, in the order checked
-    provider: DataProvider, series: str, ask: _Ask, *, keeps_vintages: bool = True
+    provider: DataProvider,
+    series: str,
+    ask: _Ask,
+    *,
+    keeps_vintages: bool = True,
+    tier: Tier = Tier.ORIGINATOR,
 ) -> Skip | None:
     """Return the skip a candidate earns before any request, or ``None``.
 
@@ -592,6 +609,15 @@ def _refusal(  # noqa: PLR0911 - one return per refusal, in the order checked
             "licence_refused",
             f"{info.id} is {info.terms.licence.value}; hosted mode serves only "
             "hosted-safe and user-supplied data",
+            licensed=True,
+        )
+    if ask.mode is Mode.HOSTED and tier.paid:
+        # The tier alone refuses, so a paid tier is never tried in hosted mode
+        # even if its provider's class were declared wrongly (ADR-0014).
+        return skip(
+            "licence_refused",
+            f"{info.id} is a {tier.value} candidate; hosted mode tries no vendor "
+            "or premium candidate",
             licensed=True,
         )
     if ask.llm_use is not None and not ask.llm_use.permits(info.terms.llm_use):
@@ -672,7 +698,9 @@ def _fetch(candidate: Candidate, series: str, ask: _Ask) -> Fetched | Skip:
         provider = ask.registry.get(candidate.provider)
     except ProviderNotFoundError as error:
         return _skip_for(error, candidate.provider, series)
-    refusal = _refusal(provider, series, ask, keeps_vintages=candidate.vintages)
+    refusal = _refusal(
+        provider, series, ask, keeps_vintages=candidate.vintages, tier=candidate.tier
+    )
     if refusal is not None:
         return refusal
     try:
@@ -803,7 +831,7 @@ def _combine(candidate: Derived, parts: Sequence[Resolved]) -> Series:
     return tf.apply(candidate.transform, frames[0], frames[1])
 
 
-def _try_derived(
+def _try_derived(  # noqa: PLR0911 - one return per reason it is passed over
     concept: Concept, candidate: Derived, ask: _Ask, skipped: Sequence[Skip]
 ) -> Resolved | Skip:
     where = " and ".join(operand.concept for operand in candidate.operands)
@@ -811,6 +839,12 @@ def _try_derived(
     def skip(reason: str, detail: str) -> Skip:
         return Skip(provider=_DERIVED, series=where, reason=reason, detail=detail)
 
+    if ask.mode is Mode.HOSTED and candidate.tier.paid:
+        return skip(
+            "licence_refused",
+            f"a {candidate.tier.value} candidate; hosted mode tries no vendor or "
+            "premium candidate",
+        )
     try:
         parts = [_operand(candidate, ask, i) for i in range(len(candidate.operands))]
     except (DataError, MissingOptionalDependencyError) as error:

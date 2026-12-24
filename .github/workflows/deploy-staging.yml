@@ -502,6 +502,49 @@ jobs:
               byok_refusal = json.loads(body)
               assert byok_refusal["type"].endswith("/problems/licence-refused"), byok_refusal
               assert byok_refusal.get("terms") == terms, byok_refusal
+
+          # 12. Phase 6 Step 15: `strict` reads a concept's first candidate
+          #     only. US CPI's is BLS, which the snapshot holds, so the answer
+          #     is BLS's with a chain of one; and the MCP endpoint lists
+          #     `strict` in get_series' input schema.
+          status, _, body = request(
+              f"{edge_base}/v1/series/us.prices.cpi?strict=true",
+              headers=access_headers,
+          )
+          assert status == 200, f"edge strict concept returned {status}: {body[:300]!r}"
+          strict_sources = json.loads(body)["sources"]
+          assert [source["provider"] for source in strict_sources] == ["bls"], strict_sources
+          assert strict_sources[0]["fallback_chain"] == ["bls"], strict_sources[0]
+          assert "served_from_snapshot" in strict_sources[0]["warnings"], strict_sources[0]
+          revision = "2026-07-28"
+          listing = {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "tools/list",
+              "params": {
+                  "_meta": {
+                      "io.modelcontextprotocol/protocolVersion": revision,
+                      "io.modelcontextprotocol/clientInfo": {"name": "deploy-staging", "version": "1"},
+                      "io.modelcontextprotocol/clientCapabilities": {},
+                  }
+              },
+          }
+          status, _, body = request(
+              f"{edge_base}/mcp",
+              method="POST",
+              headers={
+                  **access_headers,
+                  "Accept": "application/json, text/event-stream",
+                  "Content-Type": "application/json",
+                  "MCP-Protocol-Version": revision,
+                  "Mcp-Method": "tools/list",
+              },
+              body=json.dumps(listing).encode("utf-8"),
+          )
+          assert status == 200, f"edge tools/list returned {status}: {body[:300]!r}"
+          tools = {tool["name"]: tool for tool in json.loads(body)["result"]["tools"]}
+          strict_schema = tools["get_series"]["inputSchema"]["properties"].get("strict")
+          assert strict_schema and strict_schema["type"] == "boolean", strict_schema
           print("All origin and edge staging checks passed.")
           PY
 

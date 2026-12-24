@@ -64,6 +64,7 @@ exports
 
 data/index
 data/bindings
+data/fallback
 data/keys
 data/cache
 data/networks

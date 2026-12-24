@@ -78,7 +78,12 @@ from pyeconomics.surfaces.budgets import GET_INPUTS_LIMIT
 from pyeconomics.surfaces.envelope import summary_of
 from pyeconomics.surfaces.invoke import BindRequest
 from pyeconomics.surfaces.problems import Problem, report
-from pyeconomics.surfaces.series import DATE_OPTIONS, SERIES_OPTIONS
+from pyeconomics.surfaces.series import (
+    DATE_OPTIONS,
+    FLAG_OPTIONS,
+    SERIES_OPTIONS,
+    flag_text,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -165,6 +170,12 @@ def _text(
 def _day(arguments: Mapping[str, Any], name: str) -> str | None:
     text = _text(arguments, name)
     return None if text is None else f.parse_day(text, name).isoformat()
+
+
+def _flag(arguments: Mapping[str, Any], name: str) -> str | None:
+    """Return a boolean argument as the text a series request carries."""
+    value = arguments.get(name)
+    return None if value is None else flag_text(value, name)
 
 
 def _mapping(arguments: Mapping[str, Any], name: str) -> dict[str, Any]:
@@ -351,11 +362,12 @@ class _Tools:
         target = _text(arguments, "target", required=True) or ""
         options: dict[str, str] = {}
         for name in SERIES_OPTIONS:
-            value = (
-                _day(arguments, name)
-                if name in DATE_OPTIONS
-                else (_text(arguments, name))
-            )
+            if name in DATE_OPTIONS:
+                value = _day(arguments, name)
+            elif name in FLAG_OPTIONS:
+                value = _flag(arguments, name)
+            else:
+                value = _text(arguments, name)
             if value is not None:
                 options[name] = value
         body = await self.executor.series(
