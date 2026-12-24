@@ -125,8 +125,11 @@ their series. The Model rationale explains the classification and,
 on the step's merits alone, the option that fits it best and what the
 other columns trade against it; never which column runs, a usage
 pool's state, which subscription has slack, or the Budget priority,
-and no user-context rule keyed to them. The Summary Table row and the
-step's selection block restate that best-fit option.
+and no user-context rule keyed to them. That best-fit option is also
+the step's overall recommendation: write it on a line of its own
+directly above the table, `**Suggested:** <model> · <level> on
+<platform> (<column> <rank>)`, copied from its cells in the ladder.
+The Summary Table row and the step's selection block restate it.
 
 Where `roadmodel` cannot be reached, run the model selector as the
 engine instead (prices from `@planning/model-tier-cost-scale.md`,

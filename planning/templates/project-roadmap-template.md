@@ -67,6 +67,15 @@ STYLE RULES (the AI MUST follow)
     Its Conversation is always **New**. Once the phase roadmap
     exists, the table is history: only a phase not yet written
     is ever re-picked.
+  - Directly above the table in either layout, write your one
+    overall recommendation for the session, on a line of its own:
+    `**Suggested:** <model> · <level> on <platform> (<column>
+    <rank>)`, e.g. `**Suggested:** Opus 5.5 · Max on Claude Code
+    (Quality Pick)`. It is the option the why beneath the table
+    names as the best fit, copied from that option's cells. The
+    operator may pick any other option from the table. A
+    single-column table has no columns or ranks: name its model,
+    level and platform and stop there.
   - After Conversation in either layout, add **When to run:**
     and one **Suggested command** on its own line before the
     rationale. Use §5 "Sequencing & dependencies" to name the
@@ -238,8 +247,9 @@ have:
      **Cloud cost:** … · **Handles sensitive data:** …
   5. **Phase roadmap settings** — the model and dials that
      write this phase's roadmap (`/roadmap-phase N`), picked
-     quality first (see the STYLE RULES), followed by When to
-     run, Suggested command and a short rationale.
+     quality first (see the STYLE RULES): the Suggested line,
+     then the table, followed by When to run, Suggested command
+     and a short rationale.
   6. Numbered sub-sections (#### N.1, #### N.2, …) describing
      concrete work.
   7. Tables, code blocks, or schema dumps where they clarify.
@@ -268,6 +278,8 @@ the step commands. In Codex, replace the leading `/` with `$`.
 
 **Phase roadmap settings** — the session that writes
 `phase01-roadmap.md`:
+
+**Suggested:** <Model> · <Level> on <Platform> (Quality Pick)
 
 |               |          | Cost                | Balanced            | Quality             |
 | ------------- | -------- | ------------------- | ------------------- | ------------------- |
@@ -349,6 +361,8 @@ operator picks the option.>
 **Phase roadmap settings** — the session that writes
 `phase02-roadmap.md`:
 
+**Suggested:** … · … on … (Quality Pick)
+
 |               |          | Cost  | Balanced | Quality |
 | ------------- | -------- | ----- | -------- | ------- |
 | **Pick**      | Model    | **…** | **…**    | **…**   |
@@ -404,6 +418,8 @@ in parallel in a separate chat.
 
 **Phase roadmap settings** — the session that writes
 `phaseNN-roadmap.md`:
+
+**Suggested:** … · … on … (Quality Pick)
 
 |               |          | Cost  | Balanced | Quality |
 | ------------- | -------- | ----- | -------- | ------- |

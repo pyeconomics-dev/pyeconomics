@@ -63,7 +63,7 @@ Concretely, for each roadmap step:
    the template defines. Every table carries Model / Backup / Platform /
    Conversation plus **only the dials the chosen surface actually exposes** — Claude Code →
    Effort + Thinking(On/Off), with Thinking `—` on a model that always thinks
-   (Opus 5.5, Sonnet 5.5, Haiku 5.5, the Fable models), which has no toggle; Codex and the other reasoning-dial surfaces
+   (Claude Opus, Sonnet and Haiku from 5.5 on, and the Fable models), which has no toggle; Codex and the other reasoning-dial surfaces
    (ChatGPT app, provider APIs, Gemini CLI) → the effort dial under that
    surface's own label (Codex calls it Intelligence) + Thinking where it has a
    separate toggle; Cursor → Effort, only for a model whose Grok Build page
@@ -84,6 +84,9 @@ strongest planning model the operator's access methods reach, at its deepest
 reasoning rung — because a phase roadmap fixes every step after it. The
 operator picks the option; `prompts/phase-roadmap.md` checks the session is
 one of them before it writes anything.
+
+Above each table, **Suggested:** names the one option the roadmap's writer
+recommends overall. Run that, or pick another option from the table.
 
 Each table has a **When to run:** note and a **Suggested command**.
 Check the named prerequisites first. `/roadmap-phase 2` writes a plan.

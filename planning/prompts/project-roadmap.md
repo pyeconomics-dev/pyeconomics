@@ -74,7 +74,9 @@ printed: Cost, Balanced and Quality, each ranked three deep (the Pick,
 the Runner-up, and a Backup from another maker), each option with its
 level, AA Index and price, every usage pool read at headroom. It names
 no column to run: I pick the option, and the why beneath it names the
-best fit on the phase's merits alone, never a pool's state. It
+best fit on the phase's merits alone, never a pool's state. Name that
+same option on a line of its own directly above the table:
+`**Suggested:** <model> · <level> on <platform> (<column> <rank>)`. It
 ranks on measured benchmarks, so a stale catalog letter cannot steer
 it, and a model the user-context names for these sessions still wins.
 Where `roadmodel` cannot be reached, run the model selector in

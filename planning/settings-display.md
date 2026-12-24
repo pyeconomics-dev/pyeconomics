@@ -21,9 +21,10 @@ Two rules carry the weight, and they are worth restating because v1 broke both:
   `THINKING: Max` was the v1 bug this split exists to kill. The selector says
   a session-wide Ultracode as the **top value of `EFFORT`** (`EFFORT:
   Ultracode` = ultracode on at `xhigh`, what `claude --effort ultracode` sets).
-- **A model that always thinks has no Thinking toggle on any surface.** Opus
-  5.5, Sonnet 5.5, Haiku 5.5 and the Fable models (`always-thinks="yes"` in
-  the selector's `<model-options>`, `always_thinks` in `catalog.json`) cannot
+- **A model that always thinks has no Thinking toggle on any surface.** Claude
+  Opus, Sonnet and Haiku from 5.5 on, and the Fable models
+  (`always-thinks="yes"` in the selector's `<model-options>`,
+  `always_thinks` in `catalog.json`) cannot
   have extended thinking turned off: Claude Code shows "Thinking can't be
   turned off" in place of the switch (2.1.281) and its VS Code panel hides the
   toggle (2.1.300). Effort alone sets how much they think, so their settings
@@ -137,7 +138,9 @@ table and the code ever disagree, the test suite fails.
 The input columns are the **block fields as parsed**. An em dash (`—`) means the
 block carried **no such line** (in the MODEL column: no model, so no model-specific
 rule applies) — the v2 "this surface has no such dial" signal —
-and is not the same as an explicit `Off` or `N/A`. Rows marked *v1* are the
+and is not the same as an explicit `Off` or `N/A`. *always thinks* in the MODEL
+column stands for every model the catalog marks `always_thinks`; the suite runs
+such a row once for each. Rows marked *v1* are the
 legacy shape kept alive for cached responses and older releases.
 
 <!-- conformance-table:start -->
@@ -175,16 +178,16 @@ legacy shape kept alive for cached responses and older releases.
 | Anthropic API | — | On | — | High | None | max_mode=ON; thinking=High |
 | ChatGPT | — | — | Medium | On | None | effort=Medium; thinking=On |
 | ChatGPT | — | Off | — | Medium | None | max_mode=OFF; thinking=Medium |
-| Claude Code | Opus 5.5 | — | High | On | None | effort=High |
-| Claude Code | Opus 5.5 | — | Low | Off | None | effort=Low |
-| Claude Code | claude-opus-5-5 | — | XHigh | — | None | effort=XHigh |
-| Claude Code | Claude Opus 5.5 | — | Ultracode | On | None | effort=XHigh; ultracode=On |
-| Claude Code | Fable 5.2 | — | Max | On | None | effort=Max |
-| Claude Code | Sonnet 5.5 | Off | — | Off | None | effort=Low |
+| Claude Code | *always thinks* | — | High | On | None | effort=High |
+| Claude Code | *always thinks* | — | Low | Off | None | effort=Low |
+| Claude Code | *always thinks* | — | XHigh | — | None | effort=XHigh |
+| Claude Code | *always thinks* | — | Ultracode | On | None | effort=XHigh; ultracode=On |
+| Claude Code | *always thinks* | — | Max | On | None | effort=Max |
+| Claude Code | *always thinks* | Off | — | Off | None | effort=Low |
 | Claude Code | Opus 5 | — | High | Off | None | effort=High; thinking=Off |
 | Claude Code | Opus 4.8 | — | Ultracode | On | None | effort=XHigh; ultracode=On; thinking=On |
-| Anthropic API | Haiku 5.5 | — | Medium | On | None | effort=Medium |
-| OpenRouter | Opus 5.5 | — | High | On | None | effort=High |
+| Anthropic API | *always thinks* | — | Medium | On | None | effort=Medium |
+| OpenRouter | *always thinks* | — | High | On | None | effort=High |
 | Anthropic API | Opus 5 | — | High | Off | None | effort=High; thinking=Off |
 
 <!-- conformance-table:end -->
