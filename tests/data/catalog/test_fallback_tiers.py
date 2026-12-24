@@ -68,6 +68,8 @@ from pyeconomics.data.usage import ledger, notices
 if TYPE_CHECKING:
     from collections.abc import Generator
 
+    from config_isolation import Isolation
+
     from pyeconomics.data import DataProvider
     from pyeconomics.data.registry import ProviderRegistry
 
@@ -131,8 +133,8 @@ def four_tiers() -> tuple[Concept, ProviderRegistry, dict[str, type[DataProvider
     return concept(*candidates), registry_of(*providers.values()), providers
 
 
-def give_key(isolated: object, provider: str) -> None:
-    isolated.keyring.set_password("pyeconomics", provider, secrets.token_hex(16))  # type: ignore[attr-defined]
+def give_key(isolated: Isolation, provider: str) -> None:
+    isolated.keyring.set_password("pyeconomics", provider, secrets.token_hex(16))
 
 
 def asked(providers: dict[str, type[DataProvider]]) -> list[str]:
@@ -172,7 +174,9 @@ def test_no_premium_candidate_ships_while_the_terminal_is_deferred() -> None:
 
 
 @pytest.mark.parametrize("missing", range(4))
-def test_a_missing_key_skips_to_the_next_tier(missing: int, isolated: object) -> None:
+def test_a_missing_key_skips_to_the_next_tier(
+    missing: int, isolated: Isolation
+) -> None:
     found, world, providers = four_tiers()
     for name in ORDER[missing:]:
         give_key(isolated, name)
@@ -201,7 +205,7 @@ def test_no_key_at_any_tier_is_a_credential_error_naming_each() -> None:
     assert asked(providers) == []
 
 
-def test_strict_stops_at_the_first_candidate(isolated: object) -> None:
+def test_strict_stops_at_the_first_candidate(isolated: Isolation) -> None:
     found, world, providers = four_tiers()
     for name in ORDER[1:]:
         give_key(isolated, name)
@@ -217,7 +221,7 @@ def test_strict_stops_at_the_first_candidate(isolated: object) -> None:
 
 
 def test_strict_never_falls_back_when_the_first_candidate_fails(
-    isolated: object,
+    isolated: Isolation,
 ) -> None:
     gone = source("origin", Tier.ORIGINATOR, answer=SeriesNotFoundError("origin", "X"))
     mirror = source("mirror", Tier.AGGREGATOR, keyed=False)
@@ -245,7 +249,7 @@ def test_strict_never_falls_back_when_the_first_candidate_fails(
 @pytest.mark.parametrize("strict", [False, True])
 def test_hosted_mode_tries_no_vendor_or_premium_candidate(
     strict: bool,  # noqa: FBT001 - the case's one parameter
-    isolated: object,
+    isolated: Isolation,
 ) -> None:
     gone = source("origin", Tier.ORIGINATOR, answer=SeriesNotFoundError("origin", "X"))
     rest = {
@@ -454,8 +458,9 @@ def _first_series(provider: type[DataProvider]) -> str:
         for case in provider.cases
         if case.operation is Capability.FETCH and case.expect is None
     )
-    series: str = case.argument.series[0]  # type: ignore[union-attr]
-    return series
+    argument = case.argument
+    assert not isinstance(argument, str)
+    return argument.series[0]
 
 
 @contextlib.contextmanager

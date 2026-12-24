@@ -35,6 +35,8 @@ from pyeconomics.data.catalog.definitions import Candidate, Concept, Tier
 from pyeconomics.mcp import build_server
 
 if TYPE_CHECKING:
+    from config_isolation import Isolation
+
     from pyeconomics.data import DataProvider
 
 pytestmark = [
@@ -147,7 +149,7 @@ def test_a_vendors_unclear_data_needs_the_opt_in(
 
 
 def test_the_gate_decides_whatever_tier_answers(
-    world: dict[str, type[DataProvider]], isolated: object
+    world: dict[str, type[DataProvider]], isolated: Isolation
 ) -> None:
     opted = build_server(policy=LlmUsePolicy.ALLOW_UNCLEAR)
     plain = build_server(policy=LlmUsePolicy.ALLOWED_ONLY)
@@ -169,7 +171,7 @@ def test_the_gate_decides_whatever_tier_answers(
     assert len(calls_of(world["seller"])) == 1
     assert calls_of(world["terminal"]) == []
     # With its key the originator answers under either policy, strict or not.
-    isolated.keyring.set_password("pyeconomics", "origin", secrets.token_hex(16))  # type: ignore[attr-defined]
+    isolated.keyring.set_password("pyeconomics", "origin", secrets.token_hex(16))
     for server in (opted, plain):
         for strict in STRICT:
             first = call(server, "get_series", {"target": ALL_TIERS, **strict})

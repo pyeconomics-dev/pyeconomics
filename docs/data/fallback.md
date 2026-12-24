@@ -308,5 +308,5 @@ value, and its outcome is recorded here as pass or fail.
 
 | Concept | Candidate | Checked | Outcome |
 |---------|-----------|---------|---------|
-| `us.equity.adjusted_close` (`symbol=IBM`) | `tiingo` | 2026-12-23 | PENDING |
-| `us.equity.spy_adjusted_close` | `tiingo` | 2026-12-23 | PENDING |
+| `us.equity.adjusted_close` (`symbol=IBM`) | `tiingo` | 2026-12-23 | Pass |
+| `us.equity.spy_adjusted_close` | `tiingo` | 2026-12-23 | Pass |

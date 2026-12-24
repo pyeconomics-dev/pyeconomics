@@ -530,6 +530,11 @@ ADR-0014 decision 16; `docs/data/fallback.md`):
   concept and for `strict` in `get_series`' schema; `test_server_hosted.py`
   holds the workflow to it, and `test_server_snapshots.py` and
   `test_mcp_transports.py` send the same two requests locally.
+- The agent evaluation keeps what Claude Code says each request cost
+  (`total_cost_usd`, the request without the server included): it prints the
+  total, and the page's `Cost` line gives it, so a rerun's cost goes in its
+  pull request from the run itself. A run in which any request reported none
+  gives no total (`tests/mcp/test_mcp_agent_eval.py`).
 
 ## Snapshot rules
 

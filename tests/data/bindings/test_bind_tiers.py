@@ -39,6 +39,8 @@ from pyeconomics.data import registry as provider_registry
 from pyeconomics.data.catalog.definitions import Candidate, Concept, Tier
 
 if TYPE_CHECKING:
+    from config_isolation import Isolation
+
     from pyeconomics.data import DataProvider
     from pyeconomics.data.registry import ProviderRegistry
 
@@ -84,9 +86,9 @@ def tiers(
     return registry_of(*providers.values()), providers
 
 
-def give_keys(isolated: object, *names: str) -> None:
+def give_keys(isolated: Isolation, *names: str) -> None:
     for name in names:
-        isolated.keyring.set_password("pyeconomics", name, secrets.token_hex(16))  # type: ignore[attr-defined]
+        isolated.keyring.set_password("pyeconomics", name, secrets.token_hex(16))
 
 
 def asked(providers: dict[str, type[DataProvider]]) -> list[str]:
@@ -116,7 +118,7 @@ MODEL = bs.bound_to(CONCEPT, model_id="macro.toy_tiered")
 
 
 @pytest.mark.parametrize("missing", range(4))
-def test_the_manifest_lists_every_tier_tried(missing: int, isolated: object) -> None:
+def test_the_manifest_lists_every_tier_tried(missing: int, isolated: Isolation) -> None:
     world, providers = tiers()
     give_keys(isolated, *ORDER[missing:])
     bound = bind_model(MODEL, registry=world)
@@ -134,7 +136,7 @@ def test_the_manifest_lists_every_tier_tried(missing: int, isolated: object) -> 
     assert asked(providers) == [ORDER[missing]]
 
 
-def test_a_strict_bind_reads_the_first_candidate_or_fails(isolated: object) -> None:
+def test_a_strict_bind_reads_the_first_candidate_or_fails(isolated: Isolation) -> None:
     world, providers = tiers()
     give_keys(isolated, *ORDER[1:])
     with pytest.raises(CredentialError, match="origin ORIGIN: key_missing") as caught:
@@ -151,7 +153,7 @@ def test_a_strict_bind_reads_the_first_candidate_or_fails(isolated: object) -> N
 
 
 def test_a_strict_bind_never_falls_back_when_the_first_candidate_fails(
-    isolated: object,
+    isolated: Isolation,
 ) -> None:
     world, providers = tiers(origin=SeriesNotFoundError("origin", "ORIGIN"))
     give_keys(isolated, *ORDER)
@@ -163,7 +165,7 @@ def test_a_strict_bind_never_falls_back_when_the_first_candidate_fails(
 @pytest.mark.parametrize("strict", [False, True])
 def test_a_hosted_bind_tries_no_vendor_or_premium_candidate(
     strict: bool,  # noqa: FBT001 - the case's one parameter
-    isolated: object,
+    isolated: Isolation,
 ) -> None:
     world, providers = tiers(origin=SeriesNotFoundError("origin", "ORIGIN"))
     give_keys(isolated, *ORDER)
@@ -195,4 +197,4 @@ def test_the_public_bind_takes_strict(monkeypatch: pytest.MonkeyPatch) -> None:
     strict = pyeconomics.bind("macro.toy_unemployment", as_of=PAST, strict=True)
     assert (loose.sources[0].provider, strict.sources[0].provider) == ("fred", "bls")
     with pytest.raises(InputError, match="strict"):
-        pyeconomics.bind("macro.toy_unemployment", strict="yes")  # type: ignore[arg-type]
+        pyeconomics.bind("macro.toy_unemployment", strict="yes")  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]

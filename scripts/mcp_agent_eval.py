@@ -8,7 +8,8 @@ headless (``claude -p``) with ``pyeconomics mcp`` from this working tree as its
 only MCP server and no built-in tool: the agent reaches pyeconomics through the
 tools' names, descriptions and schemas alone. The script records each tool call
 the agent makes (name, arguments, whether it failed and its problem), its final
-answer and the tokens its first request held, and checks the task:
+answer, the tokens its first request held and what Claude Code says the run cost,
+and checks the task:
 
 - the agent called the task's tools in order (a headline tool is also matched by
   ``run_model`` naming its model);
@@ -195,6 +196,20 @@ def _problem(text: str) -> str | None:
     return None
 
 
+def _cost(value: Any) -> float | None:  # noqa: ANN401 - a result event's field
+    """Return a run's cost in US dollars as Claude Code reports it, if it does."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return float(value) if math.isfinite(value) and value >= 0 else None
+
+
+def total_cost(costs: Sequence[float | None]) -> float | None:
+    """Return the sum of the costs, or None where any request reported none."""
+    if not costs or any(cost is None for cost in costs):
+        return None
+    return round(math.fsum(cost for cost in costs if cost is not None), 2)
+
+
 def _tokens(usage: dict[str, Any]) -> int:
     names = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
     return sum(int(usage.get(name) or 0) for name in names)
@@ -227,7 +242,7 @@ def _failures(message: dict[str, Any]) -> list[tuple[str, str | None]]:
 def _transcript(events: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """Return the tool calls, answer, model and first-request tokens of a run."""
     by_id: dict[str, dict[str, Any]] = {}
-    found: dict[str, Any] = {"model": "", "answer": "", "turns": 0}
+    found: dict[str, Any] = {"model": "", "answer": "", "turns": 0, "cost_usd": None}
     first_tokens: int | None = None
     for event in events:
         kind = event.get("type")
@@ -245,6 +260,7 @@ def _transcript(events: Sequence[dict[str, Any]]) -> dict[str, Any]:
         elif kind == "result":
             found["answer"] = str(event.get("result") or "")
             found["turns"] = int(event.get("num_turns") or 0)
+            found["cost_usd"] = _cost(event.get("total_cost_usd"))
     return {
         **found,
         "calls": list(by_id.values()),
@@ -400,6 +416,15 @@ def _call_text(call: dict[str, Any]) -> str:
     return f"`{call['tool']}` {arguments}{failed}"
 
 
+def _cost_text(cost: float | None) -> str:
+    if cost is None:
+        return "not reported by Claude Code"
+    return (
+        f"${cost:,.2f} at list prices, as Claude Code reports it for every "
+        "request of the run"
+    )
+
+
 def markdown(record: dict[str, Any]) -> str:
     """Return docs/mcp-evaluations.md for a record."""
     runs = record["runs"]
@@ -430,6 +455,11 @@ def markdown(record: dict[str, Any]) -> str:
             f"tree at commit `{record['commit']}`"
         ),
         f"- Result: {passed} of {len(runs)} tasks succeeded",
+        *(
+            [f"- Cost: {_cost_text(record['cost_usd'])}"]
+            if record.get("cost_usd") is not None
+            else []
+        ),
         (
             f"- Tool list: {record['tools']} tools, {record['tools_list_bytes']:,} "
             "bytes of names, descriptions and schemas; the agent's first request "
@@ -466,8 +496,8 @@ def markdown(record: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def _baseline_tokens(claude: str, model: str) -> int:
-    """Return the first request's tokens with no MCP server, for comparison."""
+def _baseline(claude: str, model: str) -> tuple[int, float | None]:
+    """Return the first request's tokens with no MCP server, and its cost."""
     with tempfile.TemporaryDirectory(prefix="pyeconomics-eval-") as scratch:
         config = Path(scratch) / "mcp.json"
         config.write_bytes(b'{"mcpServers": {}}')
@@ -481,7 +511,8 @@ def _baseline_tokens(claude: str, model: str) -> int:
             timeout=TIMEOUT,
             check=False,
         )
-    return _transcript(_events(completed.stdout))["first_request_tokens"] or 0
+    found = _transcript(_events(completed.stdout))
+    return found["first_request_tokens"] or 0, found["cost_usd"]
 
 
 def _commit() -> str:
@@ -517,6 +548,8 @@ def evaluate(args: argparse.Namespace) -> int:
         sys.stdout.write(f"{task.id}: {verdict} [{tools}] ({run['seconds']} s)\n")
         sys.stdout.flush()
     size, count = _tools_list_size()
+    baseline_tokens, baseline_cost = _baseline(claude, args.model)
+    cost = total_cost([*(run["cost_usd"] for run in runs), baseline_cost])
     first = [run["first_request_tokens"] for run in runs if run["first_request_tokens"]]
     agent = f"Claude Code {(version or 'unknown').split()[0]}, headless (claude -p)"
     record = {
@@ -528,11 +561,13 @@ def evaluate(args: argparse.Namespace) -> int:
         "commit": _commit(),
         "tools": count,
         "tools_list_bytes": size,
-        "baseline_tokens": _baseline_tokens(claude, args.model),
+        "baseline_tokens": baseline_tokens,
         "first_request_tokens": min(first) if first else 0,
+        "cost_usd": cost,
         "runs": runs,
     }
     check_record(record)
+    sys.stdout.write(f"cost: {_cost_text(cost)}\n")
     if args.json:
         Path(args.json).write_bytes(
             (json.dumps(record, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
