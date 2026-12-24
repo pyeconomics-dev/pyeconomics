@@ -307,6 +307,9 @@ class SdmxProvider(DataProvider):
     root: ClassVar[str]
     search_agency: ClassVar[str] = "all"
     references: ClassVar[str] = "all"
+    # A search reads ids and names only, so it asks for stubs: Eurostat's full
+    # list outgrew the response limit (39 MB in December 2026, issue #480).
+    search_params: ClassVar[tuple[tuple[str, str], ...]] = (("detail", "allstubs"),)
 
     def _request(
         self,
@@ -438,7 +441,7 @@ class SdmxProvider(DataProvider):
             self._request(
                 self.root
                 + request_path("dataflow", self.search_agency, "all", "latest"),
-                params=(("references", "none"),),
+                params=self.search_params,
             ),
         )
 

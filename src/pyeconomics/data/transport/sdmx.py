@@ -267,6 +267,7 @@ def trim_xml(
         if parent is None:
             continue
         node.attrib.pop("urn", None)
+        node.attrib.pop("structureURL", None)  # a stub's link to its full structure
         if local == "Concept" and node.get("id") not in concepts:
             parent.remove(node)
             continue

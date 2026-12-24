@@ -345,6 +345,48 @@ def test_malformed_gzip_is_reported_without_source_bytes() -> None:
     check.assert_clean()
 
 
+@pytest.mark.parametrize("provider_id", ["imf", "oecd", "ecb", "eurostat"])
+def test_a_dataflow_search_asks_for_stubs_only(provider_id: str) -> None:
+    # Eurostat's full list outgrew its 20 MB response limit and every search
+    # failed (39 MB on 2026-12-18; its stubs are 7 MB: issue #480). The limit is
+    # the guard working as intended, so the request stays small instead.
+    request = registry.get(provider_id).build_search("HICP", 25)[0]
+    assert request.params == (("detail", "allstubs"),)
+    assert Eurostat.info.max_response_bytes == 20_000_000
+
+
+def test_a_eurostat_search_reads_ids_and_english_titles_from_stubs() -> None:
+    stub = (
+        '<s:Dataflow id="{id}" agencyID="ESTAT" version="1.0" isFinal="false"'
+        ' isExternalReference="true"><c:Name xml:lang="de">{de}</c:Name>'
+        '<c:Name xml:lang="en">{en}</c:Name></s:Dataflow>'
+    )
+    namespace = "http://www.sdmx.org/resources/sdmxml/schemas/v2_1"
+    body = (
+        f'<m:Structure xmlns:m="{namespace}/message" xmlns:s="{namespace}/structure"'
+        f' xmlns:c="{namespace}/common"><m:Structures><s:Dataflows>'
+        + stub.format(id="PRC_HICP_MIDX", de="HVPI - Index", en="HICP - index")
+        + stub.format(id="NAMA_10_GDP", de="BIP", en="GDP")
+        + "</s:Dataflows></m:Structures></m:Structure>"
+    ).encode()
+    wire = Canned(lambda _: ok(body))
+    with cache.bypass():
+        hits = Eurostat().search("hicp", transport=wire)
+    assert [(hit.series_id, hit.title) for hit in hits] == [
+        ("ESTAT/PRC_HICP_MIDX", "HICP - index")
+    ]
+
+
+def test_recording_drops_a_stubs_link_to_its_structure() -> None:
+    body = (
+        b'<Structure><Dataflow id="flow" agencyID="ESTAT" isExternalReference="true"'
+        b' structureURL="https://ec.europa.eu/flow"/></Structure>'
+    )
+    trimmed = trim_xml(body, "eurostat", codes=frozenset())
+    assert b"structureURL" not in trimmed
+    assert b'id="flow"' in trimmed
+
+
 def test_recording_retains_rights_annotations() -> None:
     body = (
         b'<Structure><Dataflow id="flow"><Annotations><Annotation>'

@@ -59,5 +59,8 @@ class Bis(SdmxProvider):
     )
     root = "/api/v1"
     search_agency = "BIS"
+    # The BIS answered 503 to every request on 2026-12-24, so whether it serves
+    # stubs is unconfirmed; its full list is short.
+    search_params = (("references", "none"),)
     references = "all"
     cases: ClassVar = cases("BIS/WS_CBPOL/D.US", "policy")
