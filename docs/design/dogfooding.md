@@ -90,12 +90,16 @@ question, a calculator that knows when its result is out of date, a catalog too
 large to read through, and a series page that offers a chart here or a command
 to run at home (ADR-0015 decides their shape). Each task is asked of the site as
 it stands, so a later round measures the new pages against what a visitor could
-do before them. There is one for each persona, numbered after that persona's
-own tasks:
+do before them. There is one for each persona, and a second for P1, numbered
+after that persona's own tasks:
 
 - **P1, task 5.** "I do not know what the model is called. My question is: if
   yields rise by one percentage point, how much does a bond's price fall? Start
   from the question and find the page that answers it."
+- **P1, task 6** (added on 2026-12-25). "I am studying for Level I. Which of its
+  topics does this site cover so far, and what is still to come?" Asked last,
+  after the second scores below are in, and never scored: its outcome is
+  recorded and nothing else.
 - **P2, task 6.** "There are dozens of models. Narrow the list to the
   fixed-income ones that run instantly, open one, then go back: is the list
   still narrowed the way I left it?"
@@ -218,6 +222,10 @@ document in the same schema: this task's number, outcome and notes, the eight
 scores, and the findings this task raised.
 ```
 
+P1's task 6 is a third message, once that second document is in: the task's
+words, and "Do it in the browser. Return only this task's number, outcome and
+notes, and any finding it raised. Give no scores."
+
 ## 5. The harness
 
 `web/tests/dogfood/`, a Playwright configuration of its own that the end-to-end
@@ -323,7 +331,8 @@ From 2026-12-23 a round's record also gives the Phase 7 tasks (section 1): a
 second score table, one column per persona, with the median of the five means
 over it beside the round's own median, and the five outcomes in the task table's
 last column. The round's median, the one every rule above reads, is still the
-first table's. Findings from both passes are merged into one list.
+first table's. Findings from both passes are merged into one list. P1's task 6
+adds an outcome and its findings, and touches neither median.
 
 ## Changes to this protocol
 
@@ -426,3 +435,12 @@ first table's. Findings from both passes are merged into one list.
     `select` takes an option by its words or by how they begin ("Fixed income"
     for "Fixed income (8)"), and says at once which options a list offers where
     it waited thirty seconds before.
+- 2026-12-25 (Phase 7 Step 3, ADR-0015 decision 12): one task added, nothing
+  taken away. Step 2's five tasks covered every page type the redesign builds
+  except the coverage matrix, so **P1 has a task 6** (section 1) that asks which
+  of a level's topics the site covers and what is still to come. It is asked in a
+  third message, after the second scores are in, and only its outcome and
+  findings are recorded (sections 4 and 6), so the round's median and the Phase 7
+  tasks' median both stay comparable with the baseline round, which was not asked
+  it. The personas, rubric, severity scale, page list, widths and stopping rule
+  are unchanged.
