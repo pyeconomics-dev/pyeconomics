@@ -376,7 +376,9 @@ decisions 3 to 9):
 - **Its credential**: one key, or parts with
   `Authentication.in_parts(KeyPart(...), ...)`, each part in its own slot and
   read from `<PROVIDER>_<PART>`, with the vendor's own variable names as
-  `aliases`, taken from its documentation or SDK.
+  `aliases`, taken from its documentation or SDK. Only a session whose own
+  client holds the credential (OpenBB) declares none, and then pyeconomics
+  never reads it.
 - **Its plans**, the most restrictive first, which holds a user who names none:
   the limits the vendor publishes for each plan, and what the plan's terms
   allow (`storage`, `processing`, `models`). A user names theirs in `[plans]`
@@ -512,6 +514,22 @@ no change:
   keep it out of hosted mode, off other platforms and away from language models.
   Its hit budget (securities times fields, refused over budget unless forced)
   lives in the provider, because a session has no rate limits to declare.
+
+The `openbb` provider is the one session that ships. Its transport,
+`data/transport/openbb.py`, shows three things a session over someone else's
+client needs:
+
+- It runs only what the client itself lists for the source the id names, with
+  the parameters that command declares, so an id never becomes a call of its own
+  choosing.
+- It reduces a failure to a code and plain names before the provider sees it,
+  because the client's message can quote a request with its key.
+- It undoes what importing the client does to the process: OpenBB copies its own
+  dotenv file into the environment, where the key chain would read it.
+
+One provider can also stand in front of many sources. Each series then takes its
+own terms from a declared table through `terms.with_overrides(...)`, and a source
+the table lacks keeps the strictest reading (`byok`, `unclear`, nothing stored).
 
 ## Proxies and browsers
 

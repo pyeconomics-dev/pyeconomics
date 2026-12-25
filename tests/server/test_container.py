@@ -269,7 +269,7 @@ def test_dockerfile_invariants() -> None:
 
 def test_the_banned_list_is_derived_from_the_providers() -> None:
     """Phase 6 Step 8: a provider that is not hosted-safe bans its extra's client."""
-    assert hosted_banned.banned() == ("blpapi", "keyring", "yfinance")
+    assert hosted_banned.banned() == ("blpapi", "keyring", "openbb-core", "yfinance")
     workflow = CI_WORKFLOW.read_text(encoding="utf-8")
     assert (
         "docker exec -i pyeconomics-smoke python - < scripts/checks/hosted_banned.py"
