@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
       # The gitleaks hook scans staged changes. An orphan branch stages every
       # tracked file, so the same hook scans the whole tree here.
@@ -74,7 +74,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
       - name: bandit
         run: uv run --locked prek run bandit --all-files --verbose
@@ -97,7 +97,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
       - name: pip-audit
         run: uv run --locked prek run pip-audit --all-files --verbose
@@ -129,7 +129,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
       - name: runtime licence allowlist
         run: uv run --locked prek run licences --all-files --verbose
@@ -172,7 +172,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
       # The token lets zizmor run its online audits (impostor commits,
       # known-vulnerable actions); it fails on any finding above Low.

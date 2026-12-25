@@ -41,7 +41,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: true
       - name: File hygiene
         shell: bash
@@ -72,7 +72,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: true
       - name: mypy
         run: uv run --locked prek run mypy --all-files --verbose
@@ -96,7 +96,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: true
       - name: ty
         run: uv run --locked ty check
@@ -133,7 +133,7 @@ jobs:
       - name: Set up uv and Python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - name: Install the locked environment
@@ -177,7 +177,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: true
       - name: Build the sdist and wheel
         run: uv build
@@ -384,7 +384,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
       - name: Set up Node.js
@@ -483,7 +483,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
       - name: Build the preview, run the gallery and tutorials, export the in-browser examples
@@ -528,7 +528,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
       - name: Install the locked environment with the fuzz group
@@ -561,7 +561,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
       - name: Set up Node.js 22
@@ -638,7 +638,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
       - name: Set up Node.js 22
@@ -711,7 +711,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
       - name: Build the wheel
@@ -768,7 +768,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
       - name: Set up Node.js from web/.nvmrc
@@ -1070,7 +1070,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: true
       - name: uv.lock matches pyproject.toml
         run: uv run --locked prek run uv-lock --all-files --verbose

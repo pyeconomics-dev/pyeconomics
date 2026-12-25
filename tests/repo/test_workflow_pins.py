@@ -7,16 +7,20 @@ Dependabot's github-actions group moves `astral-sh/setup-uv`'s commit SHA, not
 the uv its `version:` input installs, so the pins drifted apart: the release
 built with an older uv than CI tested with (issue #431). Every `setup-uv` step
 in every workflow names a version, and all of them, the Dockerfile's uv image
-and Read the Docs' `pip install uv==` name the same one. To move uv, move them
-all in one pull request.
+and Read the Docs' `pip install uv==` name the same one. Each package's `uv_build`
+range admits that version too, because uv builds with its bundled backend only
+then, and otherwise downloads one no pin names. To move uv, move them all in
+one pull request.
 """
 
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOWS = sorted((REPO / ".github" / "workflows").glob("*.y*ml"))
@@ -83,6 +87,16 @@ def test_every_setup_uv_step_names_a_version() -> None:
 def test_every_uv_pin_is_the_same_version() -> None:
     versions = set(all_pins().values()) | {dockerfile_uv(), readthedocs_uv()}
     assert len(versions) == 1, sorted(map(str, versions))
+
+
+@pytest.mark.parametrize(
+    "path", ["pyproject.toml", "packages/pyeconomics-app/pyproject.toml"]
+)
+def test_the_build_backend_range_admits_the_pinned_uv(path: str) -> None:
+    project = tomllib.loads((REPO / path).read_text(encoding="utf-8"))
+    (backend,) = map(Requirement, project["build-system"]["requires"])
+    assert backend.name == "uv_build"
+    assert backend.specifier.contains(dockerfile_uv())
 
 
 @pytest.mark.parametrize(
