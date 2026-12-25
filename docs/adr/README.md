@@ -29,7 +29,7 @@ phase section it implements, and from the §5 section behind it.
 | [0012](0012-programmatic-surfaces.md) | Programmatic surfaces | Accepted | 2026-10-23 |
 | [0013](0013-web-app-and-launch.md) | Web app, hosting, data plane and launch | Accepted | 2026-10-29 |
 | [0014](0014-premium-data.md) | Premium data | Accepted | 2026-12-01 |
-| [0015](0015-website-experience.md) | Website experience | Proposed | 2026-12-25 |
+| [0015](0015-website-experience.md) | Website experience | Accepted | 2026-12-25 |
 
 ADR-0008, the numerical conventions (decimal rates, units, bounds,
 compounding and day counts, tolerances, seeds, canonical JSON numbers and the

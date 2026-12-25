@@ -1,6 +1,6 @@
 # ADR-0015: Website experience
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-25
 - Deciders: Nathan Ramos, CFA (maintainer)
 - Parent: ROADMAP §4 7.6 (items 1 and 2); §5 "Design & UX quality",
@@ -784,4 +784,5 @@ Bad:
     25 MiB a file.
   - [S10] Pagefind 1.6.0 release notes (1 November 2026), `--max-fragments`,
     https://github.com/Pagefind/pagefind/blob/main/CHANGELOG.md.
-- Amendments made before acceptance: none yet.
+- Amendments made before acceptance: none. The maintainer accepted all twelve
+  decisions as written on 2026-12-25, in pull request #574.
