@@ -291,6 +291,11 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- `eurostat` search works again. It asked for Eurostat's full list of dataflows,
+  which has grown to about 39 MB, over the provider's 20 MB response limit, so
+  every search raised `TransportError`. `eurostat`, `ecb`, `oecd` and `imf`
+  searches now ask for each dataflow's id and names only (`detail=allstubs`,
+  about 7 MB from Eurostat). The limit is unchanged (issue #480).
 - `portfolio.mean_variance` refuses frontier targets far beyond nearly equal
   expected returns with its `DomainError` alone. The frontier's variances
   overflowed first, and NumPy's `RuntimeWarning` reached the caller ahead of
