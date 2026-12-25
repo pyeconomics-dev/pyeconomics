@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:2fa5797d7c50e7e6`
+Inventory fingerprint: `sha256:2181b07c76bd6322`
 
 ## What is public
 
@@ -67,6 +67,10 @@ second distribution's module.
 ```text
 __version__ bind registry run run_batch
 ```
+
+`bind` takes `strict=`, as `pyeconomics.data.get`, `resolve` and `bind_model`
+do: each bound field reads its concept's first candidate only, with no fallback
+to another source.
 
 ### `pyeconomics.ai`
 
@@ -169,6 +173,10 @@ lookup may_store memo override path reset save
 CONCEPTS Candidate Concept Derived Operand Parameter Shape Tier concepts get
 ids
 ```
+
+`Tier` has four values, in the order a concept lists its candidates:
+`originator`, `aggregator`, `vendor` (a commercial source on the user's own
+paid key) and `premium`.
 
 ### `pyeconomics.data.credentials`
 
@@ -306,7 +314,7 @@ pyeconomics cache ls --format={json,table} --out --provider
 pyeconomics cache path
 pyeconomics completion SHELL={bash,fish,powershell,zsh}
 pyeconomics data describe TARGET --format={json,table} --out
-pyeconomics data get TARGET --as-of --end --format={arrow,csv,json,parquet,table,xlsx} --out --provider --start --transform --vintage
+pyeconomics data get TARGET --as-of --end --format={arrow,csv,json,parquet,table,xlsx} --out --provider --start --strict --transform --vintage
 pyeconomics data search TEXT --format={json,table} --limit --out
 pyeconomics data sources --check-keys --format={json,table} --out
 pyeconomics data usage PROVIDER --format={json,table} --out
@@ -333,14 +341,16 @@ parameters the operation takes. Every model has the two run operations the
 an underscore. A run for an id that is no model's answers on the route outside
 the OpenAPI document: an alias redirects to its model's route (308), and
 anything else is `model-not-found`. `/mcp` takes the MCP server's Streamable
-HTTP requests by `POST` only.
+HTTP requests by `POST` only. The series route's `strict` is exactly `true` or
+`false`; the command line's is the flag `--strict`, and the MCP tool
+`get_series` takes it as a boolean.
 
 <!-- inventory: rest -->
 ```text
 GET /healthz healthz
 GET /v1/models list_models domain,limit,q
 GET /v1/models/{model_id} describe_model
-GET /v1/series/{target} get_series as_of,end,format,provider,start,transform,vintage
+GET /v1/series/{target} get_series as_of,end,format,provider,start,strict,transform,vintage
 GET /v1/sources list_sources
 GET /version version
 GET /v1/models/<model id>/run run_<model id>_get as_of,concept,format,inputs,param,profile,vintage
@@ -609,6 +619,10 @@ models 50 src/pyeconomics/core/_released.py
 providers 31 src/pyeconomics/data/_released.py
 concepts 171 src/pyeconomics/data/_released.py
 ```
+
+Two concept ids added since 1.0.0 are permanent from the release that first
+ships them, which adds them to the ledger: `us.equity.adjusted_close` and
+`us.equity.spy_adjusted_close`.
 
 ## Changing the public API
 

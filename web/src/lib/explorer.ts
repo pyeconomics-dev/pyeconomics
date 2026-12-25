@@ -84,6 +84,28 @@ export const MAX_PERIODS = 1000;
 /** The local app: the whole catalog on your own keys (ADR-0013 decision 16). */
 export const LOCAL_APP = 'pip install "pyeconomics[app]" then pyeconomics serve';
 
+/**
+ * The tiers a concept's candidates are tried in, each with the words a page
+ * shows (Phase 6 Step 15): the keys are catalog/definitions.py's Tier, in its
+ * order, held equal by tests/web/test_explorer_constants.py.
+ */
+export const TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ["originator", "originator"],
+  ["aggregator", "aggregator"],
+  ["vendor", "vendor, on your own key"],
+  ["premium", "premium, on your own terminal"],
+]);
+
+/** The tiers read only with what the reader pays for: never on this site. */
+export const PAID_TIERS: ReadonlySet<string> = new Set(["vendor", "premium"]);
+
+/** A tier's words; a tier the table lacks fails the build, so none ships unnamed. */
+export function tierLabel(tier: string): string {
+  const label = TIER_LABELS.get(tier);
+  if (label === undefined) throw new Error(`the candidate tier ${tier} has no label`);
+  return label;
+}
+
 /** Order by id as Python sorts text (by code point), so pages and lists agree with concepts.json. */
 function byId(a: { id: string }, b: { id: string }): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;

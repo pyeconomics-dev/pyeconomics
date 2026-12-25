@@ -7,7 +7,8 @@ The world (tests/data/catalog/catalog_world.py) stands in for every installed
 provider with the real provider's metadata and synthetic data shaped as each
 candidate's source delivers it. These tests then ask the resolver for every
 concept the catalog holds and check what must hold for all of them: the
-originator answers first; hosted mode resolves an originator or refuses with a
+first candidate answers (the originator, or a vendor-only concept's vendor,
+on its key); hosted mode resolves an originator or refuses with a
 ``LicenceError`` naming the classes it found; a missing key, a missing extra and
 an unsatisfiable vintage each fall through to the next candidate and are
 recorded; and ``strict=True`` stops at the first.
@@ -37,8 +38,12 @@ from pyeconomics.data import (
 from pyeconomics.data.catalog.definitions import Candidate, Concept, Derived
 from pyeconomics.data.registry import ProviderRegistry
 
+# A vendor-only concept's first read warns the paid source's notice once, which
+# its own tests hold (tests/data/test_paid_usage.py); these are about resolution.
+pytestmark = pytest.mark.filterwarnings(r"ignore:.*\[terms_notice\]")
+
 WINDOW = {"start": dt.date(2025, 3, 1), "end": dt.date(2026, 6, 30)}
-KEYED = ("fred", "bls", "bea")
+KEYED = ("fred", "bls", "bea", "tiingo")
 
 
 def ask(concept: Concept) -> dict[str, Any]:

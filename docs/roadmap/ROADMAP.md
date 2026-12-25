@@ -1493,6 +1493,15 @@ integration; batch 2 is the subset the maintainer holds accounts for
 | Options and implied vol| yfinance (local)                              | Massive, ORATS, IBKR, Databento OPRA  | Bloomberg option fields          | None                           |
 | FX rates               | ECB reference rates; Fed H.10                 | Massive                               | Bloomberg `EURUSD Curncy`        | ECB and H.10 snapshots         |
 
+As built (phase roadmap Step 15, 2026-12-23): `docs/data/fallback.md` holds the
+table as it stands and each candidate's definition check. Two vendor-only
+concepts joined the catalog, `us.equity.adjusted_close` and
+`us.equity.spy_adjusted_close` (Tiingo); no vendor series matched an existing
+concept; and EODHD's, Databento's and Tiingo's other series stay provider
+series, each with its reason. The rows above that no provider or concept
+serves yet (the GZ spread and excess bond premium, H.10, ORATS, and a hosted
+snapshot of FX rates or of EDGAR) are issue #535.
+
 #### 6.6 Release
 
 - The next minor release (expected `1.1.0`) with a "premium data" guide

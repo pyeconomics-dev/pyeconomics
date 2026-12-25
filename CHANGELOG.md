@@ -15,6 +15,35 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Added
 
+- The fallback policy (ROADMAP 6.5, ADR-0014 decision 16;
+  `docs/data/fallback.md`). A concept's candidates now run in four tiers:
+  `originator`, `aggregator`, the new `vendor` (`Tier.VENDOR`: a commercial
+  source on the user's own paid key) and `premium`. In library mode a
+  candidate whose key is missing is passed over for the next tier, and every
+  source record's `fallback_chain` and `skipped_<provider>_<reason>` codes say
+  what was tried; they hold provider ids and reasons only. Hosted mode tries no
+  `vendor` or `premium` candidate. `registry.validate()` gains two rules:
+  `tier-order` (a concept's candidates never go back a tier) and `tier-class`
+  (a `byok` provider's candidate is `vendor`, a `premium-local` provider's is
+  `premium`, and no other provider's is either).
+- `strict`, which reads a concept's first candidate only and never falls back,
+  is a series option on every surface: `pyeconomics data get --strict`,
+  `GET /v1/series/{target}?strict=true` (exactly `true` or `false`), a boolean
+  in MCP's `get_series`, and `strict=` on `pyeconomics.bind` and `bind_model`,
+  which pass it to every bound field. A strict bind as of a past date judges
+  vintages by each field's first candidate alone and labels revised data.
+  Public API inventory: `sha256:2181b07c76bd6322`.
+- Two vendor-only concepts, each read from Tiingo on the user's own key and
+  refused in hosted mode: `us.equity.adjusted_close` (a US-listed security's
+  daily close adjusted for splits and dividends, with a `symbol` parameter)
+  and `us.equity.spy_adjusted_close` (the same for the SPDR S&P 500 ETF Trust,
+  a proxy for the S&P 500's total return). The fallback page records, for
+  each row of the roadmap's table, each candidate's definition check and why
+  EODHD's, Databento's and Tiingo's other series stay provider series. No
+  `premium` candidate exists: Bloomberg is deferred (issue #444).
+- `scripts/byok_smoke.py <provider> --concept <id> [--param name=value]` reads
+  a concept through one paid provider and prints counts, column names and
+  warning codes only.
 - Databento BYOK provider (`databento`, ADR-0014 decisions 1 to 9 and its
   batch 2): daily bars (`ohlcv-1d`) for one symbol of one dataset as a `Table`
   of open, high, low, close and volume (`XNAS.ITCH:AAPL`, or a continuous
@@ -163,6 +192,9 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Changed
 
+- A `Concept` whose candidates are out of tier order is no longer refused when
+  it is built; `registry.validate()` reports it under `tier-order`, with every
+  other problem of the catalog.
 - A rate read from a source's percentage is the double nearest its decimal.
   `percent_to_decimal` divides the percentage as written, in decimal
   arithmetic, so a published 4.57 is `0.0457`, not the double one unit in the

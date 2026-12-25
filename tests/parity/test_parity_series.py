@@ -3,6 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """A series gives the same bytes on every surface, transformed or not (Phase 5 Step 9).
 
+``strict`` (Phase 6 Step 15) is held the same way: with it and without it the
+surfaces answer one concept alike, and with the concept's first candidate
+turned off, every surface stops there with the same problem, where without
+``strict`` each falls back to the next candidate.
+
 One concept is read, over one window, with no transform and with each kind of
 single-series transform, from the Python API (``data.get``, its document as
 canonical JSON), the command line (``data get --format json``, one newline
@@ -27,16 +32,18 @@ import pytest
 from leakcheck import LeakCheck, canary
 from parity_support import Answer, CliSession, McpSession, assert_same
 from parity_world import parity_world
-from server_support import LOOPBACK_ONLY, client
+from server_support import LOOPBACK_ONLY, client, problem
 
 from pyeconomics.core.canonical import canonical_json
 from pyeconomics.core.provenance import LlmUsePolicy
 from pyeconomics.core.transforms import canonical_transform
 from pyeconomics.data import api, cache
+from pyeconomics.data.config import reset
 from pyeconomics.mcp import build_server
 from pyeconomics.mcp.server import DEFAULT_SERIES_LIMIT
 from pyeconomics.surfaces.documents import data_document
-from pyeconomics.surfaces.series import series_arguments
+from pyeconomics.surfaces.problems import TYPE_BASE, problem_for
+from pyeconomics.surfaces.series import FLAG_TEXT, series_arguments
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -111,37 +118,80 @@ def _fresh[T](ask: Callable[[], T]) -> T:
     return ask()
 
 
-def _options(transform: str | None) -> dict[str, str]:
-    return {**WINDOW, **({} if transform is None else {"transform": transform})}
+def _options(transform: str | None, strict: bool | None = None) -> dict[str, str]:  # noqa: FBT001
+    """The options as text, as a query string carries them."""
+    return {
+        **WINDOW,
+        **({} if transform is None else {"transform": transform}),
+        **({} if strict is None else {"strict": FLAG_TEXT[strict]}),
+    }
 
 
-def _python(transform: str | None, **extra: Any) -> Answer:  # noqa: ANN401
-    resolved = api.get(CONCEPT, **series_arguments(_options(transform)), **extra)
+def _python(
+    transform: str | None,
+    strict: bool | None = None,  # noqa: FBT001
+    **extra: Any,  # noqa: ANN401
+) -> Answer:
+    try:
+        resolved = api.get(
+            CONCEPT, **series_arguments(_options(transform, strict)), **extra
+        )
+    except Exception as error:  # noqa: BLE001 - every failure is an answer
+        return Answer.of(problem_for(error))
     return Answer(body=canonical_json(data_document(resolved)))
 
 
-def _cli(cli: CliSession, transform: str | None) -> Answer:
+def _cli(
+    cli: CliSession,
+    transform: str | None,
+    strict: bool | None = None,  # noqa: FBT001
+) -> Answer:
     flags = [
         f"--{name.replace('_', '-')}={value}"
         for name, value in _options(transform).items()
     ]
+    if strict:
+        flags.append("--strict")  # a flag: left out, the command does not pass it
     outcome = cli("data", "get", CONCEPT, *flags, "--format", "json")
-    assert (outcome.code, outcome.stderr) == (0, "")
-    assert outcome.stdout.endswith(b"\n")
-    return Answer(body=outcome.stdout[:-1])
+    if outcome.code == 0:
+        assert outcome.stderr == "", outcome.stderr
+        assert outcome.stdout.endswith(b"\n")
+        return Answer(body=outcome.stdout[:-1])
+    assert outcome.stdout == b"", "a failure wrote to standard output"
+    slug, _, detail = outcome.stderr.removesuffix("\n").partition(": ")
+    return Answer.failed(slug, detail, exit_code=outcome.code)
 
 
-def _rest(rest: TestClient, transform: str | None) -> Answer:
-    response = rest.get(f"/v1/series/{CONCEPT}", params=_options(transform))
-    assert response.status_code == 200, response.text
-    return Answer(body=response.content)
+def _rest(
+    rest: TestClient,
+    transform: str | None,
+    strict: bool | None = None,  # noqa: FBT001
+) -> Answer:
+    response = rest.get(f"/v1/series/{CONCEPT}", params=_options(transform, strict))
+    if response.status_code == 200:
+        return Answer(body=response.content)
+    body = problem(response)
+    slug = str(body["type"]).removeprefix(TYPE_BASE)
+    return Answer.failed(slug, str(body["detail"]), status=response.status_code)
 
 
-def _mcp(mcp: McpSession, transform: str | None) -> tuple[Answer, Answer]:
-    result = mcp.call("get_series", {"target": CONCEPT, **_options(transform)})
-    assert not result.is_error
+def _mcp(
+    mcp: McpSession,
+    transform: str | None,
+    strict: bool | None = None,  # noqa: FBT001
+) -> tuple[Answer, Answer]:
+    arguments: dict[str, Any] = {"target": CONCEPT, **_options(transform)}
+    if strict is not None:
+        arguments["strict"] = strict  # the tool's schema takes a boolean
+    result = mcp.call("get_series", arguments)
     block = result.content[0]
     assert block.type == "text"
+    if result.is_error:
+        assert result.structured_content is None
+        body = json.loads(block.text)
+        slug = str(body["type"]).removeprefix(TYPE_BASE)
+        failed = Answer.failed(slug, str(body["detail"]), status=int(body["status"]))
+        return failed, failed
     return (
         Answer(body=block.text.encode("utf-8")),
         Answer(body=canonical_json(result.structured_content)),
@@ -193,3 +243,94 @@ def test_a_series_gives_the_same_bytes_on_every_surface(
     assert any(note.startswith("transformed: ") for note in notes) == (
         transform is not None
     )
+
+
+# --- strict: the first candidate only (Phase 6 Step 15) -----------------------
+
+
+def _everywhere(
+    cli: CliSession,
+    rest: TestClient,
+    mcp: McpSession,
+    transform: str | None,
+    strict: bool | None,  # noqa: FBT001
+) -> tuple[dict[str, Answer], dict[str, Answer]]:
+    """Ask every surface; return the three direct answers and MCP's with Python's."""
+    direct = {
+        "python": _fresh(lambda: _python(transform, strict)),
+        "cli": _fresh(lambda: _cli(cli, transform, strict)),
+        "rest": _fresh(lambda: _rest(rest, transform, strict)),
+    }
+    under_policy = _fresh(
+        lambda: _python(
+            transform,
+            strict,
+            llm_use=MCP_POLICY,
+            max_observations=DEFAULT_SERIES_LIMIT,
+        )
+    )
+    text, structured = _fresh(lambda: _mcp(mcp, transform, strict))
+    return direct, {
+        "python under the MCP policy": under_policy,
+        "mcp text": text,
+        "mcp": structured,
+    }
+
+
+@pytest.mark.parametrize("transform", [None, "yoy"], ids=lambda t: t or "none")
+@pytest.mark.parametrize("strict", [True, False])
+def test_a_series_gives_the_same_bytes_with_strict_and_without(  # noqa: PLR0913, PLR0917 - two parameters and the surfaces
+    strict: bool,  # noqa: FBT001 - the case's parameter
+    transform: str | None,
+    planted: Planted,
+    cli: CliSession,
+    rest: TestClient,
+    mcp: McpSession,
+) -> None:
+    check = LeakCheck(planted)
+    with check.logs(), check.warnings():
+        direct, through_mcp = _everywhere(cli, rest, mcp, transform, strict)
+        plain = _fresh(lambda: _python(transform))
+    assert_same(direct)
+    assert_same(through_mcp)
+    # The concept's first candidate answers, so strict changes nothing here.
+    assert direct["python"] == plain
+    assert plain.body is not None
+    (record,) = json.loads(plain.body)["sources"]
+    assert record["fallback_chain"] == [record["provider"]]
+    for name, answer in {**direct, **through_mcp}.items():
+        check.add(name, answer.body or b"")
+    check.assert_clean()
+
+
+def test_strict_stops_every_surface_at_the_first_candidate(
+    planted: Planted,
+    cli: CliSession,
+    rest: TestClient,
+    mcp: McpSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = json.loads(_fresh(lambda: _python(None)).body or b"")["sources"][0]
+    monkeypatch.setenv("PYECONOMICS_DISABLED_PROVIDERS", first["provider"])
+    reset()
+    check = LeakCheck(planted)
+    with check.logs(), check.warnings():
+        loose, loose_mcp = _everywhere(cli, rest, mcp, None, None)
+        strict, strict_mcp = _everywhere(cli, rest, mcp, None, True)  # noqa: FBT003
+    # Without strict every surface falls back to the next candidate, alike.
+    assert_same(loose)
+    assert_same(loose_mcp)
+    assert loose["python"].body is not None
+    (record,) = json.loads(loose["python"].body)["sources"]
+    assert record["fallback_chain"][0] == first["provider"]
+    assert len(record["fallback_chain"]) == 2
+    assert f"skipped_{first['provider']}_disabled" in record["warnings"]
+    # With it every surface stops at the first, with one problem.
+    assert_same(strict)
+    assert_same(strict_mcp)
+    assert strict["python"].problem is not None
+    assert strict["python"].problem[:3] == ("source-disabled", 503, 7)
+    assert strict_mcp["mcp"] == strict["python"]
+    for name, answer in {**loose, **loose_mcp}.items():
+        check.add(name, answer.body or b"")
+    check.assert_clean()

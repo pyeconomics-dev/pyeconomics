@@ -661,6 +661,11 @@
           "format": "date",
           "type": "string"
         },
+        "strict": {
+          "default": false,
+          "description": "For a concept, read its first candidate only: no fallback to another source.",
+          "type": "boolean"
+        },
         "target": {
           "description": "A catalog concept id (such as us.unemployment.rate) or provider:series (such as bls:LNS14000000).",
           "maxLength": 256,

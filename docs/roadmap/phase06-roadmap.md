@@ -8925,9 +8925,9 @@ checklist already demands. New conversation per phase-boundary hygiene.
   dependency audit clean, every new closure within the licence allowlist — and
   no credential or live answer reached a log, a cassette or the agent's session.
 
-## Step 15 — Fallback Policy and Premium-Only Datasets
+## Step 15 — Fallback Policy and Premium-Only Datasets ✅
 
-**Status:** Not started
+**Status:** Complete — PR #563 (2026-12-23)
 
 > **Goal:** Wire the paid providers into the catalog under one fallback policy
 > (ROADMAP §4 6.5; ADR-0014 decision 16). `catalog.definitions.Tier` gains
@@ -8977,6 +8977,8 @@ MCP endpoint whose series routes take `strict`; production at the next release.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-23: Quality Runner-up — Fable 5.2 · XHigh.
 
 **Conversation:** New
 
@@ -9913,6 +9915,45 @@ job already enforce. New conversation per phase-boundary hygiene.
 
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Permission close-out (added by Step 15, which ran on
+      2026-12-23): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
+    </requirement>
+
+    <requirement>
+      Carried Alpaca provider (added by Step 15, which ran on
+      2026-12-23, from Step 10): Alpaca's 30-day advance written
+      notice went by email on 2026-12-02 (UTC), so 30 days elapse on
+      2027-01-01 (Alpaca Support replied 2026-12-02 that a library
+      each user runs with their own credentials for personal analysis
+      fits personal, non-commercial use; a multi-user or public app
+      needs written approval). If this step runs on or after
+      2027-01-01, include `alpaca` here (`https://data.alpaca.markets`,
+      `/v2` US stock bars and `/v1beta3` crypto bars; two-part
+      header credentials `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY`
+      via `Authentication.in_parts`; Basic 200/min, Algo Trader Plus
+      10,000/min; `X-RateLimit-Limit`, `-Remaining` and `-Reset`;
+      no referral link because Alpaca Securities LLC is FINRA CRD
+      288202; synthetic cassettes, notices, docs and owner smoke),
+      with its key in this step's kickoff request; otherwise carry
+      this requirement into the next Phase 6 step's task block.
     </requirement>
 
     <requirement>
@@ -11810,7 +11851,7 @@ workflow above maps directly to the corresponding row below.
 | 12   | Bloomberg: session + budget    | GPT-6.3 Astra   | Deferred — #444    |
 | 13   | Bloomberg: mappings, consensus | GPT-6.3 Astra   | Deferred — #444    |
 | 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Complete — PR #526 |
-| 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Not started        |
+| 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Complete — PR #563 |
 | 16   | OpenBB bridge                  | GPT-6.3 Astra   | Not started        |
 | 17   | Guides + referral links        | GPT-6.3 Astra   | Not started        |
 | 18   | Release: the next minor        | GPT-6.3 Astra   | Not started        |

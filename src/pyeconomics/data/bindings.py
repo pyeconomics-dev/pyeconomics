@@ -190,6 +190,7 @@ def bind(  # noqa: PLR0913 - the public contract's independent options
     concepts: Mapping[str, str] | None = None,
     parameters: Mapping[str, object] | None = None,
     llm_use: LlmUsePolicy | str | None = None,
+    strict: bool = False,
     **overrides: object,
 ) -> Bound:
     """Bind a registered model's data as of a date; ``pyeconomics.bind``.
@@ -225,11 +226,16 @@ def bind(  # noqa: PLR0913 - the public contract's independent options
         :class:`~pyeconomics.core.provenance.LlmUsePolicy` or its value: pass
         over every source whose terms it does not permit. ``None`` looks at no
         ``llm_use`` class.
+    strict
+        Read every bound concept from its first candidate only: no fallback to
+        an aggregator, a vendor or a premium source (ROADMAP §4 6.5). A field
+        whose first candidate cannot answer fails the bind, and one whose first
+        candidate keeps no vintages is read as revised data, labelled so.
     **overrides
         Values the caller supplies. A bound field's value is replaced, not
         read, and recorded as user-supplied; any other field is carried as an
-        ordinary input. (A field named ``parameters`` or ``llm_use`` cannot be
-        supplied this way; use :func:`bind_model`.)
+        ordinary input. (A field named ``parameters``, ``llm_use`` or
+        ``strict`` cannot be supplied this way; use :func:`bind_model`.)
 
     Returns
     -------
@@ -266,6 +272,7 @@ def bind(  # noqa: PLR0913 - the public contract's independent options
         parameters=parameters,
         overrides=overrides,
         llm_use=llm_use,
+        strict=strict,
     )
 
 
@@ -282,6 +289,7 @@ class _Ask:
     transport: Transport | None
     registry: ProviderRegistry
     llm_use: LlmUsePolicy | None = None
+    strict: bool = False
 
 
 def bind_model(  # noqa: PLR0913 - the public contract's independent options
@@ -298,6 +306,7 @@ def bind_model(  # noqa: PLR0913 - the public contract's independent options
     transport: Transport | None = None,
     registry: ProviderRegistry | None = None,
     llm_use: LlmUsePolicy | str | None = None,
+    strict: bool = False,
 ) -> Bound:
     """Bind a model object's data; see :func:`bind`.
 
@@ -340,6 +349,7 @@ def bind_model(  # noqa: PLR0913 - the public contract's independent options
         transport=transport,
         registry=registry or provider_registry.installed(),
         llm_use=None if llm_use is None else f.choice(LlmUsePolicy, llm_use, "llm_use"),
+        strict=f.flag(strict, "strict"),
     )
     values: dict[str, object] = dict(given)
     records: list[DataSource] = []
@@ -666,12 +676,18 @@ def _resolve(
         "registry": ask.registry,
         "min_observations": _needed(concept, binding),
         "llm_use": ask.llm_use,
+        "strict": ask.strict,
     }
     real_time = (
         policy is VintagePolicy.REAL_TIME
         and day is not None
         and _serves_vintages(
-            concept, ask.mode, ask.registry, llm_use=ask.llm_use, day=day
+            concept,
+            ask.mode,
+            ask.registry,
+            llm_use=ask.llm_use,
+            day=day,
+            strict=ask.strict,
         )
     )
     # A binding feeds a model: a paid source whose plan's terms do not allow that
@@ -738,6 +754,7 @@ def _serves_vintages(  # noqa: PLR0913 - the recursion carries the bind's mode, 
     *,
     llm_use: LlmUsePolicy | None = None,
     day: dt.date | None = None,
+    strict: bool = False,
 ) -> bool:
     """Say whether some candidate usable in the mode can read a past vintage.
 
@@ -745,10 +762,11 @@ def _serves_vintages(  # noqa: PLR0913 - the recursion carries the bind's mode, 
     capability, keeps them for the candidate's series and, from its
     ``vintages_from``, on ``day`` (issue #195), and that the mode and the
     ``llm_use`` policy allow, or a derived candidate whose operands all can.
+    A strict bind has one candidate to use, the first.
     """
     if depth > _MAX_DEPTH:  # pragma: no cover - the catalog checks forbid loops
         return False
-    for candidate in concept.candidates:
+    for candidate in concept.candidates[:1] if strict else concept.candidates:
         if isinstance(candidate, Derived):
             if all(
                 _serves_vintages(
@@ -758,6 +776,7 @@ def _serves_vintages(  # noqa: PLR0913 - the recursion carries the bind's mode, 
                     depth + 1,
                     llm_use=llm_use,
                     day=day,
+                    strict=strict,
                 )
                 for o in candidate.operands
             ):
@@ -771,7 +790,10 @@ def _serves_vintages(  # noqa: PLR0913 - the recursion carries the bind's mode, 
             continue
         if (
             Capability.VINTAGES in info.capabilities
-            and (mode is Mode.LIBRARY or info.terms.licence.hosted_allowed)
+            and (
+                mode is Mode.LIBRARY
+                or (info.terms.licence.hosted_allowed and not candidate.tier.paid)
+            )
             and (llm_use is None or llm_use.permits(info.terms.llm_use))
             and (day is None or info.covers_vintage(Vintage.as_of(day)))
         ):

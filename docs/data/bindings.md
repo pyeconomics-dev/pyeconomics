@@ -164,7 +164,7 @@ before `extra`: for each, the `field`, `concept`, `transform`, `as_of`, `window`
 ```
 
 `bind(model_id, /, *, as_of=None, vintage=None, mode=None, profile="default",
-concepts=None, parameters=None, **overrides)` returns a `Bound`: the values by
+concepts=None, parameters=None, strict=False, **overrides)` returns a `Bound`: the values by
 input field, in each field's own unit, and one record per bound field.
 
 - `as_of` is the evaluation date. Left out, each binding reads the latest data at
@@ -177,6 +177,9 @@ input field, in each field's own unit, and one record per bound field.
   unit kind and frequency**; any other is refused.
 - `parameters` gives the values of a concept's parameters (the SEP `meeting`) to
   each bound concept that declares them.
+- `strict=True` reads each bound field's first candidate only: a field whose
+  first source cannot answer fails the bind, and none falls back to another
+  source ([the fallback policy](fallback.md)).
 - Any other keyword is an **override**: the value the caller supplies. A bound
   field's value is replaced, not read, and its record says `user-supplied` (it
   names the field, never the value, which is an input like any other). A field
@@ -258,9 +261,9 @@ bound field, sorted by field: the provider, series, dataset, concept and field;
 the vintage label and real-time period; the observation window actually read;
 the transforms applied, ending with the as-of rule (`asof(date=2025-09-17)`); the
 retrieval time; the licence class, attribution, notice, terms page and `llm_use`;
-whether the cache or offline mode served it; the providers the resolver tried;
-and warning codes about the data (`revised_data`, `served_offline`,
-`skipped_<provider>_<reason>`).
+whether the cache or offline mode served it; the providers the resolver tried,
+in order, whatever their tier (`fallback_chain`); and warning codes about the
+data (`revised_data`, `served_offline`, `skipped_<provider>_<reason>`).
 
 A record never holds a request URL, a host, a path or a key. The only URL is the
 source's public terms page. A manifest holds no clock *of the run* and no host,
