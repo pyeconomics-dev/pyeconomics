@@ -3418,10 +3418,10 @@ wheels = [{ url = "https://files.pythonhosted.org/packages/b7/46/f5af3402b579fd5
 
 [[packages]]
 name = "sentry-sdk"
-version = "2.74.0"
+version = "3.1.0"
 index = "https://pypi.org/simple"
-sdist = { url = "https://files.pythonhosted.org/packages/8e/7f/1b16ab4aee53cc5db976bac12e6df5d562aae3880965200cef812e7121d9/sentry_sdk-2.74.0.tar.gz", upload-time = 2026-11-05T14:50:27Z, size = 1081514, hashes = { sha256 = "dd91d75aacaef636006b579ac3ddb2fdbc9dce35f00f4b353b6b1b110c6b256a" } }
-wheels = [{ url = "https://files.pythonhosted.org/packages/55/b1/736d4b4b308694b0071844a533522ac06669ad61751687b94edfbf863f17/sentry_sdk-2.74.0-py3-none-any.whl", upload-time = 2026-11-05T14:50:25Z, size = 549800, hashes = { sha256 = "40b205af015649df3ec9986e057ce24ce85956bee3fb75efa72c93aa7036bdff" } }]
+sdist = { url = "https://files.pythonhosted.org/packages/0c/35/9e197be685a532adcb86a4cf7f791b2a590e072b9b65389429e5fdec9c47/sentry_sdk-3.1.0.tar.gz", upload-time = 2026-12-10T09:07:44Z, size = 901765, hashes = { sha256 = "f1c58b825e0399a75b79b624011ad68df74569c4da6b7095d938d5b04639668b" } }
+wheels = [{ url = "https://files.pythonhosted.org/packages/73/e0/613112f430dbb739b3e467ce4211092402f7dcd46f2c656ef2bbcdf136cb/sentry_sdk-3.1.0-py3-none-any.whl", upload-time = 2026-12-10T09:07:43Z, size = 482897, hashes = { sha256 = "9fb72ef170a4f59c82e7f4ff01232beefc0160c1cd0eca713c4dac4e0d2a0687" } }]
 
 [[packages]]
 name = "shellingham"

@@ -5,9 +5,9 @@
 
 ADR-0013 decision 15 and Step 14's security block:
 
-- Sentry is initialised without ``send_default_pii`` and without a
-  ``data_collection`` mapping, with no integration, local variable, request
-  body or breadcrumb, and every event passes through the allowlist.
+- Sentry is initialised with every ``data_collection`` category off, with no
+  integration, trace, log, metric, check-in or breadcrumb, and every event
+  passes through the allowlist.
 - The canary: a key, three file paths, an upstream host, a client address and
   input values are planted in requests (the query, a header, a series target,
   ``CF-Connecting-IP``, run bodies and error messages), including errors raised
@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
+import sentry_sdk
 from leakcheck import Canary, LeakCheck, canary
 from opentelemetry import metrics, trace
 from server_support import ERRORS, LOOPBACK_ONLY, client, service_of, use_toys
@@ -265,23 +266,68 @@ def test_sentry_is_initialised_without_personal_data() -> None:
     try:
         assert telemetry.sentry is not None
         options = telemetry.sentry.options
-        assert not options["send_default_pii"]
-        # No mapping was passed: the SDK's own record says so, and user details
-        # (the address among them) stay off. No integration reads the rest.
-        assert options["data_collection"]["provided_by_user"] is False
-        assert options["data_collection"]["user_info"] is False
+        # SDK 3 collects every category it is not told about, so what it resolved
+        # holds nothing but what NO_COLLECTION says: a category a later SDK adds
+        # fails here until it is turned off.
+        assert options["data_collection"] == observability.NO_COLLECTION
+        assert _switched_on(options["data_collection"]) == ["frame_context_lines"]
         assert options["default_integrations"] is False
         assert options["auto_enabling_integrations"] is False
         assert dict(telemetry.sentry.integrations) == {}
-        assert options["include_local_variables"] is False
         assert options["max_request_body_size"] == "never"
         assert options["max_breadcrumbs"] == 0
-        assert options["traces_sample_rate"] == observability.TRACES_SAMPLE_RATE
+        assert options["attach_stacktrace"] is False
+        assert options["traces_sample_rate"] is None
+        assert options["traces_sampler"] is None
+        assert options["trace_propagation_targets"] == []
         assert options["release"] == f"pyeconomics@{__version__}+abc1234"
         assert options["environment"] == "test"
-        assert options["before_send"] is options["before_send_transaction"]
+        for hook in (
+            "before_send_check_in",
+            "before_send_log",
+            "before_send_metric",
+            "before_breadcrumb",
+        ):
+            assert options[hook]({"message": "x"}, {}) is None, hook
     finally:
         telemetry.close()
+
+
+def _switched_on(options: object, name: str = "") -> list[str]:
+    """Name each option of a nested mapping that is not off, false or empty."""
+    if isinstance(options, dict):
+        return [on for key, value in options.items() for on in _switched_on(value, key)]
+    return [name] if options and options != "off" else []
+
+
+def test_an_exception_is_built_without_its_local_variables(
+    monkeypatch: pytest.MonkeyPatch, world: World
+) -> None:
+    # The SDK gathers none, so the allowlist is the second guard, not the only one.
+    built: list[dict[str, Any]] = []
+    clean = observability.clean_event
+
+    def keep(event: dict[str, Any], hint: object = None) -> dict[str, Any] | None:
+        built.append(event)
+        return clean(event, hint)
+
+    monkeypatch.setattr(observability, "clean_event", keep)
+    telemetry = observability.start(component="api", git_sha="unknown")
+    try:
+        try:
+            secrets.choice([])
+        except IndexError as error:
+            telemetry.exception(error, route="/v1/models")
+        # The client was the SDK's current one for that call alone.
+        assert not sentry_sdk.get_client().is_active()
+    finally:
+        telemetry.close()
+    (event,) = built
+    frames = event["exception"]["values"][0]["stacktrace"]["frames"]
+    assert frames
+    assert not any("vars" in frame for frame in frames)
+    assert "threads" not in event
+    assert len(world.events) == 1
 
 
 def test_clean_event_rebuilds_an_event_from_its_allowlist() -> None:

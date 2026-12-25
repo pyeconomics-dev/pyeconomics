@@ -24,6 +24,9 @@
   decision 10's tag filter leaves the filter panel, though an address that
   carries one keeps working. The origins, the policy, the URLs that exist, the
   analytics allowlist and the privacy rules stand as written here.
+- Amended 2026-12-25 (sentry-sdk 3): the Python SDK is initialised with every
+  `data_collection` category off, no longer without the mapping. See
+  "Amendment of 2026-12-25: sentry-sdk 3" under decision 15.
 
 ## Context and problem
 
@@ -586,6 +589,19 @@ later step that needs a different rule writes a superseding ADR.
   Each alarm names its runbook in `docs/operations/production.md`.
 - Personal data: see "Personal data" below.
 
+#### Amendment of 2026-12-25: sentry-sdk 3
+
+- sentry-sdk 3 removed `send_default_pii`, and a client given no
+  `data_collection` mapping now collects user details, headers, cookies, bodies
+  and local variables [S49]. What this decision asked for, no personal data,
+  therefore needs the mapping it once avoided: the Python SDK is initialised
+  with every category off, as the browser SDK is, and a test fails on a
+  category the mapping does not name.
+- Sentry's tracing is off in Python too. SDK 3 removed
+  `before_send_transaction`, the hook that would have cleaned a transaction, and
+  nothing here ever started one. OpenTelemetry's sampled traces do not change.
+- What an error event may hold does not change.
+
 ### 16. Local app
 
 - `packages/pyeconomics-app/` is a uv workspace member whose wheel carries
@@ -1016,3 +1032,10 @@ Bad:
     Reserved Font Name(s) unless explicit written permission is granted"; "The
     requirement for fonts to remain under this license does not apply to any
     document created using the Font Software."
+  - [S49] sentry-sdk 3.0's migration guide,
+    https://github.com/getsentry/sentry-python/blob/3.1.0/MIGRATION_GUIDE.md,
+    read 2026-12-25 (added by the amendment of that date): "The
+    `send_default_pii` option was removed"; "the `data_collection` defaults
+    collect more data than `send_default_pii=False` did";
+    "`before_send_transaction` was removed alongside transaction-based
+    tracing".

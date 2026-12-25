@@ -1371,8 +1371,12 @@ From Phase 5 Step 14, which makes production observable (ADR-0013 decision 15):
   and no extra carries; `scripts/checks/licences.py` holds that group to the runtime
   allowlist (`RUNTIME_GROUPS`).
 - Sentry runs through a client of the module's own, never `sentry_sdk.init`, with no
-  integration, no `send_default_pii` and no `data_collection` mapping; only
-  `Telemetry`'s methods send. `clean_event` rebuilds every event from an allowlist:
+  integration, no Sentry tracing and `NO_COLLECTION` as its `data_collection`: every
+  category off by name, because SDK 3 collects each one it is not told about. Check-ins,
+  logs and metrics never reach `before_send`, so each has a hook that drops it; a new
+  kind of item the SDK can send gets one too. The SDK's helpers read the current
+  client's options (`event_from_exception`), so call one inside `use_scope` on a scope
+  that holds the module's client. Only `Telemetry`'s methods send. `clean_event` rebuilds every event from an allowlist:
   an exception's message is withheld (as a problem withholds an unexpected error's),
   strings pass through `problems.scrub`, and a tag survives only as a plain
   identifier or route template (`scrub` would turn a template into `<path>`). A new
