@@ -74,7 +74,9 @@ printed: Cost, Balanced and Quality, each ranked three deep (the Pick,
 the Runner-up, and a Backup from another maker), each option with its
 level, AA Index and price, every usage pool read at headroom. It names
 no column to run: I pick the option, and the why beneath it names the
-best fit on the phase's merits alone, never a pool's state. It
+best fit on the phase's merits alone, never a pool's state. Name that
+same option on a line of its own directly above the table:
+`**Suggested:** <model> · <level> on <platform> (<column> <rank>)`. It
 ranks on measured benchmarks, so a stale catalog letter cannot steer
 it, and a model the user-context names for these sessions still wins.
 Where `roadmodel` cannot be reached, run the model selector in
@@ -87,6 +89,13 @@ write each phase's backup model into its table's Backup row, with the
 backup's own platform and dial. Use the selector the same way wherever
 else the roadmap names a model or platform, and never name an older
 version of a series (GPT-6 Sol where GPT-6.1 Sol runs).
+
+For each phase, follow either table layout with **When to run:**
+and one **Suggested command** before the rationale. Check both
+against §5 Sequencing & dependencies. Name all prerequisites and
+any explicitly parallel phases. Put the exact command on its own
+line, e.g. `/roadmap-phase 2`. Add only a necessary output path.
+Phase planning never takes `--worktree`.
 
 Honor the template's style rules: 80-column prose, no `<PLACEHOLDER>`
 tokens left, every `<!-- ... -->` guidance block stripped, numbers

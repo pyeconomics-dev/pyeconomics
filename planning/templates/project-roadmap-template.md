@@ -67,6 +67,28 @@ STYLE RULES (the AI MUST follow)
     Its Conversation is always **New**. Once the phase roadmap
     exists, the table is history: only a phase not yet written
     is ever re-picked.
+  - Directly above the table in either layout, write your one
+    overall recommendation for the session, on a line of its own:
+    `**Suggested:** <model> · <level> on <platform> (<column>
+    <rank>)`, e.g. `**Suggested:** Opus 5.5 · Max on Claude Code
+    (Quality Pick)`. It is the option the why beneath the table
+    names as the best fit, copied from that option's cells. The
+    operator may pick any other option from the table. A
+    single-column table has no columns or ranks: name its model,
+    level and platform and stop there.
+  - After Conversation in either layout, add **When to run:**
+    and one **Suggested command** on its own line before the
+    rationale. Use §5 "Sequencing & dependencies" to name the
+    phases that must be Complete, any other gates and the phases
+    explicitly allowed alongside this one. At a join, list every
+    incoming branch. Default to serial order. If nothing must
+    happen first, say so. Give conditions that stay useful as
+    Status changes. Adapt the examples below to the actual plan.
+    Use the actual phase ID, including any suffix. Append the
+    repo-relative output path only for a nonstandard destination,
+    e.g. `/roadmap-phase 4.5 private/phase04.5-soak-roadmap.md`.
+    This command writes the plan. It never takes `--worktree`,
+    even when two phases can proceed in separate chats.
   - Every phase carries a `**Status:**` line directly under its
     `### Phase` heading, before its **Goal:** — `Not started`
     when this roadmap is written. The phase's FIRST step flips it
@@ -225,8 +247,9 @@ have:
      **Cloud cost:** … · **Handles sensitive data:** …
   5. **Phase roadmap settings** — the model and dials that
      write this phase's roadmap (`/roadmap-phase N`), picked
-     quality first (see the STYLE RULES), then one or two
-     sentences on why.
+     quality first (see the STYLE RULES): the Suggested line,
+     then the table, followed by When to run, Suggested command
+     and a short rationale.
   6. Numbered sub-sections (#### N.1, #### N.2, …) describing
      concrete work.
   7. Tables, code blocks, or schema dumps where they clarify.
@@ -239,6 +262,10 @@ Phases are ordered so each is independently shippable and the
 dependency graph in §5 is honoured.
 -->
 
+Use each suggested command once, to write that phase's roadmap after
+its prerequisites are met. If the file already exists, open it for
+the step commands. In Codex, replace the leading `/` with `$`.
+
 ### Phase 1 — <Phase Title>
 
 **Status:** Not started
@@ -250,7 +277,9 @@ dependency graph in §5 is honoured.
 **Handles sensitive data:** <Yes/No — PII, secrets, auth>
 
 **Phase roadmap settings** — the session that writes
-`phase01-roadmap.md` (`/roadmap-phase 1`):
+`phase01-roadmap.md`:
+
+**Suggested:** <Model> · <Level> on <Platform> (Quality Pick)
 
 |               |          | Cost                | Balanced            | Quality             |
 | ------------- | -------- | ------------------- | ------------------- | ------------------- |
@@ -274,6 +303,12 @@ Price: list $ per 1M tokens (3 in : 1 out) × the tokens the model uses at that
 level.
 
 **Conversation:** New
+
+**When to run:** No prerequisites.
+
+**Suggested command**
+
+`/roadmap-phase 1`
 
 <!-- The ladder `roadmodel ladder --category planning
 --complexity high --phase` prints, pasted as printed. Without
@@ -324,7 +359,9 @@ operator picks the option.>
 **Complexity:** … · **Risk:** … · **Cloud cost:** …
 
 **Phase roadmap settings** — the session that writes
-`phase02-roadmap.md` (`/roadmap-phase 2`):
+`phase02-roadmap.md`:
+
+**Suggested:** … · … on … (Quality Pick)
 
 |               |          | Cost  | Balanced | Quality |
 | ------------- | -------- | ----- | -------- | ------- |
@@ -348,6 +385,13 @@ Price: list $ per 1M tokens (3 in : 1 out) × the tokens the model uses at that
 level.
 
 **Conversation:** New
+
+**When to run:** After Phase 1 is complete. You can plan Phase 3
+in parallel in a separate chat.
+
+**Suggested command**
+
+`/roadmap-phase 2`
 
 <Why, in one or two sentences.>
 
@@ -373,7 +417,9 @@ level.
 **Complexity:** … · **Risk:** … · **Cloud cost:** …
 
 **Phase roadmap settings** — the session that writes
-`phaseNN-roadmap.md` (`/roadmap-phase N`):
+`phaseNN-roadmap.md`:
+
+**Suggested:** … · … on … (Quality Pick)
 
 |               |          | Cost  | Balanced | Quality |
 | ------------- | -------- | ----- | -------- | ------- |
@@ -397,6 +443,12 @@ Price: list $ per 1M tokens (3 in : 1 out) × the tokens the model uses at that
 level.
 
 **Conversation:** New
+
+**When to run:** <List every prerequisite and any parallel phases from §5.>
+
+**Suggested command**
+
+`/roadmap-phase N`
 
 <Why, in one or two sentences.>
 
@@ -429,10 +481,9 @@ in parallel.
 -->
 
 ```
-Phase 1 ──▶ Phase 2 ──▶ Phase 3 ──▶ Phase 4 ──▶ Phase 5
-                                                  │
-                                                  ▼
-                                          Phase 6 ──▶ Phase 7
+         ┌──▶ Phase 2 ──┐
+Phase 1 ─┤              ├──▶ Phase 4 ──▶ Phase 5
+         └──▶ Phase 3 ──┘
 ```
 
 - <One bullet per dependency or sequencing rule.>

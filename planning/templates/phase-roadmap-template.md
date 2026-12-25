@@ -67,8 +67,9 @@ STYLE RULES (the AI MUST follow)
     the next step in a fresh conversation), Deploys line
     (`**Deploys:**` — the surface and environment the step's
     merge reaches, or `nothing beyond merge`; see the Overview
-    "Deploy-and-verify rule"), Settings
-    table, Model rationale paragraph, XML <task> prompt (which
+    "Deploy-and-verify rule"), Suggested line, Settings
+    table, When to run, Suggested command, Model rationale
+    paragraph, XML <task> prompt (which
     MUST carry a <security> block alongside its <lifecycle>
     block — see below), and an Acceptance Criteria bullet list
     that carries a "Deployed & verified" bullet whenever the
@@ -91,8 +92,9 @@ STYLE RULES (the AI MUST follow)
         never as a separate orchestration row. Thinking is a
         two-position toggle — On or Off — and NEVER
         carries an effort word; a model that always thinks
-        (Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models) has no
-        Thinking toggle, so its Thinking cell is `—`. NO
+        (Claude Opus, Sonnet and Haiku from 5.5 on, and the
+        Fable models) has no Thinking toggle, so its Thinking
+        cell is `—`. NO
         Max Mode row: Claude Code has no such dial.
       • Codex (single Platform covering both the CLI binary
         and the Cursor IDE extension — operator picks the
@@ -131,6 +133,38 @@ STYLE RULES (the AI MUST follow)
     a dial the table does not carry — no effort level for
     a Cursor model whose Grok Build page lists none, no
     thinking toggle for Cursor or Codex.
+  - Directly above every Settings table, on a line of its own,
+    write your one overall recommendation for the step:
+    `**Suggested:** <model> · <level> on <platform> (<column>
+    <rank>)`, e.g. `**Suggested:** Opus 5.5 · XHigh on Claude
+    Code (Quality Pick)`. It is the option that fits the step
+    best on its merits alone, the one the Model rationale
+    explains, copied from that option's cells in the ladder.
+    Leave out the level where the ladder shows `—`. The
+    operator may pick any other option from the table. A
+    single-column table has no columns or ranks: name its
+    model, level and platform and stop there.
+  - After Conversation in the ladder or single-column table,
+    add **When to run:** and one **Suggested command** before
+    the rationale. Use Execution Order and the parent roadmap's
+    Sequencing & dependencies. Name the phases, steps and other
+    gates required first, or say "No prerequisites." Name any
+    explicitly parallel peers. Use conditions that stay useful
+    as Status changes. Default to serial order. When phases can
+    overlap, show which steps can run together across phases in
+    Execution Order before suggesting parallel execution.
+  - Put the full command on its own line with the actual phase
+    ID (including any suffix) and step number. Use `--worktree`
+    only for steps explicitly drawn in parallel. Each gets a new
+    chat and its own worktree. In the example below, Phase 2
+    Steps 2 and 3 use `/roadmap-step 2 2 --worktree` and
+    `/roadmap-step 2 3 --worktree`. Step 4 waits for both and
+    uses `/roadmap-step 2 4`. At every join name all incoming
+    branches. A worktree never bypasses prerequisites.
+    Use `--worktree=PATH` only for an explicit location override.
+    Append the repo-relative roadmap path when default lookup
+    would miss the file or select the wrong one, e.g.
+    `/roadmap-step 4.5 2 private/phase04.5-soak-roadmap.md`.
   - The document opens with a phase-level Status line
     directly under its `# Phase N Roadmap` title (`Not
     started` → `In progress` from Step 1's PR → `Complete —
@@ -405,11 +439,13 @@ roadmap shows a finished phase the way this file shows a finished
 step. There is no separate
 "update the roadmaps" chore: a step whose PR merged without its
 Status line is a lifecycle violation, and the next step's Stage 1
-(and `/roadmap-step`) refuses to start until the previous step
-reads `Complete`. If a post-merge check fails — a Deployed &
-verified bullet, an alarm that never fired — the step is NOT
-complete despite the merged line; say so, and the `hotfix/` PR
-that completes it appends its own number to the line. If this
+(and `/roadmap-step`) refuses to start until all prerequisites
+in Execution Order read `Complete`. Parallel peers can start
+independently once their prerequisites are met. If a post-merge
+check fails — a Deployed & verified bullet, an alarm that never
+fired — the step is NOT complete despite the merged line. Say
+so. The `hotfix/` PR that completes it appends its own number
+to the line. If this
 roadmap is git-excluded (e.g. `private/`), the edit itself is the
 mark and there is nothing to commit. `grep -n '^\*\*Status:\*\*'`
 on this file is the phase's progress report, and the ✅ headings
@@ -636,32 +672,33 @@ closest precedent and which entries are already in the
 
 ## Execution Order
 
+Each suggested command executes one step. Start a `Not started` step
+only once its prerequisites read `Complete` and its other gates are met.
+Use a separate chat for each parallel step. In Codex, replace the
+leading `/` with `$`.
+
 <!--
 KEEP NONE OF THESE COMMENTS IN THE FINAL DOC.
 
-ASCII flow diagram showing the sequential dependency between
-steps. Use box characters consistently. After the steps,
+Draw the dependencies between steps. Adapt the sample diagram
+and the Step 2 suggestion to this phase. Remove `--worktree`
+for serial steps.
+Use box characters consistently. After the steps,
 include a "post-implementation" section listing the
 V-checks at a glance. Below the diagram, a short prose
-paragraph explains WHY the steps are sequential (which
-step depends on which prior step's output). Steps that may
-run concurrently are drawn side by side with ┌─ branches;
-they are the ONLY steps the Worktree rule allows in flight
+paragraph explains which outputs each step needs. Draw
+concurrent steps on separate branches of the diagram.
+They are the ONLY steps the Worktree rule allows in flight
 at once. If there are none, the prose says so.
 -->
 
 ```
-Step 1  ({{short label}})                 {{one-line deliverable
-                                          summary}}
-                                          → implement
+Step 1  ({{short label}})                 {{deliverable}} → implement
+  ├──▶ Step 2  ({{short label}}) ──┐      {{deliverable}} → implement
+  └──▶ Step 3  ({{short label}}) ──┤      {{deliverable}} → implement
+  ┌────────────────────────────────┘
   ↓
-Step 2  ({{short label}})                 {{one-line deliverable
-                                          summary}}
-                                          → implement
-  ↓
-Step 3  ({{short label}})                 {{one-line deliverable
-                                          summary}}
-                                          → implement
+Step 4  ({{short label}})                 {{deliverable}} → implement
   ↓
 ...
   ↓
@@ -681,14 +718,10 @@ Vn  {{one-line restatement of Step N
     acceptance criteria.}}
 ```
 
-Steps are sequential by dependency: one paragraph explaining
-which step's output the next step consumes (e.g. "Step 2's
-escalation ladder must exist before Step 3's bot spawn
-callable can target the bot-fill leaf; Step 4 is ordered
-after Step 3 to keep the schema migrations clean; Step N is
-sequential after every prior step."). Name any steps drawn in
-parallel — they are the only concurrency the Worktree rule
-permits — or state that this phase has none.
+{{Explain which outputs each step needs. Name the steps that can run
+in parallel, or say that none can. In this example, Steps 2 and 3
+can run together once Step 1 is complete. Step 4 needs both outputs.
+The final QA step waits for all implementation steps.}}
 
 ---
 
@@ -791,7 +824,10 @@ that owns it.}}
      operator picks the option (roadmodel 0.2.106 on). Paste
      the ladder exactly as `roadmodel ladder --category <c>
      --complexity <x> [--novel]` prints it for the step's
-     classification (MCP tool: `roadmap_settings`).
+     classification (MCP tool: `roadmap_settings`). The
+     command prints the options only. The Suggested line
+     above them is yours to write: which option you
+     recommend overall for this step.
      Layout (roadmodel 0.2.95 on): one table whose columns
      are Cost, Balanced and Quality. Each rank — **Pick**, **Runner‑up**,
      **Backup** — names the first of its rows from a column of
@@ -882,8 +918,8 @@ that owns it.}}
      Default On for any step where extended reasoning is
      desirable; Off only when the step is purely
      mechanical and latency matters. A model that always
-     thinks (Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models) has
-     no toggle on any surface: its Thinking cell is `—`,
+     thinks (Claude Opus, Sonnet and Haiku from 5.5 on, and
+     the Fable models) has no toggle on any surface: its Thinking cell is `—`,
      and a mechanical step lowers Effort instead.
 
      INTELLIGENCE variant (use for Codex and the OpenAI
@@ -927,6 +963,8 @@ installed: the table `roadmodel ladder --category <c>
 classification, pasted as printed. The three table shapes
 after it are the fallback where roadmodel cannot be
 reached}}):
+
+**Suggested:** {{Model}} · {{Level}} on {{Platform}} ({{Cost, Balanced or Quality}} {{Pick, Runner-up or Backup}})
 
 |               |          | Cost                  | Balanced              | Quality               |
 | ------------- | -------- | --------------------- | --------------------- | --------------------- |
@@ -999,12 +1037,19 @@ toggle and no Max Mode, so there is no row for either}}):
 | Effort       | {{a level the model's Grok Build page lists}} |
 | Conversation | **{{New or Continue}}**     |
 
+**When to run:** {{Name phase prerequisites and any parallel steps, or none.}}
+
+**Suggested command**
+
+`/roadmap-step {{N}} 1`
+
 **Model rationale:** {{3-5 sentences explaining the choice.
 With the ladder: the classification it was printed for
 (PRIMARY and SECONDARY category, complexity, novel or not)
 and why; then, on the step's merits alone, the option that
 fits it best (`On the step alone, the Balanced Pick fits
-best: …`) and what the other columns trade against it. The
+best: …`), the same option the **Suggested:** line names,
+and what the other columns trade against it. The
 operator picks the option, so never say which column runs,
 and never cite the Budget priority, a usage pool's state or
 which subscription has slack, nor follow a user-context rule
@@ -1392,6 +1437,8 @@ printed. Where roadmodel cannot be
 reached, the single-column variant that matches PLATFORM,
 carrying ONLY the rows that platform's panel exposes.}}
 
+**Suggested:** {{Model}} · {{Level}} on {{Platform}} ({{Cost, Balanced or Quality}} {{Pick, Runner-up or Backup}})
+
 |               |          | Cost                  | Balanced              | Quality               |
 | ------------- | -------- | --------------------- | --------------------- | --------------------- |
 | **Pick**      | Model    | **{{Model}}**         | **{{Model}}**         | **{{Model}}**         |
@@ -1414,6 +1461,13 @@ Price: list $ per 1M tokens (3 in : 1 out) × the tokens the model uses at that
 level.
 
 **Conversation:** New
+
+**When to run:** After Step 1 is complete. You can run Step 3 in
+parallel in a separate chat.
+
+**Suggested command**
+
+`/roadmap-step {{N}} 2 --worktree`
 
 **Model rationale:** 3-5 sentences. With the ladder: the
 classification it was printed for (PRIMARY and SECONDARY
@@ -1544,6 +1598,8 @@ this step's classification, pasted as printed; where
 roadmodel cannot be reached, the
 single-column variant that matches PLATFORM.}}
 
+**Suggested:** {{Model}} · {{Level}} on {{Platform}} ({{Cost, Balanced or Quality}} {{Pick, Runner-up or Backup}})
+
 |               |          | Cost                  | Balanced              | Quality               |
 | ------------- | -------- | --------------------- | --------------------- | --------------------- |
 | **Pick**      | Model    | **{{Model}}**         | **{{Model}}**         | **{{Model}}**         |
@@ -1566,6 +1622,12 @@ Price: list $ per 1M tokens (3 in : 1 out) × the tokens the model uses at that
 level.
 
 **Conversation:** New
+
+**When to run:** {{List every step that must be complete before QA.}}
+
+**Suggested command**
+
+`/roadmap-step {{N}} {{final step number}}`
 
 **Model rationale:** Why this model fits the mechanical
 translation of the prior verify-script template into this
@@ -2052,8 +2114,8 @@ corresponding row below.
 ## Summary Table
 
 <!-- One row per step and per verification check. Model is the
-     model of the option the step's Model rationale names as
-     its best fit (with a single-column Settings table, its
+     model of the option the step's **Suggested:** line
+     names (with a single-column Settings table, its
      Model); the operator still picks the option. The step's own
      Settings table carries the platform, the dials, the other
      ranks and the other two columns, so this table need not.
@@ -2094,7 +2156,7 @@ output format for ease of audit by a roadmodel script.
 Include this section if your project has a roadmodel
 audit tool that consumes the text format. Skip it if not.
 With ladder Settings tables, each block restates the option
-the step's Model rationale names as its best fit.
+the step's **Suggested:** line names.
 -->
 
 <!-- These blocks follow OUTPUT CONTRACT VERSION 2 of
@@ -2112,7 +2174,9 @@ the step's Model rationale names as its best fit.
          LEVEL (Low/Medium/High/XHigh/Max/Ultracode);
          THINKING is a two-position toggle, On or Off,
          and NEVER carries an effort word; a model that
-         always thinks (Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models) gets NO THINKING line. In a roadmap
+         always thinks (Claude Opus, Sonnet and Haiku from
+         5.5 on, and the Fable models) gets NO THINKING line.
+         In a roadmap
          table Codex's dial is labelled "Intelligence"
          after its own UI, but the block line is EFFORT.
        • Cursor → EFFORT (only for a model whose Grok
