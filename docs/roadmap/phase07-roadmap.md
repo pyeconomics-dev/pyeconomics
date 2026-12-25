@@ -3603,8 +3603,8 @@ conversation per phase-boundary hygiene.
       exports act only on the displayed run) and one availability
       rule (decision 6: `here`, `local` or `python`, from the
       snapshot flag, the parameters and the server's mode, with
-      the counts it gave on 2026-12-25: 104, 61 and 6 hosted; 165,
-      0 and 6 local).
+      the counts it gave on 2026-12-25: 104, 62 and 7 hosted; 166,
+      0 and 7 local).
     - The calculator island is `web/src/components/calculator/`
       (`Calculator.tsx`, `CalculatorForm.tsx`, `ResultPanel.tsx`,
       `ProblemPanel.tsx`), runs go through

@@ -404,11 +404,11 @@ parameters, which the series route does not take, on any server.
 else in `web/src/` reads the snapshot flag, a binding's hosted flag or a
 concept's parameters to decide what to offer.
 
-| Kind | A series | On the hosted site (171 series, 2026-12-25) | In the local app |
+| Kind | A series | On the hosted site (173 series, 2026-12-25) | In the local app |
 | --- | --- | --- | --- |
-| `here` | Needs no parameter, and this server can read it | 104 | 165 |
-| `local` | Needs no parameter, and the hosted snapshot does not hold it | 61 | 0 |
-| `python` | Needs parameters | 6 | 6 |
+| `here` | Needs no parameter, and this server can read it | 104 | 166 |
+| `local` | Needs no parameter, and the hosted snapshot does not hold it | 62 | 0 |
+| `python` | Needs parameters | 7 | 7 |
 
 A model always runs with the visitor's own numbers. Its *live data* is `here`
 when at least one data profile is served whole, naming which, and `local` when
@@ -424,7 +424,7 @@ Step 13 on a model's page and Step 14 on a series'. `availability.test.ts` runs
 it over every entry of `concepts.json` and every bound model in both modes, and
 a second check fails on any other reader of the flags (Step 5).
 
-**Sources.** Findings 25, 26, 28; `concepts.json` at `411f7c5`, counted on
+**Sources.** Findings 25, 26, 28; `concepts.json` at `f373894`, counted on
 2026-12-25; ADR-0013 decisions 6 and 11.
 
 ### 7. Search at scale
