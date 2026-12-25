@@ -4,8 +4,8 @@
 # [sdmx] extras, the hosted group (Sentry and OpenTelemetry, Phase 5 Step 14;
 # ADR-0013 decision 15: in the image only, never an extra) and pyarrow (for
 # hosted Parquet/Arrow downloads), all verified against uv.lock hashes. No
-# library-only provider extra (yfinance), keyring, AI client or Bloomberg
-# library is installed.
+# library-only provider extra (yfinance), OpenBB, keyring, AI client or
+# Bloomberg library is installed.
 #
 # The same image runs two ways: the service (the CMD below) and the snapshot
 # job (Phase 5 Step 8; ADR-0013 decision 6), which Cloud Run starts with

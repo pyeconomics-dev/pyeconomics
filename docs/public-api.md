@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:2181b07c76bd6322`
+Inventory fingerprint: `sha256:8348a3483a8d15e7`
 
 ## What is public
 
@@ -547,7 +547,11 @@ key TIINGO_API_KEY
 
 A package registers models under the `pyeconomics.models` entry-point group and
 data sources under `pyeconomics.providers`
-({doc}`data/writing-a-provider`); every surface then serves them.
+({doc}`data/writing-a-provider`); every surface then serves them. pyeconomics
+registers itself with OpenBB through the `openbb_core_extension` group, under
+the name `pyeconomics`: the commands `obb.pyeconomics.models`,
+`obb.pyeconomics.describe` and `obb.pyeconomics.run`, with their parameters, are
+public ({doc}`data/openbb`).
 
 <!-- inventory: distribution -->
 ```text
@@ -559,6 +563,7 @@ extra app
 extra econometrics
 extra keyring
 extra mcp
+extra openbb
 extra plot
 extra sdmx
 extra server
@@ -566,6 +571,7 @@ extra yfinance
 script pyeconomics pyeconomics.cli:main
 entry-point group pyeconomics.models
 entry-point group pyeconomics.providers
+entry point openbb_core_extension pyeconomics
 ```
 
 ## 9. Web pages

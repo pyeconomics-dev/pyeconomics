@@ -104,6 +104,13 @@ the command line's `--strict`, the REST API's `?strict=true` and `strict` in
 MCP's `get_series`. [The fallback policy](fallback.md) has the rules, the record
 each answer keeps, and the table of where each kind of data can come from.
 
+## OpenBB
+
+If you use OpenBB, the `openbb` provider reads a command of your own OpenBB as a
+table by date, under the terms of the source behind it, and pyeconomics models
+appear in OpenBB as `obb.pyeconomics`. It is a provider series only: no concept
+reads it. See [OpenBB](openbb.md).
+
 ## Transforms, windows and alignment
 
 A concept lists the transforms that make a source's series match its

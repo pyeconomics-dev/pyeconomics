@@ -373,6 +373,11 @@ def settings_lines() -> tuple[str, ...]:
     return tuple(lines)
 
 
+#: Entry-point groups another program reads: what pyeconomics registers there is a
+#: name in that program (``obb.pyeconomics``), so the name is public too.
+_HOST_GROUPS: Final = frozenset({"openbb_core_extension"})
+
+
 @cache
 def distribution_lines() -> tuple[str, ...]:
     from pyeconomics.core import registry as models  # noqa: PLC0415
@@ -395,10 +400,15 @@ def distribution_lines() -> tuple[str, ...]:
         f"script {name} {target}"
         for name, target in sorted(project["project"]["scripts"].items())
     )
-    groups = set(project["project"].get("entry-points", {}))
+    declared = project["project"].get("entry-points", {})
     read = {models.ENTRY_POINT_GROUP, providers.ENTRY_POINT_GROUP}
-    assert read >= groups, "an entry-point group the code does not read"
     lines.extend(f"entry-point group {group}" for group in sorted(read))
+    assert set(declared) - read == _HOST_GROUPS, "a group nothing here explains"
+    lines.extend(
+        f"entry point {group} {name}"
+        for group in sorted(_HOST_GROUPS)
+        for name in sorted(declared[group])
+    )
     return tuple(lines)
 
 

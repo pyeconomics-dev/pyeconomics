@@ -344,6 +344,21 @@ def test_a_header_key_and_a_bearer_scheme_are_fine_and_a_byok_source_needs_a_key
     )
 
 
+def test_a_byok_session_may_leave_the_credential_to_its_own_client() -> None:
+    # OpenBB holds the user's credentials itself, and pyeconomics reads none.
+    byok = replace(STUB_TERMS, licence=LicenceClass.BYOK, llm_use=LlmUse.UNCLEAR)
+    session = {"access": Access.SESSION, "hosts": ()}
+    assert problems(variant(Stub, terms=byok, plans=FREE, **session)) == []
+    # A key that is declared is still required, session or not.
+    optional = Authentication.key("api_key", KeyPlacement.QUERY, required=False)
+    assert any(
+        "byok" in p
+        for p in problems(
+            variant(Stub, terms=byok, auth=optional, plans=FREE, **session)
+        )
+    )
+
+
 @pytest.mark.parametrize("llm", [LlmUse.FORBIDDEN, LlmUse.UNCLEAR])
 def test_a_vendor_source_may_declare_forbidden_or_unclear(llm: LlmUse) -> None:
     terms = replace(STUB_TERMS, licence=LicenceClass.PREMIUM_LOCAL, llm_use=llm)

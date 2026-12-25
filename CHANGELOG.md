@@ -15,6 +15,31 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Added
 
+- The OpenBB bridge (ROADMAP 6.4, ADR-0014 decision 18; `docs/data/openbb.md`),
+  in both directions and never as a hard dependency. Public API inventory:
+  `sha256:8348a3483a8d15e7`.
+  - The `openbb` provider reads one command of the user's own OpenBB as a table
+    by date (`openbb:federal_reserve:fixedincome.rate.sofr`,
+    `openbb:famafrench:famafrench.factors:frequency=annual`). Each series takes
+    the licence class, `llm_use`, attribution and notice of the source behind it
+    from a declared table; a source the table lacks is `byok` and `unclear`.
+    Nothing read through it is written to disk, no concept has it as a
+    candidate, and hosted mode refuses it before any command runs. OpenBB opens
+    every connection and holds every credential: pyeconomics reads neither its
+    credentials nor its settings file, quotes nothing its errors say, and takes
+    out of the environment what importing OpenBB adds to it.
+  - The `openbb` extra installs `openbb-core` 2.x (Apache-2.0) and nothing under
+    a GNU licence, which a test holds from `uv.lock`; it stays out of `[all]`.
+    Many of OpenBB's own source extensions are AGPL-3.0-only: installing one is
+    the user's own choice, and pyeconomics depends on none.
+  - pyeconomics registers itself with OpenBB (the `openbb_core_extension` entry
+    point `pyeconomics`), so `obb.pyeconomics.models`, `describe` and `run` list,
+    describe and run any registered model on the caller's own inputs and return
+    its canonical result. Beside an `openbb-core` of another major version it
+    adds no command and warns, so OpenBB still starts. Importing pyeconomics
+    loads none of it.
+  - `registry.validate()` lets a `byok` provider reached through a session
+    declare no key, for a client that holds the user's credential itself.
 - The fallback policy (ROADMAP 6.5, ADR-0014 decision 16;
   `docs/data/fallback.md`). A concept's candidates now run in four tiers:
   `originator`, `aggregator`, the new `vendor` (`Tier.VENDOR`: a commercial

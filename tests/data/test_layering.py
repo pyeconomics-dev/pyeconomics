@@ -105,6 +105,7 @@ PURE_MODULES = (
     SRC / "data" / "providers" / "eodhd.py",
     SRC / "data" / "providers" / "nasdaq_data_link.py",
     SRC / "data" / "providers" / "databento.py",
+    SRC / "data" / "providers" / "openbb.py",
     SRC / "data" / "providers" / "rules.py",
     SRC / "data" / "redaction.py",
     SRC / "data" / "registry.py",
@@ -125,6 +126,7 @@ PURE_MODULES = (
 #: The data layer's I/O modules: the only ones that read files, the
 #: environment or the network (ADR-0011 decision 1).
 IO_MODULES = (
+    SRC / "data" / "transport" / "openbb.py",
     SRC / "data" / "transport" / "yahoo.py",
     SRC / "data" / "transport" / "recording.py",
     SRC / "data" / "transport" / "files.py",

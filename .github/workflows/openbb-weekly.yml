@@ -1,0 +1,81 @@
+# .github/workflows/openbb-weekly.yml
+# The OpenBB bridge's alarm (Phase 6 Step 16; ADR-0014 decision 18). Once a
+# week, on main, it runs openbb-bridge.yml, so a new OpenBB release that breaks
+# the bridge is known although no pull request is open. The report job of a run
+# that failed or timed out (the only job with issues: write) opens one issue
+# labelled openbb-bridge with the run's URL and closes older open ones as
+# superseded; it copies no log text. Dispatch with simulate_failure to prove it.
+name: openbb-weekly
+
+on:
+  schedule:
+    # Wednesdays at 07:43 UTC.
+    - cron: "43 7 * * 3"
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: Report a failure without one, to prove the alarm
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: openbb-weekly
+  cancel-in-progress: false
+
+jobs:
+  bridge:
+    name: bridge
+    permissions:
+      contents: read
+    uses: ./.github/workflows/openbb-bridge.yml
+
+  report:
+    name: report the failure
+    needs: bridge
+    # A job that reaches its timeout ends cancelled, which failure() misses.
+    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || inputs.simulate_failure)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+      - name: Open one issue and close the older ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SIMULATED: ${{ inputs.simulate_failure }}
+        run: |
+          set -euo pipefail
+          {
+            if [ "$SIMULATED" = "true" ]; then
+              echo "This is a proof of the alarm, not a failure: ${RUN_URL}"
+            else
+              echo "The weekly check of the OpenBB bridge failed: ${RUN_URL}"
+            fi
+            echo
+            echo "It installs the newest OpenBB 5.x beside pyeconomics (docs/data/openbb.md). Read which step failed:"
+            echo
+            echo "- the install, or OpenBB's own build: what OpenBB released"
+            echo "- models from OpenBB's Python API, or openbb-api: src/pyeconomics/integrations/openbb/"
+            echo "- a series through OpenBB: src/pyeconomics/data/transport/openbb.py, or both keyless sources were out"
+            echo
+            echo "Older open openbb-bridge issues are closed as superseded."
+          } > body.md
+          gh label create openbb-bridge --color 0e8a16 \
+            --description "The weekly check beside OpenBB 5 failed" --force
+          old=$(gh issue list --label openbb-bridge --state open --json number --jq '.[].number')
+          new=$(gh issue create --label openbb-bridge \
+            --title "openbb-bridge failed ($(date -u +%Y-%m-%d))" --body-file body.md)
+          for number in $old; do
+            gh issue close "$number" --reason "not planned" --comment "Superseded by ${new}."
+          done

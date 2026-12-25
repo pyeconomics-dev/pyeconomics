@@ -20,6 +20,10 @@ leaks. New to keys? {doc}`/tutorials/data-and-keys` walks through setting one.
 | Nasdaq Data Link (`byok`) | `NASDAQ_DATA_LINK_API_KEY` | Your [account profile](https://data.nasdaq.com/account/profile) shows the key; sent in the `x-api-token` header; the data stays on your machine and is never cached, whatever `cache_licensed` says; default plan `standard`, or `premium` if you subscribe to a premium table |
 | Databento (`byok`) | `DATABENTO_API_KEY` | Your [API keys page](https://databento.com/portal/keys) shows the key; sent as the user name of HTTP Basic authentication, with no password; Databento bills the account for what each time-series request sends, so a fetch costs money; default plan `usage_based`, or `standard`, `plus` or `unlimited` for the subscription you hold (the limits and terms are the same on each) |
 
+The `openbb` provider has no key here: OpenBB holds its sources' credentials in
+its own settings, which pyeconomics never reads. [OpenBB](openbb.md) says what
+OpenBB does with the variables above.
+
 Every variable is the provider's id in capitals followed by `_API_KEY`:
 
 ```python

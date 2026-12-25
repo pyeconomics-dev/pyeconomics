@@ -195,6 +195,22 @@ def test_a_usage_billed_vendors_page_says_each_request_is_billed(
     assert "track_usage = true" not in page
 
 
+def test_a_meta_providers_page_says_the_terms_are_the_sources(
+    generator: ModuleType,
+) -> None:
+    from pyeconomics.data.providers.openbb import OpenBB  # noqa: PLC0415
+
+    page = generator.render(OpenBB.info)
+    assert "* - Licence class\n  - `byok`" in page
+    assert "* - Language-model use\n  - `unclear`" in page
+    assert "* - Caching\n  - `forbidden`" in page
+    assert 'says: "OpenBB does not host or serve data."' in page
+    assert "| `own_agreement` | none declared | no | no |" in page
+    # OpenBB opens the connections and holds the credentials.
+    assert "None (a local session)." in page
+    assert "OPENBB_API_KEY" not in page
+
+
 def test_a_duplicate_id_is_refused(generator: ModuleType, tmp_path: Path) -> None:
     class Fake:
         def infos(self) -> tuple[ProviderInfo, ...]:
