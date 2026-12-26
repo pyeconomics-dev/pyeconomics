@@ -493,7 +493,8 @@ def build_server(  # noqa: PLR0913 - the server's settings are independent
         For a tool name that does not match ``^[a-z0-9_]{1,64}$``, two tools
         with one name, or a headline id that is an alias.
     """
-    if mode not in {"local", "hosted"}:
+    asked: object = mode  # an untyped caller may pass another value
+    if asked not in ("local", "hosted"):
         msg = f"mode is local or hosted, not {mode!r}"
         raise InputError(msg)
     for name, limit in (("result_limit", result_limit), ("series_limit", series_limit)):

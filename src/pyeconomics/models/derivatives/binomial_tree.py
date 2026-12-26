@@ -127,9 +127,9 @@ class BinomialTreeOutputs(ModelOutputs):
 
 
 def _payoff(kind: OptionType, prices: np.ndarray, strike: float) -> np.ndarray:
-    if kind == "call":
-        return np.maximum(prices - strike, 0.0)
-    return np.maximum(strike - prices, 0.0)
+    gain = prices - strike if kind == "call" else strike - prices
+    payoff: np.ndarray = np.maximum(gain, 0.0)
+    return payoff
 
 
 def _tree(inputs: BinomialTreeInputs) -> BinomialTreeOutputs:
