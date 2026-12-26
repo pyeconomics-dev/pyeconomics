@@ -359,35 +359,46 @@ each reason.)
 
 **ADR-0016: drafted decisions.** Step 4 writes these as the ADR's decisions,
 each with its alternatives and sources, for the maintainer to accept or amend;
-every 7B step and every batch builds to the accepted text:
+every 7B step and every batch builds to the accepted text. (Amended 2026-12-25,
+Step 4: items 1 to 4 and 7 to 14 now say what ADR-0016 decides where the draft
+could not stand or left a shape open; the ADR gives each reason.)
 
-1. **The catalog plan and its statuses.** `syllabi/plan.toml`, validated by a
-   JSON Schema beside `syllabi/schema.json` and loaded only by
-   `scripts/web/syllabi.py`, lists every catalog entry with its id, domain, the
-   syllabus topics it serves, its evidence status and one of three statuses:
-   `planned` (scheduled to a named batch step, or deferred with its reason),
-   `implemented` (in the registry and meeting the definition of done) or
-   `verified` (with its independent check recorded). A topic with no formula
-   family is marked so rather than counted as a gap. `/coverage/` and the docs'
-   matrix read the plan and the registry, and a test fails when the two
-   disagree.
-2. **What verified requires.** An oracle library that agrees on every golden
-   case, or an evaluator subagent on another model than the implementer's that
-   re-derives every golden case from its cited source and finds no difference
-   beyond the stated tolerance, recorded in the plan with its kind and date. A
-   model already registered is `verified` only once such a check is on record;
+1. **The catalog plan and its statuses.** `syllabi/plan.toml`, validated by
+   `syllabi/plan.schema.json` and loaded only by `scripts/web/syllabi.py`, lists
+   every catalog entry with its id, title, the syllabus topics it serves, the
+   neutral id of each target it counts towards, its evidence status and one of
+   three statuses: `planned` (scheduled to a named batch step, or deferred with
+   its reason), `implemented` (in the registry and meeting the definition of
+   done) or `verified` (with its independent checks recorded). A topic with no
+   formula family is listed as such rather than counted as a gap. `/coverage/`
+   and the docs' matrix read the plan and the registry, and a test fails when
+   the two disagree.
+2. **What verified requires.** Every golden case is covered by at least one
+   recorded check, case by case: an oracle library that did not compute the
+   model's own answer agrees, or an evaluator subagent on another model than the
+   implementer's, given the inputs, the citation and the card's formulas and
+   neither the implementation nor the expected value, re-derives it within the
+   stated tolerance. The plan records each check's kind, the library's version
+   or the evaluator's model, the date, the model's version and its cases, and
+   the loader refuses `verified` for an uncovered case or a version that has
+   moved. A model already registered is `verified` only once such checks are on
+   record: at most 31 of the 50 have an oracle today, so the public count falls.
    Step 6 records what exists, and the batch of its domain completes the rest.
 3. **Entries, ids and subpackages.** An entry is a family of closely related
    formulas, built as one model with calculations, never one model per formula.
-   Ids follow ADR-0003 and are permanent once released. A domain may grow
-   subpackages (`fixed_income/credit/`) but never moves a released model's
-   module; `alternatives` and `micro` turn live with their first models; a new
-   domain needs an amendment to this ADR.
+   Ids follow ADR-0003, are permanent once released and have exactly two parts,
+   whatever package holds the module. A domain may grow subpackages
+   (`fixed_income/credit/`), which are places for files and nothing more, but
+   never moves a released model's module; `micro` and `alternatives` turn live
+   with their first models (Steps 25 and 28); a new domain needs an amendment to
+   this ADR, and none is named `paths`.
 4. **The batch, its size and the CI budget.** At most twenty entries a batch,
    whose session may fan them out to worktree-isolated subagents. A full CI run
-   at the plan's size finishes within 30 minutes of wall clock without a queue
-   (about 15 today), with no job over 20 minutes, which Step 8 measures and each
-   batch keeps.
+   at the plan's size finishes within 30 minutes, measured along its longest
+   chain of jobs without the wait for a runner, and no job takes over 20 minutes
+   once Step 8 has split `web`, the longest. On 2026-12-25 the last four
+   successful runs took 25 to 43 minutes with waits included, and `web` 16.5 to
+   23.4. Step 8 measures the cost of a model and each batch keeps the budget.
 5. **Waves, their order and their releases.** The batches ship in three waves in
    the order this roadmap draws, each released as one minor version once all its
    batches merge. This amends ROADMAP §4 7.2's "a minor release when a batch
@@ -398,75 +409,95 @@ every 7B step and every batch builds to the accepted text:
    criterion); the FRM®, CAIA® and CIPM® targets under "Catalog targets" below;
    the CMT® and CQF crosswalks map what exists and what is planned, with no
    target of their own.
-7. **The issuers' marks.** Each issuer's mark appears only as its own guidance
-   and terms of use allow, both read again by Step 4 and dated: the program's
-   factual name, as an adjective, with its registration symbol where and as
-   often as the issuer asks (CFA Institute and the CMT Association on the first
-   and most prominent use, the CAIA Association wherever its marks appear), the
-   issuer named, a link to its site and the notice `NOTICES` holds; no mark in
-   an id, a URL path or a query (the `cfa` rule extended to every issuer), no
-   logo and no claim of endorsement. GARP's and the CAIA Association's terms of
-   use, read on 2026-12-20, reserve any use of their names and marks without
-   written consent and carve out no factual reference, so Step 4 runs an AI
-   legal review of each issuer's terms, recorded in
+7. **The issuers' marks.** Step 4 read each issuer's guidance and terms again on
+   2026-12-25 and ran an AI legal review for each, recorded in
    `docs/operations/counsel-review.md` as an AI review (counsel waived,
-   2026-11-25); where it finds consent needed, the request goes to the issuer
-   once the maintainer accepts this decision, describing the project as the
-   whole roadmap does. A program not yet cleared is still planned, built and
-   counted, but its name appears on no page of the site or the docs until it
-   clears, and the review says what its crosswalk file may carry in the
-   repository meanwhile; where a body's guidance cannot be found, only the
-   factual name, the issuer and a link.
-8. **The worked-example contract.** `compute` feeds named intermediate values to
-   a context-local recorder in `core`, a no-op unless a collector is active, so
-   no result, hash or output changes; `pyeconomics.learn` draws seeded
-   parameters within each field's bounds, runs the model and writes each step
-   against a symbol of the card, in our own words; a list of forbidden patterns
-   (learning-outcome phrasing, reading titles, exam-style questions, pass
-   claims) is checked on every generated page; a study path is an ordered list
-   of a syllabus's topics with model pages and worked examples, nothing more.
+   2026-11-25). Cleared, under conditions: the CFA® Program, the CIPM®
+   designation, the CMT® Program and the CQF®. Not cleared: GARP's and the CAIA
+   Association's programs, whose terms reserve any use of their names; each gets
+   one letter after the maintainer accepts this decision, describing the project
+   as the whole roadmap does. An uncleared program is still planned, built and
+   counted, under a neutral target id, but has no file in `syllabi/` and is
+   named on no page of the site or the docs, in no card, tag, tool description
+   or release note. The conditions: the factual name as an adjective, its symbol
+   at the first and most prominent use on each page, the issuer named, one plain
+   text link (the CAIA Association's to its home page only), the notice
+   `NOTICES` holds; no mark in an id, a file name, a URL path or a query (the
+   `cfa` rule extended to every issuer), no logo and no claim of endorsement; a
+   page says a model relates to a topic area, never that it covers a program. No
+   agent opens garp.org, cfainstitute.org or cmtassociation.org, whose sites
+   refuse AI tools: a person reads and confirms their topic names. A letter
+   unanswered after 30 days gets one follow-up; 30 days later the maintainer
+   decides at the next release step.
+8. **The worked-example contract.** `compute` hands named intermediate values to
+   a context-local recorder in `core` (`note(name, value)`), a no-op unless a
+   collector is active, so no result, hash or output changes. A model declares
+   `worked=Worked(...)` on `@model`: the question, the answer sentence, one
+   input to vary with three to five published values, and the steps, which
+   `registry.validate()` checks and no surface's schema carries.
+   `pyeconomics.learn.worked_example(model_id, seed)` draws seeded parameters
+   within each field's bounds, runs the model and writes each step against a
+   symbol of the card, in our own words. One list of forbidden patterns,
+   `pyeconomics.learn.FORBIDDEN` (learning-outcome phrasing, references to a
+   curriculum, exam-style questions, pass claims), is checked on every generated
+   string; a study path is an ordered list of a cleared syllabus's topics with
+   model pages and worked examples, nothing more.
 9. **Adapters and the estimator protocol.** An adapter is a model like any other
    (card, units, golden cases, parity) whose `compute` imports its library
    inside the extra and reports its warnings through `core.library_warnings`. An
    estimated model's registry entry stays a pure function whose outputs are the
-   fitted parameters; a thin estimator class wraps the same function with `fit`
-   (returning itself), `predict`, `score`, `get_params`, `set_params` and
-   `__sklearn_tags__`, so it passes scikit-learn's `check_estimator` without
-   inheriting from it, scikit-learn staying in the `test` group. Numerical
-   portfolio optimisation is native on SciPy (HiGHS through `linprog` and
-   `milp`, SLSQP); skfolio joins only on the conditions the Dependency rule
-   lists, drafted as deferred.
-10. **Extras.** `econometrics` gains linearmodels; QuantLib becomes the optional
-    pricing engine of a new extra, with BSL-1.0 admitted by a reviewed exception
-    for the Boost code compiled into it; vollib stays an oracle; `all` lists
-    every new extra; no new extra gates a library by an environment marker
-    except under the Wheel rule.
+   fitted parameters; a thin class in `pyeconomics.estimators` wraps it,
+   inherits nothing and keeps the result's canonical bytes. One that takes a
+   design matrix (`ols`, `factor_regression`) has `fit`, `predict` and `score`
+   and passes scikit-learn's `check_estimator`. One that takes a single series
+   (`garch`) has `fit`, `forecast` and `score` and passes a check of our own,
+   because scikit-learn's skips it without testing anything. scikit-learn stays
+   in the `test` group. Numerical portfolio optimisation is native on SciPy
+   (HiGHS through `linprog` and `milp`, SLSQP and trust-constr); skfolio is
+   deferred until its whole closure has a wheel on every CI cell, its MPL-2.0
+   code a reviewed exception, and the plan an entry SciPy cannot solve.
+10. **Extras.** `econometrics` gains linearmodels, whose whole closure passed
+    the licence check and pip-audit on 2026-12-25. QuantLib and vollib stay
+    oracles in the `test` group: a model that ran on QuantLib could not be
+    checked by it, and its evaluation date is one setting for the whole process.
+    `all` lists every extra except `app` and those that need a vendor's own
+    program; no new extra gates a library by an environment marker except under
+    the Wheel rule.
 11. **Heavy models.** Every new model declares a cost class; one whose work
-    grows with a parameter (paths, steps, grid points, iterations, draws)
-    declares a hosted cap on it, enforced before `compute` with the budget
-    problem and stated on its card; local mode is uncapped within its own
-    budget; tests prove the cap and the slowest example within budget; Phase 8's
-    jobs lift the caps.
+    grows with an input (paths, steps, grid points, iterations, draws) declares
+    `hosted_limits=(HostedLimit("paths", 100_000),)` on `@model`, which
+    `surfaces.invoke` checks in hosted mode before `compute`. A run over it
+    answers the problem `hosted-limit` (422), which names the limit and the
+    local command; the card and the description state it; the package and the
+    local app have no such limit; a test runs each model with every limit
+    reached at once within budget, and one step past each refused. Step 19
+    builds it, and Phase 8's jobs lift it.
 12. **Personal circumstances.** A model that takes a person's circumstances is a
     general calculator whose parameters the user controls, never a
-    recommendation, and carries one disclaimer sentence from
-    `web/src/lib/legal.ts`; the hosted site offers it only after an AI legal
-    review of its family, recorded in `docs/operations/counsel-review.md` as an
-    AI review (counsel waived, 2026-11-25); until then it runs in the local app
-    and the package, and its page says so.
+    recommendation. It declares the tag `personal circumstances`, which puts one
+    disclaimer sentence on its card and its page (`web/src/lib/legal.ts`).
+    Hosted mode refuses it (`model-not-hosted`, 403) until `surfaces/hosted.py`
+    lists it with the date of an AI legal review of its family, recorded in
+    `docs/operations/counsel-review.md` as an AI review (counsel waived,
+    2026-11-25); until then it runs in the local app and the package, and its
+    page says so. Step 19 builds the check.
 13. **The MCP server at scale.** The tool list stays the headline and discovery
-    tools, and every other model runs through `run_model`; `search_models` ranks
-    an exact id or title first and pages its results; the headline list changes
-    only by its own decision; Step 8's measurement sets a per-model allowance
-    the tool list's size test holds; the agent evaluation runs again at each
-    release that changes a tool.
+    tools, and every other model runs through `run_model` and adds nothing to
+    the list but its domain's name; `search_models` returns an exact id, title
+    or tag first and pages its results (`offset`, `total`), built in Step 8 with
+    the smaller schemas; the headline list changes only by its own decision;
+    Step 8's measurement sets an allowance for each headline tool that the tool
+    list's size test holds; the agent evaluation runs again at each release that
+    changes a tool.
 14. **The curriculum audit.** Before each release step, an evaluator on another
     model than the batches' implementers reads a seeded random sample of the
-    release's new cards and worked examples (a tenth, at least ten) for copied
-    or paraphrased curriculum text, learning-outcome phrasing and examples drawn
-    from a curriculum, and checks each sampled golden case's citation; the
-    sample, the seed and the outcome go in the release notes, and a finding
-    blocks the release until it is fixed.
+    release's new cards and worked examples (a tenth, at least ten) for
+    learning-outcome phrasing, text whose style breaks from the rest of its card
+    and examples that resemble an exam question, and checks each sampled golden
+    case's citation. It compares with no curriculum, which this project neither
+    holds nor reads, and the release notes say so beside the sample, the seed
+    and the outcome. A finding blocks the release until it is fixed; two in one
+    sample extend the audit to the whole wave.
 15. **The wishlist, the prototypes and deferrals.** Every 2024 wishlist item and
     every entry of the parent's 7.2 table gets a plan entry, scheduled to a
     batch or deferred with its reason; the archived `dev/` prototypes are
@@ -481,9 +512,9 @@ professional standards, governance, current issues) counts neither way. The
 issuers' detailed outlines and learning objectives are for candidates (CFA
 Institute stamps its topic outlines "For candidate use only. Not for
 distribution."), so the plan stores topic areas and the weights each issuer
-publishes on its public pages, never a module, reading or learning-outcome
-title, and places a family in a topic by its own mapping, which the maintainer
-reviews.
+publishes on its public pages, read by a person where the site refuses AI tools
+(decision 7), never a module, reading or learning-outcome title, and places a
+family in a topic by its own mapping, which the maintainer reviews.
 
 - **The 2027 CFA® Program outline, in full** — every formula family in its topic
   areas at Levels I to III and in the three Level III pathways (Portfolio
@@ -497,15 +528,15 @@ reviews.
   **Part II**'s formula families — market, credit, operational, and liquidity
   and treasury risk, and risk management in investment management — by Step 45.
   Current Issues has none.
-- **CAIA® Level I** — seven topics in the 2027 curriculum — by Step 35, and
-  **Level II**'s quantitative families by Step 45.
+- **CAIA® Level I** — every topic of the 2027 curriculum, six on its public page
+  (private equity and private debt share one) — by Step 35, and **Level II**'s
+  quantitative families by Step 45.
 - **CIPM®** — both levels, Level II's multi-currency and fixed-income
   attribution, returns-based style analysis and the weighting of active against
   index managers included — by Step 35.
 - **CMT® and CQF**: crosswalks only, mapping what exists and what is planned,
-  with no target of their own; CMT's from the 2026 program guide, the latest
-  published on 2026-12-20, and CQF's with no registration symbol, since none was
-  found.
+  with no target of their own; CMT's from the latest program guide a person can
+  read (2026's on 2026-12-20), and CQF's with the symbol its own home page uses.
 
 A target whose issuer decision 7 above has not yet cleared is still met in the
 plan; `/coverage/` and the release notes count it without the program's name.
@@ -597,22 +628,27 @@ rules with ADR-0016's accepted decisions:
   `practitioner`, `contested`, `rejected` or `historical`); a cost class; parity
   across every surface (automatic, and `tests/parity/` passes); and Step 10's
   worked-example instrumentation, so it gets a Field Guide page.
-- **Verified rule.** An entry is `verified` when a second, independent check is
-  recorded in the plan with its date: an oracle library agreeing on the golden
-  cases, or an evaluator subagent on another model than the implementer's that
-  re-derives every golden case from its cited source and finds no difference
-  beyond the stated tolerance. The batch records which.
+- **Verified rule.** An entry is `verified` when every one of its golden cases
+  is covered by an independent check recorded in the plan: an oracle library
+  agreeing on it, or an evaluator subagent on another model than the
+  implementer's that re-derives it from its inputs, its citation and the card's
+  formulas, without seeing the implementation or the expected value, within the
+  stated tolerance. The batch records the kind, the date, the library's version
+  or the evaluator's model, the model's version and the cases (ADR-0016 decision
+  2).
 - **Sources rule.** A golden case cites a published source a reader can obtain —
   a paper, a textbook, a regulator's or standard setter's document, a library's
   documented example — checked against the publisher or Crossref, never memory;
   no golden case, example, card or worked example derives from any curriculum's
   text, question or worked example.
-- **Marks rule.** A card, an example, a worked example or a page names a
-  certification program only as ADR-0016 decision 7 allows: its factual name as
-  an adjective, with the registration symbol its issuer asks for, never in an
-  id, a path or a query; a program whose issuer decision 7 has not cleared is
-  named nowhere. A model's own text needs no program's name: the syllabus files
-  carry the mapping.
+- **Marks rule.** A page names a certification program only as ADR-0016 decision
+  7 allows: its factual name as an adjective, with the registration symbol its
+  issuer asks for, never in an id, a file name, a path or a query; a program
+  decision 7 has not cleared (GARP's and the CAIA Association's until they
+  answer) is named nowhere a reader of the site, the docs, a card, a tool or a
+  release note would see it. A model's own text names no program: the syllabus
+  files carry the mapping. No agent opens garp.org, cfainstitute.org or
+  cmtassociation.org.
 - **Surfaces rule.** A batch writes no surface code: its models reach the CLI,
   REST, MCP, the exports, the docs and the site through the registry. It
   regenerates the OpenAPI, MCP and registry snapshots with `--snapshot-update`
@@ -621,20 +657,22 @@ rules with ADR-0016's accepted decisions:
   in every syllabus file whose topics they implement, with the maintainer's
   review of the mapping recorded in the pull request.
 - **Budget rule.** Every model declares its cost class and stays within its
-  hosted budget under a test that runs its slowest example; a model that cannot
-  (a long Monte Carlo, a PDE grid, a particle filter) caps its own work — paths,
-  grid points, iterations — at a hosted limit it declares, refuses a request
-  beyond it with the budget problem, and states the limit on its card, so hosted
-  mode runs it capped until Phase 8 adds jobs (ROADMAP §4 7.6 "Security"). Step
-  8's CI budget holds: a batch that would push the projected run past it
+  hosted budget under a test that runs its slowest example; a model whose work
+  grows with an input (a long Monte Carlo, a PDE grid, a particle filter)
+  declares the most hosted mode accepts of it (`hosted_limits=`, ADR-0016
+  decision 11, built in Step 19), which refuses a request beyond it before it
+  runs with the problem `hosted-limit` and appears on its card, so hosted mode
+  runs it capped until Phase 8 adds jobs (ROADMAP §4 7.6 "Security"). Step 8's
+  CI budget holds: a batch that would push the projected run past it
   restructures first.
 - **Personal-circumstance rule.** A model that takes a person's circumstances
   (taxes, goals, human capital, retirement income, insurance needs) is a general
-  calculator whose parameters the user controls, never a recommendation; it
-  carries the disclaimer ADR-0016 sets; and it is offered on the hosted site
-  only after the AI legal review ADR-0016 requires is recorded (counsel waived,
-  so recorded as an AI review, never as counsel's). Until then its page and API
-  run in the local app and the package only.
+  calculator whose parameters the user controls, never a recommendation. It
+  declares the tag `personal circumstances`, which carries the disclaimer
+  ADR-0016 decision 12 sets, and hosted mode refuses it until
+  `surfaces/hosted.py` lists it with the date of the AI legal review of its
+  family (counsel waived, so recorded as an AI review, never as counsel's).
+  Until then its page and API run in the local app and the package only.
 
 **Release rules.** A release step (Steps 18, 27, 35 and 45) tags `main`'s head
 with the next minor version no release has used, whichever phase releases first,
@@ -703,23 +741,24 @@ ADR-0004 licence allowlist on its whole closure; every web dependency passes
 kind: FinancePy (GPL-3.0), rateslib (source-available, non-commercial) or an
 AGPL package (ROADMAP §4 7.3). Heavy libraries sit behind extras outside the
 core install. The libraries Step 19 and the batches may adopt, as read on
-2026-12-20 (the hooks and the lockfile at step time are the authority):
+2026-12-20 and again on 2026-12-25 for ADR-0016 decisions 9 and 10 (the hooks
+and the lockfile at step time are the authority):
 
 | Package | Latest | Licence | Where it is today | Steps |
 | --- | --- | --- | --- | --- |
 | statsmodels | 0.15.0 | BSD-3-Clause | `econometrics` extra | 19, 20, 39, 40 |
 | arch | 9.0.0 | NCSA | `econometrics` extra | 19, 40 |
 | linearmodels | 7.1 | NCSA | not used | 19, 39 |
-| QuantLib | 1.44.1 | BSD-3-Clause, Boost inside | test oracle | 19, 37, 38 |
-| vollib | 1.0.11 | MIT | test oracle | 19, 26 |
+| QuantLib | 1.44.1 | BSD-3-Clause, Boost inside | test oracle, and stays one | none |
+| vollib | 1.0.11 | MIT | test oracle, and stays one | none |
 | scikit-learn | 1.10.0 | BSD-3-Clause | not used | 19 (tests) |
-| skfolio | 1.17.11 | BSD-3-Clause | not used | 19, 30 |
-| cvxpy-base | 1.10.0 | Apache-2.0, Eigen inside | not used | 19, 30 |
-| clarabel | 0.11.1 | Apache-2.0 | not used | 19, 30 |
+| skfolio | 1.18.4 | BSD-3-Clause | not used | none: deferred |
+| cvxpy-base | 1.10.0 | Apache-2.0, Eigen inside | not used | none: with skfolio |
+| clarabel | 0.11.1 | Apache-2.0 | not used | none: with skfolio |
 | SciPy | 1.18.1 | BSD-3-Clause | core | every batch |
 
-What the research found, for ADR-0016 (decisions 9 and 10) and Step 19 to
-confirm:
+What the research found, which ADR-0016 (decisions 9 and 10) confirmed on
+2026-12-25 and Step 19 checks again when it adds a package:
 
 - statsmodels 0.15.0 newly requires formulaic (MIT, with interface-meta,
   narwhals, typing-extensions and wrapt), and Pyodide 314.0.8 ships statsmodels
@@ -730,13 +769,13 @@ confirm:
   none of the last three is in Pyodide.
 - QuantLib's licence is BSD-3-Clause with notices for code from Jäckel's book,
   Argonne's software and the Joe–Kuo direction numbers, and its wheels compile
-  Boost in (BSL-1.0, not yet on the allowlist): admitting it as a runtime extra
-  adds BSL-1.0 to the allowlist by a reviewed exception.
+  Boost in (BSL-1.0, not on the allowlist, and named in no metadata the licence
+  check reads). It stays a test oracle, so the allowlist does not change.
 - vollib 1.0.11 is pure Python (MIT); `py_vollib` 1.0.12 is now a transition
   shim for it, and `lets_be_rational`, which it requires, ships no licence file
-  in its wheel. Upstream states support to Python 3.12 or 3.13 only, so an
-  adapter keeps the native implied volatility the BSM model already computes as
-  the default and vollib as its oracle.
+  in its wheel. Upstream states support to Python 3.12 or 3.13 only, so the
+  native implied volatility the BSM model already computes stays, and vollib is
+  its oracle.
 - skfolio needs cvxpy-base, clarabel, scikit-learn and plotly; cvxpy-base
   compiles Eigen in (MPL-2.0, which needs a reviewed exception as certifi had)
   and needs qdldl, which has no Python 3.15 wheel (the Wheel rule). skfolio
@@ -758,7 +797,7 @@ confirm:
   GPL-3 solvers), ecos and cvxopt (GPL-3), and numba with anything that needs
   it, `py_vollib_vectorized` among them (no macOS x86-64 wheel since 0.63, and
   NumPy capped below 2.6). The parent's "Riskfolio-Lib or PyPortfolioOpt as
-  alternatives" (ROADMAP §4 7.3) is amended accordingly by Step 4.
+  alternatives" (ROADMAP §4 7.3) was amended accordingly by Step 4.
 
 **Wheel rule.** Unchanged from Phase 6: CI runs Python 3.12–3.15 on Ubuntu,
 Windows and macOS, so a dependency installs from a wheel or is pure Python on
@@ -1266,6 +1305,9 @@ build derives its own from the registry and the catalog.
   adjective, no curriculum text, learning outcome, reading title or worked
   example, and the same pattern for GARP (FRM®), CAIA Association, the CIPM®
   designation, the CMT Association and CQF after each body's own rules are read.
+  Step 4 read them on 2026-12-25: ADR-0016 decision 7 clears the CFA®, CIPM®,
+  CMT® and CQF® programs under conditions, and GARP's and the CAIA Association's
+  stay unnamed until each answers its letter (`docs/operations/permissions.md`).
   The notices live in `docs/notices.md` and the study paths' `NOTICES`.
 - The project's copyright holder and the site's operator is Pyeconomics LLC
   (Phase 6 Step 7); its PYECONOMICS application is pending (#481).
@@ -2815,25 +2857,27 @@ inherits. New conversation per phase-boundary hygiene.
 
 |               |          | Cost              | Balanced          | Quality           |
 | ------------- | -------- | ----------------- | ----------------- | ----------------- |
-| **Pick**      | Model    | **GPT-6.3 Astra** | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
+| **Pick**      | Model    | **Sonnet 5.6**    | **Opus 5.6**      | **Opus 5.6**      |
+|               | Platform | Claude Code       | Claude Code       | Claude Code       |
+|               | Level    | XHigh             | High              | XHigh             |
+|               | ECI      | ≈171              | ≈172.5            | ≈173.7            |
+|               | Price    | ≈$3.72/1M         | ≈$6.76/1M         | ≈$8.29/1M         |
+| **Runner‑up** | Model    | **GPT-6.3 Astra** | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
 |               | Platform | Codex             | Codex             | Codex             |
 |               | Level    | Low               | High              | XHigh             |
-|               | ECI      | ≈169.9            | ≈172.3            | ≈173.5            |
+|               | ECI      | ≈169.9            | ≈172.3            | ≈173.6            |
 |               | Price    | $8.57/1M          | $9.29/1M          | $10.44/1M         |
-| **Runner‑up** | Model    | **Gemini Neon**   | **Fable 5.2**     | **Fable 5.2**     |
-|               | Platform | Antigravity       | Claude Code       | Claude Code       |
-|               | Level    | High              | High              | XHigh             |
-|               | ECI      | ≈169.3            | ≈170.1            | ≈171.3            |
-|               | Price    | $10.29/1M         | $14.20/1M         | $17.81/1M         |
-| **Backup**    | Model    | **Fable 5.2**     | **Gemini Neon**   | **Gemini Neon**   |
-|               | Platform | Claude Code       | Antigravity       | Antigravity       |
+| **Backup**    | Model    | **Gemini Neon**   | **Gemini Neon**   | **Gemini Neon**   |
+|               | Platform | Antigravity       | Antigravity       | Antigravity       |
 |               | Level    | Medium            | High              | XHigh             |
-|               | ECI      | ≈168.9            | ≈169.3            | 170.5             |
-|               | Price    | $13.24/1M         | $10.29/1M         | $20.14/1M         |
+|               | ECI      | ≈168.5            | ≈169.7            | 170.9             |
+|               | Price    | $9.08/1M          | $10.29/1M         | $20.05/1M         |
 
 Ranked for planning, high complexity, novel. Price: list $ per 1M tokens (3 in :
 1 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-25: Balanced Pick or Quality Pick — Opus 5.6 · High or XHigh.
 
 **Conversation:** New
 
@@ -2842,17 +2886,23 @@ estimated from the model's measured levels or its previous version's.
 > XHigh; Cost Runner-up was Sonnet 5.5; Balanced Runner-up was GPT-6.3 Astra;
 > Quality Runner-up was GPT-6.3 Astra; Cost Backup was Gemini Neon.
 
+> Settings updated 2026-12-25: was GPT-6.3 Astra · Low, High and XHigh as the
+> Cost, Balanced and Quality Picks; Gemini Neon · High, Fable 5.2 · High and
+> Fable 5.2 · XHigh as the Runners-up; and Fable 5.2 · Medium, Gemini Neon ·
+> High and Gemini Neon · XHigh as the Backups. The day's ranking puts Opus 5.6
+> first, and the maintainer approved running the step on it.
+
 **Model rationale:** Planning is PRIMARY and knowledge SECONDARY: fifteen
 decisions that fix how several hundred models are planned, built, verified,
 released and presented, resting on syllabus structures, mark rules and library
 facts. Complexity is High and the work is novel: nothing in Phases 2 or 3
 planned a catalog this size, and the targets this step sets become the phase's
-acceptance criteria. On the step alone, the Quality Pick fits best: GPT-6.3
-Astra on Codex at Intelligence XHigh, because the targets and the batch contract
-bind twenty-odd later steps and cannot be reopened cheaply. The Balanced Pick
-(GPT-6.3 Astra at High) leaves less room for checking each decision against the
-parent's criteria, and the Cost Pick (GPT-6.3 Astra at Low) trades depth on the
-phase's widest contract. New conversation per phase-boundary hygiene.
+acceptance criteria. On the step alone, the Quality Pick fits best: Opus 5.6 on
+Claude Code at XHigh, because the targets and the batch contract bind twenty-odd
+later steps and cannot be reopened cheaply. The Balanced Pick (Opus 5.6 at High)
+is the same model with less room for checking each decision against the parent's
+criteria, and the Cost Pick (Sonnet 5.6 at XHigh) trades depth on the phase's
+widest contract. New conversation per phase-boundary hygiene.
 
 ```xml
 <task>
@@ -3742,18 +3792,18 @@ conversation per phase-boundary hygiene.
 > (ROADMAP §4 7.1 and 7.5; ADR-0016 decisions 1, 2, 3, 6, 7 and 15): the 2027
 > CFA® Program file completed — every topic area at Levels I to III and in the
 > three Level III pathways, with its weight range — and the 2026 file beside it;
-> FRM® (Parts I and II), CAIA® (Levels I and II), CIPM® (Levels I and II), CMT®
-> and CQF files in the same format, each read from its issuer's current public
-> pages and dated, and named on the site and in the docs only as ADR-0016
-> decision 7 clears its issuer; `syllabi/plan.toml` and its schema, listing
-> every catalog entry the targets need — each formula family with its id,
-> domain, topics, evidence status and status, scheduled to a named batch step or
-> deferred with its reason — with the 50 registered models recorded as
-> `implemented`, or `verified` where a check is on record, the topics no formula
-> serves marked so, and every 2024 wishlist item, archived prototype and row of
-> the parent's 7.2 table given an entry; and a test that fails when the plan and
-> the registry disagree. Parent: ROADMAP §4 7.1, 7.2 and 7.5; §5 "Legal & brand
-> guardrails".
+> CIPM® (Levels I and II), CMT® and CQF® files in the same format, dated, their
+> topic names confirmed by a person where the issuer's site refuses AI tools;
+> the FRM® and CAIA® families planned under neutral target ids, with no file and
+> no name on a page until each issuer answers Step 4's letter;
+> `syllabi/plan.toml` and its schema, listing every catalog entry the targets
+> need — each formula family with its id, topics, targets, evidence status and
+> status, scheduled to a named batch step or deferred with its reason — with the
+> 50 registered models recorded as `implemented`, or `verified` where recorded
+> checks cover every golden case, the topics no formula serves listed as such,
+> and every 2024 wishlist item, archived prototype and row of the parent's 7.2
+> table given an entry; and a test that fails when the plan and the registry
+> disagree. Parent: ROADMAP §4 7.1, 7.2 and 7.5; §5 "Legal & brand guardrails".
 
 **Branch:** `feature/phase07-step6-crosswalks`
 
@@ -4052,12 +4102,19 @@ on. New conversation per phase-boundary hygiene.
       refuses (its `cfa` rule extended to every mark ADR-0016
       decision 7 lists, under a test); links stay on each issuer's
       own site.
-    - The outlines are read from each issuer's public pages only:
-      no account, form, purchased material or candidate resource
-      is used, no fact is stored from a document stamped for
-      candidates (CFA Institute's outlines say "For candidate use
-      only. Not for distribution.") or from a secondary source,
-      and nothing is downloaded into the repository.
+    - The outlines come from each issuer's public pages only: no
+      account, form, purchased material or candidate resource is
+      used, no fact is stored from a document stamped for candidates
+      (CFA Institute's outlines say "For candidate use only. Not for
+      distribution.") or from a secondary source, and nothing is
+      downloaded into the repository.
+    - No agent opens garp.org, cfainstitute.org or
+      cmtassociation.org, by any tool, a mirror or a search limited
+      to them included (ADR-0016 decision 7): their sites refuse AI
+      tools. The maintainer reads those pages in a browser and
+      confirms the names. An agent may read single pages of caia.org
+      and cqfinstitute.org, and copies nothing but factual topic
+      names.
   </security>
 
   <context>
@@ -4087,28 +4144,29 @@ on. New conversation per phase-boundary hygiene.
       (6), the issuers' marks (7) and the wishlist's treatment
       (15). The roadmap's batches are Steps 20 to 26, 28 to 34 and
       36 to 44, each named for its domain.
-    - Read for this roadmap on 2026-12-20, and to be read again:
-      CFA Institute's public exam and CBOK pages give the 2027
-      topic areas and weights, naming "Corporate Finance",
-      "Equities", "Derivatives and Risk Management" (the outline
-      PDFs say "Derivatives") and "Portfolio Construction", with
-      Level III's Asset Allocation, Performance Measurement and
-      Choice of Pathway (30–35%) and the pathways unchanged from
-      2026. Two FRM® topic names run past the loader's 40
-      characters: "Liquidity and Treasury Risk Measurement and
-      Management" (54) and "Risk Management and Investment
-      Management" (41). GARP's 2027 weights appear only in
-      learning objectives behind a form, and the CAIA
-      Association's 2027 handbook answered 403, so neither
-      issuer's weights were found on a public page. The CAIA® 2027
-      Level I has seven topics, with private equity and private
-      debt listed apart; CIPM® has two levels; the CMT
-      Association's latest guide is its 2026 one (v2026.03.20);
-      and no CQF registration was found.
-    - Decision 7's AI legal review (Step 4) says, for each issuer,
-      whether this project may name its program, in which places,
-      and whether a consent request is pending;
-      `docs/operations/counsel-review.md` records it.
+    - Read for this roadmap on 2026-12-20, for a person to confirm:
+      CFA Institute's public exam and CBOK pages give the 2027 topic
+      areas and weights, naming "Corporate Finance", "Equities",
+      "Derivatives and Risk Management" (the outline PDFs say
+      "Derivatives") and "Portfolio Construction", with Level III's
+      Asset Allocation, Performance Measurement and Choice of
+      Pathway (30–35%) and the pathways unchanged from 2026; CIPM®
+      has two levels; and the CMT Association's latest guide is its
+      2026 one (v2026.03.20). GARP's 2027 weights appear only in
+      learning objectives behind a form. Two FRM® topic names run
+      past the loader's 40 characters, "Liquidity and Treasury Risk
+      Measurement and Management" (54) and "Risk Management and
+      Investment Management" (41), which matters only once GARP
+      answers. Read on 2026-12-25: the CAIA Association's page shows
+      six Level I topics for 2027, private equity and private debt
+      sharing one, and ten for Level II, without weights; the CQF
+      Institute's home page writes CQF® as its trademark.
+    - ADR-0016 decision 7 clears the CFA® Program, the CIPM®
+      designation, the CMT® Program and the CQF® under conditions,
+      and neither GARP's nor the CAIA Association's programs.
+      `docs/operations/counsel-review.md` records the AI legal
+      review behind it and `docs/operations/permissions.md` the two
+      letters: check there first whether either issuer has answered.
     - The 2024 wishlist is the README's "Roadmap" section and
       `docs/roadmap*.rst` on the `legacy/0.2.x` branch; the
       archived prototypes, stock-to-flow among them, are at the
@@ -4132,12 +4190,14 @@ on. New conversation per phase-boundary hygiene.
   </context>
 
   <goal>
-    Every syllabus the targets name is in `syllabi/`, read from
-    its issuer and dated, with weight ranges where the issuer
+    Every cleared syllabus the targets name is in `syllabi/`,
+    dated, its names confirmed by a person where the issuer's site
+    refuses AI tools, with weight ranges where the issuer
     publishes them; `syllabi/plan.toml` lists every formula family
-    those syllabi, the parent's domain table and the wishlist
-    need, each scheduled to a batch of at most twenty or deferred
-    with its reason, with the existing catalog's statuses recorded
+    the targets (the two uncleared programs' under neutral ids),
+    the parent's domain table and the wishlist need, each
+    scheduled to a batch of at most twenty or deferred with its
+    reason, with the existing catalog's statuses recorded
     honestly; and the build, the docs and the site stay green with
     the new files.
   </goal>
@@ -4148,65 +4208,79 @@ on. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer: review every
-      new syllabus file's mappings and the plan together, once,
-      before the merge (AGENTS.md: a mapping changes only with the
-      maintainer's review, recorded in the pull request), with the
-      plan's counts per batch, per wave and per target stated; and
-      decide the two FRM® topic names over the loader's 40
-      characters, which this step recommends shortening to factual
-      names ("Liquidity and Treasury Risk", "Risk and Investment
+      Kickoff, ONE batched request to the maintainer: open the few
+      public pages this step lists on cfainstitute.org and
+      cmtassociation.org (links given, no account needed) and
+      confirm or correct the topic names and weight ranges this step
+      has drafted from the repository's 2027 file and this roadmap,
+      so that no agent opens those sites (ADR-0016 decision 7); the
+      answer and its date go in each file's `checked` and in the
+      pull request. Then, once, before the merge: review every new
+      syllabus file's mappings and the plan together (AGENTS.md: a
+      mapping changes only with the maintainer's review, recorded in
+      the pull request), with the plan's counts per batch, per wave
+      and per target stated. If GARP has answered by then, decide
+      the two FRM® topic names over the loader's 40 characters,
+      which this step recommends shortening to factual names
+      ("Liquidity and Treasury Risk", "Risk and Investment
       Management") rather than raising the limit for every file.
     </requirement>
 
     <requirement>
-      Read each outline from its issuer's public pages and record
-      the date in the file's `checked`: the 2026 and 2027 CFA®
-      Program topic outlines with their weight ranges by level and
-      the three Level III pathways (CFA Institute); FRM® Parts I
-      and II (GARP); CAIA® Levels I and II (CAIA Association);
-      CIPM® Levels I and II (CFA Institute); CMT® Levels I to III
-      (CMT Association), from its latest published guide; and the
-      CQF's modules (CQF Institute), written without a
-      registration symbol unless one is found. Store factual topic
-      names, levels, weight ranges only where the issuer publishes
-      them on a public page, and links on the issuer's site; where
-      an issuer's pages and documents name a topic differently,
-      use the pages' name. Give each file a neutral id, and each
-      issuer's notice the words ADR-0016 decision 7 accepted, in
-      `NOTICES`: CFA Institute's names CIPM® once the CIPM file is
-      published, and GIPS® wherever a page names it.
+      Write each cleared file and record the date a person confirmed
+      it in its `checked`: the 2026 and 2027 CFA® Program topic
+      areas with their weight ranges by level and the three Level
+      III pathways, and CIPM® Levels I and II (CFA Institute); CMT®
+      Levels I to III (CMT Association), from its latest published
+      guide; and the CQF®'s six modules (CQF Institute). Write no
+      file for FRM® or CAIA® while GARP or the CAIA Association has
+      not answered: the plan holds their families under neutral
+      target ids (ADR-0016 decisions 1 and 7), and the file, its
+      mappings and its notice follow the answer in a pull request of
+      their own. Store factual topic names, levels, weight ranges
+      only where the issuer publishes them on a public page, and
+      links on the issuer's site; where an issuer's pages and
+      documents name a topic differently, use the pages' name. Give
+      each file a neutral id, and put each issuer's notice, in the
+      words ADR-0016 decision 7 gives, in `NOTICES`: CFA Institute's
+      names CIPM® once the CIPM file is published, and GIPS®
+      wherever a page names it.
     </requirement>
 
     <requirement>
-      Extend the format: an optional weight range per topic
-      (`format = 2`), validated by `syllabi/schema.json` and
-      `scripts/web/syllabi.py` with format-1 files still valid,
-      and the mark rule extended to every issuer's marks, each
-      under a test. Add one list in `scripts/web/syllabi.py` of
-      the files decision 7 has cleared for publication, which the
-      site export and the docs' study paths both read, so a
-      program awaiting its issuer's answer is planned and counted
-      but named on no page; where the review keeps a program's
-      file out of the repository until then, the plan lists that
-      target's families by domain and the file and its mappings
-      follow the answer. Keep the site's `syllabi.json` to the
-      2027 file through a named list in `export_site_data.py`,
-      which Step 12 removes when its syllabus filter lets
-      `catalog.ts` admit every cleared file.
+      Extend the format: an optional weight range per topic (`format
+      = 2`), validated by `syllabi/schema.json` and
+      `scripts/web/syllabi.py` with format-1 files still valid, and
+      the mark rule extended to every issuer's marks in an id, a
+      file name or the plan, each under a test. Add one list in
+      `scripts/web/syllabi.py` of the files decision 7 has cleared
+      for publication, which the site export and the docs' study
+      paths both read; the loader refuses a file that is not on it,
+      and a dist test and a docs test fail on an uncleared program's
+      name in any built page. Say "relates to" of a topic area,
+      never "covers". Keep the site's `syllabi.json` to the 2027
+      file through a named list in `export_site_data.py`, which Step
+      12 removes when its syllabus filter lets `catalog.ts` admit
+      every cleared file.
     </requirement>
 
     <requirement>
-      Write `syllabi/plan.toml` and its schema, loaded only by
-      `scripts/web/syllabi.py`: one entry per formula family
-      (ADR-0016 decision 3), with its permanent id (ADR-0003,
-      holding no mark), domain, title, the topics it serves in
-      each file, its evidence status, and its status — `planned`
-      with `batch = <step>` or `deferred = "<reason>"`,
-      `implemented`, or `verified` with the check's kind and date;
-      and a list of the topics no formula serves (ethics and
-      conduct standards, for example), each with its reason, so
-      none is counted as a gap or as covered.
+      Write `syllabi/plan.toml` and `syllabi/plan.schema.json`,
+      loaded only by `scripts/web/syllabi.py`, whose syllabus loader
+      skips the plan by name: one entry per formula family (ADR-0016
+      decision 3), with the fields decision 1's table lists: its
+      permanent id (ADR-0003, exactly two parts, holding no mark), a
+      title of at most 80 characters, the topics it serves as
+      `<syllabus id>:<topic id>`, the neutral id of each target it
+      counts towards, its evidence status, and its status —
+      `planned` with `batch = <step>` or `deferred = "<reason>"`,
+      `implemented`, or `verified` with `checks`, each holding its
+      kind, the library and version or the evaluator's model, the
+      date, the model's version and the golden cases it covers; and
+      a list of the topics no formula serves (ethics and conduct
+      standards, for example), each with its reason, so none is
+      counted as a gap or as covered. A test holds each batch to
+      twenty entries.
     </requirement>
 
     <requirement>
@@ -4223,15 +4297,18 @@ on. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Record the existing catalog honestly (decision 2): each of
-      the 50 registered models `implemented`, or `verified` only
-      where an oracle test that agrees on every golden case is on
-      record (`@pytest.mark.oracle`), its kind and date noted; the
-      batch of its domain completes the rest. Give every item of
-      the 2024 wishlist, every row of the parent's 7.2 table and
-      every archived prototype an entry, scheduled or deferred
-      with its reason, stock-to-flow scheduled to Step 44 with
-      evidence status `rejected`.
+      Record the existing catalog honestly (decision 2): each of the
+      50 registered models `implemented`, or `verified` only where
+      recorded checks cover every golden case. 31 had a test marked
+      `@pytest.mark.oracle` on 2026-12-25, and an oracle covers only
+      the cases it computes, so read each test for its cases rather
+      than counting marks; the batch of its domain completes the
+      rest. `verified` is refused for a case with no check and for a
+      model whose version has moved since. Give every item of the
+      2024 wishlist, every row of the parent's 7.2 table and every
+      archived prototype an entry, scheduled or deferred with its
+      reason, stock-to-flow scheduled to Step 44 with evidence
+      status `rejected`.
     </requirement>
 
     <requirement>
@@ -4254,27 +4331,29 @@ on. New conversation per phase-boundary hygiene.
 
 ### Step 6 acceptance criteria
 
-- `syllabi/` holds the 2026 and 2027 CFA® Program, FRM®, CAIA®, CIPM®, CMT® and
-  CQF files that decision 7's review allows in the repository, each read from
-  its issuer's public pages with its date in `checked`, weight ranges only where
-  an issuer publishes them there, no module, reading or learning-outcome title,
-  neutral ids, and each issuer's notice in `NOTICES`; the loader refuses every
-  issuer's mark in an id, under a test, and the maintainer's decision on the two
-  long FRM® names is recorded.
+- `syllabi/` holds the 2026 and 2027 CFA® Program, CIPM®, CMT® and CQF® files,
+  and the FRM® and CAIA® files only if their issuers have answered, each with
+  the date a person confirmed its names (or, for the CQF®, the date its page was
+  read) in `checked`, weight ranges only where an issuer publishes them there,
+  no module, reading or learning-outcome title, neutral ids, and each issuer's
+  notice in `NOTICES`; the loader refuses every issuer's mark in an id, a file
+  name or the plan, under a test.
 - One list of the files decision 7 has cleared is read by the site export and
   the docs alike, and no program awaiting its issuer's answer is named on a
   page, under a test.
 - `syllabi/plan.toml` validates against its schema and lists every formula
-  family the targets, the parent's 7.2 table and the wishlist need, each
-  scheduled to a batch of at most twenty or deferred with its reason; the counts
-  per batch, wave and target are in the pull request, with any amendment the
-  capacity needs proposed there.
-- The 50 registered models are `implemented` or, with a recorded check,
-  `verified`; stock-to-flow is scheduled to Step 44 as `rejected`; the agreement
-  test passes.
-- The maintainer's review of the mappings and the plan is recorded in the pull
-  request; the site's `syllabi.json` still holds the 2027 file alone, and the
-  docs build a study path for every level of every cleared file.
+  family the targets, the parent's 7.2 table and the wishlist need, the FRM® and
+  CAIA® targets' among them under neutral ids, each scheduled to a batch of at
+  most twenty or deferred with its reason; the counts per batch, wave and target
+  are in the pull request, with any amendment the capacity needs proposed there.
+- The 50 registered models are `implemented` or, where recorded checks cover
+  every golden case, `verified`, and the pull request gives the count;
+  stock-to-flow is scheduled to Step 44 as `rejected`; the agreement test
+  passes.
+- The maintainer's confirmation of the names and review of the mappings and the
+  plan are recorded in the pull request; the site's `syllabi.json` still holds
+  the 2027 file alone, and the docs build a study path for every level of every
+  cleared file.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token staging's
   `/coverage/` shows the 2027 file's completed mappings; Read the Docs' `latest`
@@ -4738,23 +4817,25 @@ New conversation per phase-boundary hygiene.
 
 > **Goal:** Make the repository, its checks and its surfaces ready for a catalog
 > several times its size before the batches start (ROADMAP §4 7.6's scale
-> criterion; ADR-0016's MCP and budget decisions): a generator of 1,500
-> synthetic catalog entries (`scripts/web/synthetic_catalog.py`) that feeds a
-> test build of the site and the discovery tests, never the published registry,
-> sitemap or search index; time budgets for CI measured per model and projected
-> to the catalog plan's size, with the test, web and docs jobs sharded or
-> parallelised so a full run stays within the budget ADR-0016 sets; the MCP tool
-> list's cost cut by sharing schema definitions and shortening descriptions
-> while every tool keeps its name and accepted inputs (#197), with the agent
-> evaluation rerun; nullable array fields' schemas corrected (#245); a cold
-> worker's first bound `INSTANT` run kept within its budget (#454); registry
-> discovery, `registry.validate()`, the site export and Pagefind measured at the
-> projected size; the web suites' ports made configurable, so parallel batch
-> worktrees can run them at once; and the three findings Step 1 carried here: a
-> hosted snapshot that reads a windowed series' kept history again (#523), a
-> failing property test that prints its values (#524) and one rule for the four
-> rate converters (#525). Parent: ROADMAP §4 7.1 (scale), 7.6 (discovery with
-> 1,500 entries); `docs/phase05-qa-findings.md` (#197, #245).
+> criterion; ADR-0016 decisions 4 and 13): a generator of 1,500 synthetic
+> catalog entries (`scripts/web/synthetic_catalog.py`) that feeds a test build
+> of the site and the discovery tests, never the published registry, sitemap or
+> search index; time budgets for CI measured per model and projected to the
+> catalog plan's size, with the web job split first and the test and docs jobs
+> sharded or parallelised so a full run stays within the budget ADR-0016 sets;
+> the MCP tool list's cost cut by sharing schema definitions and shortening
+> descriptions while every tool keeps its name and accepted inputs (#197), and
+> `search_models` returning an exact id, title or tag first and paging its
+> results, with one rerun of the agent evaluation for both; nullable array
+> fields' schemas corrected (#245); a cold worker's first bound `INSTANT` run
+> kept within its budget (#454); registry discovery, `registry.validate()`, the
+> site export and Pagefind measured at the projected size; the web suites' ports
+> made configurable, so parallel batch worktrees can run them at once; and the
+> three findings Step 1 carried here: a hosted snapshot that reads a windowed
+> series' kept history again (#523), a failing property test that prints its
+> values (#524) and one rule for the four rate converters (#525). Parent:
+> ROADMAP §4 7.1 (scale), 7.6 (discovery with 1,500 entries);
+> `docs/phase05-qa-findings.md` (#197, #245).
 
 **Branch:** `feature/phase07-step8-scale`
 
@@ -5058,20 +5139,27 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
 
     Current state (as of Phase 6, after Phase 7 Step 7):
 
-    - ADR-0016 (Step 4) sets the CI budget, the batch size and the
-      MCP decisions; Step 6's catalog plan (`syllabi/plan.toml`)
-      gives the projected number of entries.
-    - A full CI run takes about 20 minutes: the web job about 18
-      (build, unit, dist, parity, e2e, visual, local app,
-      Lighthouse), the test cells 6.5 to 13, docs about 4. Tests
-      run serially (no `pytest-xdist`).
+    - ADR-0016 (Step 4) sets the CI budget (decision 4: 30 minutes
+      for a run along its longest chain of jobs, waits for a runner
+      left out, and no job over 20 once this step has split `web`),
+      the batch size and the MCP decisions (13); Step 6's catalog
+      plan (`syllabi/plan.toml`) gives the projected number of
+      entries.
+    - In the last four successful runs on `main` read on 2026-12-25,
+      a run took 25.2, 26.1, 35.1 and 43.3 minutes from its first
+      job's start to its last job's end, waits included; the `web`
+      job 16.5, 17.6, 19.8 and 23.4 (build, unit, dist, parity, e2e,
+      visual, local app, Lighthouse), and the slowest Windows test
+      cell up to 16.4. Tests run serially (no `pytest-xdist`).
     - MCP: sixteen headline tools (`mcp/headline.py`) and five
       discovery tools; the tool list is about 368 KB and costs an
       agent about 69k tokens (#197: shared `$defs`, shorter
-      descriptions; keep names and accepted inputs, a compatible
-      1.x change). Nullable array fields emit
-      `minLength`/`maxLength` instead of `minItems`/`maxItems`
-      (#245).
+      descriptions; keep names and accepted inputs, a compatible 1.x
+      change). `search_models` takes `query`, `domain` and `limit`
+      (1 to 100, 20 by default), scores words, does not put an exact
+      id first and cannot reach past its limit. Nullable array
+      fields emit `minLength`/`maxLength` instead of
+      `minItems`/`maxItems` (#245).
     - A cold Cloud Run worker's first bound `INSTANT` run can pass
       its 2 s hosted budget (#454); `surfaces/budgets.py` holds
       the budgets and `server/pool.py` the workers.
@@ -5098,7 +5186,8 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
       Catalog rules) and `docs/adr/0016-catalog-completion.md`.
     - `.github/workflows/ci.yml` (tests, docs, web, parity,
       mcp-inspector jobs) and `scripts/checks/coverage_floors.py`.
-    - `src/pyeconomics/mcp/tools.py`, `mcp/headline.py`,
+    - `src/pyeconomics/mcp/tools.py`, `mcp/schemas.py`,
+      `mcp/headline.py`, `surfaces/listing.py`,
       `core/schema.py`, `surfaces/budgets.py`, `server/pool.py`.
     - `scripts/web/export_site_data.py`,
       `web/scripts/search-index.ts`, `web/src/lib/site-data.ts`,
@@ -5118,9 +5207,10 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
     A test build of the site renders 1,500 synthetic entries and
     the discovery suite runs against it; CI's projected time at
     the plan's size is within ADR-0016's budget, with each job's
-    measurement recorded; the MCP tool list is at least half its
-    present size with every tool's name and accepted inputs
-    unchanged and the evaluation rerun; nullable arrays carry item
+    measurement recorded; the MCP tool list is at most half its
+    present size with every tool's name and accepted inputs kept,
+    `search_models` puts an exact match first and pages, and the
+    evaluation is rerun once for both; nullable arrays carry item
     bounds; a cold worker's first `INSTANT` run meets its budget;
     every web suite takes its port from the environment; and the
     hosted snapshot's kept history follows a parser fix and a
@@ -5147,10 +5237,12 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
     <requirement>
       Measure, per model, what each CI job spends (golden,
       property, parity, docs pages, web pages, snapshots) and
-      project it to the plan's entry count; then split or
-      parallelise the jobs (pytest-xdist or sharded matrix cells,
+      project it to the plan's entry count; then split `web` first,
+      and split or
+      parallelise the others (pytest-xdist or sharded matrix cells,
       Playwright shards, an incremental docs build) so the
-      projection is within ADR-0016's budget, with `test` still
+      projection is within ADR-0016's budget and no job passes 20
+      minutes, with `test` still
       aggregating every shard and `main`'s required checks updated
       together with the maintainer's approval. Record the
       measurements and the projection in `docs/operations/ci.md`
@@ -5159,15 +5251,21 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
 
     <requirement>
       Shrink the MCP tool list (#197): shared `$defs` for repeated
-      shapes, descriptions cut to what an agent needs, the
-      headline list unchanged; snapshot the before and after sizes
-      in a test that fails if the list grows past the new size by
-      more than ADR-0016's per-model allowance. Rerun
-      `scripts/mcp_agent_eval.py` and commit
+      shapes, descriptions cut to what an agent needs, the headline
+      list unchanged; snapshot the before and after sizes in a test
+      that fails if the list grows past the new size by more than an
+      allowance for each headline tool, which this step sets from
+      its measurement (ADR-0016 decision 13: any other model adds
+      nothing but its domain's name). In the same change,
+      `search_models` returns an exact id, title or tag first (in
+      `surfaces/listing.py`, so the command line's `models search`
+      ranks alike), takes `offset` and returns `total`, with today's
+      inputs still accepted and a test for each. Rerun
+      `scripts/mcp_agent_eval.py` once for both and commit
       `docs/mcp-evaluations.md` (AGENTS.md MCP rules). Fix #245 in
       `core/schema.py`, regenerate the OpenAPI, MCP and registry
-      snapshots with `--snapshot-update`, review them, and list
-      both changes in `docs/public-api.md` as compatible.
+      snapshots with `--snapshot-update`, review them, and list all
+      three changes in `docs/public-api.md` as compatible.
     </requirement>
 
     <requirement>
@@ -5222,12 +5320,13 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
 - A local test build renders 1,500 synthetic entries, and a dist test proves no
   synthetic entry reaches a `staging`, `production` or `app` build.
 - `docs/operations/ci.md` records per-model costs and a projection at the plan's
-  size within ADR-0016's budget, and CI runs in the new shape with `test`
-  aggregating every shard.
+  size within ADR-0016's budget, no job takes over 20 minutes, and CI runs in
+  the new shape with `test` aggregating every shard.
 - The MCP tool list is at most half its former size with every name and accepted
-  input unchanged (#197 closed), `docs/mcp-evaluations.md` is rerun, and
-  nullable arrays carry `minItems`/`maxItems` (#245 closed), both listed in
-  `docs/public-api.md`.
+  input kept (#197 closed); `search_models` answers an exact id, title or tag
+  first and pages through every match, under tests; `docs/mcp-evaluations.md` is
+  rerun once for both; and nullable arrays carry `minItems`/`maxItems` (#245
+  closed), all listed in `docs/public-api.md`.
 - A cold worker's first bound `INSTANT` run on staging finishes within 2 s in
   five scale-from-zero trials (#454 closed).
 - A kept history written by another version, or older than its source's
@@ -5676,8 +5775,8 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
 > answer — in our own words, the same for the same seed; the sixteen headline
 > models and `econometrics.ols`, the Field Guide's first pages, instrumented;
 > their own first examples worked through once for each published choice of one
-> assumption (ADR-0015 decision 4), and study paths for every syllabus in
-> `syllabi/`, exported to the site data (`worked.json`, `paths.json`) and
+> assumption (ADR-0015 decision 4), and study paths for every cleared syllabus
+> in `syllabi/`, exported to the site data (`worked.json`, `paths.json`) and
 > generated into the documentation; and a
 > guard that keeps all of it from becoming exam preparation. Step 15 gives it
 > the Field Guide layout; each batch instruments its own models. Parent: ROADMAP
@@ -5975,9 +6074,10 @@ hygiene.
       the generator draws only from a seeded
       `numpy.random.Generator` it owns.
     - Generated text is our own: no learning-outcome wording,
-      reading title, curriculum example, exam-style question or
-      pass claim; a test scans every generated page for the
-      forbidden patterns ADR-0016 lists.
+      reading title, curriculum example, exam-style question or pass
+      claim; a test scans every generated string for the patterns in
+      `pyeconomics.learn.FORBIDDEN` (ADR-0016 decision 8), the
+      issuers' notices alone exempt.
   </security>
 
   <context>
@@ -5986,19 +6086,27 @@ hygiene.
 
     Current state (as of Phase 6, after Phase 7 Step 9):
 
-    - ADR-0016 (Step 4) fixes the worked-example contract:
-      intermediate values recorded from inside `compute`, a seeded
-      generator, the forbidden patterns, and what a study path
-      holds.
+    - ADR-0016 (Step 4) decision 8 settles the worked-example
+      contract: `note(name, value)` in `core`, a second note of one
+      name an error the collector raises; `worked=Worked(...)` on
+      `@model` (the question, the answer sentence with outputs as
+      named placeholders, one input with three to five published
+      values, the steps, each a noted value with its symbol, unit
+      and phrase), checked by `registry.validate()`'s `worked` rule
+      and absent from the description and every surface's schema, as
+      `symbols=` is; `pyeconomics.learn.worked_example(model_id,
+      seed)`; the one list `pyeconomics.learn.FORBIDDEN`; and what a
+      study path holds.
     - ADR-0015 (Step 3) decision 4 fixes what a preview shows: the
       model's own first example, with one assumption offered at
       three to five published values and a complete worked example
       for each. Its "More information" fixes how a page's question
       is worded and names the first Field Guide pages.
-    - Step 6 added the syllabi (CFA® Program 2026 and 2027, FRM®,
-      CAIA®, CIPM®, CMT® and CQF) and the catalog plan, with one
-      list of the files ADR-0016 decision 7 has cleared for
-      publication (`scripts/web/syllabi.py`);
+    - Step 6 added the cleared syllabi (CFA® Program 2026 and
+      2027, CIPM®, CMT® and CQF®; FRM® and CAIA® only once their
+      issuers answer) and the catalog plan, with one list of the
+      files ADR-0016 decision 7 has cleared for publication
+      (`scripts/web/syllabi.py`);
       `docs/_ext/study_paths.py` generates `docs/study-paths/` for
       the cleared files, and the site's `syllabi.json` holds the
       2027 file alone until Step 12.
@@ -6041,9 +6149,12 @@ hygiene.
     <requirement>
       Add the recorder to `core` as ADR-0016 specifies (a
       context-local collector; `note(name, value)` a no-op without
-      one), and prove in a test that every model's canonical
+      one, a repeated name an error the collector raises) and the
+      `worked=Worked(...)` declaration with its `registry.validate()`
+      rule, which holds ADR-0015's wording rule for the question
+      too; and prove in a test that every golden case's canonical
       result bytes are identical with and without a collector
-      active.
+      active, and that no description or surface schema changed.
     </requirement>
 
     <requirement>
@@ -6053,8 +6164,10 @@ hygiene.
       `worked_example(model_id, seed)` returning a typed
       `WorkedExample` (givens, formula, steps with symbol, value
       and unit, answer, the seed); parameters drawn within
-      declared bounds near the model's examples and kept only when
-      the model validates them; and the same example written from
+      declared bounds near the model's examples, rounded to a
+      readable figure and drawn again, up to a fixed number of
+      tries, when the model refuses them; and the same example
+      written from
       given inputs instead of a seed, for a published example. A
       property test holds each step to the model's recorded value
       and the answer to its output, for every instrumented model,
@@ -6064,10 +6177,10 @@ hygiene.
     <requirement>
       Instrument the sixteen headline models and
       `econometrics.ols` (ADR-0015's first Field Guide pages);
-      each gains no output and keeps its version, and declares its
-      question, its answer sentence and one adjustable input with
-      three to five published values, the first example's own among
-      them.
+      each gains no output and keeps its version, and declares in
+      `worked=` its question, its answer sentence, its steps and one
+      adjustable input with three to five published values, the
+      first example's own among them.
     </requirement>
 
     <requirement>
@@ -6086,9 +6199,13 @@ hygiene.
     </requirement>
 
     <requirement>
-      Add the guard test: every generated string is scanned for
-      ADR-0016's forbidden patterns, and none carries a mark in an
-      id or a URL.
+      Write `pyeconomics.learn.FORBIDDEN`, the one list of the
+      patterns ADR-0016 decision 8 names, and the guard test: every
+      generated string is scanned for them, a planted phrase of each
+      kind is caught, and no string carries a mark in an id or a
+      URL. State in `scripts/new_model.py`'s template and
+      CONTRIBUTING's definition of done that a new model declares
+      `worked=`.
     </requirement>
   </requirements>
 </task>
@@ -6097,7 +6214,8 @@ hygiene.
 ### Step 10 acceptance criteria
 
 - Every model's result bytes are identical with and without the recorder active,
-  under a test over every registered model.
+  under a test over every golden case, and `registry.validate()` reports a
+  malformed `worked=` declaration.
 - `pyeconomics.learn.worked_example` reproduces each instrumented model's steps
   and answer for 50 seeds under a property test, and the same seed gives the
   same example.
@@ -6856,9 +6974,9 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       analytics (`events.ts`), and filter state lives only in the
       query string through `parseFilters`, which keeps a value
       only when a facet offers it.
-    - No URL path or query value carries `cfa`, for any syllabus;
-      `tests/site/` scans every page, the sitemap and
-      `_redirects`.
+    - No URL path or query value carries `cfa` or any other issuer's
+      mark, for any syllabus; `tests/site/` scans every page, the
+      sitemap and `_redirects`.
   </security>
 
   <context>
@@ -6950,7 +7068,12 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       answer is counted without its name), domain and syllabus
       views at the top, and related-model links that take bond
       duration to bond pricing; it stays generated, never edited
-      by hand.
+      by hand. Replace the page's sentence that each model listed
+      "is verified": a model counts as verified only when a recorded
+      check covers every golden case (ADR-0016 decision 2), so the
+      count is lower than the registry's, and the page says what each
+      status means in one sentence each. A model relates to a topic
+      area; no sentence says that it covers a program or an exam.
     </requirement>
 
     <requirement>
@@ -9627,22 +9750,26 @@ hygiene.
 
 **Status:** Not started
 
-> **Goal:** Build what the batches need to wrap a maintained library instead of
-> rewriting it (ROADMAP §4 7.3) to ADR-0016's decisions 9 and 10: one documented
-> way to write an adapter model (its library imported only inside `compute`, its
-> warnings reported through `core.library_warnings`, its missing extra raised as
+> **Goal:** Build what the batches need before the first one starts. First, to
+> wrap a maintained library instead of rewriting it (ROADMAP §4 7.3), to
+> ADR-0016's decisions 9 and 10: one documented way to write an adapter model
+> (its library imported only inside `compute`, its warnings reported through
+> `core.library_warnings`, its missing extra raised as
 > `MissingOptionalDependencyError`), with the card, units, golden cases and
-> parity that make it pyeconomics' own; the estimator protocol — a duck-typed
-> class with `fit`, `predict`, `score`, `get_params`, `set_params` and
-> `__sklearn_tags__` around an estimated model's pure function, passing
-> scikit-learn's `check_estimator` with scikit-learn only in the `test` group —
-> applied first to `econometrics.ols`, `asset_pricing.factor_regression` and
-> `econometrics.garch`; the extras ADR-0016 admits, each passing the licence
-> allowlist on its whole closure and installing from a wheel on every CI cell;
-> and the three adapter issues carried from Phase 3: another thread's warnings
-> passing the `always` filter while a wrapped fit runs (#174), and two
-> statsmodels discrepancies worked around in this repository (#155, #156).
-> Parent: ROADMAP §4 7.3; §5 "Model quality & governance".
+> parity that make it pyeconomics' own; the estimators — duck-typed classes in
+> `pyeconomics.estimators` around an estimated model's pure function,
+> scikit-learn only in the `test` group: those of a design matrix
+> (`econometrics.ols`, `asset_pricing.factor_regression`) with `predict`,
+> passing `check_estimator`, and that of one series (`econometrics.garch`) with
+> `forecast`, passing a check of our own; and linearmodels in the `econometrics`
+> extra, its closure through the licence allowlist and installing from a wheel
+> on every CI cell. Second, what hosted mode must refuse (decisions 11 and 12):
+> a run past a limit a heavy model declares, and a model that takes personal
+> circumstances whose legal review is not on record. Third, the three adapter
+> issues carried from Phase 3: another thread's warnings passing the `always`
+> filter while a wrapped fit runs (#174), and two statsmodels discrepancies
+> worked around in this repository (#155, #156). Parent: ROADMAP §4 7.2, 7.3 and
+> 7.6 "Security"; §5 "Model quality & governance".
 
 **Branch:** `feature/phase07-step19-adapters`
 
@@ -9932,13 +10059,16 @@ hygiene.
     PR, or `main`.
 
     THIS STEP ALSO:
-    - Every package an extra gains passes pip-audit and the
-      ADR-0004 licence allowlist on its whole closure before it is
-      added (`uv add --no-config`, then `uv lock --no-config` and
-      `uv export --no-config`); a licence the allowlist lacks
-      (BSL-1.0 for the Boost code compiled into QuantLib, MPL-2.0
-      for Eigen) joins only by the reviewed exception ADR-0016
-      records, with the maintainer's approval in the pull request.
+    - Every package an extra gains passes pip-audit and the ADR-0004
+      licence allowlist on its whole closure before it is added (`uv
+      add --no-config`, then `uv lock --no-config` and `uv export
+      --no-config`), and the licence files inside its wheels are
+      read, because the check sees metadata only. The allowlist does
+      not change in this step: ADR-0016 admits no library that needs
+      an exception.
+    - The two hosted refusals run in `surfaces.invoke` before
+      `compute`, on every surface alike, and no argument or header
+      of a request can lift them.
     - No adapter reads the network, the environment, the clock or
       a file inside `compute` (`model-purity`); a library that
       would (a dataset download, a cache directory) is refused or
@@ -9954,11 +10084,13 @@ hygiene.
 
     Current state (as of Phase 6, after Phase 7 Step 18):
 
-    - The redesign shipped (Step 18); no batch has merged.
-      ADR-0016 (Step 4) fixed the adapter contract, the estimator
-      protocol, the extras and the portfolio-optimisation route;
-      its Dependency rule table, read on 2026-12-20, lists each
-      library's version, licence, wheels and Pyodide state.
+    - The redesign shipped (Step 18); no batch has merged. ADR-0016
+      (Step 4) fixed the adapter contract, the estimators, the
+      extras and the portfolio-optimisation route (decisions 9 and
+      10, whose library table was read on 2026-12-25), and the two
+      hosted refusals (11 and 12), which nothing implements yet:
+      `surfaces/budgets.py` limits a run by the clock alone, and no
+      registered model can be kept off the hosted service.
     - Libraries today: `econometrics` holds statsmodels (>=
       0.15.0) and arch (>= 9.0); QuantLib (>= 1.43), vollib (>=
       1.0.11), numpy-financial and quantecon are oracles in the
@@ -9979,13 +10111,24 @@ hygiene.
       so each is worked around here.
     - scikit-learn's developer guide allows an estimator that does
       not inherit from its classes; `check_estimator` then warns
-      once and requires `__sklearn_tags__` returning its own
-      `Tags`.
+      once and requires `__sklearn_tags__` returning its own `Tags`.
+      Step 4 tried both kinds on scikit-learn 1.10.0 (Python 3.15):
+      a class around `ols` that kept the `Result` object passed 49
+      checks, skipped 1 and failed 2, both because a `Result` cannot
+      be pickled; one that takes a single series, as `garch` does,
+      was reported as passing after a warning that it cannot be
+      tested, with every check skipped.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Registry rules, Catalog rules, The security
       gate) and `docs/adr/0016-catalog-completion.md` (decisions 9
-      and 10).
+      to 12).
+    - `src/pyeconomics/surfaces/invoke.py`, `budgets.py`,
+      `problems.py`, `problem_guide.py` and `service.py`;
+      `registry/` (the description and its schema);
+      `web/src/lib/legal.ts` (`SIMULATED_TAGS`),
+      `web/src/lib/registry-schema.ts`;
+      `docs/operations/counsel-review.md`.
     - `src/pyeconomics/core/context.py`, `core/model.py`,
       `core/errors.py` (`MissingOptionalDependencyError`),
       `tests/extra_gaps.py`,
@@ -10004,10 +10147,11 @@ hygiene.
   <goal>
     A batch can wrap a library by following one documented
     pattern; estimated models compose with scikit-learn's tooling
-    while pyeconomics depends on it only for tests; the extras
-    ADR-0016 admits install on every CI cell under the licence
-    allowlist; and #174, #155 and #156 are closed by fixes in this
-    repository.
+    while pyeconomics depends on it only for tests; `econometrics`
+    holds linearmodels on every CI cell under the licence
+    allowlist; hosted mode refuses a run past a declared limit and
+    a personal-circumstance model without a recorded review; and
+    #174, #155 and #156 are closed by fixes in this repository.
   </goal>
 
   <requirements>
@@ -10028,34 +10172,79 @@ hygiene.
     </requirement>
 
     <requirement>
-      Add the estimator protocol as ADR-0016 decision 9 specifies,
-      in a public module `docs/public-api.md` lists: a class per
-      estimated calculation whose `__init__` stores its arguments
-      unchanged, whose `fit` runs the registered model through the
-      same function every surface runs and stores the outputs as
-      trailing-underscore attributes, and whose `predict` and
-      `score` follow scikit-learn's conventions;
+      Add the estimators as ADR-0016 decision 9 specifies, in the
+      public module `pyeconomics.estimators`, which
+      `docs/public-api.md` lists: a class per estimated calculation
+      whose `__init__` stores its arguments unchanged, whose `fit`
+      runs the registered model through the same function every
+      surface runs, stores the outputs as trailing-underscore
+      attributes and keeps the result's canonical bytes, never the
+      `Result` object, so a fitted estimator pickles;
       `__sklearn_tags__` imports scikit-learn's `Tags` inside the
-      method. Apply it to `econometrics.ols`,
-      `asset_pricing.factor_regression` and `econometrics.garch`.
-      Tests: `check_estimator` passes for each (its `UserWarning`
-      about inheritance filtered by message, nothing else);
-      `clone` round-trips; a fit's attributes equal the registered
+      method. `econometrics.ols` and
+      `asset_pricing.factor_regression` take a design matrix, have
+      `predict` and `score`, and pass `check_estimator` (its
+      `UserWarning` about inheritance filtered by message, nothing
+      else). `econometrics.garch` takes one series, has
+      `fit(series)`, `forecast(steps)` and `score`, and passes a
+      check of our own, `tests/estimators/series_check.py`, which
+      Step 40's estimators reuse: parameters round-trip, a clone is
+      unfitted, a fit equals the registered model, a forecast before
+      a fit is refused, a wrong shape is refused, and it pickles. No
+      docstring or page says that it passes `check_estimator`, which
+      skips it. Tests: a fit's attributes equal the registered
       model's outputs on every golden case; `import pyeconomics`
       still imports neither scikit-learn nor the extra.
     </requirement>
 
     <requirement>
-      Add the extras ADR-0016 admitted (drafted: linearmodels in
-      `econometrics`; QuantLib in a new extra as the optional
-      pricing engine), each with `uv add --no-config`, its whole
-      closure through `scripts/checks/licences.py` (with any
-      reviewed exception recorded in the script beside certifi's
-      and in the pull request), a wheel on every CI cell, its
-      entry in `all`, and its line in `docs/installation.md` and
-      `docs/public-api.md`. Record each excluded library and its
-      reason in `docs/adr/0016-catalog-completion.md`'s
-      consequences if anything has changed since Step 4.
+      Add linearmodels 7.1 or later to `econometrics` (decision 10;
+      its closure passed the licence check and pip-audit on
+      2026-12-25 and brings pyhdfe with it) with `uv add
+      --no-config`, its whole closure through
+      `scripts/checks/licences.py`, a wheel on every CI cell, and
+      its line in `docs/installation.md` and `docs/public-api.md`.
+      QuantLib and vollib stay in the `test` group, and no new extra
+      is made. Hold `all` to the rule in a test: every extra except
+      `app` and those that need a vendor's own program. If anything
+      in decision 9's library table has changed since Step 4, say so
+      in the pull request and open an issue; an accepted ADR is not
+      edited.
+    </requirement>
+
+    <requirement>
+      Build the hosted limits (decision 11): `HostedLimit(field,
+      maximum)` and `hosted_limits=` on `@model`, for an integer
+      input or an array's length, held to the model's fields by
+      `registry.validate()`; the check in `surfaces.invoke`, in
+      hosted mode only, before `compute`, for bound and unbound runs
+      alike; a problem of its own, `hosted-limit` (HTTP 422, its row
+      in `problems.ROWS` and its guide), which names the field, the
+      limit and `budgets.local_command`; a line on the card and an
+      additive key in the description, which the calculator shows
+      before a run. Declare the limits of the five registered models
+      whose cost class is heavy (`econometrics.garch`,
+      `econometrics.time_series`, `fixed_income.curve_fitting`,
+      `foundations.simulation` and `risk.value_at_risk`), each
+      measured to finish within its hosted budget on the runner
+      with every declared limit reached at once. Tests: each model
+      runs so, is refused one past each limit over REST and MCP
+      alike, and is untouched in local mode.
+    </requirement>
+
+    <requirement>
+      Build the personal-circumstances rule (decision 12): the tag
+      `personal circumstances` puts the disclaimer sentence on the
+      card, and `web/src/lib/legal.ts` holds the same sentence for
+      the page, held equal by a test; `surfaces/hosted.py` lists the
+      reviewed models with the date of each review (none yet), held
+      to `docs/operations/counsel-review.md` by a test; hosted mode
+      refuses any other model with the tag with the problem
+      `model-not-hosted` (HTTP 403, its row and guide, the local
+      command), and its page says where it runs, through
+      `web/src/lib/availability.ts`. Prove it with a toy model on
+      every surface: no registered model takes personal
+      circumstances until Step 30.
     </requirement>
 
     <requirement>
@@ -10094,20 +10283,26 @@ hygiene.
 - CONTRIBUTING and `scripts/new_model.py --adapter` document and scaffold the
   adapter pattern, and a scaffolded adapter passes `registry.validate()` and the
   contract suite.
-- The estimator classes for `econometrics.ols`,
-  `asset_pricing.factor_regression` and `econometrics.garch` pass
-  `check_estimator` and the equality-with-the-registry tests, scikit-learn is in
-  the `test` group only, and `docs/public-api.md` and its fingerprint list the
-  new names.
-- The admitted extras install from wheels on every CI cell and pass the licence
-  allowlist on their whole closure, with any exception recorded;
-  `docs/installation.md` lists them.
+- The estimator classes for `econometrics.ols` and
+  `asset_pricing.factor_regression` pass `check_estimator`, the one for
+  `econometrics.garch` passes our series check, and all three pass the
+  equality-with-the-registry tests and pickle; scikit-learn is in the `test`
+  group only, and `docs/public-api.md` and its fingerprint list the new names.
+- linearmodels installs from a wheel on every CI cell with `econometrics`, its
+  whole closure passes the licence allowlist unchanged; `docs/installation.md`
+  lists it, and a test holds `all` to its rule.
+- Hosted mode refuses a run past each declared limit (`hosted-limit`) and a
+  model with the tag `personal circumstances` that `surfaces/hosted.py` does not
+  list (`model-not-hosted`), before `compute`, on REST and MCP, with the local
+  command; local mode runs both; the five heavy models declare limits they
+  finish within.
 - #174, #155 and #156 are closed with their tests and cited golden cases.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded; through the edge with the Access service token,
-  `https://staging.pyeconomics.dev/version` reports this commit, and a run of
+  `https://staging.pyeconomics.dev/version` reports this commit, a run of
   `econometrics.garch` and of `econometrics.ols` answers within its hosted
-  budget with the same bytes the wheel gives locally.
+  budget with the same bytes the wheel gives locally, and a run one past a
+  declared limit answers `hosted-limit`.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
   dependency audit clean — and every package the extras gained passed the
@@ -10514,9 +10709,9 @@ depth no single family here needs. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -10531,15 +10726,17 @@ depth no single family here needs. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -10585,7 +10782,8 @@ depth no single family here needs. New conversation per phase-boundary hygiene.
   passes Step 10's equality test, and its documentation and web pages build with
   no dist-test, accessibility or CSP failure.
 - Every closed-form statistic agrees with SciPy or statsmodels on its golden
-  cases, and every estimator passes `check_estimator`.
+  cases, and every estimator passes the check for its kind (ADR-0016
+  decision 9).
 - The maintainer's review of the syllabus mappings is recorded in the pull
   request, the snapshots are reviewed, and the batch's measured CI cost keeps
   the projection within ADR-0016's budget.
@@ -10942,10 +11140,9 @@ conversation per phase-boundary hygiene.
       putable bonds, the option-adjusted spread, and effective
       duration and convexity) and `money_market`; its golden cases
       follow the ICMA and Appendix B conventions Phase 2 recorded.
-    - QuantLib is the `test` group's oracle for bonds and trees
-      (and, if ADR-0016 admitted it, the optional pricing engine
-      Step 19 added); dates and day counts follow ADR-0008 and the
-      calendars Phase 2 built.
+    - QuantLib is the `test` group's oracle for bonds and trees,
+      and no model runs on it (ADR-0016 decision 10); dates and
+      day counts follow ADR-0008 and the calendars Phase 2 built.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Registry rules, Catalog rules, Units, Testing)
@@ -10996,9 +11193,9 @@ conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -11011,15 +11208,17 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -11471,9 +11670,9 @@ conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -11486,15 +11685,17 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -11944,9 +12145,9 @@ conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -11958,15 +12159,17 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -12415,9 +12618,9 @@ not need. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -12428,15 +12631,17 @@ not need. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -12891,9 +13096,9 @@ conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -12909,15 +13114,17 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -13363,9 +13570,9 @@ per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -13379,15 +13586,17 @@ per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -13770,9 +13979,10 @@ phase-boundary hygiene.
       before production deploys, and the image is the digest
       staging tested.
     - The audit's sample, seed, evaluator and outcome are recorded
-      in the release notes; a finding of copied or paraphrased
-      curriculum text blocks the tag until the text is replaced
-      and the entry audited again.
+      in the release notes, which say that it compares with no
+      curriculum; a finding blocks the tag until the text is
+      replaced and the entry audited again, and two extend the
+      audit to the whole wave.
   </security>
 
   <context>
@@ -13835,7 +14045,11 @@ phase-boundary hygiene.
       `v1.Y.0.devN` and then `v1.Y.0`; approve `testpypi` and
       `pypi`; say "deploy" so the agent approves production's four
       jobs; approve `mcp-registry`; publish the GitHub release.
-      Record the approvals in the pull request.
+      Where `docs/operations/permissions.md` shows GARP's or the
+      CAIA Association's letter unanswered 60 days after it was
+      sent, ask in the same message whether to name that program
+      under ADR-0016 decision 7's conditions or leave it unnamed.
+      Record the approvals and the answer in the pull request.
     </requirement>
 
     <requirement>
@@ -13848,16 +14062,19 @@ phase-boundary hygiene.
 
     <requirement>
       The curriculum audit (ADR-0016 decision 14): draw a seeded
-      random sample of the wave's new cards and worked examples —
-      a tenth, at least ten, the seed recorded — and have an
-      evaluator on a model none of the wave's batches was
-      implemented on read each for copied or paraphrased
-      curriculum text, learning-outcome phrasing and examples
-      drawn from a curriculum, and check each sampled golden
-      case's citation against its source. Record the sample, the
-      seed, the evaluator's model and the outcome in the release
-      notes. A finding blocks the release until a `fix/` pull
-      request replaces the text and the entry is audited again.
+      random sample of the wave's new cards and worked examples — a
+      tenth, at least ten, the seed recorded — and have an evaluator
+      on a model none of the wave's batches was implemented on read
+      each for learning-outcome phrasing, text whose style breaks
+      from the rest of its card and examples that resemble an exam
+      question, and check each sampled golden case's citation
+      against the publisher or Crossref. It compares with no
+      curriculum, which this project neither holds nor reads, and
+      the release notes say so beside the sample, the seed, the
+      evaluator's model and the outcome. A finding blocks the
+      release until a `fix/` pull request replaces the text and the
+      entry is audited again; two findings extend the audit to the
+      whole wave.
     </requirement>
 
     <requirement>
@@ -14336,9 +14553,9 @@ the arithmetic does not need. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -14355,15 +14572,17 @@ the arithmetic does not need. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -14820,18 +15039,18 @@ unnecessary. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
       Hold credit default swap values and hazard rates to
       QuantLib's ISDA-standard engine, with accrual on default and
-      the recovery convention on each card; place credit and
-      securitisation families in a `fixed_income` subpackage if
-      ADR-0016 decision 3 calls for one, never moving a released
-      model's module.
+      the recovery convention on each card; place the credit
+      families' modules in `fixed_income/credit/` (ADR-0016
+      decision 3), with ids of two parts as everywhere, and never
+      move a released model's module.
     </requirement>
 
     <requirement>
@@ -14839,22 +15058,24 @@ unnecessary. New conversation per phase-boundary hygiene.
       its cited derivation and, where QuantLib implements the
       model, to QuantLib; extend `credit_spread` with unexpected
       loss rather than a second expected-loss model; and give
-      Monte Carlo valuation a seed input, a declared hosted cap on
-      its paths (Budget rule) and a tag from
+      Monte Carlo valuation a seed input, a hosted limit on its
+      paths (Budget rule) and a tag from
       `web/src/lib/legal.ts`'s `SIMULATED_TAGS`, which the
       hypothetical-results legend follows.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -15261,8 +15482,9 @@ New conversation per phase-boundary hygiene.
       since Step 19).
     - ADR-0016 decision 9 solves the convex problems natively on
       SciPy (HiGHS through `linprog` and `milp`, SLSQP or
-      trust-constr), with skfolio only on the conditions the
-      Dependency rule lists.
+      trust-constr) and defers skfolio: an entry SciPy cannot
+      solve within its tolerance is said so in the plan, with its
+      reason, not wrapped here.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Registry rules, Catalog rules, Units, Testing)
@@ -15313,9 +15535,9 @@ New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -15324,28 +15546,32 @@ New conversation per phase-boundary hygiene.
       problem (never a silent partial answer), hold each to an
       independent solution (a closed form where one exists, or the
       cited paper's numbers), and draw every resample from the
-      run's seed with a declared hosted cap.
+      run's seed with a hosted limit on their number.
     </requirement>
 
     <requirement>
       Give a model whose title or summary names a backtest a tag
       from `web/src/lib/legal.ts`'s `SIMULATED_TAGS`, so its page
-      carries the hypothetical-results legend, and offer
-      goals-based allocation hosted only as decision 12 allows
-      (its AI legal review falls in Step 34's family review, so
-      until then it runs in the local app and the package).
+      carries the hypothetical-results legend, and give
+      goals-based allocation the tag `personal circumstances`, so
+      hosted mode refuses it (`model-not-hosted`) until Step 34's
+      family review lists it in `surfaces/hosted.py` (ADR-0016
+      decision 12); until then it runs in the local app and the
+      package, and its page says so.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -15797,9 +16023,9 @@ per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -15810,15 +16036,17 @@ per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -16271,9 +16499,9 @@ examples make unnecessary. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -16285,15 +16513,17 @@ examples make unnecessary. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -16742,13 +16972,13 @@ conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
-      Declare a hosted cap on every simulation's draws and every
+      Declare a hosted limit on every simulation's draws and every
       bootstrap (Budget rule), reuse `econometrics.garch` for
       filtered historical simulation, and report an extreme-value
       fit's threshold and its warnings through
@@ -16756,15 +16986,17 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -16809,9 +17041,9 @@ conversation per phase-boundary hygiene.
 - Each new model meets the definition of done, its worked example generates and
   passes Step 10's equality test, and its documentation and web pages build with
   no dist-test, accessibility or CSP failure.
-- Every simulation-based measure refuses a request past its hosted cap with the
-  budget problem, and its slowest example runs within its budget, both under
-  tests.
+- Every simulation-based measure refuses a request past its hosted limit with
+  the problem `hosted-limit`, and runs at the limit within its budget, both
+  under tests.
 - The maintainer's review of the syllabus mappings is recorded in the pull
   request, the snapshots are reviewed, and the batch's measured CI cost keeps
   the projection within ADR-0016's budget.
@@ -17168,10 +17400,12 @@ hygiene.
     - `portfolio` holds its four Phase 3 models and Step 30's
       batch; this batch follows Step 30 in the same domain.
     - ADR-0016 decision 12: a general calculator whose parameters
-      the user controls, never a recommendation, with one
-      disclaimer sentence from `web/src/lib/legal.ts`, offered
-      hosted only after an AI legal review of its family recorded
-      in `docs/operations/counsel-review.md` (counsel waived,
+      the user controls, never a recommendation. The tag `personal
+      circumstances` (built in Step 19) puts the disclaimer on the
+      card and the page, and hosted mode refuses a model with it
+      until `surfaces/hosted.py` lists it with the date of its
+      family's AI legal review in
+      `docs/operations/counsel-review.md` (counsel waived,
       2026-11-25).
 
     Files to read (every file before drafting):
@@ -17223,16 +17457,17 @@ hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
       Write every tax rate, regime, horizon, mortality assumption
       and goal as a parameter the user sets, never a
       jurisdiction's law or a recommendation encoded in the model;
-      give each card and page the disclaimer sentence and the
+      give each model the tag `personal circumstances`, which
+      carries the disclaimer sentence, and each card the
       assumptions in words.
     </requirement>
 
@@ -17244,21 +17479,26 @@ hygiene.
       the page and the disclaimer against ROADMAP §5 "Legal &
       brand guardrails" and the questions
       `docs/operations/counsel-review.md` records; record each
-      outcome there as an AI review, never as counsel's. A family
-      it does not clear runs in the local app and the package
-      only, and its page says so through the availability rule.
+      outcome there as an AI review, never as counsel's, and list
+      the models it clears, with its date, in
+      `surfaces/hosted.py`. A family it does not clear stays out
+      of that list, so hosted mode refuses it; it runs in the
+      local app and the package only, and its page says so through
+      the availability rule.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -17639,9 +17879,10 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       before production deploys, and the image is the digest
       staging tested.
     - The audit's sample, seed, evaluator and outcome are recorded
-      in the release notes; a finding of copied or paraphrased
-      curriculum text blocks the tag until the text is replaced
-      and the entry audited again.
+      in the release notes, which say that it compares with no
+      curriculum; a finding blocks the tag until the text is
+      replaced and the entry audited again, and two extend the
+      audit to the whole wave.
     - Every statement of coverage, in the release notes, the
       GitHub release, `/coverage/` and the docs, names the
       programs as ADR-0016 decision 7 allows, claims formula
@@ -17664,7 +17905,8 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       cleared runs in the local app and the package only, and its
       page says so through the availability rule.
     - `syllabi/plan.toml` holds every formula family of the 2027
-      outline and the FRM®, CAIA® and CIPM® files with its status;
+      outline and of the FRM®, CAIA® and CIPM® targets with its
+      status (an uncleared issuer's under a neutral target id);
       `/coverage/` reads the plan and the registry, and a test
       fails when they disagree (ADR-0016 decision 1).
     - The release mechanics are Step 27's: one minor per wave
@@ -17709,7 +17951,11 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       `v1.Y.0.devN` and then `v1.Y.0`; approve `testpypi` and
       `pypi`; say "deploy" so the agent approves production's four
       jobs; approve `mcp-registry`; publish the GitHub release.
-      Record the approvals in the pull request.
+      Where `docs/operations/permissions.md` shows GARP's or the
+      CAIA Association's letter unanswered 60 days after it was
+      sent, ask in the same message whether to name that program
+      under ADR-0016 decision 7's conditions or leave it unnamed.
+      Record the approvals and the answer in the pull request.
     </requirement>
 
     <requirement>
@@ -17741,13 +17987,13 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       of the wave's new cards and worked examples (a tenth, at
       least ten, the seed recorded), read by an evaluator on a
       model none of the wave's batches was implemented on, for
-      copied or paraphrased curriculum text, learning-outcome
-      phrasing and examples drawn from a curriculum, with each
-      sampled golden case's citation checked against its source;
-      the sample, seed, evaluator's model and outcome in the
-      release notes. A finding blocks the release until a `fix/`
-      pull request replaces the text and the entry is audited
-      again.
+      what Step 27's lists (it compares with no curriculum), with
+      each sampled golden case's citation checked against the
+      publisher or Crossref; the sample, seed, evaluator's model
+      and outcome in the release notes. A finding blocks the
+      release until a `fix/` pull request replaces the text and
+      the entry is audited again; two extend the audit to the
+      whole wave.
     </requirement>
 
     <requirement>
@@ -18221,9 +18467,9 @@ phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -18234,15 +18480,17 @@ phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -18642,9 +18890,8 @@ unnecessary. New conversation per phase-boundary hygiene.
       batches; `interest_rate_tree` calibrates a binomial tree to
       the curve, and Step 29 built the Vasicek, CIR and Ho-Lee
       models the CFA® Program needs by Step 35's release.
-    - QuantLib (the optional pricing engine if ADR-0016 admitted
-      it, otherwise the `test` group's oracle) prices every
-      short-rate model here.
+    - QuantLib, the `test` group's oracle and no engine of ours
+      (ADR-0016 decision 10), prices every short-rate model here.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Registry rules, Catalog rules, Units, Testing)
@@ -18694,9 +18941,9 @@ unnecessary. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -18707,15 +18954,17 @@ unnecessary. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -19165,13 +19414,13 @@ per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
-      Give every grid, tree and path count a hosted cap and a
+      Give every grid, tree and path count a hosted limit and a
       convergence property test against the closed form where one
       exists; hold every price to QuantLib; state each method's
       discretisation and its error on its card; and seed every
@@ -19179,15 +19428,17 @@ per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -19233,7 +19484,7 @@ per phase-boundary hygiene.
   passes Step 10's equality test, and its documentation and web pages build with
   no dist-test, accessibility or CSP failure.
 - Every numerical method converges to its closed form or QuantLib's price under
-  a property test, and its hosted cap and slowest example are held by tests.
+  a property test, and its hosted limit and slowest example are held by tests.
 - The maintainer's review of the syllabus mappings is recorded in the pull
   request, the snapshots are reviewed, and the batch's measured CI cost keeps
   the projection within ADR-0016's budget.
@@ -19583,8 +19834,8 @@ pattern makes unnecessary. New conversation per phase-boundary hygiene.
       redesign shipped in Step 18, so each model lands on the
       Library, Workbench and Field Guide pages with no web code.
     - `econometrics` holds `ols`, `garch`, `time_series` and Step
-      20's batch; Step 19 made `ols` an estimator and, if ADR-0016
-      admitted it, added linearmodels to the `econometrics` extra.
+      20's batch; Step 19 made `ols` an estimator and added
+      linearmodels to the `econometrics` extra.
     - linearmodels implements panels, IV and GMM; statsmodels
       implements discrete and limited dependent variables and
       quantile regression; both are adapters under the estimator
@@ -19638,14 +19889,17 @@ pattern makes unnecessary. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
       Wrap linearmodels and statsmodels as Step 19's pattern sets,
-      each estimator under the protocol and `check_estimator`,
+      each estimator of a plain design matrix passing
+      `check_estimator` and one whose `fit` needs more (entities
+      and periods, instruments, a censoring point) a check of our
+      own beside Step 19's series check, said so in its docstring;
       each held to an oracle that is not the wrapped library (a
       closed form, the cited paper's published estimates, or a
       second library); give double machine learning
@@ -19654,15 +19908,17 @@ pattern makes unnecessary. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -19707,8 +19963,8 @@ pattern makes unnecessary. New conversation per phase-boundary hygiene.
 - Each new model meets the definition of done, its worked example generates and
   passes Step 10's equality test, and its documentation and web pages build with
   no dist-test, accessibility or CSP failure.
-- Every estimator passes `check_estimator` and agrees with an oracle other than
-  the library it wraps.
+- Every estimator passes the check for its kind, scikit-learn's or our own, and
+  agrees with an oracle other than the library it wraps.
 - The maintainer's review of the syllabus mappings is recorded in the pull
   request, the snapshots are reviewed, and the batch's measured CI cost keeps
   the projection within ADR-0016's budget.
@@ -20112,14 +20368,16 @@ the libraries already carry. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
       Wrap statsmodels and arch as Step 19's pattern sets, each
-      estimator under the protocol; bind a nowcast only to catalog
+      estimator of a series with `fit`, `forecast` and `score` and
+      passing Step 19's series check, because `check_estimator`
+      skips it without testing anything; bind a nowcast only to catalog
       concepts whose candidates keep vintages where it claims real
       time, and label revised data as the Bindings rules require;
       hold each estimator to an oracle that is not the wrapped
@@ -20127,15 +20385,17 @@ the libraries already carry. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -20180,8 +20440,9 @@ the libraries already carry. New conversation per phase-boundary hygiene.
 - Each new model meets the definition of done, its worked example generates and
   passes Step 10's equality test, and its documentation and web pages build with
   no dist-test, accessibility or CSP failure.
-- Every estimator passes `check_estimator`, and a nowcast bound as of a past
-  date reads vintages or records `revised_data`, under tests.
+- Every estimator passes Step 19's series check (or `check_estimator`, where it
+  takes a design matrix), and a nowcast bound as of a past date reads vintages
+  or records `revised_data`, under tests.
 - The maintainer's review of the syllabus mappings is recorded in the pull
   request, the snapshots are reviewed, and the batch's measured CI cost keeps
   the projection within ADR-0016's budget.
@@ -20587,9 +20848,9 @@ discipline. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -20604,15 +20865,17 @@ discipline. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -21069,9 +21332,9 @@ per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -21083,15 +21346,17 @@ per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -21544,9 +21809,9 @@ carries. New conversation per phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -21557,15 +21822,17 @@ carries. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -22018,9 +22285,9 @@ phase-boundary hygiene.
       computes the same thing, never skipping; units and bounds on
       every field; a first example a reader recognises, its note
       held by a test; a cost class within its hosted budget, with
-      a declared cap where its work grows with a parameter (Budget
-      rule); and the recorder's `note` calls, so its worked
-      example generates.
+      `hosted_limits=` where its work grows with an input (Budget
+      rule); and `worked=` with its `note` calls (ADR-0016
+      decision 8), so its worked example generates.
     </requirement>
 
     <requirement>
@@ -22031,15 +22298,17 @@ phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Verify each entry as the Verified rule requires and record
-      the check in the plan (`verified`, its kind and its date):
-      an oracle that agrees on every golden case, or an evaluator
-      subagent on another model than this step's implementer that
-      is given the card and the cited sources only and re-derives
-      every golden case within the stated tolerance. A difference
-      is fixed before the entry merges; an existing model of this
-      domain that the plan lists as `implemented` gets its check
-      here too.
+      Verify each entry as the Verified rule requires (ADR-0016
+      decision 2) and record each check in the plan (its kind, the
+      library's version or the evaluator's model, the date, the
+      model's version and its cases): an oracle for the golden
+      cases it computes and, for the rest, an evaluator subagent
+      on another model than this step's implementer that is given
+      the inputs, the citation and the card's formulas, never the
+      implementation or the expected value. A difference is fixed
+      before the entry merges; an existing model of this domain
+      that the plan lists as `implemented` gets its checks here
+      too.
     </requirement>
 
     <requirement>
@@ -22115,7 +22384,7 @@ phase-boundary hygiene.
 > of the 2024 wishlist `verified` or deferred with its reason, stock-to-flow
 > among them with evidence status `rejected`. The audit, rehearsal, release and
 > production checks follow Step 27's (PyPI, the sitemap, the hosted
-> `search_models` and a synthetic run), with the heavy models' hosted caps
+> `search_models` and a synthetic run), with the heavy models' hosted limits
 > checked in production; the evidence goes in `docs/releases/1.Y.0.md`. If a
 > Phase 6 release already carries every wave-3 merge commit, this step audits
 > the wave and verifies that release instead, and tags only if the audit's fixes
@@ -22418,9 +22687,10 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       before production deploys, and the image is the digest
       staging tested.
     - The audit's sample, seed, evaluator and outcome are recorded
-      in the release notes; a finding of copied or paraphrased
-      curriculum text blocks the tag until the text is replaced
-      and the entry audited again.
+      in the release notes, which say that it compares with no
+      curriculum; a finding blocks the tag until the text is
+      replaced and the entry audited again, and two extend the
+      audit to the whole wave.
     - Every statement of coverage names the programs as ADR-0016
       decision 7 allows, claims formula families only, and makes
       no claim of endorsement or of exam readiness.
@@ -22438,7 +22708,7 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       targets.
     - Wave 3 adds the heavier models (option numerics, simulated
       exposures, state-space and regime estimators), each with a
-      hosted cap enforced before `compute` (ADR-0016 decision 11),
+      hosted limit checked before `compute` (ADR-0016 decision 11),
       and stock-to-flow with evidence status `rejected` (Step 44).
     - The release mechanics are Steps 27 and 35's.
 
@@ -22480,7 +22750,11 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       `v1.Y.0.devN` and then `v1.Y.0`; approve `testpypi` and
       `pypi`; say "deploy" so the agent approves production's four
       jobs; approve `mcp-registry`; publish the GitHub release.
-      Record the approvals in the pull request.
+      Where `docs/operations/permissions.md` shows GARP's or the
+      CAIA Association's letter unanswered 60 days after it was
+      sent, ask in the same message whether to name that program
+      under ADR-0016 decision 7's conditions or leave it unnamed.
+      Record the approvals and the answer in the pull request.
     </requirement>
 
     <requirement>
@@ -22512,11 +22786,12 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       of the wave's new cards and worked examples (a tenth, at
       least ten, the seed recorded), read by an evaluator on a
       model none of the wave's batches was implemented on, with
-      each sampled golden case's citation checked against its
-      source; the sample, seed, evaluator's model and outcome in
-      the release notes. A finding blocks the release until a
-      `fix/` pull request replaces the text and the entry is
-      audited again.
+      each sampled golden case's citation checked against the
+      publisher or Crossref; the sample, seed, evaluator's model
+      and outcome in the release notes. A finding blocks the
+      release until a `fix/` pull request replaces the text and
+      the entry is audited again; two extend the audit to the
+      whole wave.
     </requirement>
 
     <requirement>
@@ -22554,7 +22829,7 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
       per domain the wave touched, through REST and MCP
       `run_model`, answers the bytes the released wheel gives
       locally; one heavy model per domain the wave touched refuses
-      a request past its hosted cap with the budget problem and
+      a request past its hosted limit with `hosted-limit` and
       answers its slowest example within its budget;
       stock-to-flow's page shows `rejected` before its calculator;
       `/coverage/` shows what the coverage check found and agrees
@@ -22971,8 +23246,10 @@ conversation per phase-boundary hygiene.
     `v1.Y.0` tag on `main`; the dated changelog entries; the
     release notes with their audits and coverage counts; the
     regenerated ledgers. Step 19 (adapters) — the adapter
-    scaffold; the estimator classes and `check_estimator`; the
-    extras and their licence records; #174, #155 and #156's tests.
+    scaffold; the estimator classes, `check_estimator` and the
+    series check; linearmodels and its licence record; the two
+    hosted refusals (`hosted-limit`, `model-not-hosted`); #174,
+    #155 and #156's tests.
     Steps 20 to 26, 28 to 34 and 36 to 44 (batches) — per batch,
     its entries `verified` in the plan with their checks recorded;
     each model's golden file with at least three cited cases; its
@@ -22980,7 +23257,7 @@ conversation per phase-boundary hygiene.
     they apply, `micro` and `alternatives` live in `DOMAINS` with
     gallery scripts, the private-wealth reviews in
     `docs/operations/counsel-review.md`, stock-to-flow `rejected`,
-    and every heavy model's declared cap and its test. Step 46
+    and every heavy model's hosted limit and its test. Step 46
     self-checks — `verify-phase07.sh` executable and indexed;
     `docs/phase07-qa-findings.md`; this roadmap; both matrices
     include `07`; the curriculum boundary.
@@ -23279,7 +23556,7 @@ workflow above maps directly to the corresponding row below.
 | ID    | Check                                            | Run by       |
 | ----- | ------------------------------------------------ | ------------ |
 | V8.1  | Step 8's static checks pass                      | `--fast`     |
-| V8.2  | Tool-list size and nullable-array tests          | `--python`   |
+| V8.2  | Tool-list size, search and nullable-array tests  | `--python`   |
 | V8.3  | Synthetic build; no synthetic entry published    | `--node`     |
 | V8.4  | Staging's cold bound run within 2 s              | `--live`     |
 | V8.5  | #523, #524 and #525 closed                       | `--live`     |
@@ -23387,7 +23664,7 @@ workflow above maps directly to the corresponding row below.
 | ID    | Check                                            | Run by       |
 | ----- | ------------------------------------------------ | ------------ |
 | V19.1 | Step 19's static checks pass                     | `--fast`     |
-| V19.2 | `check_estimator`; adapter and issue tests       | `--python`   |
+| V19.2 | Estimator, adapter and hosted-refusal tests      | `--python`   |
 | V19.3 | The image holds the admitted extras              | `--container` |
 
 ### V20 — Quantitative Methods
@@ -23703,7 +23980,7 @@ workflow above maps directly to the corresponding row below.
 | 1    | Baseline + carried fixes      | GPT-6.3 Astra | Complete — PR #528 |
 | 2    | Website baseline + tasks      | Fable 5.2     | Complete — PR #569 |
 | 3    | ADR-0015: website experience  | Opus 5.6      | Complete — PR #574 |
-| 4    | ADR-0016: catalog completion  | GPT-6.3 Astra | Not started |
+| 4    | ADR-0016: catalog completion  | Opus 5.6      | Not started |
 | 5    | Stale results + availability  | GPT-6.3 Astra | Not started |
 | 6    | Crosswalks + catalog plan     | GPT-6.3 Astra | Not started |
 | 7    | Design system                 | Fable 5.2     | Not started |
@@ -23841,15 +24118,15 @@ Quality Pick for planning at High, novel (ECI ≈173.7). EFFORT: XHigh, the
 ladder's value, for decisions later steps cannot reopen.
 
 PROMPT: Step 4 — 7B ADR-0016: Catalog Completion
-MODEL: GPT-6.3 Astra
+MODEL: Opus 5.6
 BACKUP: Gemini Neon — Antigravity · Effort XHigh
-PLATFORM: Codex
+PLATFORM: Claude Code
 EFFORT: XHigh
-THINKING: On
+ORCHESTRATION: None
 CONVERSATION: New
 RATIONALE: TASK: planning, knowledge secondary — fifteen catalog decisions
 resting on syllabus structures, the issuers' mark rules and library facts. PICK:
-the ladder's Quality Pick for planning at High, novel (ECI ≈173.5). EFFORT:
+the ladder's Quality Pick for planning at High, novel (ECI ≈173.7). EFFORT:
 XHigh, the ladder's value, for decisions later steps cannot reopen.
 
 PROMPT: Step 5 — 7A Stale Results, Data Availability and Overflow
@@ -24390,7 +24667,7 @@ The parent ROADMAP's Phase 7 section defers these through its sections 7.2 and
   Phase 8 decision with its own legal review.
 - Accounts, payments, API plans, quotas for the hosted service, job queues and
   remote MCP with OAuth: Phase 8, behind Gate G3. Heavy models run capped in
-  hosted mode until Phase 8's jobs lift the caps (7.2's security criterion).
+  hosted mode until Phase 8's jobs lift the caps (7.6's security criterion).
 - New data providers and premium data: Phase 6 owns them, and a batch binds only
   concepts the catalog serves from existing providers.
 - Full DSGE estimation suites (Dynare-class) and a symbolic algebra engine (§6);
@@ -24410,8 +24687,8 @@ Additionally not in scope for this phase:
   their own (ADR-0016 decision 6).
 - Riskfolio-Lib, PyPortfolioOpt and full cvxpy, ecos, cvxopt and numba: refused
   by the Dependency rule for the reasons it gives; skfolio is deferred by
-  ADR-0016 decision 9 until its conditions hold. Step 4 amends ROADMAP 7.3's
-  naming of the first two.
+  ADR-0016 decision 9 until its conditions hold, and QuantLib stays a test
+  oracle, never an engine (decision 10). Step 4 amended ROADMAP 7.3 to match.
 - Any endorsement, accreditation or prep-provider status with an issuing body:
   the issuers' marks appear only as ADR-0016 decision 7 allows, and no page
   claims more than the formula families it lists.

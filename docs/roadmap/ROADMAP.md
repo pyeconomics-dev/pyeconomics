@@ -96,7 +96,7 @@ gate passes.
 | FinanceToolkit (MIT) | 500+ ratio, valuation, options and risk methods over tickers; a hosted MCP server | Tied to one data vendor and to tickers; basic fixed income; no policy rules, REST API, web calculators or curriculum map | Differentiate on breadth, verification and surfaces |
 | Calculator sites (Omni, MetricGate) | Hundreds to thousands of single-formula web calculators | Not callable from code, not cited, not reproducible | Compete for search traffic with cited, callable, exportable pages |
 | Fed tools (Atlanta Fed Taylor Rule Utility, Cleveland Fed simple rules) | Authoritative policy-rule prescriptions | Fixed menus and spreadsheets; no API | Reproduce their outputs in tests; go further with vintages and custom rules |
-| FinancePy (GPL-3.0), rateslib (non-commercial) | Derivatives and rates pricing | Licences incompatible with a permissive core and a hosted service | Never depend on them; QuantLib serves as test oracle and optional engine |
+| FinancePy (GPL-3.0), rateslib (non-commercial) | Derivatives and rates pricing | Licences incompatible with a permissive core and a hosted service | Never depend on them; QuantLib serves as test oracle (and as no engine: ADR-0016 decision 10, 2026-12-25) |
 
 Two similarly named projects — `davidrpugh/pyeconomics` (2013–14 course
 code, dormant, no licence) and pyecon.org (a teaching site) — share only
@@ -1631,7 +1631,9 @@ Gemini (web / app) at Medium, and the Balanced Pick is Gemini 4 Neon on Gemini
   Levels I and II), FRM Parts I and II, CAIA, CIPM, CMT and CQF. Tags are
   factual and link to the issuing body; no learning-outcome wording is
   stored. Curricula change yearly, so the mapping is data, never package
-  structure.
+  structure. A program has a file here only once its issuer's terms allow
+  its name (ADR-0016 decision 7); until then the plan counts its families
+  under a neutral id and no page names it.
 - Phase 5 creates `syllabi/` — its JSON Schema and one TOML file per
   syllabus version — with one seed, the 2027 CFA Program topic areas for
   Levels I to III mapped to the launch catalog (ADR-0013 decision 12).
@@ -1645,12 +1647,23 @@ Gemini (web / app) at Medium, and the Balanced Pick is Gemini 4 Neon on Gemini
   Program alone is roughly 250–350; the first ~200 entries cover most
   demand. The Phase 7 roadmap orders batches by that demand.
 
+> Amended 2026-12-25 (Phase 7 Step 4): a program's file waits for its name to
+> be cleared. GARP and the CAIA Association are asked first; the CFA®, CIPM®,
+> CMT® and CQF® programs are named under conditions. A model counts as verified
+> only when an independent check covers every golden case (ADR-0016 decisions 1,
+> 2 and 7).
+
 #### 7.2 Domain batches
 
-Each domain is a subpackage, a web-navigation section and, when a batch
-lands, a minor release. The first batch release depends on the website
+Each domain is a subpackage and a web-navigation section. The batches ship
+in three waves, each one minor release once all its batches have merged.
+The first wave's release depends on the website
 readiness checks in 7.6. Batches in different domains are declared
 independent and may run in parallel worktrees (§5).
+
+> Amended 2026-12-25 (Phase 7 Step 4): a minor release per wave, not per batch.
+> Twenty-three batches would each need a rehearsal and four production
+> approvals (ADR-0016 decision 5).
 
 | Domain          | Next-wave entries (illustrative)                                                                                 |
 |-----------------|------------------------------------------------------------------------------------------------------------------|
@@ -1673,18 +1686,25 @@ independent and may run in parallel worktrees (§5).
 Models that take personal circumstances — after-tax returns, goals-based
 Monte Carlo, human capital, retirement income from the Private Wealth
 pathway — ship as general calculators whose parameters the user controls,
-never as recommendations, and counsel reviews them before the hosted site
-offers them (§5 "Legal & brand guardrails").
+never as recommendations, and an AI legal review of each family is recorded
+before the hosted site offers it (§5 "Legal & brand guardrails"). Hosted mode
+refuses one without that record.
+
+> Amended 2026-12-25 (Phase 7 Step 4): an AI legal review takes the place of
+> counsel's, which the maintainer waived on 2026-11-25, and the service itself
+> holds the rule (ADR-0016 decision 12).
 
 #### 7.3 Wrap, don't rewrite
 
 - Where a maintained, permissively licensed library already implements an
   estimator well, register an adapter instead of a rewrite: statsmodels
-  (BSD-3), linearmodels and arch (NCSA) for econometrics; QuantLib
-  (BSD-style) as an optional pricing engine; vollib (MIT) for implied
-  volatility; skfolio (BSD-3) for numerical portfolio optimization, with
-  Riskfolio-Lib or PyPortfolioOpt as alternatives. The adapter adds the
-  model card, units, golden cases and parity — the value pyeconomics owns.
+  (BSD-3), linearmodels and arch (NCSA) for econometrics. The adapter adds
+  the model card, units, golden cases and parity — the value pyeconomics
+  owns.
+- QuantLib (BSD-style) and vollib (MIT) stay independent oracles in the
+  tests, so a price is a native model they can check. Numerical portfolio
+  optimization is native on SciPy; skfolio (BSD-3) may join when the three
+  conditions of ADR-0016 decision 9 hold.
 - Closed-form textbook formulas (performance statistics, bond math, BSM)
   are native, because they are the curriculum itself, and are
   cross-checked against the oracles in 2.4.
@@ -1694,8 +1714,17 @@ offers them (§5 "Legal & brand guardrails").
   (§5 "Legal & brand guardrails").
 - Estimated models follow the scikit-learn protocol (`fit`, `predict`,
   `score`), as skfolio does for portfolios, so policy-rule estimation,
-  factor models and volatility models compose with existing tooling.
+  factor models and volatility models compose with existing tooling. One
+  that takes a design matrix passes scikit-learn's own `check_estimator`;
+  one that takes a single series forecasts instead of predicting, and passes
+  a check of ours.
 - Heavy dependencies sit behind extras, so the core install stays small.
+
+> Amended 2026-12-25 (Phase 7 Step 4): QuantLib is no optional engine, because
+> a model that runs on it could not be checked by it. Riskfolio-Lib and
+> PyPortfolioOpt are excluded: one needs a package under the Commons Clause, the
+> other solvers without wheels on every system CI runs. skfolio is deferred
+> (ADR-0016 decisions 9 and 10).
 
 #### 7.4 Learning layer
 
@@ -1801,21 +1830,30 @@ The redesign adds no dependency on Phase 6 completion or Gate G3.
   Record the release and evidence even if Phase 6 ships the changes first.
 - The coverage matrix shows every formula family in the 2027 CFA Program
   outline — all three levels and all three Level III pathways —
-  implemented and verified; FRM, CAIA and CIPM targets are set in the
-  Phase 7 roadmap (TBD until then).
-- Every batch release passes `registry.validate()`, the golden and
+  implemented and verified by the second wave's release. By the same
+  release: the four areas of FRM Part I, every topic of CAIA Level I and
+  both levels of CIPM. By the third wave's: the formula families of FRM
+  Part II, current issues aside, and the quantitative families of CAIA
+  Level II. CMT and CQF have a crosswalk and no target. A target whose
+  issuer has not cleared its name is met in the plan and named on no page.
+- Every wave's release passes `registry.validate()`, the golden and
   property suites and the cross-surface parity suite, and generates its
   docs and web pages.
 - No golden case derives from a CFA curriculum example, and a sampled
   audit of model cards finds no copied curriculum text.
-- **Deployed & verified:** after each batch release, the new models
+- **Deployed & verified:** after each wave's release, the new models
   install from PyPI, appear in production's sitemap and in the hosted MCP
   server's `search_models`, and a synthetic check runs one of them
   through the production API.
 - **Security:** each new dependency passes the licence and audit review
   before its batch merges; heavy models (Monte Carlo, PDE, DSGE) declare a
-  cost class and run capped in hosted mode — queued once Phase 8 adds jobs
-  — proven by tests.
+  cost class and the most hosted mode accepts of the input that drives their
+  work, and run capped there — queued once Phase 8 adds jobs — proven by
+  tests.
+
+> Amended 2026-12-25 (Phase 7 Step 4): the FRM, CAIA and CIPM targets are set
+> (ADR-0016 decision 6), releases follow waves (decision 5), and a heavy model's
+> cap is declared and checked before it runs (decision 11).
 
 ---
 
@@ -2264,11 +2302,14 @@ users safe until 1.0.0 ships.
 | `v1.0.0rc1`             | Phase 5 — release candidate, run through the launch gate       |
 | `v1.0.0`                | Phase 5 — public launch: stable on PyPI, hosted site live      |
 | `v1.1.0` (expected)     | Phase 6 — Bloomberg and bring-your-own-key providers           |
-| `v1.x.0`, one per batch | Phase 7 — catalog batches, in merge order                      |
+| `v1.x.0`, one per wave  | Phase 7 — the redesigned website first, then the catalog's three waves of batches |
 | `v1.y.0` (expected)     | Phase 8 — client support for API keys and remote MCP; paid features ship from the private hosted repository (ADR-0004) |
 
 Phases 6 and 7 run in parallel, so their minor numbers follow merge order;
 the table records intent, not fixed numbers.
+
+> Amended 2026-12-25 (Phase 7 Step 4): Phase 7's row reads one release per wave,
+> after the website's own, where it read one per batch (ADR-0016 decision 5).
 
 ### Release & deployment strategy
 
@@ -2694,8 +2735,15 @@ Engineering rules, not legal advice; counsel reviews them before the Phase
 - Before using the mark in a URL path, ask CFA Institute's legal team;
   until then, syllabus filters use neutral slugs.
 - The same factual-reference, attribution and non-endorsement pattern
-  applies to GARP (FRM®), CAIA®, CMT® and CQF, after checking each body's
-  own usage rules.
+  applies to the CIPM® designation, the CMT® Program and the CQF®. GARP and
+  the CAIA Association reserve their names in their terms, so each is asked
+  first, and its program is named on no page until it answers. No agent opens
+  the pages of garp.org, cfainstitute.org or cmtassociation.org, whose sites
+  refuse AI tools: a person reads them.
+
+> Amended 2026-12-25 (Phase 7 Step 4): each body's rules were read again and an
+> AI legal review answered for each (ADR-0016 decision 7;
+> `docs/operations/counsel-review.md`).
 
 #### Data terms
 
