@@ -1,6 +1,6 @@
 # ADR-0016: Catalog completion
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-25
 - Deciders: Nathan Ramos, CFA (maintainer)
 - Parent: ROADMAP §4 7.1 to 7.6; §5 "Model quality & governance", "Legal & brand
@@ -786,4 +786,5 @@ Bad:
     https://pypi.org/project/<name>/.
   - [S12] scikit-learn, "Developing scikit-learn estimators",
     https://scikit-learn.org/stable/developers/develop.html.
-- Amendments made before acceptance: none yet.
+- Amendments made before acceptance: none. The maintainer accepted all fifteen
+  decisions as written on 2026-12-25, in pull request #577.
