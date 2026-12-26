@@ -2831,9 +2831,9 @@ inherits. New conversation per phase-boundary hygiene.
 
 ---
 
-## Step 4 — 7B ADR-0016: Catalog Completion
+## Step 4 — 7B ADR-0016: Catalog Completion ✅
 
-**Status:** Not started
+**Status:** Complete — PR #577 (2026-12-25)
 
 > **Goal:** Write `docs/adr/0016-catalog-completion.md` from
 > `docs/adr/template.md`: the decisions this roadmap's Overview drafts under
@@ -23980,7 +23980,7 @@ workflow above maps directly to the corresponding row below.
 | 1    | Baseline + carried fixes      | GPT-6.3 Astra | Complete — PR #528 |
 | 2    | Website baseline + tasks      | Fable 5.2     | Complete — PR #569 |
 | 3    | ADR-0015: website experience  | Opus 5.6      | Complete — PR #574 |
-| 4    | ADR-0016: catalog completion  | Opus 5.6      | Not started |
+| 4    | ADR-0016: catalog completion  | Opus 5.6      | Complete — PR #577 |
 | 5    | Stale results + availability  | GPT-6.3 Astra | Not started |
 | 6    | Crosswalks + catalog plan     | GPT-6.3 Astra | Not started |
 | 7    | Design system                 | Fable 5.2     | Not started |
