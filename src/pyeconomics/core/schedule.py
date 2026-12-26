@@ -76,7 +76,8 @@ def generate(  # noqa: PLR0913 - the public schedule contract's independent opti
         msg = "effective must precede maturity"
         raise InputError(msg)
     _check_frequency(frequency)
-    if stub not in ("short_front", "long_front"):
+    asked: object = stub  # an untyped caller may pass another value
+    if asked not in ("short_front", "long_front"):
         msg = "stub must be short_front or long_front"
         raise InputError(msg)
     # Validate adjustment arguments even if no generated date needs moving.

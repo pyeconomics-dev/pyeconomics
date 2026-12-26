@@ -497,7 +497,8 @@ def _band_pass_weights(low: float, high: float, lead_lag: int) -> _Vector:
     j = np.arange(1, lead_lag + 1, dtype=np.float64)
     side = (np.sin(longest * j) - np.sin(shortest * j)) / (math.pi * j)
     weights = np.concatenate([side[::-1], [(longest - shortest) / math.pi], side])
-    return weights - weights.mean()
+    centred: _Vector = weights - weights.mean()
+    return centred
 
 
 def _baxter_king(inputs: BaxterKingInputs) -> BaxterKingOutputs:

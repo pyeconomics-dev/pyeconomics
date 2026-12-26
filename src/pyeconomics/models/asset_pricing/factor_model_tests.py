@@ -518,9 +518,9 @@ def _root_sum_squares(values: _Matrix) -> float:
 
 def _root_mean_squares(columns: _Matrix) -> _Matrix:
     """Return each column's root mean square, divisor T, scaled as above."""
-    return np.array([_root_sum_squares(column) for column in columns.T]) / math.sqrt(
-        len(columns)
-    )
+    sums = np.array([_root_sum_squares(column) for column in columns.T])
+    means: _Matrix = sums / math.sqrt(len(columns))
+    return means
 
 
 def _shanken(
@@ -548,7 +548,8 @@ def _shanken(
         else scores[:, k]
         for k in range(scores.shape[1])
     ]
-    return np.array([_root_sum_squares(row) for row in rows]) / periods
+    errors: _Matrix = np.array([_root_sum_squares(row) for row in rows]) / periods
+    return errors
 
 
 # --- the model ---------------------------------------------------------------
