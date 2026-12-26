@@ -55,7 +55,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
 
       - name: Check the tag is on main and equals the project version
@@ -108,7 +108,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
 
       # No package cache in a release: a poisoned cache must not reach what is

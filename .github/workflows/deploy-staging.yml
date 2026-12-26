@@ -100,7 +100,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
 
@@ -623,7 +623,7 @@ jobs:
       - name: Set up uv and Python 3.14
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           python-version: "3.14"
           enable-cache: true
 
