@@ -176,4 +176,50 @@ waiver, not by counsel.
   the 0.2.x releases under MIT) stays licensed to everyone; the LLC is now the
   licensor of what follows.
 
+## Naming certification programs (Phase 7 Step 4), an AI review under the waiver
+
+On 2026-12-25 an evaluator on another model than the step's author (Claude Sonnet;
+the author ran on Claude Opus 5.6) answered one question for each of five issuers,
+under the 2026-11-25 waiver: does this project need the issuer's consent to name its
+program in (a) a crosswalk file in this public repository, (b) the public coverage
+page, (c) the documentation's study paths and (d) a release note? It was told the
+whole plan: free today, with optional paid features planned. It is an AI review and
+not counsel's. ADR-0016 decision 7 is the rule that follows from it, and holds what
+each issuer's own pages say.
+
+| Issuer | Consent needed for (a) to (d) | Confidence and risk | What the review advises |
+|--------|-------------------------------|---------------------|-------------------------|
+| CFA Institute (CFA®, CIPM®) | No for all four: each is a truthful reference with a non-affiliation notice, and its guidance states no consent rule for a third party's reference | High; risk low | Name both programs under conditions. Its site refuses AI tools, so a person reads its pages. What is published today needs no change. Its silence on letter 8 (#315) is not consent, and none is needed for this |
+| GARP | The law asks for none; GARP's Terms of Use, section 3, ask for prior written consent for all four | Medium; risk medium | Ask first and name nothing until it answers. Ask about all four uses, linking and AI-assisted mapping (section 7) |
+| CAIA Association | The law asks for none; its terms ask for permission "specifically for each use" and prohibit deep links | Medium; risk medium | Ask first and name nothing until it answers. Once cleared, link to the home page only |
+| CMT Association | No for all four: "can only be used by charterholders" governs use as a credential, not a reference to the program | Medium; risk low to medium | Name under conditions, with names read by a person. Stop and review again on any objection |
+| CQF Institute (Fitch Learning) | No for all four: no rule on the name was found | Medium; risk low | Name under conditions |
+
+What the answers rest on:
+
+- **Naming a program truthfully.** The Lanham Act reaches uses likely to confuse
+  about source or endorsement (15 U.S.C. 1125(a)). Several federal appeals courts
+  protect a truthful reference to another's mark in their own ways (*New Kids on the
+  Block* and *Tabari* in the Ninth Circuit, *Century 21* in the Third, *ISC2* in the
+  Second). The Eleventh Circuit, which covers Florida, has not decided: "We have not
+  yet addressed whether nominative fair use is an affirmative defense" (*Parsons v.
+  Regna*, No. 20-11293, 17 March 2021, unpublished). So the argument in Florida is
+  that no reader is misled, which is why each page carries the notice.
+- **Topic names.** Names and short phrases are not copyrightable (37 CFR 202.1(a)),
+  and facts are not (*Feist*; 17 U.S.C. 102(b)). A detailed outline, a learning
+  objective or a selection of them may be, so none is copied.
+- **An issuer's site terms.** Terms a visitor never agreed to seldom bind in Florida
+  (*Vitacost.com v. McCants*, Fla. 4th DCA 2017), but they can bind someone who
+  knows them, and this project has now read GARP's and the CAIA Association's.
+  Asking them first is prudence and good manners more than a legal duty.
+- **The best argument the other way.** An issuer's terms can withhold a licence but
+  cannot remove a lawful reference, and a letter invites a refusal or silence. The
+  review judged two unnamed programs a smaller cost than a dispute.
+- **Release notes.** "Adds models that relate to some topic areas of the program",
+  never "adds the models for" it.
+
+What the review could not read: *New Kids* itself (the site refused the request), the
+registrations at the United States Patent and Trademark Office, the CMT Association's
+site terms, and the full text of CFA Institute's terms, seen only in excerpts.
+
 Sent to counsel: never (waived 2026-11-25).
