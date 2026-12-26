@@ -4208,22 +4208,25 @@ on. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Kickoff, ONE batched request to the maintainer: open the few
-      public pages this step lists on cfainstitute.org and
-      cmtassociation.org (links given, no account needed) and
-      confirm or correct the topic names and weight ranges this step
-      has drafted from the repository's 2027 file and this roadmap,
-      so that no agent opens those sites (ADR-0016 decision 7); the
-      answer and its date go in each file's `checked` and in the
-      pull request. Then, once, before the merge: review every new
-      syllabus file's mappings and the plan together (AGENTS.md: a
-      mapping changes only with the maintainer's review, recorded in
-      the pull request), with the plan's counts per batch, per wave
-      and per target stated. If GARP has answered by then, decide
-      the two FRM® topic names over the loader's 40 characters,
-      which this step recommends shortening to factual names
-      ("Liquidity and Treasury Risk", "Risk and Investment
-      Management") rather than raising the limit for every file.
+      Kickoff, ONE batched request to the maintainer: if letter 9
+      (GARP, #579) has not gone, copy the address behind "Contact
+      Legal Team" on GARP's terms of use in a browser and say
+      "send"; open the few public pages this step lists on
+      cfainstitute.org and cmtassociation.org (links given, no
+      account needed) and confirm or correct the topic names and
+      weight ranges this step has drafted from the repository's 2027
+      file and this roadmap, so that no agent opens those sites
+      (ADR-0016 decision 7); the answer and its date go in each
+      file's `checked` and in the pull request. Then, once, before
+      the merge: review every new syllabus file's mappings and the
+      plan together (AGENTS.md: a mapping changes only with the
+      maintainer's review, recorded in the pull request), with the
+      plan's counts per batch, per wave and per target stated. If
+      GARP has answered by then, decide the two FRM® topic names
+      over the loader's 40 characters, which this step recommends
+      shortening to factual names ("Liquidity and Treasury Risk",
+      "Risk and Investment Management") rather than raising the
+      limit for every file.
     </requirement>
 
     <requirement>
@@ -10288,9 +10291,9 @@ hygiene.
   `econometrics.garch` passes our series check, and all three pass the
   equality-with-the-registry tests and pickle; scikit-learn is in the `test`
   group only, and `docs/public-api.md` and its fingerprint list the new names.
-- linearmodels installs from a wheel on every CI cell with `econometrics`, its
-  whole closure passes the licence allowlist unchanged; `docs/installation.md`
-  lists it, and a test holds `all` to its rule.
+- linearmodels installs from a wheel on every CI cell with `econometrics`, and
+  its whole closure passes the unchanged licence allowlist;
+  `docs/installation.md` lists it, and a test holds `all` to its rule.
 - Hosted mode refuses a run past each declared limit (`hosted-limit`) and a
   model with the tag `personal circumstances` that `surfaces/hosted.py` does not
   list (`model-not-hosted`), before `compute`, on REST and MCP, with the local
@@ -24727,6 +24730,13 @@ whatever is still open here.
     test's example when every group is installed — Step 8;
   - #525, three of the four rate converters still round in binary — Step 8,
     with the maintainer's decision.
+- From Step 4 (ADR-0016 decision 7; `docs/operations/permissions.md`):
+  - #579, letter 9 to GARP, not sent until the maintainer copies the address
+    from GARP's site — Step 6's kickoff asks for it;
+  - #578, letter 10 to the CAIA Association, sent 2026-12-25 — the first step
+    that runs on or after 2027-01-24 reads the mail and drafts the one
+    follow-up; Steps 27, 35 and 45 ask the maintainer to decide where either
+    letter is unanswered.
 - Contract additions under the contract-change rule: none yet; each step that
   makes one records it here with the step that owns it.
 

@@ -46,8 +46,8 @@ decision 7).
 | Federal Reserve Bank of Atlanta (GDPNow) | [GDPNow inquiry form](https://www.atlantafed.org/en/research-and-data/data/gdpnow/gdpnow-inquiry) | 2026-11-12, by web form; followed up 2026-12-13 | #313 | 2026-12-14, by email from the Bank's digital product team: the four uses may go ahead, consistent with the disclaimers on the Bank's terms of use (section 6) | Granted with conditions: `gdpnow` stays library-only until its reclassification pull request merges (ADR-0005 rule 7) |
 | Federal Reserve Bank of Cleveland (inflation expectations) | public.information@clev.frb.org ([inflation expectations](https://www.clevelandfed.org/indicators-and-data/inflation-expectations), "For further information") | 2026-11-12, by email; followed up 2026-12-13 | #314 | | |
 | CFA Institute (the mark in URL paths) | trademark@cfainstitute.org ([trademark guidance](https://www.cfainstitute.org/programs/candidate-resources/share-achievement)) | 2026-11-12, by email; followed up 2026-12-13 | #315 | 2026-11-13, by email: before answering, they asked for representative mapping pages and whether anything comes from CFA Institute curriculum or other CFA Institute materials | Open: our reply went 2026-11-14; they review our pages before answering (section 8) |
-| GARP (naming the FRM® program) | Its terms of use give a "Contact Legal Team" link; a person opens it, because the site refuses AI tools | Not sent: drafted 2026-12-25 | | | |
-| CAIA Association (naming the CAIA® program) | member@caia.org (its trademark policy, read 2026-12-25) | Not sent: drafted 2026-12-25 | | | |
+| GARP (naming the FRM® program) | Its terms of use give a "Contact Legal Team" link; a person opens it, because the site refuses AI tools | Not sent: drafted 2026-12-25; waits for that address | #579 | | |
+| CAIA Association (naming the CAIA® program) | member@caia.org (its trademark policy, read 2026-12-25) | 2026-12-25, by email | #578 | | |
 
 Letters 1 to 8 went out on 2026-11-12: seven by email from
 nathan.ramos.github@gmail.com, sent at the maintainer's request through the Gmail API
@@ -88,6 +88,15 @@ is recorded above. The close-out is a kickoff item of Phase 6 Step 9's task bloc
 on or after 2027-01-12, read the mail again, close #311, #314 and #315 as "no
 answer" if still silent, and record any reply here; a grant is its own
 reclassification pull request.
+
+**Letter 10 sent 2026-12-25 (Phase 7 Step 4),** to the CAIA Association, by email
+from nathan.ramos.github@gmail.com on the maintainer's word, once they had accepted
+ADR-0016 decision 7. Its follow-up is due from 2027-01-24: the first Phase 7 step
+that runs on or after that day reads the mail, drafts the follow-up if there is no
+answer, sends it on the maintainer's word and records it here. Letter 9, to GARP, has
+not gone: it waits for the address on GARP's terms page, which the maintainer copies
+from a browser, because no agent opens that site. Phase 7 Step 6's kickoff asks for
+it.
 
 ## What each letter asks
 
@@ -543,7 +552,7 @@ Send to the address behind "Contact Legal Team" on GARP's terms of use, which a
 person opens. Section 3 of those terms asks for prior written consent to use GARP's
 name and trademarks, and section 7 refuses AI systems (ADR-0016 decision 7).
 
-> **Subject:** Permission to name the FRM® program on a non-affiliated open-source site
+> **Subject:** Permission to name the FRM® program on the pyeconomics website
 >
 > To GARP's legal team,
 >
@@ -581,7 +590,7 @@ name and trademarks, and section 7 refuses AI systems (ADR-0016 decision 7).
 Email member@caia.org. The Association's terms ask for permission "specifically for
 each use" of its marks and prohibit deep links (ADR-0016 decision 7).
 
-> **Subject:** Permission to name the CAIA® program on a non-affiliated open-source site
+> **Subject:** Permission to name the CAIA® program on the pyeconomics website
 >
 > To the CAIA Association®,
 >
