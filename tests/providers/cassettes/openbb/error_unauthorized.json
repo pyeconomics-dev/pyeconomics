@@ -1,0 +1,1 @@
+{"provider":"openbb","recorded_on":"2026-12-25T12:00:00+00:00","requests":[{"body":{"command":"equity.price.historical","parameters":{"symbol":"IBM"},"provider":"fmp"},"method":"POST","parameters":[],"response":{"body":"{\"error\": \"credential\", \"names\": []}","encoding":"utf-8","headers":{},"status":401},"url":"https://openbb-session.localhost/run"}],"synthetic":true}

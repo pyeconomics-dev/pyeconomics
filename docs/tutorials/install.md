@@ -76,8 +76,9 @@ the command line. Extras add the rest. Ask for them in square brackets, such as
 | `econometrics` | The OLS, GARCH and time-series models, with statsmodels and arch |
 | `sdmx` | The international sources that speak SDMX |
 | `yfinance` | Market prices from Yahoo Finance, for personal use |
+| `openbb` | Commands of your own OpenBB as data, and models inside OpenBB |
 | `ai` | The optional AI narrative of a result, on your own key |
-| `all` | Every extra above but `app` and `ai` |
+| `all` | Every extra above but `app`, `openbb` and `ai` |
 
 Parquet and Arrow exports need [pyarrow](https://arrow.apache.org/docs/python/),
 which pyeconomics never installs for you: add it with `pip install pyarrow`.

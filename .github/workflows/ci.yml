@@ -734,6 +734,16 @@ jobs:
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/parity/bin/python" -I "$check" "$golden" "$RUNNER_TEMP/parity/bin/pyeconomics"
 
+  # Phase 6 Step 16 (ADR-0014 decision 18): the wheel beside OpenBB's own newest
+  # 5.x, on Python 3.12 to 3.14. Not in the `test` aggregate below, so an OpenBB
+  # release or a source's outage cannot block a merge; openbb-weekly.yml runs the
+  # same workflow every week and opens an issue when it fails.
+  openbb-bridge:
+    name: openbb-bridge
+    permissions:
+      contents: read
+    uses: ./.github/workflows/openbb-bridge.yml
+
   # Phase 5 Step 3 (ADR-0013 decisions 2, 9 and 19): the web app in web/, on
   # the Node of web/.nvmrc. The site data and the calculators' precompiled
   # validators are exported twice and must not change; then astro check,
@@ -1149,9 +1159,9 @@ jobs:
   test:
     name: test
     # The single status check that branch protection requires for the whole
-    # matrix and the Pyodide smoke test. ty is deliberately absent. A job
-    # skipped by design (pr-title and dco on a push) passes; a failed or
-    # cancelled one does not.
+    # matrix and the Pyodide smoke test. ty and openbb-bridge are deliberately
+    # absent. A job skipped by design (pr-title and dco on a push) passes; a
+    # failed or cancelled one does not.
     if: always()
     needs: [lint, types, tests, package, pyodide, docs, api-fuzz, clients, mcp-inspector, parity, web, container, lockfile, pr-title, dco]
     runs-on: ubuntu-latest

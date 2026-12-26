@@ -4,12 +4,12 @@
 """The Generator rule as a check: no surface hand-writes a model (Phase 4 Step 10).
 
 ROADMAP §3 and ADR-0012 decision 2: every command, route and tool is generated
-from the registry. Two checks hold the command line, the REST API and the MCP
-server to it:
+from the registry. Two checks hold the command line, the REST API, the MCP
+server and, for the first of them, the OpenBB extension to it:
 
-- **statically**, no string literal in ``src/pyeconomics/cli/``, ``server/`` or
-  ``mcp/`` equals or names a registered model id, docstrings aside (their
-  examples are documentation); ``mcp/headline.py``, the declared list of
+- **statically**, no string literal in ``src/pyeconomics/cli/``, ``server/``,
+  ``mcp/`` or ``integrations/`` equals or names a registered model id, docstrings
+  aside (their examples are documentation); ``mcp/headline.py``, the declared list of
   headline tools, is the one exception;
 - **by construction**, a toy model registered only in a toy registry reaches
   every surface with no code change: the command line generates its run
@@ -58,7 +58,7 @@ pytestmark = LOOPBACK_ONLY
 
 SOURCE = Path(__file__).resolve().parents[2] / "src" / "pyeconomics"
 #: The generated surfaces.
-SURFACES = ("cli", "server", "mcp")
+SURFACES = ("cli", "server", "mcp", "integrations")
 #: The declared list of headline tools: data, reviewed when it changes.
 DECLARED = SOURCE / "mcp" / "headline.py"
 

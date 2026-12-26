@@ -106,6 +106,7 @@ BUILT_IN = (
     "imf",
     "nasdaq_data_link",
     "oecd",
+    "openbb",
     "tiingo",
     "world_bank",
 )

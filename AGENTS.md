@@ -31,6 +31,7 @@ tests/             unit · golden · property · contract · parity · e2e
   fixtures/legacy/ 0.2.x characterization fixtures, byte-exact: never edit
   parity/          the cross-surface parity suite and its stand-in world
   ai/              the AI narrative's tests and synthetic cassettes
+  integrations/    the OpenBB bridge's tests over a scripted OpenBB
   web/             tests for scripts/web (the site data export), and e2e_api.py,
                    the API the web app's Playwright tests run against
 scripts/checks/    the gate's own checks (licences, lock index, dist contents …)
@@ -38,6 +39,8 @@ scripts/clients/   the clients job's helpers (retitle, smoke, compare)
 scripts/mcp/       the mcp-inspector job's helper (the Inspector's checks)
 scripts/parity/    the parity job's helper (the installed wheel's surfaces) and
                    check_deployed.py (a deployed API against the wheel)
+scripts/openbb/    check_bridge.py, the openbb-bridge job's check of both
+                   directions beside OpenBB's own package
 scripts/docs/      export_wasm.py, which the documentation build runs, and
                    pin_wasm.py, which writes the in-browser lockfile by hand
 scripts/web/       the site data export the web app builds from, the
@@ -72,7 +75,8 @@ planning/          roadmodel's planning kit, re-exported by its updater: never e
 The target layout, as phases add it, is in ROADMAP §3: `core/`, `models/`,
 `data/`, `cli/`, `server/` and `mcp/` under `src/pyeconomics/`, with
 `surfaces/` (Phase 4 Step 2, ADR-0012) beneath the last three, and `ai/`
-(Phase 4 Step 11), the optional narrative, beside them.
+(Phase 4 Step 11), the optional narrative, beside them, and `integrations/`
+(Phase 6 Step 16), which other programs load and pyeconomics never does.
 
 ## Registry rules
 
@@ -535,6 +539,57 @@ ADR-0014 decision 16; `docs/data/fallback.md`):
   total, and the page's `Cost` line gives it, so a rerun's cost goes in its
   pull request from the run itself. A run in which any request reported none
   gives no total (`tests/mcp/test_mcp_agent_eval.py`).
+
+From Phase 6 Step 16, which builds the OpenBB bridge (ADR-0014 decision 18;
+`docs/data/openbb.md`):
+
+- The `openbb` extra carries `openbb-core` alone and stays out of `[all]`.
+  `tests/data/test_openbb_closure.py` walks its closure in `uv.lock` and fails on
+  an AGPL or GPL package and on any other `openbb-*` package: OpenBB's source
+  extensions are the user's own choice, and no page tells a user to install an
+  AGPL one without saying so.
+- The meta-provider is `data/providers/openbb.py` (pure) over
+  `data/transport/openbb.py`, the only module that imports OpenBB, and only inside
+  a function. An id is `<openbb provider>:<command>` and then
+  `:<name>=<value>` clauses; the window never travels in the id, and a parameter
+  is never a credential. An example names a command plain `openbb` lists, under
+  the source's own name (`federal_reserve.ny.sofr`): with `openbb[routers]` some
+  commands move to a topic router (`fixedincome.rate.sofr`) and leave the first
+  place. The scripted OpenBB cannot show that; the `openbb-bridge` job's first
+  run did (2026-12-25).
+- A series' class, `llm_use`, attribution and notice come from `SOURCES`. An
+  OpenBB provider joins it only when the terms of one pyeconomics provider cover
+  every dated table it serves (ours, read from its `ProviderInfo`, never copied);
+  a source that marks some series as restricted is held to the marked class
+  (`_marked`), because OpenBB drops the mark. Any other is `byok` and `unclear`.
+  A row moves with the tables of `docs/data/openbb.md`, which
+  `tests/providers/test_provider_openbb.py` holds equal.
+- Nothing read through the bridge is stored, joins a concept, feeds a binding or
+  runs in hosted mode, whatever its class: the provider's own terms are `byok`
+  with storage forbidden, and its one plan allows no model.
+- OpenBB's words never pass on. The transport reads an error by its type and
+  answers a code and plain names; `_run` records OpenBB's warnings and passes on
+  their count. OpenBB copies its dotenv file into the environment when it is
+  imported, so the transport takes the added names out again.
+- `integrations/openbb/router.py` is what the `openbb_core_extension` entry point
+  names. OpenBB loads it with no guard, so it never raises: another major version
+  of `openbb-core` gets an empty router and one warning. It has no postponed
+  annotations, because OpenBB reads each command's real ones. What a command
+  answers is `commands.py`, which imports nothing of OpenBB and runs a model only
+  through `surfaces.invoke`; nothing in pyeconomics imports either
+  (`tests/surfaces/test_surface_layering.py`).
+- OpenBB is loaded once in a process and fixes its home directory then, so every
+  test that needs it takes the session-wide `openbb` fixture (`tests/conftest.py`,
+  `tests/integrations/openbb_support.py`): the real core, a home of its own,
+  scripted extensions and two canaries. A module that imports OpenBB at its top is
+  in a `collect_ignore`, because doctest collection would import it first. Its
+  cassettes are written from that fixture by
+  `tests/integrations/build_openbb_cassettes.py`, never from a live source.
+- ci.yml's `openbb-bridge` job calls `openbb-bridge.yml` (OpenBB's own package at
+  its newest 5.x, Python 3.12 to 3.14) and is no part of `test`: OpenBB's release
+  must not stop a pull request. `openbb-weekly.yml` calls the same file on a
+  schedule and opens an issue on a failure or a timeout. They are two files
+  because a called workflow's job may ask for no permission its caller lacks.
 
 ## Snapshot rules
 

@@ -68,6 +68,7 @@ data/fallback
 data/keys
 data/cache
 data/networks
+data/openbb
 data/international
 data/research
 data/research-finance

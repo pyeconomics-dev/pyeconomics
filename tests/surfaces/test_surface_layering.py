@@ -4,7 +4,7 @@
 """The surfaces' boundaries (ADR-0012 decisions 1 and 2).
 
 - No module under src/pyeconomics/core or data imports a surface package:
-  surfaces, exports, cli, server, mcp or ai.
+  surfaces, exports, cli, server, mcp, ai or integrations.
 - No module under src/pyeconomics/surfaces or exports imports a framework:
   fastapi, starlette, uvicorn, mcp, cyclopts or rich; and exporting a result
   loads no data module (Step 5).
@@ -32,11 +32,19 @@ import pytest
 SRC = Path(__file__).resolve().parents[2] / "src" / "pyeconomics"
 
 #: The packages ADR-0012 puts above core and data.
-SURFACE_PACKAGES = ("surfaces", "exports", "cli", "server", "mcp", "ai")
+SURFACE_PACKAGES = (
+    "surfaces",
+    "exports",
+    "cli",
+    "server",
+    "mcp",
+    "ai",
+    "integrations",
+)
 #: The frameworks the surface core never imports.
 FRAMEWORKS = ("fastapi", "starlette", "uvicorn", "mcp", "cyclopts", "rich")
 #: The surface packages that must run a model through invoke.
-INVOKING_PACKAGES = ("exports", "cli", "server", "mcp", "ai")
+INVOKING_PACKAGES = ("exports", "cli", "server", "mcp", "ai", "integrations")
 #: What only invoke may call to run or bind a model.
 RUNNERS = frozenset({"run", "run_model", "run_batch", "bind", "bind_model"})
 

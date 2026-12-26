@@ -9493,9 +9493,9 @@ already enforces. New conversation per phase-boundary hygiene.
   LeakCheck, and the MCP gate withholds every `forbidden` answer whatever its
   tier.
 
-## Step 16 — OpenBB Bridge
+## Step 16 — OpenBB Bridge ✅
 
-**Status:** Not started
+**Status:** Complete — PR #576 (2026-12-25)
 
 > **Goal:** Integrate with OpenBB's platform in both directions (ROADMAP §4 6.4;
 > ADR-0001; ADR-0014 decision 18), never as a hard or AGPL dependency. An
@@ -9543,6 +9543,8 @@ users get the bridge with the next release.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-25: Balanced Runner-up — Opus 5.6 · XHigh (supersedes Opus 5.5).
 
 **Conversation:** New
 
@@ -10398,6 +10400,14 @@ unnecessary. New conversation per phase-boundary hygiene.
       agreement ends every use of the data with the account;
       whether Databento runs a referral programme was not read.
       Interactive Brokers is deferred (#519), so it has no guide.
+      Step 16 added `openbb` (written by Step 16, 2026-12-25), a
+      `byok` meta-provider with no key, host or limit of its own:
+      each series carries the terms of the OpenBB source behind it.
+      Its guide is `docs/data/openbb.md`, whose tables
+      `tests/providers/test_provider_openbb.py` holds to the
+      provider's own; the premium index links to it instead of a
+      second guide under `docs/data/premium/`, and the matrix has
+      its row. OpenBB sells no data, so it has no referral entry.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Documentation rules, Premium data rules);
@@ -10431,6 +10441,45 @@ unnecessary. New conversation per phase-boundary hygiene.
 
     <requirement>
       Read all files listed in context before making any changes.
+    </requirement>
+
+    <requirement>
+      Permission close-out (added by Step 16, which ran on
+      2026-12-25): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
+    </requirement>
+
+    <requirement>
+      Carried Alpaca provider (added by Step 16, which ran on
+      2026-12-25, from Step 10): Alpaca's 30-day advance written
+      notice went by email on 2026-12-02 (UTC), so 30 days elapse on
+      2027-01-01 (Alpaca Support replied 2026-12-02 that a library
+      each user runs with their own credentials for personal analysis
+      fits personal, non-commercial use; a multi-user or public app
+      needs written approval). If this step runs on or after
+      2027-01-01, include `alpaca` here (`https://data.alpaca.markets`,
+      `/v2` US stock bars and `/v1beta3` crypto bars; two-part
+      header credentials `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY`
+      via `Authentication.in_parts`; Basic 200/min, Algo Trader Plus
+      10,000/min; `X-RateLimit-Limit`, `-Remaining` and `-Reset`;
+      no referral link because Alpaca Securities LLC is FINRA CRD
+      288202; synthetic cassettes, notices, docs and owner smoke),
+      with its key in this step's kickoff request; otherwise carry
+      this requirement into the next Phase 6 step's task block.
     </requirement>
 
     <requirement>
@@ -11852,7 +11901,7 @@ workflow above maps directly to the corresponding row below.
 | 13   | Bloomberg: mappings, consensus | GPT-6.3 Astra   | Deferred — #444    |
 | 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Complete — PR #526 |
 | 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Complete — PR #563 |
-| 16   | OpenBB bridge                  | GPT-6.3 Astra   | Not started        |
+| 16   | OpenBB bridge                  | GPT-6.3 Astra   | Complete — PR #576 |
 | 17   | Guides + referral links        | GPT-6.3 Astra   | Not started        |
 | 18   | Release: the next minor        | GPT-6.3 Astra   | Not started        |
 | 19   | QA + verify-phase06.sh         | GPT-6.3 Astra   | Not started        |
@@ -12220,6 +12269,11 @@ whatever is still open here.
   each in its issue: `ib_async` 3.1.0 declares `BSD-2-Clause` and no longer
   pins `tzdata` below 2026, Interactive Brokers now releases its own TWS API
   client under the GPL (#519), and `tradingeconomics` is 4.6.0 (#520).
+- From Step 16 (2026-12-25): the permission close-out and the carried Alpaca
+  provider copied into Step 17's task block, both still before their dates; and
+  what Step 16 shipped written into Step 17's context (the `openbb` guide stands
+  outside `docs/data/premium/`). Bloomberg is deferred (#444), so nothing of it
+  was built.
 - From the maintainer (2026-12-03): the operator switch to Pyeconomics LLC,
   which this roadmap had listed as outside its steps, together with the
   assignment of the project's intellectual property and the trademark filing —

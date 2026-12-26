@@ -11,8 +11,8 @@ it), and answers from the case's cassette, so the provider builds, sends and
 parses exactly what it does live. The result must equal the plain replay's, and
 the proxy must have seen one ``CONNECT`` line per request and nothing more.
 
-yfinance declares no host: it sends through its own session, never this
-transport, so it is not here.
+yfinance and openbb declare no host: each sends through its own session, never
+this transport, so neither is here.
 """
 
 from __future__ import annotations

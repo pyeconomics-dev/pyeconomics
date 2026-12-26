@@ -193,6 +193,11 @@ WRDS (#518), Interactive Brokers (#519), Trading Economics (#520), Macrobond
 (#521) and Morningstar Direct (#522). Alpaca's review is carried to a later
 step.
 
+A command of your own OpenBB (`openbb:<provider>:<command>`) is a provider series
+and never a candidate: what answers it depends on the OpenBB extensions you
+installed, so it cannot promise a concept's definition. [OpenBB](openbb.md) says
+how to read one.
+
 ## The definition checklist
 
 Each candidate below was compared with its concept on five points: the measure,

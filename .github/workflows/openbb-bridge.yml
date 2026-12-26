@@ -1,0 +1,82 @@
+# .github/workflows/openbb-bridge.yml
+# pyeconomics beside a real OpenBB 5 (Phase 6 Step 16; ADR-0014 decision 18).
+# Two workflows call it: ci.yml on every pull request and push, outside the
+# `test` aggregate, because OpenBB's releases and a data source's outage are not
+# this repository's to fix and must not block a merge; and openbb-weekly.yml,
+# which opens an issue when it fails.
+#
+# It builds the wheel and installs it with its `openbb` extra and OpenBB's own
+# `openbb` package at the newest 5.x, then checks both directions with
+# scripts/openbb/check_bridge.py: a model run from `obb` and over `openbb-api`,
+# and the `openbb` provider over a source that needs no key. It holds no secret.
+# OpenBB's bundle does not resolve on Python 3.15 (ADR-0014 [S24]), so the
+# matrix ends at 3.14; `openbb-core` alone is tested on every CI cell.
+name: openbb-bridge
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  bridge:
+    name: OpenBB 5 on Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up uv and Python ${{ matrix.python }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.10"
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - name: Build the wheel
+        run: uv build --wheel
+      # Outside the checkout, so OpenBB finds the installed wheel's entry point
+      # and never the source tree.
+      - name: Install the wheel with its openbb extra beside OpenBB 5
+        shell: bash
+        env:
+          PYTHON: ${{ matrix.python }}
+        run: |
+          set -euo pipefail
+          wheel=$(ls "$PWD"/dist/*.whl)
+          uv venv --python "$PYTHON" "$RUNNER_TEMP/openbb"
+          uv pip install --python "$RUNNER_TEMP/openbb/bin/python" "${wheel}[openbb]" "openbb>=5,<6"
+          uv pip list --python "$RUNNER_TEMP/openbb/bin/python" | grep -i "^openbb\|^pyeconomics"
+      - name: Build OpenBB's Python package
+        run: |
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/openbb/bin/openbb-build"
+      - name: Run models from OpenBB's Python API
+        env:
+          CHECK: ${{ github.workspace }}/scripts/openbb/check_bridge.py
+        run: |
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/openbb/bin/python" -I "$CHECK" extension
+      - name: Read a series through OpenBB
+        env:
+          CHECK: ${{ github.workspace }}/scripts/openbb/check_bridge.py
+        run: |
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/openbb/bin/python" -I "$CHECK" provider
+      - name: Read the commands from openbb-api
+        env:
+          CHECK: ${{ github.workspace }}/scripts/openbb/check_bridge.py
+        run: |
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/openbb/bin/python" -I "$CHECK" api
