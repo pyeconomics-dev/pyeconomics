@@ -168,6 +168,8 @@ pass: it fetches nothing, evaluates no code and opens no address. A refused inpu
 is an `OpenBBError` that begins with the [problem's](../problems.md) name, such
 as `invalid-input`.
 
-`openbb-api` serves the same three commands under `/api/v1/pyeconomics/`, and
-lists them in its `/widgets.json`. There, `run` is a `POST` whose query names the
-model (`?model_id=foundations.time_value`) and whose JSON body is its inputs.
+`openbb-api` serves the same three commands under `/api/v1/pyeconomics/`. There,
+`run` is a `POST` whose query names the model
+(`?model_id=foundations.time_value`) and whose JSON body is its inputs. Its
+`/widgets.json` lists `models` and `describe` only, because OpenBB makes no
+widget of a `POST` command.

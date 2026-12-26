@@ -18,8 +18,9 @@ direction is seen here first. Each part runs in a process of its own:
     one that uses the network, so it tries a second source when the first does
     not answer.
 ``api``
-    ``openbb-api`` starts on loopback, lists the commands in ``/widgets.json``
-    and runs a model over HTTP.
+    ``openbb-api`` starts on loopback, lists ``models`` and ``describe`` in
+    ``/widgets.json`` (OpenBB makes no widget of a ``POST`` command, so ``run`` is
+    looked for in ``/openapi.json``) and runs a model over HTTP.
 
 It prints counts, names and versions, and no value a source sent.
 
@@ -46,7 +47,7 @@ from pyeconomics import data, registry
 from pyeconomics.core.canonical import canonical_json
 from pyeconomics.surfaces import envelope, invoke
 
-COMMANDS: Final = ("describe", "models", "run")
+COMMANDS: Final = {"describe": "get", "models": "get", "run": "post"}
 #: Keyless series, each asked in turn until one answers, and the class it takes.
 SOURCES: Final = (
     ("openbb:federal_reserve:federal_reserve.ny.sofr", "byok"),
@@ -186,10 +187,18 @@ def check_api() -> None:
                 if isinstance(widget, dict)
             }
             ours = sorted(e for e in endpoints if "/pyeconomics/" in f"/{e}")
+            listed = {e.rpartition("/")[2] for e in ours}
+            read = {name for name, method in COMMANDS.items() if method == "get"}
             _require(
-                {e.rpartition("/")[2] for e in ours} == set(COMMANDS),
-                f"/widgets.json lists {ours}",
+                read <= listed <= set(COMMANDS), f"/widgets.json lists {sorted(listed)}"
             )
+            served = {
+                path.rpartition("/")[2]: method
+                for path, methods in _ask(f"{base}/openapi.json")["paths"].items()
+                if "/pyeconomics/" in path
+                for method in methods
+            }
+            _require(served == COMMANDS, f"/openapi.json serves {served}")
             model_id, inputs = _first_model_of_each_domain()[0]
             query = urllib.parse.urlencode({"model_id": model_id})
             answer = _ask(f"{base}/api/v1/pyeconomics/run?{query}", inputs)
@@ -204,7 +213,9 @@ def check_api() -> None:
                 process.wait(timeout=30)
             except subprocess.TimeoutExpired:
                 process.kill()
-    _say(f"api: {len(endpoints)} widgets, ours {ours}")
+    _say(
+        f"api: {len(endpoints)} widgets, ours {ours}; {model_id} runs to the same bytes"
+    )
 
 
 CHECKS: Final = {
