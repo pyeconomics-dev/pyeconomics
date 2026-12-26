@@ -302,7 +302,9 @@ plan rather than shipping half-done.
 **ADR-0015: drafted decisions.** Step 3 writes these as the ADR's decisions,
 each with its alternatives and sources, for the maintainer to accept or amend;
 the defaults below are this roadmap's recommendations, and every website step
-builds to the accepted text:
+builds to the accepted text. (Amended 2026-12-25, Step 3: items 4 to 7 and 12
+now say what ADR-0015 decides where the draft could not stand; the ADR gives
+each reason.)
 
 1. **Three layouts.** Every page type belongs to one: the Library (home,
    `/models/`, domain pages, `/data/`, search results, `/coverage/`), the
@@ -319,20 +321,24 @@ builds to the accepted text:
    compact, the Field Guide at a reading measure), the same for the public site
    and the local app; Literata and STIX Two Math stay.
 4. **Previews and runs.** A preview — the home page's answer, a Field Guide
-   example — shows a published example's result from the site data; changing an
-   assumption sends a real run through the same API; no model is reimplemented
-   in the browser.
-5. **A result's lifecycle.** A displayed result is bound to the inputs it ran
-   with: editing an input marks it stale at once and turns its downloads off
-   until it runs again; every copy and download hands over the displayed run's
-   bytes; nothing on a page mixes two runs.
-6. **One availability rule.** One function in `web/src/lib/` decides whether a
-   concept or a bound model is served here (the hosted snapshot), in the local
-   app, or in Python only (a library-only source), and every page, filter, count
-   and action reads it.
-7. **Search at scale.** Pagefind stays; an exact title, id or alias ranks first;
-   facets for domain, syllabus, level, status and cost; results paged; tested
-   over 1,500 synthetic entries.
+   example — shows a published example from the site data and offers one
+   assumption with three to five published values, each with its own steps and
+   answer, so choosing one sends nothing; the calculator opens on the same
+   example by its id (`?example=`); any number of the visitor's own is a real
+   run through the API; no model is reimplemented in the browser.
+5. **A result's lifecycle.** A displayed result is bound to the request it was
+   sent with: editing an input marks it stale at once and turns its downloads
+   off until it runs again; JSON hands over the displayed bytes, and every other
+   format repeats the displayed run's own request, which the page says reads the
+   source again for live data; nothing on a page mixes two runs.
+6. **One availability rule.** One function in `web/src/lib/availability.ts`
+   decides whether a concept or a bound model's live data is served here (the
+   hosted snapshot), in the local app, or in Python only (a series that needs
+   parameters), and every page, filter, count and action reads it.
+7. **Search at scale.** Pagefind stays; an exact title, id or other name (a
+   model's tag) is looked up and comes first; facets for domain, syllabus,
+   level, evidence status and cost; results paged; tested over 1,500 synthetic
+   entries.
 8. **The coverage presentation.** `/coverage/` shows each syllabus's topics with
    their entries as planned (scheduled or deferred), implemented or verified,
    with counts and links, and claims nothing beyond the statuses.
@@ -347,9 +353,9 @@ builds to the accepted text:
     look: it is styled from the kit, and shared files are rebased, never merged
     (the Parallel-phase rule).
 12. **The protocol's additions.** New visitor tasks for the Field Guide, the
-    hand-off and the coverage matrix, and the 320 and 412 px widths, dated in
-    `docs/design/dogfooding.md`'s change log; personas, rubric, severity scale
-    and stopping rule unchanged.
+    hand-off (Step 2) and the coverage matrix (Step 3), and the 320 and 412 px
+    widths, dated in `docs/design/dogfooding.md`'s change log; personas, rubric,
+    severity scale and stopping rule unchanged.
 
 **ADR-0016: drafted decisions.** Step 4 writes these as the ADR's decisions,
 each with its alternatives and sources, for the maintainer to accept or amend;
@@ -531,8 +537,8 @@ decisions:
 - **Both-builds rule.** Every website step serves the public site and the local
   app: a change is checked in the app build too (`npm run e2e:local`), which
   carries no analytics, error tracking or sign-up form, and Phase 6's
-  `/settings/` page, once on `main`, is styled from the same kit (ROADMAP §4
-  7.6: coordinate under §5).
+  `/settings/` page, on `main` since 2026-12-21, is styled from the same kit
+  (ROADMAP §4 7.6: coordinate under §5).
 - **Width rule.** Every page reflows from 320 CSS px to wide desktop with only
   wide content scrolling in its own box, and is checked at 320, 390, 412 and
   1440 px in both themes (Steps 2 and 5).
@@ -2373,9 +2379,9 @@ conversation per phase-boundary hygiene.
 
 ---
 
-## Step 3 — 7A ADR-0015: Website Experience
+## Step 3 — 7A ADR-0015: Website Experience ✅
 
-**Status:** Not started
+**Status:** Complete — PR #574 (2026-12-25)
 
 > **Goal:** Write `docs/adr/0015-website-experience.md` from
 > `docs/adr/template.md`: the decisions this roadmap's Overview drafts under
@@ -2396,25 +2402,27 @@ conversation per phase-boundary hygiene.
 
 |               |          | Cost              | Balanced          | Quality           |
 | ------------- | -------- | ----------------- | ----------------- | ----------------- |
-| **Pick**      | Model    | **GPT-6.3 Astra** | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
+| **Pick**      | Model    | **Sonnet 5.6**    | **Opus 5.6**      | **Opus 5.6**      |
+|               | Platform | Claude Code       | Claude Code       | Claude Code       |
+|               | Level    | XHigh             | High              | XHigh             |
+|               | ECI      | ≈171              | ≈172.5            | ≈173.7            |
+|               | Price    | ≈$3.72/1M         | ≈$6.76/1M         | ≈$8.29/1M         |
+| **Runner‑up** | Model    | **GPT-6.3 Astra** | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
 |               | Platform | Codex             | Codex             | Codex             |
 |               | Level    | Low               | High              | XHigh             |
-|               | ECI      | ≈169.9            | ≈172.3            | ≈173.5            |
+|               | ECI      | ≈169.9            | ≈172.3            | ≈173.6            |
 |               | Price    | $8.57/1M          | $9.29/1M          | $10.44/1M         |
-| **Runner‑up** | Model    | **Gemini Neon**   | **Fable 5.2**     | **Fable 5.2**     |
-|               | Platform | Antigravity       | Claude Code       | Claude Code       |
-|               | Level    | High              | High              | XHigh             |
-|               | ECI      | ≈169.3            | ≈170.1            | ≈171.3            |
-|               | Price    | $10.29/1M         | $14.20/1M         | $17.81/1M         |
-| **Backup**    | Model    | **Fable 5.2**     | **Gemini Neon**   | **Gemini Neon**   |
-|               | Platform | Claude Code       | Antigravity       | Antigravity       |
+| **Backup**    | Model    | **Gemini Neon**   | **Gemini Neon**   | **Gemini Neon**   |
+|               | Platform | Antigravity       | Antigravity       | Antigravity       |
 |               | Level    | Medium            | High              | XHigh             |
-|               | ECI      | ≈168.9            | ≈169.3            | 170.5             |
-|               | Price    | $13.24/1M         | $10.29/1M         | $20.14/1M         |
+|               | ECI      | ≈168.5            | ≈169.7            | 170.9             |
+|               | Price    | $9.08/1M          | $10.29/1M         | $20.05/1M         |
 
 Ranked for planning, high complexity, novel. Price: list $ per 1M tokens (3 in :
 1 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-25: Quality Pick — Opus 5.6 · XHigh.
 
 **Conversation:** New
 
@@ -2423,18 +2431,23 @@ estimated from the model's measured levels or its previous version's.
 > XHigh; Cost Runner-up was Sonnet 5.5; Balanced Runner-up was GPT-6.3 Astra;
 > Quality Runner-up was GPT-6.3 Astra; Cost Backup was Gemini Neon.
 
+> Settings updated 2026-12-25: was GPT-6.3 Astra · Low, High and XHigh as the
+> Cost, Balanced and Quality Picks; Gemini Neon · High, Fable 5.2 · High and
+> Fable 5.2 · XHigh as the Runners-up; and Fable 5.2 · Medium, Gemini Neon ·
+> High and Gemini Neon · XHigh as the Backups. The day's ranking puts Opus 5.6
+> first, and the maintainer approved running the step on it.
+
 **Model rationale:** Planning is PRIMARY and multimodal SECONDARY: twelve
 interacting decisions on information architecture, layouts, state and data flow,
 informed by Step 2's captures, that fourteen later steps build on. Complexity is
 High and the work is novel: the site's structure changes for the first time
 since ADR-0013, and a wrong call on the result lifecycle or the availability
-rule costs a rebuild later. On the step alone, the Quality Pick fits best:
-GPT-6.3 Astra on Codex at Intelligence XHigh, because no later step may reopen
-these decisions and each must hold against the 36 findings at once. The Balanced
-Pick (GPT-6.3 Astra at High) is the same model with less room for the
-cross-checks, and the Cost Pick (GPT-6.3 Astra at Low) trades depth on a
-document the whole website track inherits. New conversation per phase-boundary
-hygiene.
+rule costs a rebuild later. On the step alone, the Quality Pick fits best: Opus
+5.6 on Claude Code at XHigh, because no later step may reopen these decisions
+and each must hold against the 36 findings at once. The Balanced Pick (Opus 5.6
+at High) is the same model with less room for the cross-checks, and the Cost
+Pick (Sonnet 5.6 at XHigh) trades depth on a document the whole website track
+inherits. New conversation per phase-boundary hygiene.
 
 ```xml
 <task>
@@ -3098,6 +3111,15 @@ phase's widest contract. New conversation per phase-boundary hygiene.
       `/coverage/` counts every registered model as verified. The
       parent estimates 250–350 entries for the CFA Program and
       1,000–1,500 for the whole canon (ROADMAP §4 7.1).
+    - ADR-0015 (Step 3) decision 4 asks the worked-example
+      contract for more than a seeded draw. Beside its
+      instrumentation each model declares the question its page
+      opens with (one plain sentence, its wording rule under the
+      ADR's "More information"), the sentence that answers it with
+      the example's values, and one adjustable input with three to
+      five published values; the contract also covers the model's
+      own first example worked through for each value. Decision 8
+      here settles the shapes.
     - The parent leaves to this roadmap the FRM, CAIA and CIPM
       targets (7.6 acceptance criteria), the order of batches by
       demand (7.1) and the batch structure (7.2), and requires
@@ -3141,7 +3163,8 @@ phase's widest contract. New conversation per phase-boundary hygiene.
 
     Files to read (every file before drafting):
     - `docs/adr/README.md`, `docs/adr/template.md`, ADR-0003,
-      ADR-0004, ADR-0008 and ADR-0013 (decision 12).
+      ADR-0004, ADR-0008, ADR-0013 (decision 12) and ADR-0015
+      (decisions 4, 7 and 8).
     - `docs/roadmap/ROADMAP.md` §4 Phase 7 and §5 ("Model quality
       & governance", "Release & tagging", "Legal & brand
       guardrails").
@@ -3266,9 +3289,9 @@ phase's widest contract. New conversation per phase-boundary hygiene.
 > that disagree about whether a series can be charted here — six parameterized
 > series pass the chart filter today (25) — and local instructions under a chart
 > heading (26); and a mobile header that overflows at 320 px (32). The result's
-> lifecycle and the availability rule follow ADR-0015, in
-> `web/src/lib/results.ts` and `web/src/lib/explorer.ts`, so the Workbench steps
-> restyle them without reopening them. Parent: ROADMAP §4 7.6 item 3;
+> lifecycle and the availability rule follow ADR-0015 (decisions 5 and 6), in
+> `web/src/lib/results.ts` and `web/src/lib/availability.ts`, so the Workbench
+> steps restyle them without reopening them. Parent: ROADMAP §4 7.6 item 3;
 > `docs/design/phase07-findings.md`.
 
 **Branch:** `feature/phase07-step5-site-defects`
@@ -3574,13 +3597,14 @@ conversation per phase-boundary hygiene.
 
     Current state (as of Phase 6, after Phase 7 Step 4):
 
-    - ADR-0015 (Step 3) fixes a result's lifecycle (a run is bound
-      to the inputs it was sent with; an edit marks the answer
-      stale; a response for older inputs is dropped; exports act
-      only on the displayed run) and one availability rule for
-      series (one function deciding chart here, local app, or
-      Python only, from the snapshot flag, the parameters and the
-      server's mode).
+    - ADR-0015 (Step 3) fixes a result's lifecycle (decision 5: a
+      run is bound to the request it was sent with; an edit marks
+      the answer stale; a response for older inputs is dropped;
+      exports act only on the displayed run) and one availability
+      rule (decision 6: `here`, `local` or `python`, from the
+      snapshot flag, the parameters and the server's mode, with
+      the counts it gave on 2026-12-25: 104, 62 and 7 hosted; 166,
+      0 and 7 local).
     - The calculator island is `web/src/components/calculator/`
       (`Calculator.tsx`, `CalculatorForm.tsx`, `ResultPanel.tsx`,
       `ProblemPanel.tsx`), runs go through
@@ -3628,14 +3652,18 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Implement the result lifecycle: each run carries the inputs
-      it was sent with (a digest of the canonical inputs, never
-      stored outside the island's memory); an edit marks the
-      displayed answer stale at once, in words and to assistive
-      technology; a response whose inputs are not the form's
-      current ones is discarded; and "copy JSON", the JSON
+      Implement the result lifecycle: each run keeps the query and
+      body text it was sent with, in the island's memory and
+      nowhere else, and its result is current only while the form
+      would send the same request (so undoing an edit makes it
+      current again); an edit marks the displayed answer stale at
+      once, in words beside the answer and Run and to assistive
+      technology, and cancels a run in flight; a response to any
+      other request is discarded; a refused run replaces the
+      result it would have updated; and "copy JSON", the JSON
       download and every `?format=` download act only on the
-      displayed run, refusing while it is stale. Test the review's
+      displayed run's request, refusing while it is stale. Code
+      panels say that they follow the form. Test the review's
       path in `calculator.spec.ts`: run the monthly annuity,
       change 500 to 800, then enter an invalid payment; and a run
       whose response is delayed past an edit (hold the request, as
@@ -3646,16 +3674,21 @@ conversation per phase-boundary hygiene.
       Verify JSON and CSV downloads against the displayed run,
       including after a change of data profile, by comparing the
       downloaded bytes with the run's canonical bytes (JSON) and
-      its table (CSV).
+      its table (CSV). Where the run read live data, say beside
+      every format but JSON that the file reads the source again
+      (ADR-0015 decision 5).
     </requirement>
 
     <requirement>
-      Add `availability(concept, mode)` to
-      `web/src/lib/explorer.ts` (or the module ADR-0015 names)
-      returning one of the accepted kinds, and make the `/data/`
-      filter, its counts, each concept's label and the concept
-      page's action all call it. Test it over every entry of
-      `concepts.json` in hosted and local modes (unit), and in
+      Move `availability(concept, mode)` from
+      `web/src/lib/explorer.ts` to `web/src/lib/availability.ts`,
+      returning `here`, `local` or `python` with the words for
+      each, and add the same for a bound model's live data; make
+      the `/data/` filter, its counts, each concept's label and
+      the concept page's action all call it, and fail a unit test
+      on any other reader of the flags it reads. Test it over
+      every entry of `concepts.json` and every bound model in
+      hosted and local modes (unit), and in
       Playwright for long-run CPI and the manual CAPE inputs (26).
     </requirement>
 
@@ -3682,9 +3715,10 @@ conversation per phase-boundary hygiene.
 - The review's edit path and a delayed response both leave no stale answer shown
   as current and no export of a stale run, under `calculator.spec.ts`; downloads
   equal the displayed run after a profile change.
-- One availability function decides the filter, counts, labels and action for
-  every catalog entry in hosted and local modes, under unit and Playwright
-  tests, and no parameterized series passes the chart filter.
+- One availability function (`web/src/lib/availability.ts`) decides the filter,
+  counts, labels and action for every catalog entry and a bound model's live
+  data in hosted and local modes, under unit and Playwright tests, and no
+  parameterized series passes the chart filter.
 - No page scrolls sideways at 320 px or at 400% zoom (`pages.spec.ts`), and the
   header fits.
 - Rows 19, 20, 25, 26 and 32 of the findings ledger carry their passing checks.
@@ -4262,13 +4296,14 @@ on. New conversation per phase-boundary hygiene.
 > (ROADMAP §4 7.6 item 4): tokens for the Library, Workbench and Field Guide
 > layouts in `web/src/styles/global.css` and `tokens.css`, each new colour
 > paired in `web/tests/unit/tokens.test.ts`; distinct weights for labels, long
-> text, formulas, values and ids (finding 31); 44 px touch targets, visible
-> focus, Escape and focus return, the skip link and reduced motion as rules
-> every component meets (33); the late-font work Phase 5 left open — the Linux
-> desktop rewrap and the unmeasured platforms (#359) and the bond breadcrumb at
-> 412 px (#409); and the shadcn/ui components restyled through tokens only, so
-> Steps 9 to 16 compose pages from one kit. Parent: ROADMAP §4 7.6 item 4;
-> AGENTS.md Design rules.
+> text, formulas, values and ids (finding 31); 44 px targets for primary
+> controls, visible focus, Escape and focus return, the skip link and reduced
+> motion as rules every component meets (33); the table that holds every page to
+> its layout; the late-font work Phase 5 left open — the Linux desktop rewrap
+> and the unmeasured platforms (#359) and the bond breadcrumb at 412 px (#409);
+> and the shadcn/ui components restyled through tokens only, so Steps 9 to 16
+> compose pages from one kit. Parent: ROADMAP §4 7.6 item 4; AGENTS.md Design
+> rules.
 
 **Branch:** `feature/phase07-step7-design-system`
 
@@ -4579,9 +4614,12 @@ New conversation per phase-boundary hygiene.
       ordinary density, and Android, macOS and iOS were never
       measured; #409: the bond-pricing breadcrumb rewraps at 412
       px, a 24 px shift that costs Lighthouse its 90.
-    - ADR-0015 (Step 3) fixes the layouts, the touch-target size
-      and the interaction rules; Step 5 fixed the 320 px overflow;
-      Phase 6 Step 9's `/settings/` page, if merged, is in the app
+    - ADR-0015 (Step 3) fixes the layouts and which page takes
+      which (decision 1), the tokens and the three densities (3),
+      the two target sizes and what a primary control is (9), and
+      that the settings page changes its look and nothing else
+      (11); Step 5 fixed the 320 px overflow; Phase 6 Step 9's
+      `/settings/` page, on `main` since 2026-12-21, is in the app
       build only.
 
     Files to read (every file before drafting):
@@ -4612,20 +4650,32 @@ New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Add the tokens ADR-0015 names (type scale steps for labels,
-      values and ids; spacing; surfaces for the Workbench and the
-      Field Guide) to both themes, each new colour joining `TEXT`
-      or `BOUNDARIES` in `tokens.test.ts`; restyle the shadcn/ui
-      components through tokens only.
+      Write `web/src/lib/layouts.ts` (`LAYOUTS`, ADR-0015 decision
+      1's table) and have `Base.astro` write `data-layout` on
+      `<body>`, failing the build on a route the table lacks;
+      `site.test.ts` holds every built page to it.
     </requirement>
 
     <requirement>
-      Add `web/tests/e2e/targets.spec.ts`: every interactive
-      element on the sample pages is at least 44 × 44 CSS px or
-      has the spacing WCAG 2.2's target-size criterion allows, has
-      a visible focus indicator in both themes, and a menu or
-      dialog closes on Escape and returns focus; the skip link
-      reaches the main landmark.
+      Add the tokens ADR-0015 decision 3 names (type steps for
+      labels, values, answers and ids; the reading measure; the
+      two target sizes; surfaces for a tool's panel and an answer)
+      to both themes, each new colour joining `TEXT` or
+      `BOUNDARIES` in `tokens.test.ts`; set the three spacing
+      names for each `data-layout`, with a test that such a rule
+      sets nothing else; turn ligatures off in code (B2); restyle
+      the shadcn/ui components through tokens only.
+    </requirement>
+
+    <requirement>
+      Add `web/tests/e2e/targets.spec.ts`: on the sample pages
+      every primary control (ADR-0015 decision 9's list) has a
+      target of at least 44 × 44 CSS px; every other target is at
+      least 24 × 24 or has the spacing WCAG 2.2's criterion
+      allows, a link inside a sentence exempt; each has a visible
+      focus indicator in both themes; a menu or dialog closes on
+      Escape and returns focus; and the skip link reaches the main
+      landmark.
     </requirement>
 
     <requirement>
@@ -4640,10 +4690,12 @@ New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      If Phase 6's `/settings/` page is on `main`, render it from
-      the kit in the app build and add it to the local suite's
-      checks; if not, add the kit's rules to the AGENTS.md Website
-      rules so Phase 6 Step 9 builds on them.
+      Render Phase 6's `/settings/` page from the kit as a
+      Workbench page in the app build, its text, fields and
+      requests unchanged and `key-settings.spec.ts` passing
+      unedited; and add to `tests/local/local-app.spec.ts` a check
+      that the app has every page the site has, plus `/settings/`
+      (ADR-0015 decisions 10 and 11).
     </requirement>
 
     <requirement>
@@ -4660,8 +4712,11 @@ New conversation per phase-boundary hygiene.
 - The token set covers every layout ADR-0015 names in both themes, with every
   new colour pair passing `tokens.test.ts`, and no component carries a one-off
   class.
-- `targets.spec.ts` passes on the sample pages: target size, visible focus,
-  Escape and focus return, and the skip link.
+- Every built page carries the layout ADR-0015 gives its route (`site.test.ts`).
+- `targets.spec.ts` passes on the sample pages: both target sizes, visible
+  focus, Escape and focus return, and the skip link.
+- `/settings/` renders from the kit in the app build with `key-settings.spec.ts`
+  unedited.
 - #409 is closed with `late-fonts.spec.ts` passing at 412 px; #359 is closed or
   carries a dated comment with the measured remainder per platform and its
   owner.
@@ -5205,7 +5260,8 @@ the measurements make unnecessary. New conversation per phase-boundary hygiene.
 > that takes a fraction of a phone's height, with a compact newsletter entry
 > whose full consent appears at sign-up and every required notice and grouped
 > link still reachable (34). The local app's header carries no sign-up form and
-> links Phase 6's settings page where it exists. Parent: ROADMAP §4 7.6 item 5.
+> links Phase 6's settings page. The header's Field Guide link comes with its
+> pages in Step 15. Parent: ROADMAP §4 7.6 item 5; ADR-0015 decision 2.
 
 **Branch:** `feature/phase07-step9-navigation`
 
@@ -5513,6 +5569,12 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       header's search box hydrates with `client:interaction`.
     - Step 5 made the header reflow at 320 px; Step 7 built the
       kit and `targets.spec.ts`.
+    - ADR-0015 decision 2 fixes the frame: Models, Data and search
+      visible at every width; menus as the platform's popover,
+      with no script and no change to the policy; a phone's search
+      icon opening `/search/` with its box focused; and a footer
+      of at most 480 px at 390 × 844 with its link groups folded
+      and no notice folded.
     - Findings 04, 05, 33 and 34 and issue #372 (with its other
       parts owned by Steps 12 and 13, per the ledger) belong to
       this step.
@@ -5547,9 +5609,12 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       Rebuild the header and phone menu from the kit: primary
       links Models, Data and search; domains in a Models menu,
       each planned domain labelled and leading to its empty-state
-      page with its coverage link and a next choice;
+      page with its coverage link and a next choice; the secondary
+      links where there is room and in the menu where there is
+      not. Build each menu on `popover` and check in Chromium,
+      Firefox and WebKit that Escape closes it and returns focus.
       `navigation.spec.ts` drives both by keyboard and touch at
-      320, 390 and 1440 px in both themes.
+      320, 390, 412 and 1440 px in both themes.
     </requirement>
 
     <requirement>
@@ -5557,7 +5622,8 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       form with its consent on `/newsletter/`, or a compact form
       that keeps every statement the Growth signal rules require),
       the required notices and the grouped links; a test measures
-      its height on a 390 × 844 phone against ADR-0015's limit.
+      its height on a 390 × 844 phone against ADR-0015's limit
+      (480 px).
     </requirement>
 
     <requirement>
@@ -5578,9 +5644,9 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
 
 ### Step 9 acceptance criteria
 
-- Models, Data and search are one action away on every page at 320, 390 and 1440
-  px in both themes, under `navigation.spec.ts`; every domain is under Models,
-  planned ones labelled before the click.
+- Models, Data and search are one action away on every page at 320, 390, 412 and
+  1440 px in both themes, under `navigation.spec.ts`; every domain is under
+  Models, planned ones labelled before the click.
 - The footer fits ADR-0015's phone height with every notice and link group
   reachable, and the app build carries no sign-up form.
 - Rows 04, 05, 33 and 34 of the findings ledger carry their passing checks, and
@@ -5608,9 +5674,11 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
 > own examples, runs the model, and writes a worked example — the givens, the
 > formula from the card, each step with its symbol, value and unit, and the
 > answer — in our own words, the same for the same seed; the sixteen headline
-> models and every model the Field Guide's first pages need instrumented; worked
-> examples and study paths for every syllabus in `syllabi/` exported to the site
-> data (`worked.json`, `paths.json`) and generated into the documentation; and a
+> models and `econometrics.ols`, the Field Guide's first pages, instrumented;
+> their own first examples worked through once for each published choice of one
+> assumption (ADR-0015 decision 4), and study paths for every syllabus in
+> `syllabi/`, exported to the site data (`worked.json`, `paths.json`) and
+> generated into the documentation; and a
 > guard that keeps all of it from becoming exam preparation. Step 15 gives it
 > the Field Guide layout; each batch instruments its own models. Parent: ROADMAP
 > §4 7.4.
@@ -5922,6 +5990,11 @@ hygiene.
       intermediate values recorded from inside `compute`, a seeded
       generator, the forbidden patterns, and what a study path
       holds.
+    - ADR-0015 (Step 3) decision 4 fixes what a preview shows: the
+      model's own first example, with one assumption offered at
+      three to five published values and a complete worked example
+      for each. Its "More information" fixes how a page's question
+      is worded and names the first Field Guide pages.
     - Step 6 added the syllabi (CFA® Program 2026 and 2027, FRM®,
       CAIA®, CIPM®, CMT® and CQF) and the catalog plan, with one
       list of the files ADR-0016 decision 7 has cleared for
@@ -5936,8 +6009,9 @@ hygiene.
       and outputs.
 
     Files to read (every file before drafting):
-    - `AGENTS.md` (Registry rules, Catalog rules, Documentation
-      rules) and `docs/adr/0016-catalog-completion.md`.
+    - `AGENTS.md` (Registry rules, Catalog rules, Website rules,
+      Documentation rules), `docs/adr/0016-catalog-completion.md`
+      and `docs/adr/0015-website-experience.md`.
     - `src/pyeconomics/core/model.py`, `core/spec.py`,
       `core/results.py`, `core/random.py`,
       `tests/registry/test_model_imports.py`, `.semgrep/`
@@ -5945,17 +6019,18 @@ hygiene.
     - `scripts/web/syllabi.py`, `docs/_ext/study_paths.py`,
       `scripts/web/export_site_data.py`.
     - The sixteen models in `src/pyeconomics/mcp/headline.py` and
-      their tests.
+      `econometrics.ols`, with their tests.
   </context>
 
   <goal>
     `pyeconomics.learn` generates, for any instrumented model and
     seed, a worked example whose every step equals the value the
     model recorded and whose answer equals the model's output; the
-    headline models are instrumented; the site data and the
-    documentation carry worked examples and a study path per
-    syllabus level; and no generated text breaks the not-exam-prep
-    rule.
+    headline models and `econometrics.ols` are instrumented, each
+    with its question, its answer sentence and one assumption's
+    published choices; the site data and the documentation carry
+    worked examples and a study path per syllabus level; and no
+    generated text breaks the not-exam-prep rule.
   </goal>
 
   <requirements>
@@ -5979,20 +6054,27 @@ hygiene.
       `WorkedExample` (givens, formula, steps with symbol, value
       and unit, answer, the seed); parameters drawn within
       declared bounds near the model's examples and kept only when
-      the model validates them. A property test holds each step to
-      the model's recorded value and the answer to its output, for
-      every instrumented model and 50 seeds.
+      the model validates them; and the same example written from
+      given inputs instead of a seed, for a published example. A
+      property test holds each step to the model's recorded value
+      and the answer to its output, for every instrumented model,
+      50 seeds and every published choice.
     </requirement>
 
     <requirement>
-      Instrument the sixteen headline models and any model
-      ADR-0015 names for the Field Guide's first pages; each gains
-      no output and keeps its version.
+      Instrument the sixteen headline models and
+      `econometrics.ols` (ADR-0015's first Field Guide pages);
+      each gains no output and keeps its version, and declares its
+      question, its answer sentence and one adjustable input with
+      three to five published values, the first example's own among
+      them.
     </requirement>
 
     <requirement>
-      Export `worked.json` (one example per instrumented model at
-      a fixed seed, plus its seed) and `paths.json` (each cleared
+      Export `worked.json` (for each instrumented model, its first
+      example worked through once for each published choice, each
+      with the id the hand-off uses, `worked-<n>`; record the
+      file's size in the pull request) and `paths.json` (each cleared
       syllabus level's ordered topics with the model pages and
       worked examples keyed to them) from
       `scripts/web/export_site_data.py`; link each study path
@@ -6019,8 +6101,9 @@ hygiene.
 - `pyeconomics.learn.worked_example` reproduces each instrumented model's steps
   and answer for 50 seeds under a property test, and the same seed gives the
   same example.
-- The sixteen headline models are instrumented, unchanged in version and
-  outputs.
+- The sixteen headline models and `econometrics.ols` are instrumented, unchanged
+  in version and outputs, each with a question, an answer sentence and one
+  assumption's published choices, every choice's steps equal to the model's.
 - `worked.json` and `paths.json` are exported; the documentation builds a study
   path for every cleared syllabus level and a worked example on each
   instrumented model's page; the guard finds no forbidden pattern.
@@ -6046,7 +6129,7 @@ hygiene.
 > from the featured model's published example and Step 10's worked example —
 > whose answer and the search box are visible on a 390 × 844 phone before
 > scrolling (finding 01); a main action with a specific name that opens the
-> model page's full calculator with the chosen example and term intact (02,
+> model page's full calculator on the example and choice shown (02,
 > #377: the time value of money example states its rate as a nominal annual rate
 > and its period); counts of models and of formulas given separately, with
 > installation grouped under developer guidance (03); evidence linked from the
@@ -6339,12 +6422,12 @@ unnecessary. New conversation per phase-boundary hygiene.
 
     THIS STEP ALSO:
     - The hand-off to the model page carries only what ADR-0015
-      allows (an example id and the one assumption, or the inputs
-      in the run's body), never an input in a query string,
-      storage or analytics (ADR-0013 decision 11;
-      `user-data.spec.ts`).
-    - The compact answer runs through `run-request.ts exchange`
-      like every run; no new origin.
+      decision 4 allows: a published example's id from the set the
+      page lists (`?example=<id>`), never an input in a query
+      string, storage or analytics (ADR-0013 decision 11;
+      `user-data.spec.ts` unchanged; `handoff.spec.ts` new).
+    - The compact answer sends no request and needs no script; no
+      new origin and no new analytics event.
   </security>
 
   <context>
@@ -6380,9 +6463,10 @@ unnecessary. New conversation per phase-boundary hygiene.
 
   <goal>
     The home page answers a real question on its first phone
-    screen, lets the visitor change one assumption and see the new
-    answer, and hands the same calculation to the model page
-    intact; it describes pyeconomics once, counts models and
+    screen, lets the visitor choose another published value of one
+    assumption and see that answer, and opens the model page's
+    calculator on the same example; it describes pyeconomics once,
+    counts models and
     formulas separately, links evidence from the example, and
     offers tasks across domains before code; and the time value of
     money example states its rate convention.
@@ -6394,19 +6478,25 @@ unnecessary. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Build the compact answer from the featured model's first
-      example and its worked example, with one adjustable
-      assumption whose range comes from the field's bounds; it
-      runs through the API, holds its room so nothing moves
-      (`layout-shift.spec.ts`), and is usable before hydration
-      where ADR-0015 says so (`hydration.spec.ts`).
+      Build the compact answer from the featured model's worked
+      example in `worked.json`: one assumption offered as radio
+      buttons over its published values, each showing its own
+      givens and answer through CSS alone, so it works before any
+      script loads (`hydration.spec.ts` holds the scripts back)
+      and nothing moves (`layout-shift.spec.ts`); each choice's
+      accessible description holds its answer; it says it is a
+      published example and offers no copy or download. Write it
+      as a component Step 15 reuses.
     </requirement>
 
     <requirement>
-      Name the main action specifically and make it open the model
-      page's calculator with the chosen example and the adjusted
-      assumption intact, tested end to end; move the full form to
-      the model page only.
+      Name the main action specifically and make it open
+      `/models/<domain>/<name>/?example=<id>#calculator`; the
+      calculator reads the id through a parser that ignores any
+      value its page does not list. Test it end to end in
+      `web/tests/e2e/handoff.spec.ts`: the same example, no number
+      in the address, empty storage and cookies, and no analytics
+      event. Move the full form to the model page only.
     </requirement>
 
     <requirement>
@@ -6439,16 +6529,16 @@ unnecessary. New conversation per phase-boundary hygiene.
 
 - On a 390 × 844 phone the home page shows the answer and the search box before
   scrolling, under test, with no layout shift above 0.1.
-- Changing the assumption updates the answer through the API, and the main
-  action opens the model page's calculator with the example and the assumption
-  intact, end to end.
+- Choosing another published value shows its answer with no request and with
+  scripts held back, and the main action opens the model page's calculator on
+  that same example, end to end (`handoff.spec.ts`).
 - #377 is closed with a first-example test; `docs/mcp-evaluations.md` is rerun.
 - Rows 01, 02, 03 and 06 of the findings ledger carry their passing checks; the
   home page scores 90 or above in all four Lighthouse categories.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token the
-  harness changes the home page's assumption on a 390 × 844 phone, follows the
-  main action and finds the model page's calculator holding the same inputs.
+  harness chooses another value on the home page on a 390 × 844 phone, follows
+  the main action and finds the model page's calculator holding the same inputs.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
   dependency audit clean — and the network-log test finds no input in a URL,
@@ -6823,22 +6913,33 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Index aliases and acronyms (from the registry's `aliases`
-      and the ACRONYMS ADR-0015 names) so "TVM", "time value of
-      money" and `foundations.time_value` find the same model
-      first; rank an exact title first (`titleFirst` exists); mark
-      forecasts and kinds; show progress and an empty state with a
-      next step; test the review's queries ("bond duration",
-      "unemployment rate", "mortgage") in `search.spec.ts`.
+      Add the tags ADR-0015 decision 7 lists to their models (the
+      registry's `aliases` are retired ids, so a name such as
+      "TVM" is a tag; a tag changes no output and no version), and
+      look an exact title, id or tag up before Pagefind ranks
+      anything, so "TVM", "time value of money" and
+      `foundations.time_value` find the same model first
+      (`titleFirst` sees only the first eight results today).
+      Choose how the names reach the browser by which adds least
+      to a first search, at most 50 kB compressed at 1,500
+      entries; mark forecasts and kinds, with a filter by kind;
+      show results 25 at a time with the full count and the page
+      in the query, progress, and an empty state with a next step;
+      test the review's queries ("bond duration", "unemployment
+      rate", "mortgage") and every listed tag in `search.spec.ts`.
     </requirement>
 
     <requirement>
       Rebuild `/models/` and the domain pages from the kit: first
       result above the fold at 390 × 844, advanced filters folded
-      with counts, reset and the query-string state kept; compact
-      results with a task and an availability label from the same
-      rule as Step 5's; cost classes worded as run time and data
-      needs, with the documented limits linked.
+      with counts, reset and the query-string state kept; the tag
+      filter out of the panel while an address that carries one
+      keeps working; a filtered address never shows the whole list
+      first, and holds the list's room until its filter applies
+      (B1); compact results with a task and an
+      availability label from `web/src/lib/availability.ts`; cost
+      classes worded as run time and data needs, with the
+      documented limits linked.
     </requirement>
 
     <requirement>
@@ -6860,10 +6961,12 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
 
     <requirement>
       Run the discovery suite against the synthetic build: exact
-      and alias searches, combined filters, result counts, empty
-      states, reset and back navigation; and prove the synthetic
-      entries stay out of the published registry, sitemap and
-      search index.
+      and tag searches, combined filters, paging, result counts,
+      empty states, reset and back navigation; `/models/` at 90 or
+      above in Lighthouse; the build's file count against
+      Cloudflare's 20,000 for a free Worker's version, recorded in
+      the pull request; and prove the synthetic entries stay out
+      of the published registry, sitemap and search index.
     </requirement>
 
     <requirement>
@@ -7213,8 +7316,9 @@ conversation per phase-boundary hygiene.
       `https://` terms page is the only link a result supplies
       (Web rules); a repair message quotes no input value.
     - A run still sends the full-precision decimal and nothing
-      else of the form; the downloads stay the same POST with
-      `?format=` and the displayed run's bytes.
+      else of the form; the downloads stay the displayed run's
+      own POST with `?format=`, and JSON its displayed bytes
+      (ADR-0015 decision 5).
   </security>
 
   <context>
@@ -7272,18 +7376,26 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Lay out `ModelPage.astro` as ADR-0015's Workbench: the
-      example and calculator first, then calculation, method,
-      evidence and code; refit `formRoom` (`node
-      scripts/form-room.ts`) and keep `layout-shift.spec.ts` under
-      0.1 at three sizes.
+      Lay out `ModelPage.astro` in ADR-0015 decision 1's order:
+      title, summary and what runs here; the example and
+      calculator; the calculation (worked example); the method;
+      the evidence; the code. Every section id a shipped page has
+      stays an address (a dist test); change what the first paint
+      waits for (`paintWith`), since the formula no longer opens
+      the page; refit `formRoom` (`node scripts/form-room.ts`) and
+      keep `layout-shift.spec.ts` under 0.1 at three sizes. Open
+      on the example `?example=` names (Step 11's reader).
     </requirement>
 
     <requirement>
       Show each rate's convention and period from the field's
-      description and unit; display a rate as a percentage while
-      the run submits the decimal at full precision; show a
-      payment count derived from term and frequency; test the 8%
+      description and unit; show and take a single rate, return or
+      volatility as a percentage with the decimal that will be
+      sent beneath it, converted by moving the decimal point in
+      the text, never by arithmetic, with a unit test over every
+      such rate in `golden.json` in both directions; keep lists
+      and files in decimals and say so (ADR-0015 decision 3); show
+      a payment count derived from term and frequency; test the 8%
       nominal annual example's monthly conversion and 20 years as
       240 payments.
     </requirement>
@@ -7663,8 +7775,9 @@ per phase-boundary hygiene.
     - `/data/<concept>/` pages run
       `web/src/components/explorer/SeriesExplorer.tsx` over
       `src/lib/explorer.ts` (`seriesFigure`, `citation`,
-      `readSummary`, `availability` from Step 5) and
-      `series-request.ts`; the chart holds its room
+      `readSummary`), `src/lib/availability.ts` (Step 5) and
+      `series-request.ts`; an edited date or transform is not yet
+      marked against the chart shown; the chart holds its room
       (`.chart-room`), sized to the hosted site's longer records.
     - Results of bound models show their data records (`results.ts
       retrievedText`); a projection page (the Federal Reserve's
@@ -7708,6 +7821,15 @@ per phase-boundary hygiene.
     </requirement>
 
     <requirement>
+      Give the explorer the result lifecycle (ADR-0015 decision
+      5): a changed date or transform marks the chart and its
+      downloads as drawn for the earlier ones until it reads
+      again, a late answer is dropped, and a download repeats the
+      displayed read's own request; test it in `explorer.spec.ts`
+      with a held response.
+    </requirement>
+
+    <requirement>
       Distinguish observation dates, the retrieval time
       (`retrievedText`) and forecast periods (a projection
       labelled as one, never as an observation); mark revised
@@ -7742,7 +7864,8 @@ per phase-boundary hygiene.
 
 - A concept page groups dates, units, chart and download, with feedback beside
   the action and the attribution and citation kept with the chart; its action
-  follows `availability()`.
+  follows `availability()`, and a changed date or transform never leaves the old
+  chart or its files looking current.
 - Projections read as forecasts, revisions are marked, and a bound run shows the
   values it read; under unit and Playwright tests.
 - Source counts say what each counts on every page that shows one.
@@ -7773,7 +7896,7 @@ per phase-boundary hygiene.
 > gives formulas and explanation room and annotated figures; study paths per
 > syllabus level from `paths.json`, each a sequence of Field Guide pages and
 > model pages; and a reader's move from a question to the matching calculator
-> and back to the explanation with the same assumptions. Every page is generated
+> on the same published example, and back. Every page is generated
 > from the site data, never written by hand for one model. Parent: ROADMAP §4
 > 7.4 and 7.6 item 10.
 
@@ -8082,9 +8205,14 @@ hygiene.
       intermediate values for the instrumented models; Step 13
       built the Workbench, Step 12 the discovery pages, Step 7 the
       kit.
-    - ADR-0015 fixes the Field Guide's URLs (added to
-      `web/released-pages.json` as they ship), its question
-      wording rule, its figure conventions and the hand-off.
+    - ADR-0015 fixes the Field Guide's URLs (decision 2: `/guide/`,
+      `/guide/<domain>/<name>/` and
+      `/guide/paths/<syllabus>/<level>/`, added to
+      `web/released-pages.json` as they ship), its order (1), its
+      figure conventions (3), the published choices and the
+      hand-off (4), and its question wording rule ("More
+      information"). Step 11 built the preview component and the
+      `?example=` reader.
     - Formulas render as MathML at build time through
       `src/lib/math.ts`; a display formula fits a phone's 324 px
       plate (AGENTS.md Registry rules), and `pages.spec.ts`
@@ -8110,8 +8238,9 @@ hygiene.
   <goal>
     Every instrumented model has a generated Field Guide page that
     starts with a question, shows a worked example whose steps
-    equal the model's values, lets a reader change one assumption,
-    and links to the calculator with the same inputs and back;
+    equal the model's values, lets a reader choose another
+    published value of one assumption, and links to the calculator
+    on the same example and back;
     each syllabus level has a study path page; and the pages meet
     the site's layout, accessibility and performance checks.
   </goal>
@@ -8129,12 +8258,22 @@ hygiene.
     </requirement>
 
     <requirement>
-      Lay out each page: the question; the givens; the adjustable
-      assumption, re-run through the API; the steps with symbol,
-      value and unit; the answer; then the formula, evidence and
-      sources; and the hand-off to the calculator with the same
-      inputs and back. A test checks each step against the model's
-      recorded value for the exported seed.
+      Lay out each page in ADR-0015 decision 1's order: the
+      question; the answer in a sentence; the givens with the one
+      assumption's published choices (Step 11's component, no
+      request); the steps with symbol, value and unit; then the
+      formula, evidence and sources; and the hand-off to the
+      calculator on the same example (`?example=`) and back, which
+      says it opens the published example. A test checks each step
+      against the model's recorded value for every exported
+      choice, and `handoff.spec.ts` covers the round trip.
+    </requirement>
+
+    <requirement>
+      Add the Field Guide to the header where there is room and as
+      the phone menu's first link, and reserve `paths` against a
+      domain of that name (ADR-0015 decision 2);
+      `navigation.spec.ts` covers both.
     </requirement>
 
     <requirement>
@@ -8164,8 +8303,9 @@ hygiene.
 ### Step 15 acceptance criteria
 
 - Every instrumented model has a Field Guide page whose steps equal the model's
-  recorded values under test, with a working assumption and a round trip to the
-  calculator that keeps the inputs.
+  recorded values under test for every published choice, and a round trip to the
+  calculator that keeps the example; the header or its menu leads to `/guide/`
+  at every width.
 - Every cleared syllabus level has a study path page with statuses from the plan
   and the issuer's notice, no program awaiting its issuer's answer has one, and
   no URL carries a mark.
@@ -8175,7 +8315,7 @@ hygiene.
 - Row B4 of the findings ledger carries its passing check.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token the
-  harness changes the assumption on the time value of money's Field Guide page,
+  harness chooses another value on the time value of money's Field Guide page,
   follows the hand-off and finds the calculator holding the same inputs.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
@@ -8551,10 +8691,12 @@ phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Rebuild developer setup on `/assistants/` and the pages
-      ADR-0015 names: hosted and local paths side by side,
-      prerequisites, copyable commands from `mcp.ts` and
-      `snippets.ts`, and the expected first result; each command
+      Rebuild developer setup on `/assistants/`, the home page's
+      developer block and a model page's code section, the three
+      places ADR-0015 names, with no new page: hosted and local
+      paths side by side, prerequisites, copyable commands from
+      `mcp.ts` and `snippets.ts`, and the expected first result;
+      each command
       is one the docs run under Sybil, so a test fails if they
       drift.
     </requirement>
@@ -8935,8 +9077,10 @@ step that decides readiness. New conversation per phase-boundary hygiene.
       round is the comparison
       (`docs/design/rounds/phase07-baseline.md`).
     - The protocol (`docs/design/dogfooding.md`, with Step 2's
-      tasks and widths), its harness and the evaluator rules
-      (another model than the implementer's, the protocol's prompt
+      tasks and widths and Step 3's coverage task, which the
+      baseline round did not ask), its harness and the evaluator
+      rules (another model than the implementer's, the protocol's
+      prompt
       word for word, the previous round's list shown only after
       scores) are unchanged from Phase 5 Step 18; a round on a
       deployed site runs the harness there first.
@@ -23147,7 +23291,7 @@ workflow above maps directly to the corresponding row below.
 | ID    | Check                                            | Run by       |
 | ----- | ------------------------------------------------ | ------------ |
 | V9.1  | Step 9's static checks pass                      | `--fast`     |
-| V9.2  | `navigation.spec.ts` at three widths             | `--node`     |
+| V9.2  | `navigation.spec.ts` at four widths              | `--node`     |
 
 ### V10 — Worked examples and study paths
 
@@ -23558,7 +23702,7 @@ workflow above maps directly to the corresponding row below.
 | ---- | ----------------------------- | ------------- | ----------- |
 | 1    | Baseline + carried fixes      | GPT-6.3 Astra | Complete — PR #528 |
 | 2    | Website baseline + tasks      | Fable 5.2     | Complete — PR #569 |
-| 3    | ADR-0015: website experience  | GPT-6.3 Astra | Not started |
+| 3    | ADR-0015: website experience  | Opus 5.6      | Complete — PR #574 |
 | 4    | ADR-0016: catalog completion  | GPT-6.3 Astra | Not started |
 | 5    | Stale results + availability  | GPT-6.3 Astra | Not started |
 | 6    | Crosswalks + catalog plan     | GPT-6.3 Astra | Not started |
@@ -23685,15 +23829,15 @@ High (ECI ≈171.3). EFFORT: XHigh, the ladder's value, for judging pages from
 captures at four widths in both themes.
 
 PROMPT: Step 3 — 7A ADR-0015: Website Experience
-MODEL: GPT-6.3 Astra
+MODEL: Opus 5.6
 BACKUP: Gemini Neon — Antigravity · Effort XHigh
-PLATFORM: Codex
+PLATFORM: Claude Code
 EFFORT: XHigh
-THINKING: On
+ORCHESTRATION: None
 CONVERSATION: New
 RATIONALE: TASK: planning, multimodal secondary — twelve website decisions that
 fix layouts, URLs and a result's lifecycle for every page. PICK: the ladder's
-Quality Pick for planning at High, novel (ECI ≈173.5). EFFORT: XHigh, the
+Quality Pick for planning at High, novel (ECI ≈173.7). EFFORT: XHigh, the
 ladder's value, for decisions later steps cannot reopen.
 
 PROMPT: Step 4 — 7B ADR-0016: Catalog Completion

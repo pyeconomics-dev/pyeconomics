@@ -5,9 +5,9 @@ builds on: what the project is, how it is packaged, versioned and licensed,
 how data licences are enforced, which web and documentation stacks it uses,
 what it is called, which Python versions it supports, how its data platform
 works, how its programmatic surfaces serve it, how the web app,
-production and the public launch work, and how premium data reaches the
-user's own machine. Each one starts from the
-recommended default in
+production and the public launch work, how premium data reaches the user's
+own machine, and how the website's pages are laid out and behave. Each one
+starts from the recommended default in
 [ROADMAP §4 1.6](../roadmap/ROADMAP.md#16-architecture-decision-records) or the
 phase section it implements, and from the §5 section behind it.
 
@@ -29,6 +29,7 @@ phase section it implements, and from the §5 section behind it.
 | [0012](0012-programmatic-surfaces.md) | Programmatic surfaces | Accepted | 2026-10-23 |
 | [0013](0013-web-app-and-launch.md) | Web app, hosting, data plane and launch | Accepted | 2026-10-29 |
 | [0014](0014-premium-data.md) | Premium data | Accepted | 2026-12-01 |
+| [0015](0015-website-experience.md) | Website experience | Accepted | 2026-12-25 |
 
 ADR-0008, the numerical conventions (decimal rates, units, bounds,
 compounding and day counts, tolerances, seeds, canonical JSON numbers and the
@@ -48,6 +49,10 @@ growth gates), was written in Phase 5 Step 2, before any web code (ROADMAP §4
 key chain, plans and quotas, opt-in caching of licensed data, Bloomberg, the
 vendor tier, the local key settings, the OpenBB bridge and referral links),
 was written in Phase 6 Step 2, before any provider code (ROADMAP §4 6.1–6.6).
+ADR-0015, the website experience (the three layouts, navigation and URLs, the
+design system, previews and runs, a result's lifecycle, the availability rule,
+search, coverage, widths and targets, the local app and the design protocol),
+was written in Phase 7 Step 3, before any redesign code (ROADMAP §4 7.6).
 
 ## Lifecycle
 

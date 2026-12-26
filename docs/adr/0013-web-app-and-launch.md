@@ -17,6 +17,13 @@
   "No web font" rule of Phase 5 Step 3. See "Amendment of 2026-11-16: fonts"
   under decision 9. Decision 9's policy does not change: it already holds
   `font-src 'self'`.
+- Amended 2026-12-25 (the website experience, Phase 7 Step 3): ADR-0015 adds to
+  decisions 2, 8, 10, 11, 12, 16 and 19 the three page layouts, the header and
+  footer, the Field Guide's URLs, a result's lifecycle, one availability rule
+  and what search, coverage and the widths are held to. One point changes:
+  decision 10's tag filter leaves the filter panel, though an address that
+  carries one keeps working. The origins, the policy, the URLs that exist, the
+  analytics allowlist and the privacy rules stand as written here.
 
 ## Context and problem
 

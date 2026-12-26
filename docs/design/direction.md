@@ -5,6 +5,14 @@ Chosen on 2026-11-15 in Phase 5 Step 17, from round 0's findings
 maintainer sees the directions in the step's pull request and may overrule there;
 their acceptance of the design is one question at Step 20's gate.
 
+> **Amended 2026-12-25 (Phase 7 Step 3).** The Textbook direction stands: its
+> typefaces, palette and surfaces do not change.
+> [ADR-0015](../adr/0015-website-experience.md) builds on it with three page
+> layouts (Library, Workbench and Field Guide) at three densities, more
+> distinction between labels, values, answers and ids, two target sizes, and an
+> order inside each page: a model's page now opens on its calculator rather than
+> its formula. Where the layout described below differs, ADR-0015 holds.
+
 ## How it was chosen
 
 Round 0 found a site that worked but read as a draft: a stock theme with no
