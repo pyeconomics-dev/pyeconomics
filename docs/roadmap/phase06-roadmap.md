@@ -9493,9 +9493,9 @@ already enforces. New conversation per phase-boundary hygiene.
   LeakCheck, and the MCP gate withholds every `forbidden` answer whatever its
   tier.
 
-## Step 16 — OpenBB Bridge
+## Step 16 — OpenBB Bridge ✅
 
-**Status:** Not started
+**Status:** Complete — PR #576 (2026-12-25)
 
 > **Goal:** Integrate with OpenBB's platform in both directions (ROADMAP §4 6.4;
 > ADR-0001; ADR-0014 decision 18), never as a hard or AGPL dependency. An
@@ -9543,6 +9543,8 @@ users get the bridge with the next release.
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Ran 2026-12-25: Balanced Runner-up — Opus 5.6 · XHigh (supersedes Opus 5.5).
 
 **Conversation:** New
 
@@ -11899,7 +11901,7 @@ workflow above maps directly to the corresponding row below.
 | 13   | Bloomberg: mappings, consensus | GPT-6.3 Astra   | Deferred — #444    |
 | 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Complete — PR #526 |
 | 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Complete — PR #563 |
-| 16   | OpenBB bridge                  | GPT-6.3 Astra   | Not started        |
+| 16   | OpenBB bridge                  | GPT-6.3 Astra   | Complete — PR #576 |
 | 17   | Guides + referral links        | GPT-6.3 Astra   | Not started        |
 | 18   | Release: the next minor        | GPT-6.3 Astra   | Not started        |
 | 19   | QA + verify-phase06.sh         | GPT-6.3 Astra   | Not started        |
