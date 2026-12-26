@@ -51,7 +51,7 @@ pytestmark = pytest.mark.filterwarnings(r"ignore:.*\[terms_notice\]")
 
 GUIDE = Path(__file__).resolve().parents[2] / "docs" / "data" / "openbb.md"
 NOW = dt.datetime(2026, 12, 25, 12, tzinfo=dt.UTC)
-SOFR = "federal_reserve:fixedincome.rate.sofr"
+SOFR = "federal_reserve:federal_reserve.ny.sofr"
 SOFR_COLUMN = {"name": "rate", "measure": "percent", "multiply": "x100"}
 
 
@@ -101,7 +101,7 @@ def fetch(answer: Any, *more: Any, series_id: str = SOFR, **window: Any) -> Tabl
 
 def test_an_id_names_the_provider_the_command_and_its_parameters() -> None:
     assert parse_selection(SOFR) == Selection(
-        "federal_reserve", "fixedincome.rate.sofr", ()
+        "federal_reserve", "federal_reserve.ny.sofr", ()
     )
     assert parse_selection(
         "fmp:equity.price.historical:symbol=BRK-B,^GSPC:adjustment=splits_only"
@@ -113,7 +113,7 @@ def test_an_id_names_the_provider_the_command_and_its_parameters() -> None:
     [
         ("federal_reserve", "an openbb id is"),
         ("federal_reserve:sofr", "an openbb id is"),
-        ("Federal_Reserve:fixedincome.rate.sofr", "an openbb id is"),
+        ("Federal_Reserve:federal_reserve.ny.sofr", "an openbb id is"),
         ("federal_reserve:obb/fixedincome/rate", "an openbb id is"),
         ("federal_reserve:fixedincome.__class__.mro", "an openbb id is"),
         (f"{SOFR}:", "<name>=<value>"),

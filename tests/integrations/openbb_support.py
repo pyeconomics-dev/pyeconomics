@@ -104,7 +104,7 @@ class Session:
 def _write_distribution(root: Path) -> None:
     """Write the metadata that makes the scripted modules installed extensions."""
     # Named here, not imported: importing the modules would import OpenBB.
-    routers = ("famafrench", "fixedincome", "economy", "equity")
+    routers = ("famafrench", "federal_reserve", "economy", "equity")
     providers = ("famafrench", "federal_reserve", "bls", "fmp", "toybox")
     info = root / "scripted_openbb-1.0.dist-info"
     info.mkdir(parents=True)

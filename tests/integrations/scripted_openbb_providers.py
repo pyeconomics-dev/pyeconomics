@@ -12,7 +12,7 @@ number is made up.
 
 - ``famafrench`` answers ``famafrench.factors`` in percent points, the way
   OpenBB's own extension declares them (``percent`` with no multiplier).
-- ``federal_reserve`` answers ``fixedincome.rate.sofr`` in decimals, a volume in
+- ``federal_reserve`` answers ``federal_reserve.ny.sofr`` in decimals, a volume in
   billions, and OpenBB's no-rows error for a window with nothing in it.
 - ``bls`` answers a row for each symbol asked for, so two symbols give two rows
   for a date.

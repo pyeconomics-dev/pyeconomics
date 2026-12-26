@@ -552,7 +552,11 @@ From Phase 6 Step 16, which builds the OpenBB bridge (ADR-0014 decision 18;
   `data/transport/openbb.py`, the only module that imports OpenBB, and only inside
   a function. An id is `<openbb provider>:<command>` and then
   `:<name>=<value>` clauses; the window never travels in the id, and a parameter
-  is never a credential.
+  is never a credential. An example names a command plain `openbb` lists, under
+  the source's own name (`federal_reserve.ny.sofr`): with `openbb[routers]` some
+  commands move to a topic router (`fixedincome.rate.sofr`) and leave the first
+  place. The scripted OpenBB cannot show that; the `openbb-bridge` job's first
+  run did (2026-12-25).
 - A series' class, `llm_use`, attribution and notice come from `SOURCES`. An
   OpenBB provider joins it only when the terms of one pyeconomics provider cover
   every dated table it serves (ours, read from its `ProviderInfo`, never copied);

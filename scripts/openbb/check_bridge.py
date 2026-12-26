@@ -49,7 +49,7 @@ from pyeconomics.surfaces import envelope, invoke
 COMMANDS: Final = ("describe", "models", "run")
 #: Keyless series, each asked in turn until one answers, and the class it takes.
 SOURCES: Final = (
-    ("openbb:federal_reserve:fixedincome.rate.sofr", "byok"),
+    ("openbb:federal_reserve:federal_reserve.ny.sofr", "byok"),
     ("openbb:famafrench:famafrench.factors:frequency=annual", "library-only"),
 )
 _LOCAL: Final = "127.0.0.1"

@@ -44,7 +44,7 @@ without `obb.`, then each parameter as `name=value`, with colons between:
 >>> import datetime as dt
 >>> from pyeconomics import data
 >>> found = data.get(
-...     "openbb:federal_reserve:fixedincome.rate.sofr", start=dt.date(2026, 11, 2)
+...     "openbb:federal_reserve:federal_reserve.ny.sofr", start=dt.date(2026, 11, 2)
 ... )
 >>> found.source.licence.value
 'byok'
@@ -53,6 +53,12 @@ without `obb.`, then each parameter as `name=value`, with colons between:
 'library-only'
 ```
 
+- **Which commands exist depends on what you installed.** Plain `openbb` lists a
+  source's commands under the source's own name, as above. `openbb[routers]`
+  adds OpenBB's topic routers (`economy`, `equity`, `fixedincome` and others),
+  and some commands then move to them: SOFR becomes
+  `openbb:federal_reserve:fixedincome.rate.sofr`. OpenBB lists a moved command in
+  one place only, and an id for the other place is a series not found.
 - **The window** comes from `start` and `end`, never from the id.
 - **The answer is a table by date**, under OpenBB's own field names, from the
   rows' `date` or `period_ending`. A field OpenBB declares in percent becomes a

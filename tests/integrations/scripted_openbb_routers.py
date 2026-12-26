@@ -19,10 +19,10 @@ from openbb_core.app.query import Query
 from openbb_core.app.router import Router
 
 famafrench_router = Router(prefix="", description="Factor returns.")
-fixedincome_router = Router(prefix="", description="Rates.")
+federal_reserve_router = Router(prefix="", description="Rates.")
 economy_router = Router(prefix="", description="Series.")
 equity_router = Router(prefix="", description="Prices.")
-_rate = Router(prefix="/rate")
+_new_york = Router(prefix="/ny")
 _survey = Router(prefix="/survey")
 _price = Router(prefix="/price")
 
@@ -38,7 +38,7 @@ async def factors(
     return await OBBject.from_query(Query(**locals()))
 
 
-@_rate.command(model="SOFR")
+@_new_york.command(model="SOFR")
 async def sofr(
     cc: CommandContext,
     provider_choices: ProviderChoices,
@@ -82,6 +82,6 @@ async def oddity(
     return await OBBject.from_query(Query(**locals()))
 
 
-fixedincome_router.include_router(_rate, prefix="")
+federal_reserve_router.include_router(_new_york, prefix="")
 economy_router.include_router(_survey, prefix="")
 equity_router.include_router(_price, prefix="")

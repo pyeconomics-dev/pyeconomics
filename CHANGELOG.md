@@ -19,7 +19,7 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   in both directions and never as a hard dependency. Public API inventory:
   `sha256:8348a3483a8d15e7`.
   - The `openbb` provider reads one command of the user's own OpenBB as a table
-    by date (`openbb:federal_reserve:fixedincome.rate.sofr`,
+    by date (`openbb:federal_reserve:federal_reserve.ny.sofr`,
     `openbb:famafrench:famafrench.factors:frequency=annual`). Each series takes
     the licence class, `llm_use`, attribution and notice of the source behind it
     from a declared table; a source the table lacks is `byok` and `unclear`.

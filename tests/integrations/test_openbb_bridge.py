@@ -64,7 +64,7 @@ pytestmark = [
 ]
 
 FACTORS = "famafrench:famafrench.factors:frequency=annual"
-SOFR = "federal_reserve:fixedincome.rate.sofr"
+SOFR = "federal_reserve:federal_reserve.ny.sofr"
 PRICES = "fmp:equity.price.historical:symbol="
 BLS = "bls:economy.survey.bls_series:symbol="
 ODD = "toybox:economy.oddity:kind="
@@ -155,7 +155,7 @@ def test_an_empty_window_is_an_empty_frame() -> None:
 @pytest.mark.parametrize(
     "series_id",
     [
-        "federal_reserve:fixedincome.rate.nosuchrate",
+        "federal_reserve:federal_reserve.ny.nosuchrate",
         # A command OpenBB has, which this provider does not serve.
         "federal_reserve:famafrench.factors",
     ],
@@ -171,7 +171,7 @@ def test_a_command_the_provider_does_not_serve_is_no_series(series_id: str) -> N
 @pytest.mark.parametrize(
     ("series_id", "error", "words"),
     [
-        ("nobody:fixedincome.rate.sofr", DataError, "no provider nobody"),
+        ("nobody:federal_reserve.ny.sofr", DataError, "no provider nobody"),
         ("bls:economy.survey.bls_series", DataError, "needs symbol as well"),
         (f"{BLS}A:colour=red", DataError, "refuses colour"),
         (f"{BLS}A,B", DataError, "more than one row for a date"),

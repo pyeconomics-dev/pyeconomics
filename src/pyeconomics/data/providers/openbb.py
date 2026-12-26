@@ -15,12 +15,14 @@ Series ids
 ``<openbb provider>:<command>``, then the command's parameters, each after a
 colon::
 
-    federal_reserve:fixedincome.rate.sofr
+    federal_reserve:federal_reserve.ny.sofr
     famafrench:famafrench.factors:frequency=annual
 
-The command is OpenBB's own path without ``obb.``, and a parameter is written
-``<name>=<value>``. The window (``start_date``, ``end_date``) comes from the
-query, never from the id, and a parameter is never a credential.
+The command is OpenBB's own path without ``obb.``, as the installed OpenBB lists
+it: OpenBB's topic routers (``openbb[routers]``) move some commands, this one to
+``fixedincome.rate.sofr``. A parameter is written ``<name>=<value>``. The window
+(``start_date``, ``end_date``) comes from the query, never from the id, and a
+parameter is never a credential.
 
 The answer is a :class:`~pyeconomics.data.Table` by the rows' ``date`` (or
 ``period_ending``) under OpenBB's own field names. A field OpenBB declares in
@@ -263,7 +265,7 @@ def parse_selection(series_id: str) -> Selection:
     if not _PROVIDER.fullmatch(provider) or not _COMMAND.fullmatch(command):
         msg = (
             "an openbb id is <openbb provider>:<command>, such as "
-            "federal_reserve:fixedincome.rate.sofr"
+            "federal_reserve:federal_reserve.ny.sofr"
         )
         raise _refuse(msg)
     return Selection(provider, command, _parameters(clauses))
@@ -406,7 +408,7 @@ class OpenBB(DataProvider):
             name="fetch_unlisted",
             operation=Capability.FETCH,
             argument=Query(
-                series=("federal_reserve:fixedincome.rate.sofr",),
+                series=("federal_reserve:federal_reserve.ny.sofr",),
                 start=dt.date(2026, 11, 2),
                 end=dt.date(2026, 11, 6),
                 max_observations=5,
@@ -416,7 +418,7 @@ class OpenBB(DataProvider):
             name="empty_window",
             operation=Capability.FETCH,
             argument=Query(
-                series=("federal_reserve:fixedincome.rate.sofr",),
+                series=("federal_reserve:federal_reserve.ny.sofr",),
                 start=dt.date(1900, 1, 1),
                 end=dt.date(1900, 1, 10),
                 max_observations=5,
@@ -426,7 +428,7 @@ class OpenBB(DataProvider):
             name="error_not_found",
             operation=Capability.FETCH,
             argument=Query(
-                series=("federal_reserve:fixedincome.rate.nosuchrate",),
+                series=("federal_reserve:federal_reserve.ny.nosuchrate",),
                 max_observations=4,
             ),
             expect=SeriesNotFoundError,
@@ -454,7 +456,7 @@ class OpenBB(DataProvider):
             name="error_unavailable",
             operation=Capability.FETCH,
             argument=Query(
-                series=("federal_reserve:fixedincome.rate.sofr",),
+                series=("federal_reserve:federal_reserve.ny.sofr",),
                 max_observations=4,
             ),
             expect=TransportError,
