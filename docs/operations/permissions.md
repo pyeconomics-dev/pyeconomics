@@ -6,7 +6,8 @@ source's terms allow a third-party service to display it (ADR-0005; ROADMAP §5
 users read them on their own computers, under their own acceptance of the terms,
 and the hosted site does not serve them. These letters ask each owner whether the
 hosted site may, and one asks CFA Institute about its mark in URL paths (ROADMAP
-§4 5.7; ADR-0013 decision 20).
+§4 5.7; ADR-0013 decision 20). Letters 9 and 10 ask two issuing bodies whether
+pyeconomics may name their certification programs (ADR-0016 decision 7).
 
 The rules:
 
@@ -24,8 +25,14 @@ The rules:
   published address, nathan.ramos.github@gmail.com. The contacts are those each
   institution publishes, with the page that publishes it.
 
-Written in Phase 5 Step 16 (2026-11-12), from each institution's terms and contact
-pages read that day.
+- **For letters 9 and 10 silence is not consent:** the program stays unnamed. When
+  30 days have passed since the follow-up, the maintainer decides at the next release
+  step whether to name it under ADR-0016 decision 7's conditions.
+
+Letters 1 to 8 were written in Phase 5 Step 16 (2026-11-12), from each institution's
+terms and contact pages read that day; letters 9 and 10 in Phase 7 Step 4
+(2026-12-25). No agent opens garp.org, whose terms refuse AI tools (ADR-0016
+decision 7).
 
 ## Tracking
 
@@ -39,8 +46,10 @@ pages read that day.
 | Federal Reserve Bank of Atlanta (GDPNow) | [GDPNow inquiry form](https://www.atlantafed.org/en/research-and-data/data/gdpnow/gdpnow-inquiry) | 2026-11-12, by web form; followed up 2026-12-13 | #313 | 2026-12-14, by email from the Bank's digital product team: the four uses may go ahead, consistent with the disclaimers on the Bank's terms of use (section 6) | Granted with conditions: `gdpnow` stays library-only until its reclassification pull request merges (ADR-0005 rule 7) |
 | Federal Reserve Bank of Cleveland (inflation expectations) | public.information@clev.frb.org ([inflation expectations](https://www.clevelandfed.org/indicators-and-data/inflation-expectations), "For further information") | 2026-11-12, by email; followed up 2026-12-13 | #314 | | |
 | CFA Institute (the mark in URL paths) | trademark@cfainstitute.org ([trademark guidance](https://www.cfainstitute.org/programs/candidate-resources/share-achievement)) | 2026-11-12, by email; followed up 2026-12-13 | #315 | 2026-11-13, by email: before answering, they asked for representative mapping pages and whether anything comes from CFA Institute curriculum or other CFA Institute materials | Open: our reply went 2026-11-14; they review our pages before answering (section 8) |
+| GARP (naming the FRM® program) | Its terms of use give a "Contact Legal Team" link; a person opens it, because the site refuses AI tools | Not sent: drafted 2026-12-25; waits for that address | #579 | | |
+| CAIA Association (naming the CAIA® program) | member@caia.org (its trademark policy, read 2026-12-25) | 2026-12-25, by email | #578 | | |
 
-All eight letters went out on 2026-11-12: seven by email from
+Letters 1 to 8 went out on 2026-11-12: seven by email from
 nathan.ramos.github@gmail.com, sent at the maintainer's request through the Gmail API
 with a send-only grant revoked after sending, and the Atlanta Fed's through its web
 form. Follow-ups are due on 2026-12-12.
@@ -79,6 +88,15 @@ is recorded above. The close-out is a kickoff item of Phase 6 Step 9's task bloc
 on or after 2027-01-12, read the mail again, close #311, #314 and #315 as "no
 answer" if still silent, and record any reply here; a grant is its own
 reclassification pull request.
+
+**Letter 10 sent 2026-12-25 (Phase 7 Step 4),** to the CAIA Association, by email
+from nathan.ramos.github@gmail.com on the maintainer's word, once they had accepted
+ADR-0016 decision 7. Its follow-up is due from 2027-01-24: the first Phase 7 step
+that runs on or after that day reads the mail, drafts the follow-up if there is no
+answer, sends it on the maintainer's word and records it here. Letter 9, to GARP, has
+not gone: it waits for the address on GARP's terms page, which the maintainer copies
+from a browser, because no agent opens that site. Phase 7 Step 6's kickoff asks for
+it.
 
 ## What each letter asks
 
@@ -527,3 +545,78 @@ The reply went on 2026-11-14, in their thread, once PR #335 had put that wording
 It links the three study-path pages, two model pages and the crosswalk file. It
 offers screenshots of the site, which stays behind Access until the cutover. Until
 CFA Institute answers, URL paths and filter values stay neutral slugs.
+
+### 9. GARP: naming the FRM® program
+
+Send to the address behind "Contact Legal Team" on GARP's terms of use, which a
+person opens. Section 3 of those terms asks for prior written consent to use GARP's
+name and trademarks, and section 7 refuses AI systems (ADR-0016 decision 7).
+
+> **Subject:** Permission to name the FRM® program on the pyeconomics website
+>
+> To GARP's legal team,
+>
+> I maintain pyeconomics, an open-source (Apache-2.0) Python library of economics and finance formulas with published citations and tested values. Pyeconomics LLC operates it and its website, pyeconomics.dev. Both are free today, and we plan optional paid features later.
+>
+> We would like readers to find our formulas by the topic areas they study. Your terms of use ask for written consent before GARP's name or trademarks are used, so I am asking first. May we name GARP and the FRM® program in these four places?
+>
+> 1. A mapping file in our public code repository, which lists the names of the FRM® program's topic areas beside our own formulas.
+> 2. A public page that counts which topic areas our formulas relate to.
+> 3. Reading lists in our documentation, ordered by topic area.
+> 4. Release notes, which may say that new formulas relate to some of the program's topic areas.
+>
+> What we would do in each:
+>
+> - Write the mark as you ask, with its symbol, and name GARP as its owner.
+> - Carry a notice in the wording you prefer, for example: "FRM® and Financial Risk Manager® are trademarks owned by the Global Association of Risk Professionals. pyeconomics is not affiliated with, endorsed by, or reviewed by GARP."
+> - Give one plain text link to the program's page on your site.
+> - Use no logo, and never say "official", "approved" or "covers the exam".
+> - Copy only the names of topic areas: no learning objective, reading, question or example.
+>
+> One more question. We write software with the help of AI coding assistants, and your terms do not allow your content to be given to AI systems. If I read the topic-area names on your site myself, may an assistant then work with those names in our files?
+>
+> We sell no exam preparation. If we ever plan a paid study product, we would ask you about it separately first.
+>
+> Our public planning documents already say that we hope to do this. Until you answer, our website, documentation and releases will not name GARP or the program, and we will follow any conditions you set.
+>
+> Thank you for considering this.
+>
+> Nathan Ramos, CFA
+> Maintainer, pyeconomics
+> nathan.ramos.github@gmail.com · https://github.com/pyeconomics-dev/pyeconomics
+
+### 10. CAIA Association: naming the CAIA® program
+
+Email member@caia.org. The Association's terms ask for permission "specifically for
+each use" of its marks and prohibit deep links (ADR-0016 decision 7).
+
+> **Subject:** Permission to name the CAIA® program on the pyeconomics website
+>
+> To the CAIA Association®,
+>
+> I maintain pyeconomics, an open-source (Apache-2.0) Python library of economics and finance formulas with published citations and tested values. Pyeconomics LLC operates it and its website, pyeconomics.dev. Both are free today, and we plan optional paid features later.
+>
+> We would like readers to find our formulas by the topic areas they study. Your terms ask for written permission for each use of your marks, so I am asking about each one first. May we name the CAIA Association® and the CAIA® program in these four places?
+>
+> 1. A mapping file in our public code repository, which lists the names of the CAIA® program's topic areas beside our own formulas.
+> 2. A public page that counts which topic areas our formulas relate to.
+> 3. Reading lists in our documentation, ordered by topic area.
+> 4. Release notes, which may say that new formulas relate to some of the program's topic areas.
+>
+> What we would do in each:
+>
+> - Write the mark as you ask, with its symbol, and name the CAIA Association® as its owner.
+> - Carry a notice in the wording you prefer, for example: "CAIA® and Chartered Alternative Investment Analyst® are trademarks owned by the CAIA Association®. pyeconomics is not affiliated with, endorsed by, or reviewed by the CAIA Association®."
+> - Give one plain text link, to your home page only.
+> - Use no logo, and never say "official", "approved" or "covers the exam".
+> - Copy only the names of topic areas: no learning objective, reading, question or example.
+>
+> We sell no exam preparation. If we ever plan a paid study product, we would ask you about it separately first.
+>
+> Our public planning documents already say that we hope to do this. Until you answer, our website, documentation and releases will not name the CAIA Association® or the program, and we will follow any conditions you set.
+>
+> Thank you for considering this.
+>
+> Nathan Ramos, CFA
+> Maintainer, pyeconomics
+> nathan.ramos.github@gmail.com · https://github.com/pyeconomics-dev/pyeconomics
