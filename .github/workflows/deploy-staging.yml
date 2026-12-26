@@ -494,7 +494,7 @@ jobs:
               # Phase 6 Step 14: Databento, the one vendor batch 2 admitted.
               ("databento:XNAS.ITCH:AAPL", "https://databento.com/legal/user-agreement"),
               # Phase 6 Step 16: OpenBB, whichever source a series is from.
-              ("openbb:federal_reserve:fixedincome.rate.sofr",
+              ("openbb:federal_reserve:federal_reserve.ny.sofr",
                "https://docs.openbb.co/odp/python/extensions/providers"),
               ("openbb:bls:economy.survey.bls_series:symbol=CUUR0000SA0",
                "https://docs.openbb.co/odp/python/extensions/providers"),
