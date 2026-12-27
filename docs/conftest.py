@@ -212,6 +212,7 @@ PAGES: Final = Sybil(
     excludes=[
         "roadmap/*",
         "adr/*",
+        "agents/*",
         "releases/*",
         "operations/*",
         "reference/*",

@@ -86,6 +86,7 @@ _DOCS_LEFT_OUT: Final = frozenset(
     {
         "roadmap",
         "adr",
+        "agents",
         "releases",
         "design",
         "operations",
