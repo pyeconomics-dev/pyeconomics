@@ -10038,9 +10038,9 @@ job already enforce. New conversation per phase-boundary hygiene.
   no OpenBB credential or licensed value reached a pyeconomics log, problem,
   manifest or cassette.
 
-## Step 17 — Premium-Data Guides and Referral Links
+## Step 17 — Premium-Data Guides and Referral Links ✅
 
-**Status:** Not started
+**Status:** Complete — PR #589 (2026-12-27)
 
 > **Goal:** Document what Phase 6 built, for the user who pays for data (ROADMAP
 > §4 6.6; ADR-0014 decision 19). `docs/data/premium/` holds one guide per paid
@@ -11961,7 +11961,7 @@ workflow above maps directly to the corresponding row below.
 | 14   | Institutional + SDK vendors    | GPT-6.3 Astra   | Complete — PR #526 |
 | 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Complete — PR #563 |
 | 16   | OpenBB bridge                  | GPT-6.3 Astra   | Complete — PR #576 |
-| 17   | Guides + referral links        | GPT-6.3 Astra   | Not started        |
+| 17   | Guides + referral links        | GPT-6.3 Astra   | Complete — PR #589 |
 | 18   | Release: the next minor        | GPT-6.3 Astra   | Not started        |
 | 19   | QA + verify-phase06.sh         | GPT-6.3 Astra   | Not started        |
 | V1   | Baseline + process fixes       | CI              | --                 |
