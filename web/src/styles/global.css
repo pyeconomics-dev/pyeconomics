@@ -327,6 +327,8 @@
     font-family: var(--font-heading);
     letter-spacing: var(--tracking-heading);
     line-height: 1.2;
+    /* A one-word heading wider than a 320-pixel page breaks. */
+    overflow-wrap: break-word;
     text-wrap: balance;
   }
 

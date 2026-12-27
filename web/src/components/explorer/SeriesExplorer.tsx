@@ -86,6 +86,8 @@ const DOWNLOADS: readonly { format: Exclude<SeriesFormat, "json">; label: string
 const CONTROL =
   "rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs focus-visible:border-ring " +
   "focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none";
+// A select is as wide as its longest option: a field is never wider than its row (320 pixels, finding 32).
+const FIELD = "flex max-w-full flex-col gap-1 text-sm";
 const SMALL_BUTTON = buttonVariants({ variant: "outline", size: "sm" });
 
 type Outcome =
@@ -185,7 +187,7 @@ function TransformPicker({
   const targets = convertTargets(frequency);
   return (
     <div className="flex flex-wrap items-end gap-4">
-      <label className="flex flex-col gap-1 text-sm">
+      <label className={FIELD}>
         <span className="font-medium">Transform</span>
         <select
           className={CONTROL}
@@ -204,7 +206,7 @@ function TransformPicker({
         </select>
       </label>
       {(choice.name === "pct_change" || choice.name === "diff" || choice.name === "lag") && (
-        <label className="flex flex-col gap-1 text-sm">
+        <label className={FIELD}>
           <span className="font-medium">Periods back</span>
           <input
             className={`${CONTROL} w-28`}
@@ -219,7 +221,7 @@ function TransformPicker({
       )}
       {choice.name === "convert" && (
         <>
-          <label className="flex flex-col gap-1 text-sm">
+          <label className={FIELD}>
             <span className="font-medium">To</span>
             <select className={CONTROL} value={choice.to} onChange={(event) => onChange({ ...choice, to: event.target.value })}>
               {targets.map((target) => (
@@ -229,7 +231,7 @@ function TransformPicker({
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm">
+          <label className={FIELD}>
             <span className="font-medium">Method</span>
             <select
               className={CONTROL}
@@ -407,7 +409,7 @@ function Explorer(props: SeriesExplorerProps) {
           }}
         >
           <div className="flex flex-wrap items-end gap-4">
-            <label className="flex flex-col gap-1 text-sm">
+            <label className={FIELD}>
               <span className="font-medium">From{props.needsWindow ? "" : " (optional)"}</span>
               <input
                 className={CONTROL}
@@ -417,7 +419,7 @@ function Explorer(props: SeriesExplorerProps) {
                 onChange={(event) => setRange({ ...range, start: event.target.value })}
               />
             </label>
-            <label className="flex flex-col gap-1 text-sm">
+            <label className={FIELD}>
               <span className="font-medium">To{props.needsWindow ? "" : " (optional)"}</span>
               <input
                 className={CONTROL}
@@ -458,7 +460,7 @@ function Explorer(props: SeriesExplorerProps) {
       {outcome?.kind === "series" && (
         <section className="chart-room flex flex-col gap-4" aria-label="The series" data-series="">
           {outcome.document.frame.type === "table" && (
-            <label className="flex flex-col gap-1 text-sm">
+            <label className={FIELD}>
               <span className="font-medium">Column</span>
               <select className={CONTROL} value={column} onChange={(event) => setColumn(Number(event.target.value))}>
                 {columnsOf(outcome.document.frame).map((name, index) => (

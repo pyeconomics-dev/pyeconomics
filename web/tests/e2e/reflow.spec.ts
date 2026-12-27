@@ -14,7 +14,7 @@ import { expect, pages, strayScroll, test } from "./support.ts";
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
-/** How far a page is wider than its window, with the text or box furthest out, or null when it fits. */
+/** How far a page is wider than its window, with the innermost boxes past its edge, or null when it fits. */
 async function overflow(page: Page): Promise<string | null> {
   return page.evaluate(() => {
     const root = document.documentElement;
@@ -24,9 +24,17 @@ async function overflow(page: Page): Promise<string | null> {
       range.selectNodeContents(element);
       return Math.max(element.getBoundingClientRect().right, range.getBoundingClientRect().right);
     };
-    const furthest = [...document.body.querySelectorAll("*")].filter((element) => reach(element) > root.clientWidth + 0.5).at(-1);
-    const name = furthest ? `${furthest.tagName.toLowerCase()}.${[...furthest.classList].join(".")}: ${(furthest.textContent ?? "").trim().slice(0, 60)}` : "";
-    return `${String(root.scrollWidth)} of ${String(root.clientWidth)} pixels, ${name}`;
+    // What a box scrolls or clips does not widen the page, so it is never the cause.
+    const held = (element: Element) => {
+      for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) {
+        if (getComputedStyle(box).overflowX !== "visible") return true;
+      }
+      return false;
+    };
+    const past = [...document.body.querySelectorAll("*")].filter((element) => reach(element) > root.clientWidth + 0.5 && !held(element));
+    const innermost = past.filter((element) => !past.some((other) => other !== element && element.contains(other)));
+    const names = innermost.slice(0, 3).map((element) => `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}: ${(element.textContent ?? "").trim().slice(0, 40)}`);
+    return `${String(root.scrollWidth)} of ${String(root.clientWidth)} pixels, ${names.join(" and ")}`;
   });
 }
 

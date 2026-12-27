@@ -1859,6 +1859,9 @@ How a website step works:
   in its own box (9; `pages.spec.ts`, and `reflow.spec.ts` for every page at 320).
   Under 360 px the header drops the menu button's bars and tightens its gaps
   (`global.css`): a new header control has to fit there with the scrollbar drawn.
+  CI's Linux letters are wider than Windows': before pushing, probe a page at 320
+  with `* { letter-spacing: 0.04em }`, which found what only the runner had. A
+  select is as wide as its longest option, so its field takes `max-w-full`.
 - **Protocol.** `docs/design/dogfooding.md` changes only by a dated entry in its
   change log, and an evaluator runs on another model than the step's implementer
   (12). P1's task 6 never changes a median.
