@@ -259,9 +259,9 @@ node tests/dogfood/baseline.ts --help  # Phase 7's measurements of a copy
   them, and no screenshot or record can show them.
 - **Output** goes to the git-ignored `web/dogfood-out/<run>/`:
   - for each capture, a full-page screenshot, the first screen, viewport-high
-    tiles of the page (for reading a long page), the accessibility tree
-    (`.aria.yml`), and a record with load timings, font requests, console errors
-    and Content Security Policy violations;
+    tiles cut from the full-page one (for reading a long page), the
+    accessibility tree (`.aria.yml`), and a record with load timings, font
+    requests, console errors and Content Security Policy violations;
   - `index.json` and `index.md` listing every capture.
 - **Page types:** home, `/models/`, a domain, a model page of each kind (instant,
   bound, with a chart, a family, and one whose data the hosted site may not
@@ -456,3 +456,18 @@ adds an outcome and its findings, and touches neither median.
     Staging captures both after each deploy (section 5).
   - `web/tests/e2e/pages.spec.ts` no longer expects 320 pixels to fail:
     `web/tests/e2e/reflow.spec.ts` holds every page to it (finding 32).
+- 2026-12-27 (issue #591): how a page's tiles are made. No persona, task, rubric,
+  severity, page or width changes, and an evaluator is asked nothing new.
+  - The tiles are cut out of the whole-page picture. Each was a picture of its
+    own, placed by the height the page has with its scrollbar and drawn without
+    it, so at 320 pixels a tile could start below the end of the page: the
+    capture of a series' page failed two staging deploys that way.
+  - The whole-page picture shows the page as its window lays it out, beside its
+    scrollbar: 305 pixels at 320. Chromium leaves the scrollbar out of such a
+    picture, so the tiles showed a page 320 wide, and the whole page was that
+    layout with its right edge cut off and, where it was shorter, a blank strip
+    below it. The scrollbar's room is now kept while the picture is taken. The
+    pictures at 820 and 1440 change by the same 15 pixels; a phone's layout is
+    unchanged. `visit.ts` takes its whole pages in the same way.
+  - `web/tests/e2e/harness-tiles.spec.ts` holds a page whose two heights have a
+    multiple of the window's height between them.
