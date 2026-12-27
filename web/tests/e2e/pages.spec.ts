@@ -12,48 +12,10 @@ import AxeBuilder from "@axe-core/playwright";
 
 import { hashSource } from "../../scripts/headers.ts";
 import { AS_IS_NOTICE, CFA_NOTICE, FOOTER_LINKS } from "../../src/lib/links.ts";
-import { expect, headerPolicy, pages, test } from "./support.ts";
+import { NOT_FOUND, SAMPLE } from "./sample.ts";
+import { expect, headerPolicy, pages, strayScroll, test } from "./support.ts";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const NOT_FOUND = "/no-such-page/";
-
-/** The pages axe and the keyboard checks run on. */
-const SAMPLE = [
-  "/",
-  "/models/",
-  "/models/fixed-income/",
-  // light, and decision 19's
-  "/models/fixed-income/bond-pricing/",
-  "/models/foundations/time-value/",
-  // instant and bound, decision 19's
-  "/models/macro/policy-rule/",
-  // heavy, bound and with a chart, decision 19's
-  "/models/econometrics/garch/",
-  // instant, reads no data
-  "/models/derivatives/black-scholes-merton/",
-  // a planned section's empty state
-  "/models/micro/",
-  "/search/",
-  "/data/",
-  "/data/us/unemployment/rate/",
-  "/coverage/",
-  // light, with a chart
-  "/models/econometrics/ols/",
-  "/problems/",
-  "/problems/invalid-input/",
-  // Step 15's sign-up forms and the Pro preview
-  "/newsletter/",
-  "/pro/",
-  // Step 16's legal and trust pages: decision 19's two, and the terms
-  "/legal/privacy/",
-  "/sources/",
-  "/legal/terms/",
-  // Step 18's round 2: who runs the site, and how to connect an assistant
-  "/about/",
-  "/assistants/",
-  NOT_FOUND,
-];
-
 /**
  * The widths no page may scroll sideways at: 320 pixels is what a window 1,280
  * wide shows at 400% zoom (WCAG 2.2, 1.4.10 Reflow), 390 and 412 are phones.
@@ -63,16 +25,6 @@ const NARROW = [
   { width: 390, height: 844 },
   { width: 412, height: 915 },
 ] as const;
-
-/**
- * The 320-pixel check was added before the site passed it (Phase 7 Step 2, the
- * review's finding 32): the header is wider than the window there, so every
- * page is. Each page fails as expected until Phase 7 Step 5 makes the header
- * reflow; a page that starts to fit fails its expectation, so its path joins
- * REFLOWS_AT_320 with the change that fixed it, and Step 5 ends with both gone.
- */
-const REFLOW_PENDING = "the header is wider than 320 pixels: docs/design/phase07-findings.md, finding 32 (Phase 7 Step 5)";
-const REFLOWS_AT_320: readonly string[] = [];
 
 test("the sample pages all exist in the build", () => {
   const built = pages();
@@ -156,10 +108,10 @@ for (const path of SAMPLE) {
     // ask the API for: a concept's chart and its citation, which Step 18's
     // round 2 found four pixels too wide, are there only once its series is
     // (so `api`, which answers it). Phase 7 Step 2 added 412 pixels (issue
-    // #409's phone) and 320 (WCAG 2.2's reflow width: NARROW).
+    // #409's phone) and 320 (WCAG 2.2's reflow width: NARROW), which every page
+    // passes since Step 5; reflow.spec.ts measures 320 with scrollbars drawn.
     for (const size of NARROW) {
       test(`does not scroll sideways at ${String(size.width)} pixels`, async ({ page, api }) => {
-        test.fail(size.width === 320 && !REFLOWS_AT_320.includes(path), REFLOW_PENDING);
         await page.setViewportSize(size);
         await page.goto(path);
         await page.waitForLoadState("load");
@@ -183,19 +135,7 @@ for (const path of SAMPLE) {
     test("no box scrolls vertically unless it has a maximum height", async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("load");
-      const stray = await page.evaluate(() =>
-        [...document.querySelectorAll("body *")]
-          .filter((element) => {
-            const style = getComputedStyle(element);
-            return (
-              ["auto", "scroll"].includes(style.overflowY) &&
-              style.maxHeight === "none" &&
-              element.scrollHeight > element.clientHeight + 1
-            );
-          })
-          .map((element) => `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`),
-      );
-      expect(stray).toEqual([]);
+      expect(await strayScroll(page)).toEqual([]);
     });
   });
 }

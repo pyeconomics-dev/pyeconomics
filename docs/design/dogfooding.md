@@ -292,7 +292,10 @@ node tests/dogfood/baseline.ts --help  # Phase 7's measurements of a copy
   the list of models filtered and returned to, and a series the site charts
   beside one it does not. A state that has something to tell beyond its picture
   (whether a change came along, whether a filter was kept) says it in
-  `index.md`, under "What the tasks saw".
+  `index.md`, under "What the tasks saw". Two of them are also captured on
+  staging after each deploy, because their titles hold the word `capture` that
+  the deploy asks for: the monthly payment changed after a run and then made
+  impossible, and `/data/` filtered to the series the site charts.
 - **No personal data.** A paragraph that holds a mail address is masked in
   every picture, and an address in a page's text is replaced before the
   accessibility tree or a `visit` reading is written (`support.ts personal`
@@ -444,3 +447,12 @@ adds an outcome and its findings, and touches neither median.
   tasks' median both stay comparable with the baseline round, which was not asked
   it. The personas, rubric, severity scale, page list, widths and stopping rule
   are unchanged.
+- 2026-12-27 (Phase 7 Step 5): two task states added, nothing taken away. No
+  persona, task, rubric, severity, page or width changes, and an evaluator is
+  asked nothing new.
+  - `stale-answer` runs the monthly annuity, changes its payment from 500 to 800
+    and then to one the model refuses; `charted-series` filters `/data/` to the
+    series the site charts and fails if one of them cannot be charted there.
+    Staging captures both after each deploy (section 5).
+  - `web/tests/e2e/pages.spec.ts` no longer expects 320 pixels to fail:
+    `web/tests/e2e/reflow.spec.ts` holds every page to it (finding 32).

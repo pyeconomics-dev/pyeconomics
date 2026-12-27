@@ -1,22 +1,24 @@
 // web/src/components/explorer/ConceptSearch.tsx
 // The /data/ search (Phase 5 Step 9; ADR-0013 decision 11): words matched
 // against each concept's title, id, unit, frequency and topic, a frequency
-// and a topic filter, and "only what this site serves" (the concepts the
-// hosted snapshot holds, from concepts.json). The build renders the whole
+// and a topic filter, and "only the series this site charts". Where each
+// concept is read is decided at build time by the one rule
+// (src/lib/availability.ts), for the mode the page was built for: the label,
+// the filter and the page's own count come from it, so they cannot disagree
+// (Phase 7 Step 5, finding 25). The build renders the whole
 // list, so a visitor without JavaScript sees every concept; once hydrated,
 // the island filters it as the visitor types (src/lib/explorer.ts
 // searchConcepts). With no words typed the list is grouped by topic, each
 // topic a heading the links above the list jump to; a search gives one list,
 // best match first (Step 18's round 1: 171 series in id order opened on
 // Canada's). What a visitor typed before the island hydrated is kept (round
-// 0: it was lost). Served by the local app (GET /version's mode is `local`,
-// Phase 5 Step 10), every concept without parameters is charted, so the
-// filter goes and each concept says so. The search keeps nothing: no
-// storage, no URL.
+// 0: it was lost). The search keeps nothing: no storage, no URL, and asks the
+// server nothing.
 import { useEffect, useState } from "react";
 
+import { seriesWords } from "@/lib/availability";
 import { facetValues, searchConcepts, topicAnchor, type ConceptListing, type ConceptQuery } from "@/lib/explorer";
-import { serverMode, type ServerMode } from "@/lib/series-request";
+import type { ServerMode } from "@/lib/series-request";
 
 const CONTROL =
   "h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none " +
@@ -27,16 +29,12 @@ const SEARCH =
 
 export interface ConceptSearchProps {
   concepts: ConceptListing[];
+  /** The mode the page was built for. */
+  mode: ServerMode;
 }
 
 function words(frequency: string): string {
   return frequency.replaceAll("_", " ");
-}
-
-/** Where a concept is read, as the list says it. */
-function readWhere(concept: ConceptListing, mode: ServerMode): string {
-  if (mode === "local") return concept.parameters ? "Read it with the Python API" : "Charted on this site";
-  return concept.snapshot ? "Charted on this site" : "Read it locally";
 }
 
 function Card({ concept, mode, topic = false }: { concept: ConceptListing; mode: ServerMode; topic?: boolean }) {
@@ -49,7 +47,9 @@ function Card({ concept, mode, topic = false }: { concept: ConceptListing; mode:
         {[concept.unit, words(concept.frequency), topic ? concept.topic : ""].filter(Boolean).join(" · ")}
       </span>
       <code className="text-xs text-muted-foreground">{concept.id}</code>
-      <span className="text-xs">{readWhere(concept, mode)}</span>
+      <span className="text-xs" data-where={concept.where}>
+        {seriesWords(concept.where, mode).label}
+      </span>
     </li>
   );
 }
@@ -70,10 +70,9 @@ function earlyQuery(): ConceptQuery | null {
   };
 }
 
-export default function ConceptSearch({ concepts }: ConceptSearchProps) {
+export default function ConceptSearch({ concepts, mode }: ConceptSearchProps) {
   const [query, setQuery] = useState<ConceptQuery>({ text: "", frequency: "", topic: "", served: false });
   const [ready, setReady] = useState(false);
-  const [mode, setMode] = useState<ServerMode>("hosted");
   // Read while hydrating, before React sets the fields to its own state.
   const [early] = useState(earlyQuery);
   useEffect(() => {
@@ -88,15 +87,6 @@ export default function ConceptSearch({ concepts }: ConceptSearchProps) {
       });
     }
     setReady(true);
-    let current = true;
-    void serverMode().then((found) => {
-      if (!current || found !== "local") return;
-      setMode(found);
-      setQuery((query) => ({ ...query, served: false }));
-    });
-    return () => {
-      current = false;
-    };
   }, [early, concepts]);
 
   const shown = searchConcepts(concepts, query);
@@ -161,12 +151,10 @@ export default function ConceptSearch({ concepts }: ConceptSearchProps) {
             ))}
           </select>
         </div>
-        {mode === "hosted" && (
-          <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:self-end lg:pb-2">
-            <input id="concept-served" type="checkbox" checked={query.served} onChange={(event) => set({ served: event.target.checked })} />
-            Only the series this site charts
-          </label>
-        )}
+        <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:self-end lg:pb-2">
+          <input id="concept-served" type="checkbox" checked={query.served} onChange={(event) => set({ served: event.target.checked })} />
+          Only the series this site charts
+        </label>
       </form>
       <p role="status" aria-live="polite" className="text-sm">
         {shown.length === concepts.length

@@ -596,7 +596,8 @@ Step 2 confirmed the map on release 1.0.0 (2026-12-23): no finding moves.
 Findings 25 and 26 have two owners (Step 5 ends the defect, Step 14 builds the
 page that shows the right action), as has 33 (Step 7 sets the target-size and
 focus rules, Step 9 applies them to the menu), and 27 stays with Step 14. The
-baseline added five rows of its own to the ledger, B1 to B5, each with an issue:
+baseline added five rows of its own to the ledger, B1 to B5, and Step 5 a sixth,
+B6, each with an issue:
 
 | Row | Issue | Step |
 | --- | --- | --- |
@@ -605,6 +606,7 @@ baseline added five rows of its own to the ledger, B1 to B5, each with an issue:
 | B3 the long-run consumer price index is listed under "Equity markets" | #566 | 12 Discovery |
 | B4 a question a model answers is not answered in words | #567 | 15 Field Guide |
 | B5 `fixed_income.convexity` declares two units for one kind of output | #568 | none: the model's own issue |
+| B6 a live data profile is refused beside the example's own value for the same quantity | #584 | 13 Workbench calculator |
 
 **Catalog batch rules.** Every batch step (Steps 20 to 26, 28 to 34 and 36 to
 44) follows these rules, which Step 4 writes into `AGENTS.md` as the Catalog
@@ -3352,25 +3354,32 @@ which then carries these fixes).
 
 |               |          | Cost              | Balanced          | Quality           |
 | ------------- | -------- | ----------------- | ----------------- | ----------------- |
-| **Pick**      | Model    | **GPT-6.3 Astra** | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
-|               | Platform | Codex             | Codex             | Codex             |
-|               | Level    | Low               | High              | XHigh             |
-|               | ECI      | ≈169.9            | ≈172.3            | ≈173.5            |
-|               | Price    | $8.57/1M          | $9.29/1M          | $10.44/1M         |
-| **Runner‑up** | Model    | **Sonnet 5.5**    | **Opus 5.5**      | **Fable 5.2**     |
-|               | Platform | Claude Code       | Claude Code       | Claude Code       |
-|               | Level    | XHigh             | XHigh             | XHigh             |
-|               | ECI      | ≈164.8            | ≈167              | ≈171.3            |
-|               | Price    | $3.72/1M          | $8.29/1M          | $17.81/1M         |
+| **Pick**      | Model    | **Sonnet 5.6**    | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
+|               | Platform | Claude Code       | Codex             | Codex             |
+|               | Level    | Medium            | High              | XHigh             |
+|               | ECI      | ≈168.6            | ≈172.3            | ≈173.6            |
+|               | Price    | ≈$3.18/1M         | $9.29/1M          | $10.44/1M         |
+| **Runner‑up** | Model    | **GPT-6.3 Astra** | **Sonnet 5.6**    | **Opus 5.6**      |
+|               | Platform | Codex             | Claude Code       | Claude Code       |
+|               | Level    | Low               | XHigh             | XHigh             |
+|               | ECI      | ≈169.9            | ≈171              | ≈173.7            |
+|               | Price    | $8.57/1M          | ≈$3.72/1M         | ≈$8.29/1M         |
 | **Backup**    | Model    | **Gemini Carbon** | **Gemini Neon**   | **Gemini Neon**   |
 |               | Platform | Antigravity       | Antigravity       | Antigravity       |
 |               | Level    | Low               | High              | XHigh             |
-|               | ECI      | ≈166.7            | ≈169.3            | 170.5             |
-|               | Price    | $4.67/1M          | $10.29/1M         | $20.14/1M         |
+|               | ECI      | ≈167.2            | ≈169.7            | 170.9             |
+|               | Price    | $4.67/1M          | $10.29/1M         | $20.05/1M         |
 
 Ranked for coding, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
+
+> Settings updated 2026-12-26: was GPT-6.3 Astra · Low / High / XHigh as Picks,
+> with Opus 5.5 · XHigh as Balanced Runner-up. Opus 5.6, which ran the step, has
+> superseded Opus 5.5; ranked again with roadmodel's current catalog.
+>
+> Ran 2026-12-26: Quality Runner-up — Opus 5.6 · XHigh. The session could not
+> read its own level.
 
 **Conversation:** New
 
@@ -3387,8 +3396,8 @@ races (a late response, an edit during a run, a profile change) are subtle and
 the fixes touch the calculator and explorer islands that later steps restyle; it
 is not novel, since ADR-0015 fixes the design. On the step alone, the Balanced
 Pick fits best: GPT-6.3 Astra on Codex at Intelligence High, careful with
-asynchronous state and the tests that pin it. The Cost Pick (GPT-6.3 Astra at
-Low) trades that care for price on a step whose bugs mislead visitors, and the
+asynchronous state and the tests that pin it. The Cost Pick (Sonnet 5.6 at
+Medium) trades that care for price on a step whose bugs mislead visitors, and the
 Quality Pick's XHigh adds depth the written checks make unnecessary. New
 conversation per phase-boundary hygiene.
 
@@ -7469,7 +7478,8 @@ conversation per phase-boundary hygiene.
       test:parity`) hold the forms to the registry.
     - Findings 13–18 and 21–24 and issues #373, #376 (its parts
       for 18, 22, 23), #377 and #408 (its parts for 17 and 24)
-      belong to this step.
+      belong to this step, and so does B6 (#584), which Step 5
+      found.
 
     Files to read (every file before drafting):
     - `AGENTS.md` (Web rules from Step 6 on, Design rules, Website
@@ -7482,8 +7492,8 @@ conversation per phase-boundary hygiene.
       scripts/form-room.ts`.
     - `src/pyeconomics/models/foundations/time_value.py`,
       `fixed_income/bond_pricing.py`, `econometrics/ols.py`.
-    - `docs/design/phase07-findings.md` rows 13–18 and 21–24;
-      issues #373, #376, #377, #408.
+    - `docs/design/phase07-findings.md` rows 13–18, 21–24 and B6;
+      issues #373, #376, #377, #408, #584.
   </context>
 
   <goal>
@@ -7527,6 +7537,15 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
+      Make every live data profile the calculator offers run from
+      the example it opens on, or say beside the profile, before
+      the run, which field to empty and offer to do it (B6, #584):
+      the rule comes from the registry's data, and a test chooses
+      each hosted profile of every bound model from its first
+      example.
+    </requirement>
+
+    <requirement>
       Lead the result with its main output's amount, period and
       unit (currency only where the field says so), full precision
       available; put edit, copy and the common downloads beside
@@ -7550,7 +7569,7 @@ conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Update rows 13–18 and 21–24 of the findings ledger; let CI
+      Update rows 13–18, 21–24 and B6 of the findings ledger; let CI
       redraw the changed baselines and look at each; keep the web
       parity suite byte for byte.
     </requirement>
@@ -7570,7 +7589,7 @@ conversation per phase-boundary hygiene.
 - The bond path moves the price from about 95.67 to 100, equal to the model, and
   the four models' links lead where they say.
 - The web parity suite passes byte for byte, layout shift stays under 0.1, and
-  rows 13–18 and 21–24 of the findings ledger carry their passing checks.
+  rows 13–18, 21–24 and B6 of the findings ledger carry their passing checks.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token the
   harness runs the bond path on staging and downloads its CSV, which matches the

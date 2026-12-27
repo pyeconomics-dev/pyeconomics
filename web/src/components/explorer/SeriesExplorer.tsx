@@ -1,12 +1,12 @@
 // web/src/components/explorer/SeriesExplorer.tsx
 // A concept's chart and downloads (Phase 5 Step 9; ADR-0013 decision 11),
-// hydrated when it scrolls into view. A concept the hosted snapshot serves is
-// read through GET /v1/series/<concept> on the site's own origin, over a date
-// range and with one of the catalog's own transforms; a concept it does not
-// serve gives the local command instead of a fetch, unless the server says
-// it runs in local mode (GET /version: the local app, Step 10), where every
-// concept is offered; a concept that needs parameters gives the Python call,
-// which the series route does not take. The chart is one line drawn by
+// hydrated when it scrolls into view. What it offers is the page's own answer
+// (src/lib/availability.ts, for the mode the page was built for): a series read
+// here goes through GET /v1/series/<concept> on the site's own origin, over a
+// date range and with one of the catalog's own transforms; one read elsewhere
+// gives its command or its Python call, in the page before any script runs.
+// Where only the local app reads the series, nothing is sent until the server
+// says it is the local app (GET /version). The chart is one line drawn by
 // Plotly.js's basic bundle (src/lib/plotly.ts), with the source's attribution
 // and as-of date drawn on it and repeated beneath it; the sources follow
 // (ResultPanel's Source), and every download is the same request with
@@ -22,12 +22,12 @@ import CopyButton from "@/components/calculator/CopyButton";
 import ProblemPanel, { type ProblemDocument } from "@/components/calculator/ProblemPanel";
 import { Source } from "@/components/calculator/ResultPanel";
 import { buttonVariants } from "@/components/ui/button";
+import type { Offers } from "@/lib/availability";
 import {
   CONVERT_METHODS,
   LOCAL_APP,
   MAX_PERIODS,
   TRANSFORM_LABELS,
-  availability,
   chartNote,
   citation,
   columnsOf,
@@ -38,7 +38,6 @@ import {
   seriesFigure,
   transformText,
   transformsFor,
-  type Availability,
   type ChartLabels,
   type ConvertMethod,
   type SeriesDocument,
@@ -52,7 +51,7 @@ import { track } from "@/lib/events";
 import { STYLE_MARKER, loadPlotly, themed } from "@/lib/plotly";
 import { decode } from "@/lib/results";
 import type { RunAnswer } from "@/lib/run-request";
-import { getSeries, serverMode } from "@/lib/series-request";
+import { getSeries, serverMode, type ServerMode } from "@/lib/series-request";
 
 export interface SeriesExplorerProps {
   conceptId: string;
@@ -62,9 +61,11 @@ export interface SeriesExplorerProps {
   url: string;
   frequency: string;
   shape: string;
-  /** Whether the hosted snapshot serves the concept. */
-  snapshot: boolean;
-  parameters: { name: string; example: string }[];
+  /** The mode the page was built for, and what the concept offers in each (availability.ts). */
+  mode: ServerMode;
+  offers: Offers;
+  /** The parameters a read needs, by name. */
+  parameterNames: string[];
   /** Whether a read needs both a start and an end date. */
   needsWindow: boolean;
   localCommand: string;
@@ -257,17 +258,11 @@ export default function SeriesExplorer(props: SeriesExplorerProps) {
 }
 
 function Explorer(props: SeriesExplorerProps) {
-  const concept = {
-    id: props.conceptId,
-    snapshot: props.snapshot,
-    parameters: props.parameters,
-    local_command: props.localCommand,
-  };
-  // What the snapshot serves, or what needs parameters, is decided at once;
-  // anything else waits for the server to say whether it runs locally.
-  const [offer, setOffer] = useState<Availability | null>(() =>
-    concept.snapshot || concept.parameters.length > 0 ? availability(concept, "hosted") : null,
-  );
+  // The page's own answer is shown at once. A read the hosted site would refuse
+  // waits for the server to say that it is the local app.
+  const [server, setServer] = useState<ServerMode | null>(null);
+  const offer = props.offers[server ?? props.mode];
+  const confirmed = server !== null || offer.kind !== "here" || props.offers.hosted.kind === "here";
   const [range, setRange] = useState(() => ({ start: "", end: "" }));
   const [choice, setChoice] = useState<TransformChoice>({ name: "" });
   const [column, setColumn] = useState(0);
@@ -285,15 +280,15 @@ function Explorer(props: SeriesExplorerProps) {
   }, [props.frequency]);
 
   useEffect(() => {
-    if (offer !== null) return undefined;
+    if (confirmed) return undefined;
     let current = true;
     void serverMode().then((mode) => {
-      if (current) setOffer(availability(concept, mode));
+      if (current) setServer(mode);
     });
     return () => {
       current = false;
     };
-  });
+  }, [confirmed]);
 
   const read = async () => {
     let transform: string;
@@ -344,7 +339,7 @@ function Explorer(props: SeriesExplorerProps) {
   // The chart of a concept this server serves is drawn once, unasked, when the
   // island is in view and its default window is known.
   useEffect(() => {
-    if (drawn.current || !hydrated || offer?.kind !== "fetch") return;
+    if (drawn.current || !hydrated || !confirmed || offer.kind !== "here") return;
     if (!range.end || (props.needsWindow && !range.start)) return;
     drawn.current = true;
     void read();
@@ -372,16 +367,15 @@ function Explorer(props: SeriesExplorerProps) {
     <div
       className="flex flex-col gap-6"
       data-series-explorer={props.conceptId}
-      data-ready={offer ? offer.kind : "pending"}
+      data-ready={confirmed ? offer.kind : "pending"}
       data-hydrated={hydrated ? "true" : "false"}
     >
       {/* Plotly reads this before it would inject a <style> element (src/lib/plotly.ts). */}
       <div id={STYLE_MARKER.id} className={STYLE_MARKER.className} hidden />
-      {offer === null && <p className="text-sm">Checking what this server serves…</p>}
-      {offer?.kind === "parameters" && (
-        <div className="flex flex-col gap-2" data-offer="parameters">
+      {offer.kind === "python" && (
+        <div className="flex flex-col gap-2" data-offer="python">
           <p className="max-w-3xl">
-            This concept takes {props.parameters.map((p) => p.name).join(" and ")}, which the series route does not. Read it
+            This concept takes {props.parameterNames.join(" and ")}, which the series route does not. Read it
             with the Python package:
           </p>
           <pre className="overflow-x-auto rounded-md bg-muted px-4 py-3 text-sm" role="region" tabIndex={0} aria-label="Python call">
@@ -389,7 +383,7 @@ function Explorer(props: SeriesExplorerProps) {
           </pre>
         </div>
       )}
-      {offer?.kind === "local" && (
+      {offer.kind === "local" && (
         <div className="flex flex-col gap-2" data-offer="local">
           <p className="max-w-3xl">
             This site does not serve this series: no source of it both allows that and is kept in the site's daily
@@ -403,7 +397,7 @@ function Explorer(props: SeriesExplorerProps) {
           </p>
         </div>
       )}
-      {offer?.kind === "fetch" && (
+      {offer.kind === "here" && (
         <form
           className="flex flex-col gap-4 rounded-md border p-4"
           aria-label="Read the series"
@@ -442,7 +436,7 @@ function Explorer(props: SeriesExplorerProps) {
             </p>
           )}
           <div>
-            <button type="submit" className={buttonVariants()} disabled={busy || !hydrated}>
+            <button type="submit" className={buttonVariants()} disabled={busy || !hydrated || !confirmed}>
               {busy ? "Reading…" : "Draw the chart"}
             </button>
           </div>
@@ -455,7 +449,7 @@ function Explorer(props: SeriesExplorerProps) {
       </p>
 
       {/* Room for the chart a served concept draws unasked, so what follows does not move when it arrives. */}
-      {offer?.kind === "fetch" && !outcome && (
+      {offer.kind === "here" && !outcome && (
         <div className="chart-room rounded-md border border-dashed p-4 text-sm text-muted-foreground" data-chart-room="">
           The chart, its downloads and its sources appear here.
         </div>

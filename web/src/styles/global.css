@@ -333,6 +333,8 @@
   p,
   li,
   dd {
+    /* A word longer than its line (a variable's name, a call) wraps rather than widening a 320-pixel page. */
+    overflow-wrap: break-word;
     text-wrap: pretty;
   }
 
@@ -633,6 +635,17 @@
     border-top: 2px solid currentcolor;
     height: 0.625rem;
     width: 1rem;
+  }
+
+  /* The narrowest windows (Header.astro): the word stays, the bars beside it go. */
+  @media (width < 22.5rem) {
+    .menu-toggle {
+      padding: 0 0.625rem;
+    }
+
+    .menu-toggle::before {
+      content: none;
+    }
   }
 
   .site-menu[open] > .menu-toggle {

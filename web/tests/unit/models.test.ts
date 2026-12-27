@@ -240,8 +240,8 @@ describe("the live-data notice (Phase 5 Step 18)", () => {
   });
 
   it("says nothing for a model whose data the site serves, or that reads none", () => {
-    expect(liveNotice([])).toBeNull();
-    expect(liveNotice([{ profile: "default", rows: [row("a", true, "BLS")] }])).toBeNull();
+    expect(liveNotice([], "hosted")).toBeNull();
+    expect(liveNotice([{ profile: "default", rows: [row("a", true, "BLS")] }], "hosted")).toBeNull();
   });
 
   it("names the profiles that run here first, then what the others read and from whom", () => {
@@ -249,7 +249,7 @@ describe("the live-data notice (Phase 5 Step 18)", () => {
       { profile: "default", rows: [row("a", true, "BLS")] },
       { profile: "ea", rows: [row("a", true, "BLS")] },
       { profile: "us_spf", rows: [row("a", false, "A Bank"), row("b", false, "A Bank")] },
-    ]);
+    ], "hosted");
     expect(notice?.title).toBe("Live data: some profiles run here, the rest on your own computer");
     // Each profile by its name, its id beside a name that does not spell it (round 2: the notice listed ids).
     expect(notice?.served).toBe('On this site, "Live data" runs with the profiles Default and Euro area (ea).');
@@ -288,10 +288,12 @@ describe("the live-data notice (Phase 5 Step 18)", () => {
   });
 
   it("says so plainly when no profile runs here", () => {
-    const notice = liveNotice([{ profile: "default", rows: [row("a", false, "A Bank")] }]);
+    const notice = liveNotice([{ profile: "default", rows: [row("a", false, "A Bank")] }], "hosted");
     expect(notice?.title).toBe("Live data runs on your own computer only");
     expect(notice?.served).toBeNull();
     expect(notice?.local[0]).toMatch(/^This model reads Title of a\. Its source, A Bank, /);
+    // The local app reads every source, so there is nothing to say (Phase 7 Step 5).
+    expect(liveNotice([{ profile: "default", rows: [row("a", false, "A Bank")] }], "local")).toBeNull();
   });
 
   it("lists names as a sentence does", () => {

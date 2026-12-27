@@ -98,7 +98,7 @@ describe("the result panel", () => {
   };
 
   it("shows outputs with units, warnings and each source as text", () => {
-    const html = renderToString(<ResultPanel result={result} table={table} sourceNames={{ bea: "Bureau of Economic Analysis" }} />);
+    const html = renderToString(<ResultPanel result={result} table={table} sourceNames={{ bea: "Bureau of Economic Analysis" }} stale={false} />);
     expect(elements(html)).not.toContain("img");
     expect(elements(html)).not.toContain("script");
     expect(html).toContain("Bureau of Economic Analysis");
@@ -114,6 +114,20 @@ describe("the result panel", () => {
     // A terms page that is not https is not linked.
     expect(html).not.toContain("javascript:");
   });
+
+  it("says a stale result is the earlier inputs', in the place of its summary, and hands no manifest over (Phase 7 Step 5)", () => {
+    const panel = (stale: boolean) =>
+      renderToString(<ResultPanel result={result} table={table} sourceNames={{}} stale={stale} />);
+    const [current, stale] = [panel(false), panel(true)];
+    expect(current).toContain("data-run-summary");
+    expect(current).not.toContain("data-stale");
+    expect(current).not.toMatch(/<button[^>]*disabled=""[^>]*>Copy the manifest/);
+    expect(stale).toContain("data-stale");
+    // Nothing beside a stale answer says that a run finished.
+    expect(stale).not.toContain("data-run-summary");
+    expect(stale).not.toContain("The run finished");
+    expect(stale).toMatch(/<button[^>]*disabled=""[^>]*>Copy the manifest/);
+  });
 });
 
 describe("a result on its way (Phase 5 Step 18's confirmation round)", () => {
@@ -126,7 +140,7 @@ describe("a result on its way (Phase 5 Step 18's confirmation round)", () => {
   };
 
   it("shows the outputs' table and the manifest's lines with nothing for a value yet", () => {
-    const html = renderToString(<PendingResult table={table} />);
+    const html = renderToString(<PendingResult table={table} cancelled={false} />);
     // The same rows the result will have, by name, id and unit, in the same table.
     expect(html.split("data-output=").length - 1).toBe(2);
     expect(html).toContain("Sharpe ratio");
@@ -141,6 +155,15 @@ describe("a result on its way (Phase 5 Step 18's confirmation round)", () => {
     // Its copy control is off until there is something to copy.
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Copy the manifest/);
     expect(html).toContain('aria-busy="true"');
+  });
+
+  it("keeps its place and says so when the run was cancelled (Phase 7 Step 5)", () => {
+    const html = renderToString(<PendingResult table={table} cancelled />);
+    expect(html.split("data-output=").length - 1).toBe(2);
+    expect(html).not.toContain("Running the model…");
+    expect(html).toMatch(/cancelled/);
+    // Nothing is on its way any more.
+    expect(html).not.toContain('aria-busy="true"');
   });
 
   it("names the manifest's lines as a result does", () => {
@@ -175,12 +198,12 @@ describe("a long result (Phase 5 Step 18's rounds 2 and 3)", () => {
     }) as unknown as Result;
 
   it("lists more than eight outputs without their descriptions until asked, and fewer with them", () => {
-    const long = renderToString(<ResultPanel result={result(9)} table={{ calculation: null, rows: rows(9) }} sourceNames={{}} />);
+    const long = renderToString(<ResultPanel result={result(9)} table={{ calculation: null, rows: rows(9) }} sourceNames={{}} stale={false} />);
     expect(long).toContain("Say what each of the <!-- -->9<!-- --> outputs is");
     expect(long).not.toContain("What output 0 is");
     // Every output is still there by name, with its id and value.
     expect(long.split("data-output=").length - 1).toBe(9);
-    const short = renderToString(<ResultPanel result={result(8)} table={{ calculation: null, rows: rows(8) }} sourceNames={{}} />);
+    const short = renderToString(<ResultPanel result={result(8)} table={{ calculation: null, rows: rows(8) }} sourceNames={{}} stale={false} />);
     expect(short).not.toContain("data-describe");
     expect(short).toContain("What output 0 is");
   });

@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { formatList, listHint, listShape, parseList } from "@/lib/lists";
 
 const BOX =
-  "min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm shadow-xs " +
+  "max-h-96 min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm shadow-xs " +
   "outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 " +
   "aria-invalid:border-destructive disabled:opacity-50";
 

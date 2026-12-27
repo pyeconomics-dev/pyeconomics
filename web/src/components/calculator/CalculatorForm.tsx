@@ -8,18 +8,23 @@
 // JSON to the run route on the site's own origin (src/lib/run-request.ts). The answer's bytes are kept as
 // received: the outputs table, the chart and the sources panel are drawn
 // beside them, "copy JSON" and the JSON download hand them over unchanged, and
-// every other download is the same POST with ?format=. A bound model offers
-// live data where hosted mode can serve every bound field, and says which
-// fields it cannot serve elsewhere; served by the local app (GET /version's
-// mode is `local`, Phase 5 Step 10), it offers every profile, library-only
-// sources included, read with the user's own keys. "Use my own data"
+// every other download is the same POST with ?format=. A run is bound to the
+// request it was sent with (Phase 7 Step 5; ADR-0015 decision 5): its answer is
+// current only while the form would send the same one, an edit marks it as the
+// earlier inputs' answer and turns copying and downloading off, an edit during a
+// run cancels it, and a run refused before it is sent takes the earlier
+// answer's place. What this site serves of a bound model's live data is
+// src/lib/availability.ts's to say, for the mode the page was built for; in the
+// local app every profile is offered, read with the user's own keys, and a run
+// the hosted site would refuse waits for the server to say that it is the local
+// app (GET /version). "Use my own data"
 // (UserDataPanel.tsx, Phase 5 Step 9) fills the array inputs from a CSV or XLSX file read in a
 // Web Worker; only the values it writes into the form travel, in the run's
 // body. Snippets for the other surfaces follow the form. No input is kept in
 // storage, the URL or analytics; text from the server is rendered as text.
 import Form from "@rjsf/shadcn";
 import type { ErrorSchema, RJSFValidationError } from "@rjsf/utils";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import ChartPanel from "@/components/calculator/ChartPanel";
 import CopyButton from "@/components/calculator/CopyButton";
@@ -52,12 +57,13 @@ import {
   type CalculatorProps,
 } from "@/lib/calculator";
 import { adoptStyles } from "@/lib/adopt-styles";
+import { liveAvailability, notServed } from "@/lib/availability";
 import { profileLabel } from "@/lib/profiles";
 import { report } from "@/lib/error-reporting";
 import { track } from "@/lib/events";
 import { LOCAL_APP } from "@/lib/explorer";
 import { applicable, chartsFor } from "@/lib/figure";
-import { decode, outputCount, parseResult, type Result } from "@/lib/results";
+import { decode, outputCount, parseResult, requestText, type Result, type RunRequest } from "@/lib/results";
 import { RUN_FORMATS, runModel, type RunAnswer, type RunFormat, type RunOptions } from "@/lib/run-request";
 import { serverMode, type ServerMode } from "@/lib/series-request";
 import type { LoadedModel } from "@/lib/validators";
@@ -89,17 +95,24 @@ const CONTROL =
   "rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs focus-visible:border-ring " +
   "focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none";
 
-type Outcome =
+/** What a run came to. */
+type Ending =
   // A run on its way: its result's skeleton is shown from the press of Run.
-  | { kind: "running"; calculation: unknown }
+  | { kind: "running" }
+  // A run whose inputs the visitor changed on its way: the skeleton keeps its place.
+  | { kind: "cancelled" }
   | { kind: "result"; answer: RunAnswer; result: Result }
   | { kind: "problem"; answer: RunAnswer; problem: ProblemDocument }
+  // A run the form refused, never sent: each input to fix.
+  | { kind: "refused"; reasons: string[] }
   | { kind: "error"; message: string };
 
-interface Sent {
-  inputs: Record<string, unknown>;
-  options: RunOptions;
-}
+/** What the page shows of a run, with the request it was made for and that request's text (results.ts requestText). */
+type Outcome = Ending & { request: RunRequest; asked: string };
+
+/** What is said beside Run once the form no longer asks what the run below it did. */
+const STALE_RESULT = "The inputs have changed since the last run. The answer below is for the earlier inputs: press Run to update it.";
+const STALE_FAILURE = "The inputs have changed since the last run. Press Run to try them.";
 
 /** Hand bytes to the browser as a file to save. */
 function save(bytes: Uint8Array, filename: string, type: string): void {
@@ -156,17 +169,24 @@ function sentence(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
 }
 
+/** The heading over what a run came to. */
+function headingOf(kind: Ending["kind"], stale: boolean): string {
+  switch (kind) {
+    case "running":
+      return "Running the model…";
+    case "cancelled":
+      return "Run cancelled";
+    case "result":
+      return stale ? "Result for the earlier inputs" : "Result";
+    case "refused":
+      return "The run was not sent";
+    default:
+      return "The run failed";
+  }
+}
+
 /** The local app's two commands: the install, then the server. */
 const [INSTALL_APP = LOCAL_APP, SERVE_APP = ""] = LOCAL_APP.split(" then ");
-
-function fieldList(names: readonly string[]): ReactNode {
-  return names.map((name, index) => (
-    <span key={name}>
-      {index > 0 && ", "}
-      <code>{name}</code>
-    </span>
-  ));
-}
 
 export default function CalculatorForm({ model, ...props }: CalculatorProps & { model: LoadedModel }) {
   const { schema, examples, validator } = model;
@@ -175,12 +195,14 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
   const [source, setSource] = useState<"values" | "data">("values");
   const [profile, setProfile] = useState(props.profiles[0]?.profile ?? "");
   const [asOf, setAsOf] = useState("");
-  const [running, setRunning] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [sent, setSent] = useState<Sent | null>(null);
+  // A download's own failure, shown beside the downloads: the result above it still stands.
+  const [failedDownload, setFailedDownload] = useState<{ answer: RunAnswer; problem: ProblemDocument } | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [extraErrors, setExtraErrors] = useState<ErrorSchema | undefined>(undefined);
-  const [mode, setMode] = useState<ServerMode>("hosted");
+  const [server, setServer] = useState<ServerMode | null>(null);
+  // The run on its way, and what cancels it.
+  const flight = useRef<{ asked: string; controller: AbortController } | null>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
 
   const regions = useMemo(() => new Map(Object.entries(props.profileRegions ?? {})), [props.profileRegions]);
@@ -188,22 +210,22 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
   const fields = propertiesFor(schema, calculation);
   const chosen = props.profiles.find((entry) => entry.profile === profile);
   const bound = source === "data" ? boundFields(schema, chosen, calculation) : [];
-  // The local app reads every source; the hosted site only hosted-safe ones.
-  const unserved = mode === "local" ? [] : bound.filter((field) => !field.hosted).map((field) => field.field);
+  // The mode the page was built for, until the local app's server has answered.
+  const mode = server ?? props.mode;
+  const unserved = notServed(bound, mode);
   const live = source === "data" && bound.length > 0 && unserved.length === 0;
-  // Issue #320: which of a profile's fields of this calculation the hosted
-  // site may not serve, known at build time, so "Live data" says so before it
-  // is chosen. The local app (mode "local") serves every source.
-  const offSite = (name: string) => {
-    if (mode === "local") return [];
-    const names = new Set(fields);
-    return props.liveNotes.find((note) => note.profile === name)?.fields.filter((entry) => names.has(entry.field)) ?? [];
-  };
-  const nowhereHere = props.profiles.length > 0 && props.profiles.every((entry) => offSite(entry.profile).length > 0);
+  // Data the hosted site would refuse is asked for only once the server says it is the local app.
+  const waiting = live && props.mode === "local" && server === null && notServed(bound, "hosted").length > 0;
+  // Issue #320: which profiles this site runs, for this calculation, so "Live
+  // data" says so before it is chosen.
+  const served = liveAvailability(
+    props.profiles.map((entry) => ({ profile: entry.profile, fields: boundFields(schema, entry, calculation) })),
+    mode,
+  );
   // The picker's groups: the profiles this site runs with live data, then those a visitor's own computer runs.
   const profileGroups = [
-    { here: true, label: "Runs on this site", entries: props.profiles.filter((entry) => offSite(entry.profile).length === 0) },
-    { here: false, label: "On your own computer only", entries: props.profiles.filter((entry) => offSite(entry.profile).length > 0) },
+    { here: true, label: "Runs on this site", entries: props.profiles.filter((entry) => served?.here.includes(entry.profile)) },
+    { here: false, label: "On your own computer only", entries: props.profiles.filter((entry) => served?.local.includes(entry.profile)) },
   ].filter((group) => group.entries.length > 0);
   const profileOption = (entry: (typeof props.profiles)[number]) => (
     <option key={entry.profile} value={entry.profile}>
@@ -211,7 +233,11 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
     </option>
   );
   const chosenNote = props.liveNotes.find((note) => note.profile === profile);
-  const missing = offSite(profile);
+  // The profile's fields this site may not serve, each with the words for its series.
+  const missing = unserved.map(({ field }) => ({
+    field,
+    label: chosenNote?.fields.find((entry) => entry.field === field)?.label ?? fieldTitle(field),
+  }));
   const filled = live ? bound.map((field) => field.field) : [];
   const filledKey = filled.join(",");
   const uiSchema = useMemo(
@@ -223,6 +249,26 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
     Object.fromEntries(Object.entries(formData).filter(([name]) => fields.includes(name))),
     filled,
   );
+  const request: RunRequest = { modelId: props.modelId, inputs, options };
+  const asked = requestText(request);
+  const running = outcome?.kind === "running";
+  // Whether what is shown answers an earlier request than the form's. A run on its way is cancelled instead.
+  const stale = outcome !== null && !running && outcome.kind !== "cancelled" && outcome.asked !== asked;
+  // What a download checks when its file arrives: the page as it is by then.
+  const latest = useRef({ asked, outcome });
+  useEffect(() => {
+    latest.current = { asked, outcome };
+  });
+
+  // An edit during a run cancels it: its answer would be to a request the form no longer makes.
+  useEffect(() => {
+    const flying = flight.current;
+    if (flying === null || flying.asked === asked) return;
+    flight.current = null;
+    flying.controller.abort();
+    setOutcome((shown) => (shown?.kind === "running" ? { kind: "cancelled", request: shown.request, asked: shown.asked } : shown));
+    setAnnouncement("The run was cancelled because an input changed. Press Run to run the model on the inputs as they are now.");
+  }, [asked]);
 
   // The result comes into view with its heading focused, so a visitor who
   // pressed Run at the foot of a long form sees it (round 0: it stayed below
@@ -231,28 +277,30 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
   // It comes into view when Run is pressed, with the run's skeleton under it,
   // not when the answer arrives: a page that moves more than half a second
   // after a press is a layout shift, and a visitor who has scrolled on while
-  // waiting is not pulled back (the confirmation round on staging).
+  // waiting is not pulled back (the confirmation round on staging). Nor is one
+  // who has gone back to a field, or whose run was cancelled or refused there.
   useEffect(() => {
     const heading = resultHeading.current;
-    if (!outcome || !heading) return;
+    if (!outcome || !heading || outcome.kind === "cancelled" || outcome.kind === "refused") return;
+    if (outcome.kind !== "running" && document.activeElement?.matches("input, select, textarea")) return;
     const box = heading.getBoundingClientRect();
     const inView = box.top >= 0 && box.bottom <= window.innerHeight;
     if (outcome.kind === "running" || !inView) heading.scrollIntoView({ block: "start", behavior: "instant" });
     if (outcome.kind === "running" || document.activeElement !== heading) heading.focus({ preventScroll: true });
   }, [outcome]);
 
-  // The server's mode is asked only once live data is chosen, so a page view
-  // sends no request of its own.
+  // The local app's server is asked only once live data is chosen, so a page
+  // view sends no request of its own; the hosted site needs no answer.
   useEffect(() => {
-    if (source !== "data") return;
+    if (source !== "data" || props.mode !== "local") return;
     let current = true;
     void serverMode().then((found) => {
-      if (current && found === "local") setMode(found);
+      if (current) setServer(found);
     });
     return () => {
       current = false;
     };
-  }, [source]);
+  }, [source, props.mode]);
 
   const choose = (index: number) => {
     setExample(index);
@@ -261,77 +309,97 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
   };
 
   const run = async () => {
-    const request: Sent = { inputs, options };
-    setRunning(true);
-    setOutcome({ kind: "running", calculation });
+    const sent = { request, asked };
+    const mine = { asked, controller: new AbortController() };
+    flight.current = mine;
+    setOutcome({ kind: "running", ...sent });
+    setFailedDownload(null);
     setExtraErrors(undefined);
     setAnnouncement("Running the model…");
+    // An answer counts only while this run is the one on its way: an edit has cancelled any other.
+    const settle = (ending: Ending, words: string): boolean => {
+      if (flight.current !== mine) return false;
+      flight.current = null;
+      setOutcome({ ...ending, ...sent });
+      setAnnouncement(words);
+      return true;
+    };
+    let answer: RunAnswer;
     try {
-      const answer = await runModel(props.modelId, request.inputs, request.options);
-      setSent(request);
-      if (answer.ok) {
-        let result: ReturnType<typeof parseResult>;
-        try {
-          result = parseResult(answer.bytes);
-        } catch (error) {
-          // The server answered 200 with bytes that are not a result: a fault
-          // to report, never the visitor's.
-          void report(error, "calculator");
-          setOutcome({ kind: "error", message: "The server's answer could not be read." });
-          setAnnouncement("The server's answer could not be read.");
-          return;
-        }
-        setOutcome({ kind: "result", answer, result });
-        track("calculator_run", { model: props.modelId });
-        const warnings = result.warnings.length;
-        // The same count the result's own summary gives (round 3: this line said 6, the summary 5).
-        const outputs = outputCount(result);
-        setAnnouncement(`Done. The result has ${String(outputs)} output${outputs === 1 ? "" : "s"} and ${String(warnings)} warning${warnings === 1 ? "" : "s"}.`);
-      } else {
-        const problem = problemOf(answer);
-        setOutcome({ kind: "problem", answer, problem });
-        setExtraErrors(errorSchemaOf(fieldProblems(problem), fields, calculation));
-        const title = typeof problem.title === "string" ? problem.title : `HTTP ${String(answer.status)}`;
-        setAnnouncement(`The run failed: ${title}.`);
-      }
+      answer = await runModel(props.modelId, request.inputs, request.options, { signal: mine.controller.signal });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      setOutcome({ kind: "error", message });
-      setAnnouncement("The run could not reach the server.");
-    } finally {
-      setRunning(false);
+      settle({ kind: "error", message }, "The run could not reach the server.");
+      return;
     }
-  };
-
-  const download = async (format: Exclude<RunFormat, "json">, extension: string) => {
-    if (!sent) return;
-    setAnnouncement(`Preparing the ${format} download…`);
-    try {
-      const answer = await runModel(props.modelId, sent.inputs, { ...sent.options, format });
-      if (!answer.ok) {
-        setOutcome({ kind: "problem", answer, problem: problemOf(answer) });
-        setAnnouncement("The download failed.");
-        return;
+    if (!answer.ok) {
+      const problem = problemOf(answer);
+      const title = typeof problem.title === "string" ? problem.title : `HTTP ${String(answer.status)}`;
+      if (settle({ kind: "problem", answer, problem }, `The run failed: ${title}.`)) {
+        setExtraErrors(errorSchemaOf(fieldProblems(problem), fields, calculation));
       }
-      save(answer.bytes, answer.filename ?? `${props.modelId}.${extension}`, answer.contentType);
-      track("download", { model: props.modelId, format });
-      setAnnouncement(`The ${format} download is ready.`);
-    } catch {
-      setAnnouncement("The download could not reach the server.");
+      return;
     }
+    let result: Result;
+    try {
+      result = parseResult(answer.bytes);
+    } catch (error) {
+      // The server answered 200 with bytes that are not a result: a fault to
+      // report, never the visitor's.
+      if (settle({ kind: "error", message: "The server's answer could not be read." }, "The server's answer could not be read.")) {
+        void report(error, "calculator");
+      }
+      return;
+    }
+    const warnings = result.warnings.length;
+    // The same count the result's own summary gives (round 3: this line said 6, the summary 5).
+    const outputs = outputCount(result);
+    const done = `Done. The result has ${String(outputs)} output${outputs === 1 ? "" : "s"} and ${String(warnings)} warning${warnings === 1 ? "" : "s"}.`;
+    if (settle({ kind: "result", answer, result }, done)) track("calculator_run", { model: props.modelId });
   };
 
-  // The downloads beside a result; off, in the same place, while its run is on its way.
-  const downloads = (answer: RunAnswer | null) => (
+  // Every file but the JSON is the displayed run's own request again with
+  // ?format=, never the form's, and none is handed over once the form asks
+  // something else.
+  const download = async (format: Exclude<RunFormat, "json">, extension: string) => {
+    if (outcome?.kind !== "result" || stale) return;
+    const shown = outcome;
+    setFailedDownload(null);
+    setAnnouncement(`Preparing the ${format} download…`);
+    const { inputs: sentInputs, options: sentOptions } = shown.request;
+    const answer = await runModel(props.modelId, sentInputs, { ...sentOptions, format }).catch(() => null);
+    if (latest.current.outcome !== shown) return;
+    if (latest.current.asked !== shown.asked) {
+      setAnnouncement(`The ${format} download was cancelled because an input changed.`);
+      return;
+    }
+    if (answer === null) {
+      setAnnouncement("The download could not reach the server.");
+      return;
+    }
+    if (!answer.ok) {
+      setFailedDownload({ answer, problem: problemOf(answer) });
+      setAnnouncement("The download failed.");
+      return;
+    }
+    save(answer.bytes, answer.filename ?? `${props.modelId}.${extension}`, answer.contentType);
+    track("download", { model: props.modelId, format });
+    setAnnouncement(`The ${format} download is ready.`);
+  };
+
+  // The downloads beside a result; off, in the same place, while its run is on
+  // its way (no answer) and once an input has changed. `reads` says whether the
+  // run read live data.
+  const downloads = (answer: RunAnswer | null, reads: boolean) => (
     <div className="flex flex-col gap-2">
       <h4 className="font-medium">Download</h4>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           className={SMALL_BUTTON}
-          disabled={answer === null}
+          disabled={answer === null || stale}
           onClick={() => {
-            if (answer === null) return;
+            if (answer === null || stale) return;
             save(answer.bytes, `${props.modelId}.json`, "application/json");
             track("download", { model: props.modelId, format: "json" });
           }}
@@ -343,14 +411,30 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
             key={entry.format}
             type="button"
             className={SMALL_BUTTON}
-            disabled={answer === null}
+            disabled={answer === null || stale}
             onClick={() => void download(entry.format, entry.extension)}
           >
             {entry.label}
           </button>
         ))}
-        <CopyButton text={() => (answer === null ? "" : decode(answer.bytes))} label="Copy JSON" disabled={answer === null} />
+        <CopyButton text={() => (answer === null ? "" : decode(answer.bytes))} label="Copy JSON" disabled={answer === null || stale} />
       </div>
+      {reads && (
+        <p className="text-sm" data-reads-again="">
+          The JSON is this result, unchanged. Every other file reads the live data again when you download it, so it can
+          hold a newer observation than this page; each file records what it read.
+        </p>
+      )}
+      {failedDownload && (
+        <ProblemPanel
+          problem={failedDownload.problem}
+          status={failedDownload.answer.status}
+          retryAfter={failedDownload.answer.retryAfter}
+          localSlugs={props.localSlugs}
+          localCommand={props.localCommand}
+          calculation={calculation}
+        />
+      )}
       <p className="text-xs text-muted-foreground">
         Every file carries the result's attributions, notices and manifest: the model's version, the hashes of its inputs
         and result, and where each value came from. The bundle adds a script that runs it again. Formats:{" "}
@@ -359,8 +443,13 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
     </div>
   );
 
+  // A run the form refuses is never sent. It takes the place of the answer it
+  // would have updated, so no earlier answer stands beside the refusal.
   const invalid = (errors: RJSFValidationError[]) => {
     const count = errors.length;
+    setExtraErrors(undefined);
+    setFailedDownload(null);
+    setOutcome((shown) => (shown === null ? null : { kind: "refused", reasons: errors.map((error) => error.stack), request, asked }));
     setAnnouncement(`${String(count)} input${count === 1 ? " needs" : "s need"} fixing before the run: ${errors.map((error) => error.stack).join("; ")}`);
   };
 
@@ -400,7 +489,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
               checked={source === "data"}
               onChange={() => setSource("data")}
             />
-            {nowhereHere ? (
+            {served?.kind === "local" ? (
               <span>
                 Live data: on your own computer only
                 <span className="block text-muted-foreground">
@@ -443,14 +532,12 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
                       ? `The terms of ${sentence(chosenNote.sources)} let pyeconomics read them on your own computer, but not serve them from this site. `
                       : "Their sources' terms let pyeconomics read them on your own computer, but not serve them from this site. "}
                     The data:{" "}
-                    {missing.length > 0
-                      ? missing.map((entry, index) => (
-                          <span key={entry.field}>
-                            {index > 0 && ", "}
-                            {entry.label} (<code>{entry.field}</code>)
-                          </span>
-                        ))
-                      : fieldList(unserved)}
+                    {missing.map((entry, index) => (
+                      <span key={entry.field}>
+                        {index > 0 && ", "}
+                        {entry.label} (<code>{entry.field}</code>)
+                      </span>
+                    ))}
                     .
                   </p>
                   <p>To run this page on your computer with live data, install the local app and start it:</p>
@@ -465,7 +552,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
                 </div>
               ) : mode === "local" ? (
                 <p data-live="local">
-                  Filled from data on this computer: {fieldList(filled)}, read from every source your installation
+                  Filled from data on this computer: {sentence(filled.map((field) => fieldTitle(field)))}, read from every source your installation
                   reaches, with your own keys where a source needs one. The result lists each source's attribution,
                   notices and terms. The form's other inputs are sent with the run.
                 </p>
@@ -487,7 +574,6 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
           schema={schema}
           calculation={calculation}
           example={examples.at(example)?.inputs ?? {}}
-          disabled={running}
           onFill={(values) => {
             setFormData((current) => ({ ...current, ...values }));
             setExtraErrors(undefined);
@@ -502,11 +588,10 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
         formData={formData}
         widgets={WIDGETS}
         templates={TEMPLATES}
-        extraErrors={extraErrors}
+        extraErrors={stale ? undefined : extraErrors}
         showErrorList={false}
         noHtml5Validate
         focusOnFirstError
-        disabled={running}
         idPrefix={`calculator-${props.modelId.replace(".", "-")}`}
         transformErrors={(errors) =>
           plainErrors(
@@ -526,7 +611,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
         onSubmit={() => void run()}
       >
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="submit" className={buttonVariants()} disabled={running}>
+          <button type="submit" className={buttonVariants()} disabled={running || waiting}>
             {running ? "Running…" : "Run"}
           </button>
           <span className="text-xs text-muted-foreground">Inputs marked * are required.</span>
@@ -540,20 +625,25 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
       </Form>
 
       <p role="status" aria-live="polite" className="text-sm">
-        {announcement}
+        {stale ? (outcome.kind === "result" ? STALE_RESULT : STALE_FAILURE) : announcement}
       </p>
 
       {outcome && (
-        <section className={`${SECTION} motion-rise`} aria-labelledby="calculator-result" data-outcome={outcome.kind}>
+        <section
+          className={`${SECTION} motion-rise`}
+          aria-labelledby="calculator-result"
+          data-outcome={outcome.kind}
+          data-current={stale ? "false" : "true"}
+        >
           <h3 id="calculator-result" ref={resultHeading} tabIndex={-1} className={HEADING}>
-            {outcome.kind === "running" ? "Running the model…" : outcome.kind === "result" ? "Result" : "The run failed"}
+            {headingOf(outcome.kind, stale)}
           </h3>
-          {outcome.kind === "running" && (
+          {(outcome.kind === "running" || outcome.kind === "cancelled") && (
             <>
-              <PendingResult table={outputTable(props.outputs, outcome.calculation)} />
-              {chartsFor(props.charts, outcome.calculation ?? null).length > 0 && (
+              <PendingResult table={outputTable(props.outputs, outcome.request.inputs.calculation)} cancelled={outcome.kind === "cancelled"} />
+              {chartsFor(props.charts, outcome.request.inputs.calculation ?? null).length > 0 && (
                 <div className="flex flex-col gap-4" data-chart-pending="">
-                  {chartsFor(props.charts, outcome.calculation ?? null).map((chart) => (
+                  {chartsFor(props.charts, outcome.request.inputs.calculation ?? null).map((chart) => (
                     <figure key={chart.id} className="flex flex-col gap-2">
                       <div className="min-h-80 w-full rounded-md border border-dashed" />
                       <figcaption className="text-sm text-muted-foreground">{chart.title}</figcaption>
@@ -561,14 +651,14 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
                   ))}
                 </div>
               )}
-              {downloads(null)}
+              {downloads(null, outcome.request.options.profile !== undefined)}
             </>
           )}
           {outcome.kind === "result" && (
             <>
-              <ResultPanel result={outcome.result} table={outputTable(props.outputs, outcome.result.inputs.calculation)} sourceNames={props.sourceNames} />
+              <ResultPanel result={outcome.result} table={outputTable(props.outputs, outcome.result.inputs.calculation)} sourceNames={props.sourceNames} stale={stale} />
               <ChartPanel charts={applicable(props.charts, outcome.result)} document={outcome.result} />
-              {downloads(outcome.answer)}
+              {downloads(outcome.answer, outcome.request.options.profile !== undefined)}
             </>
           )}
           {outcome.kind === "problem" && (
@@ -578,8 +668,18 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
               retryAfter={outcome.answer.retryAfter}
               localSlugs={props.localSlugs}
               localCommand={props.localCommand}
-              calculation={calculation}
+              calculation={outcome.request.inputs.calculation}
             />
+          )}
+          {outcome.kind === "refused" && (
+            <div className="flex flex-col gap-2 rounded-md border px-4 py-3 text-sm" data-refused="">
+              <p>There is no answer to these inputs until {outcome.reasons.length === 1 ? "this is" : "these are"} fixed:</p>
+              <ul className="list-disc pl-6">
+                {outcome.reasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            </div>
           )}
           {outcome.kind === "error" && <p>The run could not reach the server: {outcome.message}</p>}
         </section>
@@ -588,10 +688,11 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
       {props.snippets !== false && (
         <section className={SECTION} aria-labelledby="calculator-code" data-code="">
           <h3 id="calculator-code" className={HEADING}>
-            The same run from code
+            The form's inputs as code
           </h3>
           <p className="text-sm text-muted-foreground">
-            These inputs as Python, a command, a request or an MCP call: each gives the same result, byte for byte.
+            The code follows the form as it stands now, not the result above. Python, the command line, a request and an
+            MCP call each give the same result, byte for byte.
           </p>
           <SnippetsPanel run={{ modelId: props.modelId, inputs, options }} mcpTool={props.mcpTool} install={props.install} />
         </section>

@@ -99,12 +99,8 @@ def test_the_modes_are_the_servers() -> None:
     # mode the server never answers would leave local mode dark.
     from pyeconomics.server.settings import MODES  # noqa: PLC0415
 
-    sources = {
-        "ServerMode": WEB / "src" / "lib" / "series-request.ts",
-        "ExplorerMode": EXPLORER,
-    }
-    for name, path in sources.items():
-        source = path.read_text(encoding="utf-8")
-        match = re.search(rf"export type {name} = ([^;]+);", source)
-        assert match is not None, f"{path.name} has no {name}"
-        assert sorted(re.findall(r'"([a-z]+)"', match[1])) == sorted(MODES), name
+    # One type names them; the explorer and availability.ts read it (Phase 7 Step 5).
+    source = (WEB / "src" / "lib" / "series-request.ts").read_text(encoding="utf-8")
+    match = re.search(r"export type ServerMode = ([^;]+);", source)
+    assert match is not None, "series-request.ts has no ServerMode"
+    assert sorted(re.findall(r'"([a-z]+)"', match[1])) == sorted(MODES)

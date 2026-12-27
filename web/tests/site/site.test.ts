@@ -25,7 +25,9 @@
 // package; and every open counsel question recorded in the counsel packet.
 // Step 18's round 1: no word glued to the link or code beside it, the notice
 // of a model the site cannot serve all the data of naming the profiles that
-// run here, and the room each calculator's card holds for its form.
+// run here, and the room each calculator's card holds for its form. Phase 7
+// Step 5: each series' label, its page's heading and /data/'s counts are the
+// availability rule's, in the mode of the build (the app's is local).
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +35,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { attributes, checkPage, siteFlavour, startTags } from "../../scripts/headers.ts";
+import { availability, catalogSentence, countAvailability, seriesWords } from "@/lib/availability";
+import { buildMode } from "@/lib/build-info";
 import { DOMAINS, ORIGIN, conceptPath, domainPath, modelPath } from "@/lib/paths";
 import { dataProfiles, docsUrl, symbolsOf, unservedSources } from "@/lib/models";
 import { ANALYTICS, FORMS, SETTINGS_PAGE } from "../../csp.config.ts";
@@ -208,7 +212,11 @@ describe("the data explorer", () => {
     it(`${concept.id} lists its candidates and carries its explorer, hydrated when visible`, () => {
       const page = html(conceptPath(concept.id));
       for (const candidate of concept.candidates) expect(page).toContain(`data-candidate="${candidate.provider}"`);
-      expect(page).toContain(`data-snapshot="${concept.snapshot ? "served" : "local"}"`);
+      // Where it is read and the heading over what the page offers, in this build's mode (Phase 7 Step 5).
+      const { kind } = availability(concept, buildMode());
+      expect(page).toContain(`data-availability="${kind}"`);
+      const heading = /<section id="chart"[\s\S]*?<h2[^>]*>([^<]*)<\/h2>/.exec(page)?.[1]?.trim();
+      expect(heading).toBe(seriesWords(kind, buildMode()).heading);
       const islands = tags(page).filter(
         (tag) => tag.startsWith("<astro-island") && /\/SeriesExplorer\./.test(attributes(tag).get("component-url") ?? ""),
       );
@@ -245,10 +253,25 @@ describe("the data explorer", () => {
       const page = html(modelPath(model.id));
       const bindings = (model.bindings ?? []) as { concept: string }[];
       for (const binding of bindings) expect(page, model.id).toContain(`href="${conceptPath(binding.concept)}"`);
-      const unserved = unservedSources(dataProfiles(bindings as never, conceptData, sourceData));
+      const unserved = unservedSources(dataProfiles(bindings as never, conceptData, sourceData), buildMode());
       expect(page.includes("data-library-only"), model.id).toBe(unserved.length > 0);
     }
-    expect(html(modelPath("equity.cape"))).toContain("data-library-only");
+    // The hosted site says so beside CAPE; the local app reads its data, and says nothing.
+    expect(html(modelPath("equity.cape")).includes("data-library-only")).toBe(buildMode() === "hosted");
+  });
+
+  it("counts on /data/ what the rule gives each concept (Phase 7 Step 5, finding 25)", () => {
+    const counts = countAvailability(conceptData, buildMode());
+    expect(counts.here + counts.local + counts.python).toBe(conceptData.length);
+    const index = html("/data/");
+    expect(index).toContain(`data-catalog-counts="${[counts.here, counts.local, counts.python].join(",")}"`);
+    // The counts in words, up to the first apostrophe, which the page writes as an entity.
+    expect(index).toContain(catalogSentence(counts, buildMode()).split("'")[0]);
+    // Each card's label, in the order the page lists them.
+    const cards = [...index.matchAll(/data-(concept|where)="([a-z0-9_.]+)"/g)].map((found) => found[2]);
+    const rows = conceptData.map((concept): [string, string] => [concept.id, availability(concept, buildMode()).kind]);
+    const listed = cards.flatMap((value, at) => (at % 2 === 0 ? [[value, cards.at(at + 1)]] : []));
+    expect(new Map(listed as [string, string][])).toEqual(new Map(rows));
   });
 });
 
@@ -757,7 +780,8 @@ describe("prose (Phase 5 Step 18)", () => {
 });
 
 describe("calculators (Phase 5 Step 18)", () => {
-  it("names the profiles that run here before those that do not, on a model the site serves in part", () => {
+  // The local app reads every source, so its pages carry no such notice (Phase 7 Step 5).
+  it.runIf(buildMode() === "hosted")("names the profiles that run here before those that do not, on a model the site serves in part", () => {
     const page = html(modelPath("macro.policy_rule"));
     const notice = /<div class="notice measure" data-library-only[^>]*>([\s\S]*?)<\/div>/.exec(page)?.[1] ?? "";
     const text = notice.replace(/<[^>]+>/g, " ").replaceAll("&quot;", '"').replace(/\s+/g, " ");

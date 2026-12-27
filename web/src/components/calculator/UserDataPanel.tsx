@@ -39,7 +39,6 @@ export interface UserDataPanelProps {
   calculation: unknown;
   /** The values the template is filled from: the chosen example's. */
   example: Readonly<Record<string, unknown>>;
-  disabled: boolean;
   /** Write mapped values into the form. */
   onFill: (values: Record<string, unknown[]>) => void;
 }
@@ -65,7 +64,7 @@ function fieldHint(field: ArrayField): string {
   return `${kind}; at most ${String(field.maxItems)} rows`;
 }
 
-export default function UserDataPanel({ modelId, schema, calculation, example, disabled, onFill }: UserDataPanelProps) {
+export default function UserDataPanel({ modelId, schema, calculation, example, onFill }: UserDataPanelProps) {
   const fields = useMemo(() => arrayFields(schema, calculation), [schema, calculation]);
   const [table, setTable] = useState<UserTable | null>(null);
   const [reading, setReading] = useState(false);
@@ -150,7 +149,7 @@ export default function UserDataPanel({ modelId, schema, calculation, example, d
               type="file"
               accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               className={CONTROL}
-              disabled={disabled || reading}
+              disabled={reading}
               onChange={(event) => void read(event.target.files?.[0])}
             />
           </label>
@@ -244,7 +243,7 @@ export default function UserDataPanel({ modelId, schema, calculation, example, d
               )}
             </div>
             <div>
-              <button type="button" className={SMALL_BUTTON} disabled={disabled} onClick={fill}>
+              <button type="button" className={SMALL_BUTTON} onClick={fill}>
                 Fill the form
               </button>
             </div>

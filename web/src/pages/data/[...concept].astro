@@ -5,15 +5,18 @@
 // /data/us/unemployment/rate/). The panel is built here: the definition, unit,
 // frequency and seasonal adjustment; each candidate in fallback order with its
 // tier by name, its licence class, whether hosted mode may use it and its terms page, and beside
-// them any disclaimer their terms ask for, as text (#406); whether the
-// hosted site serves the concept from its snapshot; and the models whose
-// bindings read it, linked. The chart and the downloads are the island
+// them any disclaimer their terms ask for, as text (#406); where the concept is
+// read (src/lib/availability.ts, for the build's mode), which also heads the
+// section that charts it or gives the command or call that reads it; and the
+// models whose bindings read it, linked. The chart and the downloads are the island
 // (SeriesExplorer.tsx), hydrated when it scrolls into view; its props are the
 // concept's id and the facts it decides with, all small. Text from the catalog
 // reaches HTML only through Astro's escaping.
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import SeriesExplorer from "@/components/explorer/SeriesExplorer";
 import Base from "@/layouts/Base.astro";
+import { offersOf, seriesWords } from "@/lib/availability";
+import { buildMode } from "@/lib/build-info";
 import { LOCAL_APP, PAID_TIERS, modelsReading, tierLabel } from "@/lib/explorer";
 import { ORIGIN, domainTitle, modelPath } from "@/lib/models";
 import { conceptDescription, DATA_INDEX } from "@/lib/pages";
@@ -48,6 +51,10 @@ const names = Object.fromEntries(
   }),
 );
 const localSlugs = problemData.filter((problem) => problem.local_command !== null).map((problem) => problem.slug);
+const mode = buildMode();
+const offers = offersOf(concept);
+const offer = mode === "local" ? offers.local : offers.hosted;
+const offered = seriesWords(offer.kind, mode);
 const words = (text: string) => text.replaceAll("_", " ");
 const paid = concept.candidates.some((candidate) => PAID_TIERS.has(candidate.tier));
 const sectionClass = "mt-12 flex flex-col gap-4";
@@ -66,7 +73,7 @@ const headingClass = "text-2xl font-semibold";
       <h1 id="concept-title" class="page-title">{concept.title}</h1>
       <span hidden data-pagefind-meta="kind:Data series"></span>
       <p class="max-w-3xl text-lg" data-pagefind-meta="summary">{concept.definition}</p>
-      <dl class="grid max-w-3xl grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+      <dl class="grid max-w-3xl grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-sm wrap-anywhere">
         <dt class="text-muted-foreground">Concept id</dt>
         <dd><code>{concept.id}</code></dd>
         <dt class="text-muted-foreground">Unit</dt>
@@ -80,18 +87,12 @@ const headingClass = "text-2xl font-semibold";
         <dt class="text-muted-foreground">Topic</dt>
         <dd>{concept.section}</dd>
         <dt class="text-muted-foreground">On this site</dt>
-        <dd data-snapshot={concept.snapshot ? "served" : "local"}>
-          {
-            concept.snapshot
-              ? "Charted and downloaded here, from this site's daily copy of its source."
-              : "Not served here: read it on your own computer."
-          }
-        </dd>
+        <dd data-availability={offer.kind}>{offered.onThisSite}</dd>
       </dl>
     </section>
 
     <section id="chart" class={sectionClass} aria-labelledby="chart-heading" data-section="chart" data-pagefind-ignore="all">
-      <h2 id="chart-heading" class={headingClass}>Chart and download</h2>
+      <h2 id="chart-heading" class={headingClass}>{offered.heading}</h2>
       <SeriesExplorer
         client:visible
         conceptId={concept.id}
@@ -100,26 +101,32 @@ const headingClass = "text-2xl font-semibold";
         url={new URL(path, ORIGIN).href}
         frequency={concept.frequency}
         shape={concept.shape}
-        snapshot={concept.snapshot}
-        parameters={concept.parameters}
+        mode={mode}
+        offers={offers}
+        parameterNames={concept.parameters.map((parameter) => parameter.name)}
         needsWindow={concept.needs_window}
         localCommand={concept.local_command}
         sourceNames={names}
         localSlugs={localSlugs}
       />
-      <noscript>
-        <p class="max-w-3xl">
-          The chart needs JavaScript. Read the series with <code>{concept.local_command}</code>, or from the REST API at{" "}
-          <code>GET /v1/series/{concept.id}</code>.
-        </p>
-      </noscript>
+      {
+        /* A command or a call is in the page itself; only a chart needs a script. */
+        offer.kind === "here" && (
+          <noscript>
+            <p class="max-w-3xl">
+              The chart needs JavaScript. Read the series with <code>{concept.local_command}</code>, or from the REST API
+              at <code>GET /v1/series/{concept.id}</code>.
+            </p>
+          </noscript>
+        )
+      }
     </section>
 
     <section id="sources" class={sectionClass} aria-labelledby="sources-heading" data-section="sources">
       <h2 id="sources-heading" class={headingClass}>Sources</h2>
       <p class="max-w-3xl">
         The sources that can answer this concept, in the order they are tried. This website reads only a source
-        whose terms let it serve the data ("On this site: yes"); every source is read when you run pyeconomics on
+        whose terms let it serve the data ("This site may serve it: yes"); every source is read when you run pyeconomics on
         your own computer ({LOCAL_APP}). An originator is the body that publishes the series; an aggregator
         republishes it.{" "}
         {paid && "A vendor sells the series, and is read only with your own key for it, on your own computer. "}
@@ -133,7 +140,7 @@ const headingClass = "text-2xl font-semibold";
               <th scope="col" class="py-2 pr-4">Source</th>
               <th scope="col" class="py-2 pr-4">Series</th>
               <th scope="col" class="py-2 pr-4">Licence</th>
-              <th scope="col" class="py-2 pr-4">On this site</th>
+              <th scope="col" class="py-2 pr-4">This site may serve it</th>
               <th scope="col" class="py-2">Terms</th>
             </tr>
           </thead>

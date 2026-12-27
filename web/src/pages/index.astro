@@ -17,6 +17,7 @@ import Math from "@/components/Math.astro";
 import Calculator from "@/components/calculator/Calculator";
 import { buttonVariants } from "@/components/ui/button";
 import Base from "@/layouts/Base.astro";
+import { buildMode } from "@/lib/build-info";
 import { calculatorProps, formRoom } from "@/lib/calculator";
 import { DOCUMENTATION, REPOSITORY } from "@/lib/links";
 import { mcpCommand, prerelease as isPrerelease, releaseLine } from "@/lib/mcp";
@@ -48,7 +49,7 @@ const featured = everyModel.find((model) => model.id === FEATURED_MODEL);
 const surface = surfaceData.find((entry) => entry.id === FEATURED_MODEL);
 if (!featured || !surface) throw new Error(`the featured model ${FEATURED_MODEL} is not in the registry`);
 // The page's next section shows the same model from code, so the calculator leaves its own snippets out.
-const calculator = { ...calculatorProps(featured, surface, problemData, sourceData, conceptData), snippets: false };
+const calculator = { ...calculatorProps(featured, surface, problemData, sourceData, conceptData, buildMode()), snippets: false };
 const room = formRoom(featured, surface.profiles.length, false);
 const example = featured.examples[0];
 const run = { modelId: featured.id, inputs: example?.inputs ?? {} };

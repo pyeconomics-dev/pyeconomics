@@ -4,13 +4,15 @@
 // island and the tests share: the form's uiSchema (labels and help from each
 // field's title, description, unit and bounds; a calculation selector for a
 // family; arrays entered as lists), the fields a data profile binds for the
-// chosen calculation and whether hosted mode can serve them, and the inputs a
-// run posts. Nothing here reads the network or storage.
+// chosen calculation (whether this site serves them is src/lib/availability.ts's
+// to say), and the inputs a run posts. Nothing here reads the network or storage.
+import { notServed } from "@/lib/availability";
 import { bounds, cardOrder, dataProfiles, isNode, members, unit, variables, type DataProfile, type Node, type VariableTable } from "@/lib/models";
 import type { ChartSpec } from "@/lib/figure";
 import type { Model } from "@/lib/registry-schema";
 import type { ConceptEntry, ProblemEntry, SourceEntry, SurfaceEntry } from "@/lib/site-data";
 import { profileRegion } from "@/lib/profiles";
+import type { ServerMode } from "@/lib/series-request";
 import { pythonSnippet } from "@/lib/snippets";
 
 /** A data profile's bound fields, as surfaces.json says hosted mode can serve them. */
@@ -30,6 +32,8 @@ export interface Example {
 /** The calculator's props: what its page knows at build time, all small. */
 export interface CalculatorProps {
   modelId: string;
+  /** The mode the page was built for: what its live data's words say before the server is asked. */
+  mode: ServerMode;
   /** The output variables tables (models.ts variables()), one per calculation. */
   outputs: VariableTable[];
   charts: ChartSpec[];
@@ -73,9 +77,9 @@ export interface LiveNote {
 /** Each profile's fields that no hosted-safe source answers, from the page's data profiles. */
 export function liveNotes(profiles: readonly DataProfile[]): LiveNote[] {
   return profiles.flatMap((profile) => {
-    const rows = profile.rows.filter((row) => !row.hosted);
+    const rows = notServed(profile.rows, "hosted");
     if (rows.length === 0) return [];
-    const sources = [...new Set(rows.flatMap((row) => row.sources.filter((source) => !source.hosted).map((source) => source.name)))];
+    const sources = [...new Set(rows.flatMap((row) => notServed(row.sources, "hosted").map((source) => source.name)))];
     return [{ profile: profile.profile, fields: rows.map((row) => ({ field: row.field, label: row.conceptTitle })), sources }];
   });
 }
@@ -97,6 +101,7 @@ export function calculatorProps(
   problems: readonly ProblemEntry[],
   sources: readonly SourceEntry[],
   concepts: readonly ConceptEntry[],
+  mode: ServerMode,
 ): CalculatorProps {
   const byConcept = new Map(concepts.map((concept) => [concept.id, concept]));
   const providers = new Set(
@@ -106,6 +111,7 @@ export function calculatorProps(
   const bound = dataProfiles(model.bindings, concepts, sources);
   return {
     modelId: model.id,
+    mode,
     outputs: variables(model.output_schema, cardOrder(model.card, "Outputs")),
     charts: model.charts as unknown as ChartSpec[],
     profiles: surface.profiles,

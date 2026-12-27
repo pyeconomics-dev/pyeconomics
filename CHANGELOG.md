@@ -320,6 +320,20 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- The website and the local app no longer show an answer as current once its
+  inputs have changed (website review findings 19 and 20). An edit marks the
+  result as the earlier inputs', beside it, beside Run and to a screen reader;
+  undoing the edit makes it current again; a run in flight is cancelled, and a
+  late answer is never shown; a refused run replaces the result. Copy and every
+  download act on the displayed run alone and are off while it is out of date,
+  and the page says when a file reads live data again.
+- One rule decides what the site offers of a data series: charted here, read on
+  your own computer, or read from Python (findings 25 and 26). Six series that
+  need a meeting's date no longer count as charted on this site, and a series
+  page's heading says what the page gives. The local app's lists and counts
+  describe the app, which serves every series that needs no parameter.
+- Every page reflows in a window 320 pixels wide and at 400% zoom, with its
+  scrollbar drawn (finding 32).
 - `eurostat` search works again. It asked for Eurostat's full list of dataflows,
   which has grown to about 39 MB, over the provider's 20 MB response limit, so
   every search raised `TransportError`. `eurostat`, `ecb`, `oecd` and `imf`
@@ -374,6 +388,9 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Security
 
+- The website's build tools use css-what 8.1.0 (GHSA-4x64-245j-54h4, issue
+  #580) and semver 7.8.6, each the patched release of a moderate advisory.
+  Neither reaches a browser.
 - Upgraded the `docs` dependency group to `sphinx>=9.2.0` (`requires-python =
   ">=3.13"` for the `docs` group only; the library remains `>=3.12`) and
   `docutils 0.23.2`, resolving `CVE-2026-144963` and `CVE-2026-144966` in

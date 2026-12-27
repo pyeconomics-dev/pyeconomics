@@ -48,6 +48,7 @@ import {
   symbolsOf,
   variables,
 } from "@/lib/models";
+import { buildMode } from "@/lib/build-info";
 import { LOCAL_APP } from "@/lib/explorer";
 import { simulates } from "@/lib/legal";
 import { cliSnippet, pythonSnippet } from "@/lib/snippets";
@@ -81,8 +82,9 @@ const outputs = variables(model.output_schema, cardOrder(model.card, "Outputs"))
 const calculationWords = new Map(calculations(model.input_schema).map((entry) => [entry.value, entry.label]));
 const profiles = dataProfiles(model.bindings, conceptData, sourceData);
 // What the page says when the hosted site may not serve some of the model's data (issue #320).
-const notice = liveNotice(profiles);
-const calculator = calculatorProps(model, surface, problemData, sourceData, conceptData);
+const mode = buildMode();
+const notice = liveNotice(profiles, mode);
+const calculator = calculatorProps(model, surface, problemData, sourceData, conceptData, mode);
 // The package's install command, beside the calculator's Python and command-line snippets.
 const install = prerelease(version) ? "pip install --pre pyeconomics" : "pip install pyeconomics";
 // The room the loaded form takes, held before it loads so the page does not shift.

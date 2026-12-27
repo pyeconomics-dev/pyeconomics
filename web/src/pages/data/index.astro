@@ -4,21 +4,26 @@
 // every catalog concept from concepts.json, searched by title, id, unit,
 // frequency and topic in the island (ConceptSearch.tsx), which renders the
 // whole list on the server, so the page lists every concept without
-// JavaScript. Each concept links to its page under /data/ (src/lib/paths.ts
+// JavaScript. How many of them this copy of the site charts, and where the rest
+// are read, is src/lib/availability.ts's count for the build's mode, the rule
+// the list's labels and its filter follow too. Each concept links to its page under /data/ (src/lib/paths.ts
 // conceptPath), which charts it where the hosted site serves it. The explorer
 // feeds the models and never replicates a provider's own product (ROADMAP §5
 // "Data licensing policy" rule 5): it reads only what the snapshot keeps.
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ConceptSearch from "@/components/explorer/ConceptSearch";
 import Base from "@/layouts/Base.astro";
+import { catalogSentence, countAvailability } from "@/lib/availability";
+import { buildMode } from "@/lib/build-info";
 import { conceptListings } from "@/lib/explorer";
 import { DATA_INDEX } from "@/lib/pages";
 import { DATA_PATH } from "@/lib/paths";
 import { conceptData } from "@/lib/site-data";
 import { webPage, type Crumb } from "@/lib/structured-data";
 
-const concepts = conceptListings(conceptData);
-const served = concepts.filter((concept) => concept.snapshot).length;
+const mode = buildMode();
+const concepts = conceptListings(conceptData, mode);
+const counts = countAvailability(conceptData, mode);
 const trail: Crumb[] = [
   { name: "Home", path: "/" },
   { name: DATA_INDEX.title, path: DATA_PATH },
@@ -34,10 +39,9 @@ const trail: Crumb[] = [
   <Breadcrumbs trail={trail} />
   <span hidden data-pagefind-meta="kind:Data"></span>
   <h1 class="page-title">Data</h1>
-  <p class="mt-4 max-w-3xl text-lg">
+  <p class="mt-4 max-w-3xl text-lg" data-catalog-counts={`${String(counts.here)},${String(counts.local)},${String(counts.python)}`}>
     The catalog of economic series the models read: {concepts.length} concepts, each with its unit, frequency and
-    sources. This site charts and downloads the {served} it serves from its daily snapshot of the sources that allow it;
-    the rest are read with pyeconomics on your own computer.
+    sources. {catalogSentence(counts, mode)}
   </p>
   <p class="mt-2 max-w-3xl text-sm text-muted-foreground">
     Every chart and file carries its source's attribution. The data comes from the bodies that publish it, on their
@@ -45,6 +49,6 @@ const trail: Crumb[] = [
     <a href="/sources/">The sources, and which of them this site may serve</a>.
   </p>
   <div class="mt-8" data-pagefind-ignore="all">
-    <ConceptSearch client:load concepts={concepts} />
+    <ConceptSearch client:load concepts={concepts} mode={mode} />
   </div>
 </Base>

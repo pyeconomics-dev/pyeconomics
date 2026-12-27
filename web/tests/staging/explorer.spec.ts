@@ -46,7 +46,7 @@ test("the explorer charts the concept with its attribution drawn on the chart", 
   await page.goto("/data/us/unemployment/rate/");
   const section = page.locator("#chart");
   await section.scrollIntoViewIfNeeded();
-  await expect(section.locator("[data-series-explorer][data-ready=fetch][data-hydrated=true]")).toBeVisible({ timeout: 30_000 });
+  await expect(section.locator("[data-series-explorer][data-ready=here][data-hydrated=true]")).toBeVisible({ timeout: 30_000 });
   await page.getByLabel("Transform").selectOption("yoy");
   await page.getByRole("button", { name: "Draw the chart" }).click();
   await expect(section.getByRole("status")).toContainText("Done:", { timeout: 60_000 });

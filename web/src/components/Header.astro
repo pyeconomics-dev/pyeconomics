@@ -11,7 +11,10 @@
 // keyboard with no script. The search box is an
 // island hydrated only when a visitor reaches for it (client:interaction),
 // and until then a plain form that opens /search/. The mark is the font-free
-// brand SVG; the wordmark is text in the site's face.
+// brand SVG; the wordmark is text in the site's face. Under 360 pixels, which
+// is also a desktop window at 400% zoom, the row closes its gaps and the menu
+// drops its bars, so all three controls fit 320 pixels less a scrollbar
+// (Phase 7 Step 5; WCAG 2.2, 1.4.10 Reflow).
 import SearchBox from "@/components/search/SearchBox";
 import { NAVIGATION } from "@/lib/links";
 import { DOMAINS, domainPath } from "@/lib/paths";
@@ -22,7 +25,7 @@ const mainCurrent = (href: string) => (href.startsWith("/") && here.startsWith(h
 ---
 
 <header class="site-header">
-  <div class="relative mx-auto flex max-w-6xl items-center gap-x-6 px-4 py-2 lg:py-3">
+  <div class="relative mx-auto flex max-w-6xl items-center gap-x-6 px-4 py-2 max-[22.5rem]:gap-x-2 max-[22.5rem]:px-3 lg:py-3">
     <a href="/" class="brand flex shrink-0 items-center gap-2 no-underline">
       <img src="/favicon.svg" alt="" width="32" height="32" class="size-8" />
       <span class="brand-name">pyeconomics</span>

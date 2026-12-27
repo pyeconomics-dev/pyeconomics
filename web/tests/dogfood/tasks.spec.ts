@@ -8,8 +8,10 @@
 // question, one assumption changed on the home page's worked answer and carried
 // to the full calculator, an edit after a run and the way back from a bad one,
 // a filtered list left and come back to, and a series the site charts beside
-// one it gives a local command for. Each at a phone's and a desktop's width in
-// both themes. Every state is saved before a step that fails, and the failure
+// one it gives a local command for. Phase 7 Step 5 added two short ones that
+// staging captures after each deploy as well: an answer whose inputs have
+// changed, and the list of series filtered to those the site charts. Each at a
+// phone's and a desktop's width in both themes. Every state is saved before a step that fails, and the failure
 // is recorded and then fails the test. A task says what it saw in its record's
 // notes (whether a changed value was still there, what a count read): what the
 // site did, never a verdict.
@@ -27,6 +29,8 @@ interface Task {
   label: string;
   /** Phone only (the domains menu is a desktop row). */
   phoneOnly?: boolean;
+  /** Captured on staging after each deploy too, where the workflow runs `--grep capture`. */
+  deployed?: boolean;
   run: (page: Page, shot: Shot, note: Note) => Promise<void>;
 }
 
@@ -248,6 +252,49 @@ const TASKS: readonly Task[] = [
     },
   },
   {
+    id: "stale-answer",
+    path: "/models/foundations/time-value/",
+    label: "A monthly payment changed after a run, and an impossible one",
+    deployed: true,
+    run: async (page, shot, note) => {
+      const section = await calculator(page);
+      await runAndWait(section);
+      const panel = section.locator("[data-outcome]");
+      await section.locator('[data-outcome="result"][data-current="true"]').waitFor({ timeout: 30_000 });
+      note(`after the first run: ${await outcome(section)}`);
+      const payment = section.getByLabel(/^Payment/);
+      const before = await payment.inputValue();
+      await payment.fill("800");
+      await section.locator('[data-outcome][data-current="false"]').waitFor({ timeout: 5_000 });
+      note(`after changing the payment from ${before} to 800 without running: "${(await section.locator("[data-stale]").innerText()).replaceAll(/\s+/g, " ")}"; ${await outcome(section)}`);
+      await shot("form");
+      await shot("stale", panel);
+      await payment.fill("1e99");
+      await section.getByRole("button", { name: "Run", exact: true }).click();
+      await section.locator("[data-refused]").waitFor({ timeout: 5_000 });
+      note(`after an impossible payment and Run: ${await outcome(section)}`);
+      await shot("refused", panel);
+    },
+  },
+  {
+    id: "charted-series",
+    path: "/data/",
+    label: "The list of series filtered to those the site charts",
+    deployed: true,
+    run: async (page, shot, note) => {
+      await page.locator('[data-concept-search][data-ready="true"]').waitFor({ timeout: 30_000 });
+      const cards = page.locator("[data-concept]");
+      const all = await cards.count();
+      await page.getByLabel("Only the series this site charts").check();
+      await expect.poll(() => cards.count()).toBeLessThan(all);
+      const places = await page.locator("[data-concept] [data-where]").evaluateAll((every) => every.map((card) => card.getAttribute("data-where") ?? ""));
+      const said = (await page.locator("[data-catalog-counts]").innerText()).replaceAll(/\s+/g, " ");
+      note(`${String(all)} series, ${String(places.length)} with the filter on, ${String(places.filter((where) => where !== "here").length)} of them not charted here; the page says "${said}"`);
+      await shot("filtered");
+      expect(places.filter((where) => where !== "here")).toEqual([]);
+    },
+  },
+  {
     id: "filters-and-back",
     path: "/models/",
     label: "One model found with filters, opened, and the list come back to",
@@ -337,7 +384,7 @@ const TASKS: readonly Task[] = [
 for (const task of TASKS) {
   for (const viewport of TASK_VIEWPORTS.filter((size) => size.phone || !task.phoneOnly)) {
     for (const theme of THEMES) {
-      test(`tasks ${task.id} ${viewport.name} ${theme}`, async ({ browser }) => {
+      test(`tasks ${task.id} ${viewport.name} ${theme}${task.deployed ? " (capture)" : ""}`, async ({ browser }) => {
         const context = await browser.newContext({
           viewport: { width: viewport.width, height: viewport.height },
           isMobile: viewport.phone,
