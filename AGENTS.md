@@ -1304,11 +1304,11 @@ From Phase 5 Step 9, which builds the data explorer and user data:
 - `/data/` and one page per concept (`conceptPath`: each id part a segment,
   `_` a hyphen) are generated from `concepts.json`. Its `snapshot` field comes
   from `snapshot_set()` (the export's `snapshot_concepts()`), never by hand.
-  The explorer island (`SeriesExplorer.tsx`) fetches in hosted mode only a
-  concept the snapshot serves, gives `local_command` for the rest, asks the
-  server's mode from `GET /version` (local mode, Step 10, offers every
-  concept), and gives the Python call for a concept with parameters, which the
-  series route does not take.
+  What a page offers of a concept is `availability.ts`'s answer (Website
+  rules, Availability): the explorer island (`SeriesExplorer.tsx`) fetches one
+  served `here`, gives `local_command` for a `local` one and the Python call for
+  a `python` one, and asks the server's mode from `GET /version` before it sends
+  anything (local mode, Step 10, serves every concept without parameters).
 - A chart draws its attribution and as-of date on itself
   (`explorer.ts seriesFigure`, the text escaped for Plotly's pseudo-HTML) and
   repeats them beneath it; every download is the same GET with `?format=`.
@@ -1803,11 +1803,9 @@ asks, which Step 17 is held to, and 6.63 on the Phase 7 tasks):
   joins it as a `B` row with its own issue. A capture is named there, never
   committed.
 - The harness captures five widths (320, 390, 412, 820 and 1440), and
-  `web/tests/e2e/pages.spec.ts` checks sideways scrolling at 320, 390 and 412.
-  At 320 the check is an expected failure on every sample page
-  (`REFLOW_PENDING`; a page that reflows joins `REFLOWS_AT_320`) until Step 5
-  narrows the header. An expected failure that passes fails the suite, so the
-  list cannot fall behind the site.
+  `web/tests/e2e/pages.spec.ts` checks sideways scrolling at 320, 390 and 412
+  on the sample pages. `reflow.spec.ts` (Step 5) opens every page at 320 with its
+  scrollbar drawn, and the sample at 400% zoom with its islands loaded.
 - `node tests/dogfood/baseline.ts` (in `web/`, with `DOGFOOD_BASE_URL` for a
   deployed copy) repeats the review's measurements and writes them, with first
   screens, under the run's `baseline/` folder: use it to show that a row's
@@ -1858,7 +1856,12 @@ How a website step works:
   `key-settings.spec.ts` passes unedited (11).
 - **Widths.** Every page reflows from 320 CSS px and is checked at 320, 390, 412
   and 1440 px in both themes; only a formula, a table, code or a chart scrolls,
-  in its own box (9; `pages.spec.ts`, with 320 expected to fail until Step 5).
+  in its own box (9; `pages.spec.ts`, and `reflow.spec.ts` for every page at 320).
+  Under 360 px the header drops the menu button's bars and tightens its gaps
+  (`global.css`): a new header control has to fit there with the scrollbar drawn.
+  CI's Linux letters are wider than Windows': before pushing, probe a page at 320
+  with `* { letter-spacing: 0.04em }`, which found what only the runner had. A
+  select is as wide as its longest option, so its field takes `max-w-full`.
 - **Protocol.** `docs/design/dogfooding.md` changes only by a dated entry in its
   change log, and an evaluator runs on another model than the step's implementer
   (12). P1's task 6 never changes a median.
@@ -1897,12 +1900,20 @@ What the pages do:
   answer to another request is dropped; a refused run replaces the result it would
   have updated. JSON is the displayed bytes; any other format repeats the
   displayed run's own request, never the form's, and the page says when that reads
-  a source again (`calculator.spec.ts`, Step 5; `explorer.spec.ts`, Step 14).
+  a source again (`calculator.spec.ts`; `explorer.spec.ts`, Step 14). In the
+  calculator (Step 5) `run-request.ts requestText` is the one identity of a
+  request, and `CalculatorForm.tsx` compares it at each render: never add a
+  "changed" flag beside it. A new outcome, download or copy control takes `stale`
+  and is off while it is set, and a request in flight is sent with the `signal`
+  an edit aborts.
 - **Availability (6).** `web/src/lib/availability.ts` alone decides what is served
   `here`, in the `local` app or in `python` only (a series that needs
   parameters), for a concept and for a bound model's live data. Nothing else reads
   the snapshot flag, a binding's hosted flag or a concept's parameters to decide
-  what to offer (`availability.test.ts`, Step 5).
+  what to offer (`availability.test.ts`, whose `READERS` names each file that reads
+  one for another purpose, with its reason). A page's lists, labels and counts use
+  the build's own mode (`build-info.ts buildMode`); an action that sends a request
+  waits for the server's.
 - **Search (7).** An exact title, id or tag is looked up and comes first, before
   Pagefind ranks anything. A model's other names, acronyms included, are its
   `tags` on `@model`: never a list in `web/`, and never its `aliases`, which are

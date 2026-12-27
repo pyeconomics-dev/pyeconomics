@@ -1,15 +1,16 @@
 // web/src/lib/explorer.ts
 // What the data explorer derives (Phase 5 Step 9; ADR-0013 decision 11), as
 // pure functions the pages, the islands and the tests share: each concept's
-// search entry and its search over title, id, unit, frequency and topic;
-// whether a concept is fetched here, needs a parameter, or is read locally
-// (hosted mode offers only what the snapshot serves; local mode, Step 10,
-// every concept); the transforms a concept's frequency allows, written as the
-// text core/transforms.py parses; the default date range; the series route's
-// path and query; and the chart: one line, with the source's attribution and
-// as-of date drawn on it. Nothing here reads the network or storage.
+// search entry and its search over title, id, unit, frequency and topic; the
+// transforms a concept's frequency allows, written as the text
+// core/transforms.py parses; the default date range; the series route's path
+// and query; and the chart: one line, with the source's attribution and as-of
+// date drawn on it. Whether a concept is read here, locally or from Python is
+// src/lib/availability.ts's to say. Nothing here reads the network or storage.
+import { availability, type AvailabilityKind } from "@/lib/availability";
 import { conceptPath, isConceptId } from "@/lib/paths";
 import type { SourceRecord } from "@/lib/results";
+import type { ServerMode } from "@/lib/series-request";
 import type { ConceptEntry, ModelEntry } from "@/lib/site-data";
 
 /** A concept as the /data/ search lists it: small, for the island's props. */
@@ -19,10 +20,8 @@ export interface ConceptListing {
   unit: string;
   frequency: string;
   topic: string;
-  /** Whether the hosted site serves it from the snapshot. */
-  snapshot: boolean;
-  /** Whether it needs parameters, which only the Python API takes. */
-  parameters: boolean;
+  /** Where it is read, in the mode the page was built for (availability.ts). */
+  where: AvailabilityKind;
   path: string;
 }
 
@@ -31,18 +30,9 @@ export interface ConceptQuery {
   text: string;
   frequency: string;
   topic: string;
-  /** Only the concepts the hosted site serves. */
+  /** Only the concepts this site charts. */
   served: boolean;
 }
-
-/** Where the explorer runs: the hosted site, or the local app (Step 10). */
-export type ExplorerMode = "hosted" | "local";
-
-/** What a concept page offers. */
-export type Availability =
-  | { kind: "fetch" }
-  | { kind: "parameters"; snippet: string }
-  | { kind: "local"; command: string };
 
 /** The transforms data.get applies to one series (core/transforms.py SERIES_TRANSFORMS). */
 export const SERIES_TRANSFORMS = ["pct_change", "yoy", "diff", "lag", "log", "convert"] as const;
@@ -111,8 +101,8 @@ function byId(a: { id: string }, b: { id: string }): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
-/** Each concept's search entry, sorted by id. */
-export function conceptListings(concepts: readonly ConceptEntry[]): ConceptListing[] {
+/** Each concept's search entry, sorted by id, as a page built for this mode lists it. */
+export function conceptListings(concepts: readonly ConceptEntry[], mode: ServerMode): ConceptListing[] {
   return [...concepts]
     .sort(byId)
     .map((concept) => ({
@@ -121,8 +111,7 @@ export function conceptListings(concepts: readonly ConceptEntry[]): ConceptListi
       unit: concept.unit ?? concept.unit_kind ?? "",
       frequency: concept.frequency,
       topic: concept.section,
-      snapshot: concept.snapshot,
-      parameters: concept.parameters.length > 0,
+      where: availability(concept, mode).kind,
       path: conceptPath(concept.id),
     }));
 }
@@ -160,7 +149,7 @@ export function searchConcepts(concepts: readonly ConceptListing[], query: Conce
     (concept) =>
       (!query.frequency || concept.frequency === query.frequency) &&
       (!query.topic || concept.topic === query.topic) &&
-      (!query.served || concept.snapshot),
+      (!query.served || concept.where === "here"),
   );
   if (words.length === 0) return kept;
   return kept
@@ -183,27 +172,6 @@ export function topicAnchor(topic: string): string {
 /** The values a filter offers, sorted. */
 export function facetValues(concepts: readonly ConceptListing[], key: "frequency" | "topic"): string[] {
   return [...new Set(concepts.map((concept) => (key === "frequency" ? concept.frequency : concept.topic)))].sort();
-}
-
-/** The Python call that reads a concept with parameters, which the series route does not take. */
-export function parameterSnippet(id: string, parameters: readonly { name: string; example: string }[]): string {
-  const given = parameters.map(({ name, example }) => `${JSON.stringify(name)}: ${JSON.stringify(example)}`).join(", ");
-  return `pyeconomics.data.get(${JSON.stringify(id)}, parameters={${given}})`;
-}
-
-/**
- * What a concept page offers. A concept that needs parameters is read with
- * the Python API on any server; otherwise hosted mode fetches only what the
- * snapshot serves and gives the local command for the rest, and local mode
- * fetches every concept.
- */
-export function availability(
-  concept: Pick<ConceptEntry, "id" | "snapshot" | "parameters" | "local_command">,
-  mode: ExplorerMode,
-): Availability {
-  if (concept.parameters.length > 0) return { kind: "parameters", snippet: parameterSnippet(concept.id, concept.parameters) };
-  if (mode === "hosted" && !concept.snapshot) return { kind: "local", command: concept.local_command };
-  return { kind: "fetch" };
 }
 
 /** The models whose bindings read a concept, sorted by title. */

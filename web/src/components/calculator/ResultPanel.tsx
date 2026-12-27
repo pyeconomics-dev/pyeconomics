@@ -7,7 +7,9 @@
 // and what revised data means), and the manifest's own facts: the versions and
 // the two hashes that make the result reproducible. The table has two columns
 // of fixed width, so a phone shows every value and unit with no sideways
-// scroll (Step 18's round 1). Every value reaches the page as React text,
+// scroll (Step 18's round 1). A result whose inputs have since changed says so
+// in the place of its summary and hands nothing over until it is run again
+// (Phase 7 Step 5; ADR-0015 decision 5). Every value reaches the page as React text,
 // never as HTML.
 import { useState } from "react";
 
@@ -154,7 +156,7 @@ export function Source({ record, names }: { record: SourceRecord; names: Readonl
       </p>
       <p>{record.attribution}</p>
       {record.notice && <p className="text-muted-foreground">{record.notice}</p>}
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
         <dt className="text-muted-foreground">Licence class</dt>
         <dd>{record.licence}</dd>
         <dt className="text-muted-foreground">As of</dt>
@@ -204,6 +206,8 @@ export interface ResultPanelProps {
   result: Result;
   table: VariableTable | undefined;
   sourceNames: Readonly<Record<string, string>>;
+  /** Whether the form has changed since this run: its values are still shown, as the earlier inputs' answer. */
+  stale: boolean;
 }
 
 /** What stands for a value until the run answers. */
@@ -217,14 +221,16 @@ const PENDING = "…";
  * on a slow connection) otherwise put its result into the page after the
  * browser had stopped counting the press as the cause, and everything under
  * the form moved at once: a layout shift of 0.5 to 0.7 on staging, where the
- * API is a network away (Phase 5 Step 18's confirmation round).
+ * API is a network away (Phase 5 Step 18's confirmation round). A run the
+ * visitor cancelled, by changing an input on its way, keeps the same place and
+ * says so.
  */
-export function PendingResult({ table }: { table: VariableTable | undefined }) {
+export function PendingResult({ table, cancelled }: { table: VariableTable | undefined; cancelled: boolean }) {
   const outputs = Object.fromEntries((table?.rows ?? []).map((row) => [row.name, PENDING]));
   return (
-    <div className="@container flex flex-col gap-4" data-pending="" aria-busy="true">
+    <div className="@container flex flex-col gap-4" data-pending="" aria-busy={!cancelled}>
       <p className="rounded-md border px-3 py-2 text-sm" data-run-summary="">
-        Running the model…
+        {cancelled ? "This run was cancelled because an input changed, so it has no answer." : "Running the model…"}
       </p>
       <OutputsTable table={table} outputs={outputs} />
       <div>
@@ -238,7 +244,7 @@ export function PendingResult({ table }: { table: VariableTable | undefined }) {
             The same model version and inputs give the same result hash on every surface: the website, Python, the
             command line, the REST API and MCP. In Python it is <code>result.manifest.result_sha256</code>.
           </p>
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-1 @xl:grid-cols-[auto_1fr]">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-1 @xl:grid-cols-[auto_minmax(0,1fr)]">
             {MANIFEST_LABELS.map((label) => (
               <div key={label} className="contents">
                 <dt className="text-muted-foreground">{label}</dt>
@@ -253,14 +259,21 @@ export function PendingResult({ table }: { table: VariableTable | undefined }) {
   );
 }
 
-export default function ResultPanel({ result, table, sourceNames }: ResultPanelProps) {
+export default function ResultPanel({ result, table, sourceNames, stale }: ResultPanelProps) {
   const records = sourceRecords(result);
   const facts = manifestFacts(result);
   return (
     <div className="@container flex flex-col gap-4">
-      <p className="rounded-md border border-success px-3 py-2 text-sm" data-run-summary="">
-        {runSummary(result)}
-      </p>
+      {stale ? (
+        <p className="rounded-md border border-foreground px-3 py-2 text-sm font-medium" data-stale="">
+          The inputs have changed since this run, so this is the answer to the earlier ones. Press Run to update it;
+          until then it cannot be copied or downloaded.
+        </p>
+      ) : (
+        <p className="rounded-md border border-success px-3 py-2 text-sm" data-run-summary="">
+          {runSummary(result)}
+        </p>
+      )}
       <OutputsTable table={table} outputs={result.outputs} />
       <div>
         <h4 className="font-medium">Warnings</h4>
@@ -294,7 +307,7 @@ export default function ResultPanel({ result, table, sourceNames }: ResultPanelP
               The same model version and inputs give the same result hash on every surface: the website, Python, the
               command line, the REST API and MCP. In Python it is <code>result.manifest.result_sha256</code>.
             </p>
-            <dl className="grid grid-cols-1 gap-x-4 gap-y-1 @xl:grid-cols-[auto_1fr]">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-1 @xl:grid-cols-[auto_minmax(0,1fr)]">
               {facts.map((fact) => (
                 <div key={fact.label} className="contents">
                   <dt className="text-muted-foreground">{fact.label}</dt>
@@ -302,7 +315,11 @@ export default function ResultPanel({ result, table, sourceNames }: ResultPanelP
                 </div>
               ))}
             </dl>
-            <CopyButton text={facts.map((fact) => `${fact.label}: ${fact.value}`).join("\n")} label="Copy the manifest's facts" />
+            <CopyButton
+              text={facts.map((fact) => `${fact.label}: ${fact.value}`).join("\n")}
+              label="Copy the manifest's facts"
+              disabled={stale}
+            />
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 // web/src/components/calculator/SnippetsPanel.tsx
-// "The same run from code" (Phase 5 Step 6): the run the form would make,
+// "The form's inputs as code" (Phase 5 Step 6): the run the form would make,
 // written for each other surface (src/lib/snippets.ts). One snippet shows at a
 // time, chosen from a row of buttons that is always in view beside the form
 // (Step 18's round 1: the snippets sat in a closed disclosure under the

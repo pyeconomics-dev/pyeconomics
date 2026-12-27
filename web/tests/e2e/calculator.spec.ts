@@ -4,11 +4,15 @@
 // hosted-mode API over stand-in providers (support.ts `api`). Each test also
 // fails on any Content Security Policy violation or console error the page
 // raises: no validator is compiled in the browser, and Plotly injects no style.
+// A run is bound to the request it was sent with (Phase 7 Step 5; ADR-0015
+// decision 5): the tests under "a result's lifecycle" edit, undo, refuse, hold
+// back and download around one.
 import { readFileSync } from "node:fs";
 
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+import { displayValue } from "@/lib/results";
 import { REDIRECTED } from "@/lib/run-request";
 
 import { API_ORIGIN, expect, test } from "./support.ts";
@@ -263,6 +267,8 @@ test("a bound model whose data the hosted site cannot serve says which fields, a
   await expect(note).toContainText("price");
   await expect(note).toContainText("My own values");
   await expect(note).toContainText("pyeconomics models run equity.cape --profile default");
+  // Finding 26: a visitor's own numbers run here, and the choice says where the live data does.
+  await expect(page.getByRole("radio", { name: /^Live data: on your own computer only/ })).toBeChecked();
   await run(page);
   // Unservable data is never asked for: the run sends the form's own values.
   expect(api.requests[0]?.url).toBe("/v1/models/equity.cape/run");
@@ -305,26 +311,30 @@ test("no input reaches storage or the URL", async ({ page, api }) => {
 // readable on a phone with no sideways scroll, whatever the model's outputs.
 for (const path of ["/models/performance/risk-adjusted/", "/models/fixed-income/bond-pricing/", "/models/macro/policy-rule/"]) {
   test(`a result on ${path} fits a phone: every value and unit, with no sideways scroll`, async ({ page, api }) => {
+    // At 320 too, which is a desktop window at 400% zoom (Phase 7 Step 5): the widest first, then narrowed.
     await page.setViewportSize({ width: 390, height: 844 });
     await openCalculator(page, path);
     await run(page);
-    const outputs = page.locator("#calculator [data-outputs]");
-    await expect(outputs).toBeVisible();
-    const fit = await outputs.evaluate((table) => {
-      const within = (element: Element) => element.getBoundingClientRect().right <= window.innerWidth + 0.5;
-      const scrollers = [...document.querySelectorAll("#calculator [data-outcome] *")].filter((element) => {
-        const style = getComputedStyle(element);
-        return ["auto", "scroll"].includes(style.overflowX) && element.scrollWidth > element.clientWidth + 1 && element.tagName !== "PRE";
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const outputs = page.locator("#calculator [data-outputs]");
+      await expect(outputs).toBeVisible();
+      const fit = await outputs.evaluate((table) => {
+        const within = (element: Element) => element.getBoundingClientRect().right <= window.innerWidth + 0.5;
+        const scrollers = [...document.querySelectorAll("#calculator [data-outcome] *")].filter((element) => {
+          const style = getComputedStyle(element);
+          return ["auto", "scroll"].includes(style.overflowX) && element.scrollWidth > element.clientWidth + 1 && element.tagName !== "PRE";
+        });
+        return {
+          table: within(table),
+          cells: [...table.querySelectorAll("th, td")].every(within),
+          units: [...table.querySelectorAll("[data-unit]")].every(within),
+          scrollers: scrollers.map((element) => element.tagName.toLowerCase()),
+          page: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        };
       });
-      return {
-        table: within(table),
-        cells: [...table.querySelectorAll("th, td")].every(within),
-        units: [...table.querySelectorAll("[data-unit]")].every(within),
-        scrollers: scrollers.map((element) => element.tagName.toLowerCase()),
-        page: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-      };
-    });
-    expect(fit).toEqual({ table: true, cells: true, units: true, scrollers: [], page: true });
+      expect(fit, String(width)).toEqual({ table: true, cells: true, units: true, scrollers: [], page: true });
+    }
     expect(api.requests).toHaveLength(1);
   });
 }
@@ -458,3 +468,268 @@ for (const [path, groups] of [
     expect(api.requests).toEqual([]);
   });
 }
+
+// Phase 7 Step 5 (the website review's findings 19 and 20; ADR-0015 decision 5).
+// After an edit the earlier answer stood as it was, with every download on; an
+// invalid input left it too; and an answer that came late was shown beside
+// inputs it was not for.
+const ANNUITY = "/models/foundations/time-value/";
+const ANNUITY_RUN = "**/v1/models/foundations.time_value/run*";
+const DOWNLOADS = ["JSON", "CSV", "XLSX", "Parquet", "Arrow", "Reproducibility bundle", "Copy JSON", "Copy the manifest's facts"];
+
+/** The controls that hand a result over, each on or off. */
+async function expectExports(page: Page, state: "on" | "off"): Promise<void> {
+  for (const name of DOWNLOADS) {
+    const control = page.locator("#calculator [data-outcome]").getByRole("button", { name, exact: true });
+    if (state === "on") await expect(control, name).toBeEnabled();
+    else await expect(control, name).toBeDisabled();
+  }
+}
+
+/** Press a download and read the file it saves. */
+async function saved(page: Page, name: string): Promise<Buffer> {
+  const download = page.waitForEvent("download");
+  await page.locator("#calculator").getByRole("button", { name, exact: true }).click();
+  return readFileSync((await (await download).path()) ?? "");
+}
+
+/** The outputs table as it reads: each output's id, with the text of its value. */
+async function table(page: Page): Promise<Record<string, string>> {
+  const rows = await page
+    .locator("#calculator [data-outputs] [data-output]")
+    .evaluateAll((found) => found.map((row) => [row.getAttribute("data-output") ?? "", row.querySelector("td > span")?.textContent ?? ""]));
+  return Object.fromEntries(rows) as Record<string, string>;
+}
+
+/** A CSV download's one row: the comment lines aside, each column by its name. */
+function csvRow(text: string): Map<string, string> {
+  const lines = text.split(/\r?\n/).filter((line) => line !== "" && !line.startsWith("#"));
+  expect(lines).toHaveLength(2);
+  const cells = (line: string) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((cell) => (cell[1] ?? cell[2] ?? "").replaceAll('""', '"'));
+  const values = cells(lines[1] ?? "");
+  return new Map(cells(lines[0] ?? "").map((name, at) => [name, values.at(at) ?? ""]));
+}
+
+/** That the JSON and CSV files hold the answer the page shows, and that the JSON is the API's own bytes. */
+async function expectFilesMatch(page: Page, answer: Buffer): Promise<void> {
+  const shown = await table(page);
+  expect(Object.keys(shown).length).toBeGreaterThan(0);
+  const json = await saved(page, "JSON");
+  expect(json.equals(answer)).toBe(true);
+  const document = JSON.parse(json.toString("utf8")) as { outputs: Record<string, unknown>; manifest: { result_sha256: string } };
+  const outputs = new Map(Object.entries(document.outputs));
+  await expect(page.locator("#calculator [data-manifest]")).toContainText(document.manifest.result_sha256);
+  const csv = csvRow((await saved(page, "CSV")).toString("utf8"));
+  expect(csv.get("result_sha256")).toBe(document.manifest.result_sha256);
+  for (const [name, text] of Object.entries(shown)) {
+    const value = outputs.get(name);
+    // The table shows a value to ten digits, with a rate's percent after it; the files hold all of them.
+    expect(text.startsWith(displayValue(value)), `${name}: ${text}`).toBe(true);
+    if (typeof value === "number") expect(Number(csv.get(`outputs.${name}`)), name).toBe(value);
+  }
+}
+
+test.describe("a result's lifecycle", () => {
+  test("an edit marks the answer as the earlier inputs' at once, undoing it makes it current, and an invalid input replaces it", async ({
+    page,
+    api,
+    watch,
+  }) => {
+    await openCalculator(page, ANNUITY);
+    const section = page.locator("#calculator");
+    const payment = section.getByLabel(/^Payment/);
+    const status = section.locator("form + p[role=status]");
+    await expect(payment).toHaveValue("500");
+    await run(page);
+    const answer = await table(page);
+    const outcome = section.locator("[data-outcome]");
+    await expect(outcome).toHaveAttribute("data-current", "true");
+    await expectExports(page, "on");
+
+    // 500 to 800: said beside the answer, beside Run and to assistive technology, with no press of anything.
+    await payment.fill("800");
+    await expect(outcome).toHaveAttribute("data-current", "false");
+    await expect(section.getByRole("heading", { name: "Result for the earlier inputs" })).toBeVisible();
+    await expect(section.locator("[data-stale]")).toContainText("The inputs have changed since this run");
+    await expect(status).toHaveText(/^The inputs have changed since the last run\./);
+    await expect(outcome).not.toContainText("The run finished");
+    expect(await table(page)).toEqual(answer);
+    await expectExports(page, "off");
+
+    // The same request again: the answer is current, by comparison and not by a flag.
+    await payment.fill("500");
+    await expect(outcome).toHaveAttribute("data-current", "true");
+    await expect(section.getByRole("heading", { name: "Result", exact: true })).toBeVisible();
+    await expect(section.locator("[data-stale]")).toHaveCount(0);
+    await expectExports(page, "on");
+
+    // A payment the model refuses takes the answer's place: nothing beside it says that a run finished.
+    await payment.fill("");
+    await payment.pressSequentially("1e99");
+    await section.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(section.getByRole("heading", { name: "The run was not sent" })).toBeVisible();
+    await expect(section.locator("[data-refused] li")).toHaveCount(1);
+    await expect(section.locator("[data-refused] li")).toContainText("Payment");
+    await expect(section.locator("[data-outputs]")).toHaveCount(0);
+    await expect(outcome).not.toContainText(/finished|Download/);
+    await expect(status).toContainText("1 input needs fixing before the run");
+    expect(api.requests).toHaveLength(1);
+
+    // And a valid one runs again.
+    await payment.fill("800");
+    await run(page);
+    await expect(outcome).toHaveAttribute("data-current", "true");
+    expect(await table(page)).not.toEqual(answer);
+    expect(JSON.parse(api.requests.at(-1)?.body ?? "{}")).toMatchObject({ payment: 800 });
+    expect(watch.violations).toEqual([]);
+    expect(watch.errors).toEqual([]);
+  });
+
+  test("axe finds no WCAG 2.2 AA violation beside a stale answer, a refused run or a cancelled one", async ({ page, api, watch }) => {
+    const section = page.locator("#calculator");
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await openCalculator(page, ANNUITY);
+      await run(page);
+      const payment = section.getByLabel(/^Payment/);
+      const check = async (state: string) => {
+        const results = await new AxeBuilder({ page }).include("#calculator").withTags(AXE_TAGS).analyze();
+        expect(results.violations.map((v) => `${colorScheme} ${state} ${v.id}: ${v.help}`)).toEqual([]);
+      };
+      await payment.fill("800");
+      await expect(section.locator("[data-stale]")).toBeVisible();
+      await check("stale");
+      await payment.fill("1e99");
+      await section.getByRole("button", { name: "Run", exact: true }).click();
+      await expect(section.locator("[data-refused]")).toBeVisible();
+      await check("refused");
+      // A run the test never answers, cancelled by an edit.
+      await page.route(ANNUITY_RUN, () => undefined);
+      await payment.fill("600");
+      await section.getByRole("button", { name: "Run", exact: true }).click();
+      await expect(section.getByRole("heading", { name: "Running the model…" })).toBeVisible();
+      await payment.fill("700");
+      await expect(section.getByRole("heading", { name: "Run cancelled" })).toBeVisible();
+      await check("cancelled");
+      await page.unroute(ANNUITY_RUN);
+    }
+    expect(api.requests).toHaveLength(2);
+    expect(watch.violations).toEqual([]);
+  });
+
+  test("a run whose answer comes after an edit is cancelled, and its answer is never shown", async ({ page, api, watch }) => {
+    await openCalculator(page, ANNUITY);
+    const section = page.locator("#calculator");
+    const payment = section.getByLabel(/^Payment/);
+    // Registered after the api fixture's route, so it runs first: hold the first run until it is let go.
+    const { promise: held, resolve: release } = Promise.withResolvers<undefined>();
+    let sent = 0;
+    await page.route(ANNUITY_RUN, async (route) => {
+      sent += 1;
+      if (sent === 1) await held;
+      await route.fallback();
+    });
+    await section.getByRole("button", { name: "Run", exact: true }).click();
+    await expect(section.getByRole("heading", { name: "Running the model…" })).toBeFocused();
+    await payment.fill("800");
+    await expect(section.getByRole("heading", { name: "Run cancelled" })).toBeVisible();
+    await expect(section.locator("form + p[role=status]")).toContainText("The run was cancelled because an input changed");
+    await expect(section.locator("[data-pending]")).toContainText("it has no answer");
+    await expectExports(page, "off");
+    // Typing goes on where it was: nothing took the focus from the field.
+    await expect(payment).toBeFocused();
+
+    // The second run answers; then the first one's answer is let go, and changes nothing.
+    await run(page);
+    const answer = await table(page);
+    release(undefined);
+    await page.waitForTimeout(700);
+    expect(sent).toBe(2);
+    expect(await table(page)).toEqual(answer);
+    await expect(section.locator("[data-outcome]")).toHaveAttribute("data-current", "true");
+    const direct = await page.request.post(`${API_ORIGIN}/v1/models/foundations.time_value/run`, {
+      headers: { "Content-Type": "application/json" },
+      data: api.requests.find((request) => (JSON.parse(request.body ?? "{}") as { payment?: number }).payment === 800)?.body ?? "",
+    });
+    const outputs = ((await direct.json()) as { outputs: Record<string, unknown> }).outputs;
+    expect(answer.present_value).toBe(displayValue(outputs.present_value));
+    expect(watch.violations).toEqual([]);
+  });
+
+  test("a file is the displayed run's, its JSON byte for byte, and one an edit overtakes is not saved", async ({ page, api, watch }) => {
+    await openCalculator(page, ANNUITY);
+    const section = page.locator("#calculator");
+    const payment = section.getByLabel(/^Payment/);
+    await payment.fill("800");
+    const answered = page.waitForResponse(ANNUITY_RUN);
+    await run(page);
+    await expectFilesMatch(page, await (await answered).body());
+    expect(api.requests.map((request) => request.body)).toEqual([api.requests[0]?.body, api.requests[0]?.body]);
+    // The inputs came from the form, so no file reads anything again.
+    await expect(section.locator("[data-reads-again]")).toHaveCount(0);
+
+    // A file on its way when an input changes is not handed over as the current one.
+    let downloads = 0;
+    page.on("download", () => {
+      downloads += 1;
+    });
+    await page.route(`${ANNUITY_RUN}format=csv`, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await route.fallback();
+    });
+    const late = page.waitForResponse((response) => response.url().endsWith("format=csv"));
+    await section.getByRole("button", { name: "CSV", exact: true }).click();
+    await payment.fill("900");
+    await late;
+    await page.waitForTimeout(300);
+    expect(downloads).toBe(0);
+    await expect(section.locator("[data-stale]")).toBeVisible();
+    expect(watch.violations).toEqual([]);
+    expect(watch.errors).toEqual([]);
+  });
+
+  test("a change of data profile makes the answer stale, and each profile's files are its own", async ({ page, api, watch }) => {
+    await openCalculator(page, "/models/macro/policy-rule/");
+    const section = page.locator("#calculator");
+    // The example that gives an output gap, which both profiles below fill: a profile that fills the gap another way
+    // is refused beside a gap the form still holds (docs/design/phase07-findings.md, B6).
+    await section.getByLabel("Start from an example").selectOption({ label: "Taylor 1999 on the output gap" });
+    await section.getByRole("radio", { name: /^Live data/ }).check();
+    const profile = section.getByLabel("Profile");
+    const route = "**/v1/models/macro.policy_rule/run*";
+    for (const id of ["us_output_gap", "ea"]) {
+      await profile.selectOption(id);
+      if (id === "ea") {
+        // Finding 20: the CSV was asked for with the profile the form no longer named, with no word of it.
+        await expect(section.locator("[data-outcome]")).toHaveAttribute("data-current", "false");
+        await expectExports(page, "off");
+      }
+      const before = api.requests.length;
+      const answered = page.waitForResponse(route);
+      await run(page);
+      await expectFilesMatch(page, await (await answered).body());
+      expect(api.requests.slice(before).map((request) => request.url)).toEqual([
+        `/v1/models/macro.policy_rule/run?profile=${id}`,
+        `/v1/models/macro.policy_rule/run?profile=${id}&format=csv`,
+      ]);
+      // Live data: every file but the JSON reads its sources again, and the page says so.
+      await expect(section.locator("[data-reads-again]")).toContainText("Every other file reads the live data again");
+    }
+    // Back to the form's own values: another request, so the answer is stale again.
+    await section.getByRole("radio", { name: /^My own values/ }).check();
+    await expect(section.locator("[data-outcome]")).toHaveAttribute("data-current", "false");
+    expect(watch.violations).toEqual([]);
+    expect(watch.errors).toEqual([]);
+  });
+
+  test("the code panel says that it follows the form, which a stale answer does not", async ({ page, api }) => {
+    await openCalculator(page, ANNUITY);
+    const section = page.locator("#calculator");
+    await run(page);
+    await section.getByLabel(/^Payment/).fill("800");
+    await expect(section.locator("[data-code]")).toContainText("The code follows the form as it stands now, not the result above.");
+    await expect(section.locator("[data-snippet=python] pre")).toContainText('"payment": 800');
+    await expect(section.locator("[data-stale]")).toBeVisible();
+    expect(api.requests).toHaveLength(1);
+  });
+});

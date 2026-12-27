@@ -1,8 +1,8 @@
 // web/tests/unit/explorer.test.ts
 // The data explorer's logic (src/lib/explorer.ts, src/lib/series-request.ts):
-// the concept search over title, id, unit, frequency and topic; whether a
-// concept is fetched, needs parameters or is read locally, in hosted and
-// local mode; the transforms each frequency allows and their text, held to
+// the concept search over title, id, unit, frequency and topic, and where each
+// concept is read as a list built for the hosted site or the local app says
+// (the rule itself is availability.test.ts's); the transforms each frequency allows and their text, held to
 // core/transforms.py's canonical form; the default range; the series route's
 // path and query; the request, its bytes kept; the server's mode; and the
 // chart, whose attribution and as-of date are drawn on it as escaped text;
@@ -14,7 +14,6 @@ import {
   SERIES_TRANSFORMS,
   TIER_LABELS,
   TRANSFORM_LABELS,
-  availability,
   chartNote,
   citation,
   conceptListings,
@@ -36,12 +35,13 @@ import {
   type ConceptQuery,
   type SeriesDocument,
 } from "@/lib/explorer";
+import { availability } from "@/lib/availability";
 import { DATA_PATH, conceptPath, isConceptId } from "@/lib/paths";
 import { REDIRECTED } from "@/lib/run-request";
 import { forgetServerMode, getSeries, serverMode } from "@/lib/series-request";
 import { conceptData, registryData } from "@/lib/site-data";
 
-const LISTINGS = conceptListings(conceptData);
+const LISTINGS = conceptListings(conceptData, "hosted");
 const ANY: ConceptQuery = { text: "", frequency: "", topic: "", served: false };
 
 function concept(id: string) {
@@ -113,7 +113,7 @@ describe("a candidate's tier (Phase 6 Step 15)", () => {
       // A vendor-only concept: nothing the snapshot holds, so the page gives the local command.
       if (entry.candidates.every((candidate) => PAID_TIERS.has(candidate.tier))) {
         expect(entry.snapshot, entry.id).toBe(false);
-        expect(availability(entry, "hosted").kind, entry.id).not.toBe("fetch");
+        expect(availability(entry, "hosted").kind, entry.id).not.toBe("here");
       }
     }
   });
@@ -124,12 +124,15 @@ describe("the concept search", () => {
     expect(searchConcepts(LISTINGS, ANY).map((entry) => entry.id)).toEqual([...conceptData.map((c) => c.id)].sort());
   });
 
-  it("says which concepts need parameters, which local mode reads with the Python API", () => {
+  it("says where each concept is read, in the mode the page was built for", () => {
+    const local = new Map(conceptListings(conceptData, "local").map((entry) => [entry.id, entry.where]));
     for (const listing of LISTINGS) {
-      expect(listing.parameters, listing.id).toBe(concept(listing.id).parameters.length > 0);
+      expect(listing.where, listing.id).toBe(availability(concept(listing.id), "hosted").kind);
+      expect(local.get(listing.id), listing.id).toBe(availability(concept(listing.id), "local").kind);
     }
-    expect(LISTINGS.find((entry) => entry.id === "us.sep.unemployment")?.parameters).toBe(true);
-    expect(LISTINGS.find((entry) => entry.id === "factors.ff3.us.monthly")?.parameters).toBe(false);
+    expect(LISTINGS.find((entry) => entry.id === "us.sep.unemployment")?.where).toBe("python");
+    expect(LISTINGS.find((entry) => entry.id === "factors.ff3.us.monthly")?.where).toBe("local");
+    expect(local.get("factors.ff3.us.monthly")).toBe("here");
   });
 
   it("finds a concept by its title, its id, its unit, its frequency and its topic", () => {
@@ -152,46 +155,18 @@ describe("the concept search", () => {
     expect(found.every((entry) => /real/i.test(`${entry.title} ${entry.id} ${entry.unit} ${entry.topic}`))).toBe(true);
   });
 
-  it("filters by frequency, topic and what the hosted site serves", () => {
+  it("filters by frequency, topic and what this site charts", () => {
     const monthly = searchConcepts(LISTINGS, { ...ANY, frequency: "monthly" });
     expect(monthly.length).toBeGreaterThan(0);
     expect(monthly.every((entry) => entry.frequency === "monthly")).toBe(true);
     const topic = facetValues(LISTINGS, "topic")[0] ?? "";
     expect(searchConcepts(LISTINGS, { ...ANY, topic }).every((entry) => entry.topic === topic)).toBe(true);
     const served = searchConcepts(LISTINGS, { ...ANY, served: true });
-    expect(served.length).toBe(conceptData.filter((entry) => entry.snapshot).length);
+    // Finding 25: the filter counted a concept the snapshot holds that no page can chart, because it needs a parameter.
+    expect(served.map((entry) => entry.where)).toEqual(served.map(() => "here"));
+    expect(served.length).toBe(conceptData.filter((entry) => entry.snapshot && entry.parameters.length === 0).length);
+    expect(served.length).toBeLessThan(conceptData.filter((entry) => entry.snapshot).length);
     expect(served.some((entry) => entry.id.startsWith("factors."))).toBe(false);
-  });
-});
-
-describe("what a concept page offers", () => {
-  it("fetches in hosted mode only what the snapshot serves, and gives the local command for the rest", () => {
-    expect(availability(concept("us.unemployment.rate"), "hosted")).toEqual({ kind: "fetch" });
-    expect(availability(concept("factors.ff3.us.monthly"), "hosted")).toEqual({
-      kind: "local",
-      command: "pyeconomics data get factors.ff3.us.monthly",
-    });
-    for (const entry of conceptData) {
-      const offer = availability(entry, "hosted");
-      if (offer.kind === "fetch") expect(entry.snapshot, entry.id).toBe(true);
-    }
-  });
-
-  it("fetches every concept in local mode, the local app", () => {
-    for (const entry of conceptData.filter((c) => c.parameters.length === 0)) {
-      expect(availability(entry, "local"), entry.id).toEqual({ kind: "fetch" });
-    }
-  });
-
-  it("gives the Python call for a concept with parameters, on any server", () => {
-    const sep = concept("us.sep.unemployment");
-    for (const mode of ["hosted", "local"] as const) {
-      const offer = availability(sep, mode);
-      expect(offer.kind).toBe("parameters");
-      if (offer.kind === "parameters") {
-        expect(offer.snippet).toMatch(/^pyeconomics\.data\.get\("us\.sep\.unemployment", parameters=\{"meeting": "[^"]+", "year": "[^"]+"\}\)$/);
-      }
-    }
   });
 });
 

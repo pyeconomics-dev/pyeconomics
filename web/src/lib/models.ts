@@ -6,6 +6,7 @@
 // candidates, its citations' links and the words for its evidence status.
 // Pure functions over the site data: nothing here reads a file or reaches the
 // browser.
+import { liveAvailability, notServed } from "@/lib/availability";
 import { jsonText } from "@/lib/json-text";
 import { DOCUMENTATION } from "@/lib/links";
 import { profileLabel, profileRegion } from "@/lib/profiles";
@@ -21,6 +22,7 @@ export {
   type Domain,
 } from "@/lib/paths";
 import type { Binding, Cost, Evidence, Model, Reference } from "@/lib/registry-schema";
+import type { ServerMode } from "@/lib/series-request";
 import type { ConceptEntry, SourceEntry } from "@/lib/site-data";
 
 /** A model's page in the documentation, which docs/_ext/model_pages.py writes. */
@@ -344,14 +346,14 @@ export interface UnservedSource {
  * for each field whose concept no hosted source answers, its candidates that
  * are not hosted-safe, by name, with the fields each would fill (and their
  * concepts' titles) and the profiles that bind them. Empty for a model whose
- * data the hosted site serves, or that reads none (issue #320).
+ * data the hosted site serves, or that reads none (issue #320), and in the
+ * local app, which reads every source.
  */
-export function unservedSources(profiles: readonly DataProfile[]): UnservedSource[] {
+export function unservedSources(profiles: readonly DataProfile[], mode: ServerMode): UnservedSource[] {
   const found = new Map<string, UnservedSource>();
   for (const profile of profiles) {
-    for (const row of profile.rows) {
-      if (row.hosted) continue;
-      for (const source of row.sources.filter((candidate) => !candidate.hosted)) {
+    for (const row of notServed(profile.rows, mode)) {
+      for (const source of notServed(row.sources, mode)) {
         const entry = found.get(source.name) ?? { name: source.name, licence: source.licence, fields: [], labels: [], profiles: [] };
         if (!entry.fields.includes(row.field)) {
           entry.fields.push(row.field);
@@ -386,16 +388,15 @@ export interface LiveNotice {
  * the ones that do not, so the notice never contradicts a live run that works
  * (Phase 5 Step 18's round 1: it named only what the site could not serve,
  * above a default profile that ran). Null for a model whose data the site
- * serves, or that reads none.
+ * serves, or that reads none, and in the local app, where every profile runs.
  */
-export function liveNotice(profiles: readonly DataProfile[]): LiveNotice | null {
-  const unserved = unservedSources(profiles);
+export function liveNotice(profiles: readonly DataProfile[], mode: ServerMode): LiveNotice | null {
+  const unserved = unservedSources(profiles, mode);
   if (unserved.length === 0) return null;
   const regions = new Map(profiles.map((profile) => [profile.profile, profileRegion(profile.rows.map((row) => row.concept))]));
   const label = (id: string) => profileLabel(id, regions.get(id) ?? null);
-  const here = profiles
-    .filter((profile) => profile.rows.length > 0 && profile.rows.every((row) => row.hosted))
-    .map((profile) => label(profile.profile));
+  const live = liveAvailability(profiles.map((profile) => ({ profile: profile.profile, fields: profile.rows })), mode);
+  const here = (live?.here ?? []).map(label);
   const some = here.length > 0;
   return {
     title: some

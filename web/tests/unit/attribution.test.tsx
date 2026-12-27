@@ -68,7 +68,7 @@ describe("every provider's attribution and notice", () => {
         manifest: { data_sources: [record(source)] },
       };
       const table = { calculation: null, rows: [{ name: "value", unit: "", bounds: "", description: "" }] };
-      const html = renderToString(<ResultPanel result={result} table={table} sourceNames={{ [source.id]: source.name }} />);
+      const html = renderToString(<ResultPanel result={result} table={table} sourceNames={{ [source.id]: source.name }} stale={false} />);
       for (const text of expected(source)) expect(html, text).toContain(escaped(text));
     });
 

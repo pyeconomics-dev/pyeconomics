@@ -191,3 +191,15 @@ export async function layoutShift(page: Page): Promise<{ total: number; worst: s
       }),
   );
 }
+
+/** Every box that scrolls vertically without a maximum height (issue #319's class): a stray scrollbar where they are drawn. */
+export async function strayScroll(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        return ["auto", "scroll"].includes(style.overflowY) && style.maxHeight === "none" && element.scrollHeight > element.clientHeight + 1;
+      })
+      .map((element) => `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`),
+  );
+}

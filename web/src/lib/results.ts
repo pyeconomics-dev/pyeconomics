@@ -4,7 +4,10 @@
 // download hand over the bytes as the API sent them. The outputs table follows
 // the model's output schema (its card's order and units); long arrays are
 // shown a page at a time; the sources panel reads the manifest's data_sources,
-// one record per bound field (core/provenance.py DataSource).
+// one record per bound field (core/provenance.py DataSource). It also holds the
+// rule for when a result is current (ADR-0015 decision 5): while the form would
+// send exactly the request the result answers, compared as text.
+import { runBody, runPath, runQuery, type RunOptions } from "@/lib/run-request";
 
 /** A warning a result carries. */
 export interface ResultWarning {
@@ -41,6 +44,33 @@ export interface Result {
   outputs: Record<string, unknown>;
   warnings: ResultWarning[];
   manifest: { data_sources?: SourceRecord[] } & Record<string, unknown>;
+}
+
+/** What one run asks: a model's inputs, and the data profile and date with live data. */
+export interface RunRequest {
+  modelId: string;
+  inputs: Readonly<Record<string, unknown>>;
+  options: RunOptions;
+}
+
+/**
+ * A run's identity: the path, query and body text it sends, a download's
+ * format aside. Two requests with one text are one run, so an answer is current
+ * while the form's own request has the text the answer was asked with: a
+ * comparison and not a flag, so undoing an edit makes the answer current again.
+ * The text holds the visitor's inputs: the calculator keeps it in memory and
+ * nowhere else.
+ */
+export function requestText({ modelId, inputs, options }: RunRequest): string {
+  const asked: RunOptions = { ...options, format: "json" };
+  let query: Record<string, string>;
+  try {
+    query = runQuery(asked);
+  } catch {
+    // A date still being typed: no request can be sent with it, so it matches none that was.
+    query = { refused: JSON.stringify(asked) };
+  }
+  return JSON.stringify([runPath(modelId), query, runBody(inputs)]);
 }
 
 /** The values one page of an array shows. */

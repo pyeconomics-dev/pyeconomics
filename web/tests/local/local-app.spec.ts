@@ -85,14 +85,24 @@ test("local mode offers live data from a source the hosted site may not serve", 
 test("local mode lists every concept and charts one the snapshot lacks", async ({ page, watch }) => {
   await page.goto("/data/");
   await expect(page.locator("[data-concept-search][data-mode=local]")).toBeVisible();
-  await expect(page.getByLabel("Only the series this site charts")).toHaveCount(0);
+  // The page is built for this mode, so its words, its filter and its cards agree (Phase 7 Step 5, finding 25).
+  await expect(page.locator("[data-catalog-counts]")).toContainText("This copy of the site runs on your own computer");
+  const cards = page.locator("[data-concept-list] [data-concept]");
+  const all = await cards.count();
+  await page.getByLabel("Only the series this site charts").check();
+  await expect(page.locator("[data-concept='us.sep.medians']")).toHaveCount(0);
+  const charted = await cards.count();
+  expect(charted).toBeLessThan(all);
+  await expect(page.locator("[data-catalog-counts]")).toContainText(`charts and downloads ${String(charted)} of them`);
+  await expect(page.locator("[data-concept-list] [data-where=here]")).toHaveCount(charted);
   await expect(page.locator("[data-concept='factors.ff3.us.monthly']")).toContainText("Charted on this site");
 
   await page.goto("/data/factors/ff3/us/monthly/");
   const section = page.locator("#chart");
   await section.scrollIntoViewIfNeeded();
-  await expect(section.locator("[data-series-explorer][data-ready=fetch][data-hydrated=true]")).toBeVisible();
+  await expect(section.locator("[data-series-explorer][data-ready=here][data-hydrated=true]")).toBeVisible();
   await expect(page.locator("[data-offer=local]")).toHaveCount(0);
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText("Chart and download");
   await page.getByRole("button", { name: "Draw the chart" }).click();
   await expect(section.getByRole("status")).toContainText("Done:");
   await expect(page.locator("[data-series-chart] .main-svg").first()).toBeVisible();

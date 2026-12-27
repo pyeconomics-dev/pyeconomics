@@ -22,7 +22,7 @@ const BLS = "Source: U.S. Bureau of Labor Statistics.";
 
 const concepts = (
   JSON.parse(readFileSync(new URL("../../src/data/generated/concepts.json", import.meta.url), "utf8")) as {
-    concepts: { id: string; snapshot: boolean }[];
+    concepts: { id: string; snapshot: boolean; parameters: unknown[] }[];
   }
 ).concepts;
 
@@ -35,7 +35,7 @@ async function openConcept(page: Page, path: string, offer: string): Promise<voi
   const section = page.locator("#chart");
   await section.scrollIntoViewIfNeeded();
   await expect(section.locator(`[data-series-explorer][data-ready=${offer}][data-hydrated=true]`)).toBeVisible();
-  if (offer !== "fetch") return;
+  if (offer !== "here") return;
   await expect(section.getByRole("status")).toContainText("Done:");
   await expect(page.locator("[data-series-chart] .main-svg").first()).toBeVisible();
 }
@@ -49,7 +49,6 @@ async function draw(page: Page): Promise<void> {
   await expect(page.locator("[data-series-chart] .main-svg").first()).toBeVisible();
 }
 
-// The search asks the server's mode (GET /version), which only the `api` fixture answers here.
 test("/data/ lists every concept and searches by title, id, unit, frequency and topic", async ({ page, api, watch }) => {
   await page.goto("/data/");
   const list = page.locator("[data-concept-list] [data-concept]");
@@ -68,7 +67,12 @@ test("/data/ lists every concept and searches by title, id, unit, frequency and 
   const served = await list.evaluateAll((items) => items.map((item) => item.textContent ?? ""));
   expect(served.every((text) => text.includes("Charted on this site"))).toBe(true);
   await page.getByLabel("Search the series").fill("");
-  await expect(list).toHaveCount(concepts.filter((concept) => concept.snapshot).length);
+  // Finding 25: six series that need a meeting's date passed the filter, because the snapshot holds them.
+  await expect(list).toHaveCount(concepts.filter((concept) => concept.snapshot && concept.parameters.length === 0).length);
+  const charted = await list.evaluateAll((items) => items.map((item) => item.getAttribute("data-concept") ?? ""));
+  expect(charted.filter((id) => (concepts.find((concept) => concept.id === id)?.parameters.length ?? 1) > 0)).toEqual([]);
+  // The page's own sentence gives the filter's count.
+  await expect(page.locator("[data-catalog-counts]")).toContainText(`This site charts and downloads the ${String(charted.length)} it serves`);
   // The list asks the API nothing; a concept's own page does.
   expect(api.requests).toEqual([]);
   await list.first().getByRole("link").click();
@@ -78,7 +82,7 @@ test("/data/ lists every concept and searches by title, id, unit, frequency and 
 });
 
 test("a served concept charts with its attribution and as-of date drawn on the chart", async ({ page, api, watch }) => {
-  await openConcept(page, UNEMPLOYMENT, "fetch");
+  await openConcept(page, UNEMPLOYMENT, "here");
   await expect(page.getByRole("table", { name: /Candidates of/ })).toContainText("hosted-safe");
   await expect(page.locator("[data-reads]").first()).toBeVisible();
   // The chart was drawn when the explorer came into view: one request, no click.
@@ -105,7 +109,7 @@ test("a served concept charts with its attribution and as-of date drawn on the c
 // only "Done: 34 observations." The line now gives the dates the series runs
 // between, and says so when the start asked for is earlier than anything held.
 test("a series says the dates it runs between, and when the start asked for is earlier than anything held", async ({ page, api, watch }) => {
-  await openConcept(page, UNEMPLOYMENT, "fetch");
+  await openConcept(page, UNEMPLOYMENT, "here");
   const status = page.locator("#chart").getByRole("status");
   await expect(status).toContainText(/Done: \d+ observations, from \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}\./);
   await page.getByLabel("From (optional)").fill("1900-01-01");
@@ -120,7 +124,7 @@ test("a series says the dates it runs between, and when the start asked for is e
 });
 
 test("a transform reaches the series route and is recorded in the sources", async ({ page, api, watch }) => {
-  await openConcept(page, UNEMPLOYMENT, "fetch");
+  await openConcept(page, UNEMPLOYMENT, "here");
   await page.getByLabel("Transform").selectOption("diff");
   await page.getByLabel("Periods back").fill("12");
   await draw(page);
@@ -135,7 +139,7 @@ test("a transform reaches the series route and is recorded in the sources", asyn
 });
 
 test("a download is the same request with ?format= and carries the attribution", async ({ page, api, watch }) => {
-  await openConcept(page, UNEMPLOYMENT, "fetch");
+  await openConcept(page, UNEMPLOYMENT, "here");
   await draw(page);
   const download = page.waitForEvent("download");
   await page.locator("#chart").getByRole("button", { name: "CSV", exact: true }).click();
@@ -158,15 +162,36 @@ test("a concept the hosted site does not serve gives the local command and is ne
   expect(watch.errors).toEqual([]);
 });
 
+// Finding 26: the section was headed "Chart and download" and held only a command to run elsewhere.
+test("long-run CPI, which this site may not serve, is headed by what the page gives: how to read it on your own computer", async ({
+  page,
+  api,
+  watch,
+}) => {
+  await openConcept(page, "/data/us/prices/cpi-long-run/", "local");
+  await expect(page.locator("#chart").getByRole("heading", { level: 2 })).toHaveText("Read it on your own computer");
+  await expect(page.locator("[data-availability=local]")).toBeVisible();
+  await expect(page.locator("[data-offer=local]")).toContainText("pyeconomics data get us.prices.cpi_long_run");
+  await expect(page.getByText("Chart and download")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Draw the chart" })).toHaveCount(0);
+  expect(api.requests).toEqual([]);
+  expect(watch.violations).toEqual([]);
+  expect(watch.errors).toEqual([]);
+});
+
 test("a concept with parameters gives the Python call", async ({ page, api, watch }) => {
-  await openConcept(page, "/data/us/sep/unemployment/", "parameters");
-  await expect(page.locator("[data-offer=parameters]")).toContainText('pyeconomics.data.get("us.sep.unemployment", parameters=');
+  await openConcept(page, "/data/us/sep/unemployment/", "python");
+  // Nothing on the page says chart (findings 25 and 26).
+  await expect(page.locator("#chart").getByRole("heading", { level: 2 })).toHaveText("Read it with the Python API");
+  await expect(page.locator("[data-availability]")).toHaveAttribute("data-availability", "python");
+  await expect(page.getByRole("button", { name: "Draw the chart" })).toHaveCount(0);
+  await expect(page.locator("[data-offer=python]")).toContainText('pyeconomics.data.get("us.sep.unemployment", parameters=');
   expect(api.requests).toEqual([]);
   expect(watch.violations).toEqual([]);
 });
 
 test("a table charts the column chosen", async ({ page, api, watch }) => {
-  await openConcept(page, "/data/us/treasury/par-curve/", "fetch");
+  await openConcept(page, "/data/us/treasury/par-curve/", "here");
   expect(api.requests[0]?.url).toMatch(/^\/v1\/series\/us\.treasury\.par_curve\?start=/);
   const column = page.getByLabel("Column");
   const options = await column.locator("option").allTextContents();
@@ -184,7 +209,7 @@ test("axe finds no WCAG 2.2 AA violation on /data/ and on a concept page with it
     await expect(page.locator("[data-concept-search][data-ready=true]")).toBeVisible();
     let results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(results.violations.map((v) => `${colorScheme} /data/ ${v.id}: ${v.help}`)).toEqual([]);
-    await openConcept(page, UNEMPLOYMENT, "fetch");
+    await openConcept(page, UNEMPLOYMENT, "here");
     results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(results.violations.map((v) => `${colorScheme} chart ${v.id}: ${v.help}`)).toEqual([]);
   }

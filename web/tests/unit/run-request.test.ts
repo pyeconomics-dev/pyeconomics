@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 
 import { REDIRECTED, filenameOf, runBody, runModel, runPath, runQuery, unreached } from "@/lib/run-request";
+import { requestText } from "@/lib/results";
 
 /** A fetch that records the request and answers what it is given. */
 function answering(body: BodyInit, init: ResponseInit = {}) {
@@ -112,5 +113,49 @@ describe("a run that gets no answer from the API", () => {
     await expect(run(refused)).rejects.toThrow("the browser could not connect (Failed to fetch). Check the connection, then try again.");
     expect(unreached(undefined)).toBe("the browser could not connect. Check the connection, then try again.");
     expect(unreached(new Error(""))).toBe("the browser could not connect. Check the connection, then try again.");
+  });
+});
+
+describe("a run's identity (Phase 7 Step 5; ADR-0015 decision 5)", () => {
+  const inputs = { rate: 0.05, cash: [1, 2] };
+
+  it("is its path, query and body text, whatever a download's format", () => {
+    const asked = requestText({ modelId: "a.b", inputs, options: { profile: "default", asOf: "2026-03-15" } });
+    expect(JSON.parse(asked)).toEqual(["/v1/models/a.b/run", { profile: "default", as_of: "2026-03-15" }, runBody(inputs)]);
+    expect(requestText({ modelId: "a.b", inputs, options: { profile: "default", asOf: "2026-03-15", format: "csv" } })).toBe(asked);
+  });
+
+  it("differs with any input, profile or date, and is the same again when the edit is undone", () => {
+    const first = requestText({ modelId: "a.b", inputs, options: {} });
+    const others = [
+      requestText({ modelId: "a.c", inputs, options: {} }),
+      requestText({ modelId: "a.b", inputs: { ...inputs, rate: 0.06 }, options: {} }),
+      requestText({ modelId: "a.b", inputs: { ...inputs, cash: [1, 2, 3] }, options: {} }),
+      requestText({ modelId: "a.b", inputs, options: { profile: "default" } }),
+      requestText({ modelId: "a.b", inputs, options: { profile: "ea" } }),
+      requestText({ modelId: "a.b", inputs, options: { profile: "default", asOf: "2026-03-15" } }),
+    ];
+    expect(new Set([first, ...others]).size).toBe(others.length + 1);
+    expect(requestText({ modelId: "a.b", inputs: { ...inputs, rate: 0.05 }, options: {} })).toBe(first);
+  });
+
+  it("is never that of a request that was sent, while a date is still being typed", () => {
+    const typing = requestText({ modelId: "a.b", inputs, options: { profile: "default", asOf: "20" } });
+    expect(typing).not.toBe(requestText({ modelId: "a.b", inputs, options: { profile: "default" } }));
+    expect(typing).toContain("refused");
+  });
+
+  it("is cancelled through its signal, with no failure left unread", async () => {
+    const controller = new AbortController();
+    // A server that never answers: the run ends only because it is cancelled.
+    const fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        const { signal } = new Request(input, init);
+        if (signal.aborted) reject(signal.reason as Error);
+        signal.addEventListener("abort", () => reject(signal.reason as Error));
+      })) as typeof globalThis.fetch;
+    const run = runModel("a.b", inputs, {}, { baseUrl: "http://127.0.0.1:1", fetch, signal: controller.signal });
+    controller.abort();
+    await expect(run).rejects.toThrow();
   });
 });

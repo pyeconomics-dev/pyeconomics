@@ -43,6 +43,8 @@ export interface RunTransport {
   client?: Client;
   baseUrl?: string;
   fetch?: typeof fetch;
+  /** Cancels the request: a run whose inputs the visitor changed on its way. */
+  signal?: AbortSignal;
 }
 
 const MODEL_ID = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/;
@@ -133,6 +135,9 @@ export async function exchange(
       throw error;
     }
     bytes = received.clone().arrayBuffer();
+    // A request cancelled while its body arrives fails here and in the client
+    // too; the failure is read below, so it is never an unhandled one.
+    bytes.catch(() => undefined);
     return received;
   };
   await call(keep);
@@ -171,6 +176,7 @@ export async function runModel(
       headers: { "Content-Type": "application/json" },
       parseAs: "arrayBuffer",
       redirect: "manual",
+      ...(transport.signal === undefined ? {} : { signal: transport.signal }),
       fetch: keep,
       throwOnError: false,
     }),

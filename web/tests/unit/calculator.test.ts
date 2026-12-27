@@ -111,7 +111,7 @@ describe("the form's uiSchema", () => {
     // A field the card does not list keeps its place after the listed ones.
     expect(fieldOrder(node, ["c"])).toEqual(["b", "d", "c", "a"]);
     const { model, surface } = entry("fixed_income.bond_pricing");
-    const order = calculatorProps(model, surface, problemData, sourceData, conceptData).inputOrder;
+    const order = calculatorProps(model, surface, problemData, sourceData, conceptData, "hosted").inputOrder;
     const ui = uiSchemaFor(model.input_schema as Record<string, unknown>, [], order) as { oneOf: Record<string, unknown>[] };
     expect((ui.oneOf[0]?.["ui:order"] as string[]).slice(0, 4)).toEqual([
       "settlement",
@@ -182,7 +182,7 @@ describe("live data", () => {
 describe("the page's calculator props", () => {
   it("are small: outputs, charts, profiles, the providers' names and the local command", () => {
     const { model, surface } = entry("macro.policy_rule");
-    const props = calculatorProps(model, surface, problemData, sourceData, conceptData);
+    const props = calculatorProps(model, surface, problemData, sourceData, conceptData, "hosted");
     expect(props.modelId).toBe("macro.policy_rule");
     expect(props.localCommand).toBe("pyeconomics models run macro.policy_rule --inputs FILE");
     expect(props.localSlugs).toEqual(expect.arrayContaining(["input-too-large", "budget-exceeded"]));
