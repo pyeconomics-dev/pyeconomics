@@ -31,14 +31,9 @@ if TYPE_CHECKING:
 #: (docs/notices.md carries them too). A new issuer's marks join here.
 NOTICES: Final[Mapping[str, str]] = {
     "CFA Institute": (
-        "CFA®, Chartered Financial Analyst® and CIPM® are registered trademarks owned "
+        "CFA® and Chartered Financial Analyst® are registered trademarks owned "
         "by CFA Institute. pyeconomics is not affiliated with, endorsed by, or a Prep "
         "Provider of CFA Institute."
-    ),
-    "CMT Association": (
-        "CMT® and Chartered Market Technician® are registered trademarks owned by CMT "
-        "Association. pyeconomics is not affiliated with, endorsed by, or reviewed by "
-        "CMT Association."
     ),
     "CQF Institute": (
         "CQF® is a trademark owned by CQF Institute. pyeconomics is not affiliated "

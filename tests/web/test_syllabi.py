@@ -129,9 +129,8 @@ def test_the_json_shape_is_what_the_site_reads(syllabi: dict[str, Any]) -> None:
         "level": 1,
         "title": "Ethical and Professional Standards",
         "url": syllabus.topics[0].url,
-        "weight": list(syllabus.topics[0].weight),
+        "weight": None,
     }
-    assert all(topic["weight"] for topic in document["topics"])
     assert list(document["models"]) == sorted(document["models"])
     json.dumps(document)
 
@@ -272,15 +271,15 @@ def test_structure_problems_are_each_named(loader: ModuleType) -> None:
 def test_load_names_the_file_and_refuses_one_named_for_another_id(
     loader: ModuleType, tmp_path: Path
 ) -> None:
-    (tmp_path / "analyst-program-2026.toml").write_bytes(SEED.read_bytes())
+    (tmp_path / "quant-program-2026.toml").write_bytes(SEED.read_bytes())
     (tmp_path / "broken.toml").write_bytes(b"format = [")
     with pytest.raises(loader.SyllabusError) as raised:
         loader.load(tmp_path)
-    assert raised.value.problems[0] == (
-        "analyst-program-2026.toml: id 'analyst-program-2027' is not the file's name "
-        "'analyst-program-2026'"
+    assert raised.value.problems[0].startswith("broken.toml: not TOML")
+    assert raised.value.problems[1] == (
+        "quant-program-2026.toml: id 'analyst-program-2027' is not the file's name "
+        "'quant-program-2026'"
     )
-    assert raised.value.problems[1].startswith("broken.toml: not TOML")
     assert "2 problem(s) in syllabi/" in str(raised.value)
 
 

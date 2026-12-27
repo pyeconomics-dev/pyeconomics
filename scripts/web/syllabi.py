@@ -58,11 +58,8 @@ MAX_TEXT: Final = 40
 #: The syllabus files ADR-0016 decision 7 has cleared for publication, by id. The
 #: site export and the documentation read no other: :func:`load` refuses one.
 CLEARED: Final = (
-    "analyst-program-2026",
     "analyst-program-2027",
-    "performance-program-2027",
     "quant-program-2026",
-    "technical-program-2026",
 )
 
 #: Every issuer's marks (ADR-0016 decision 7), which no id, file name or text of

@@ -15,14 +15,13 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Added
 
-- Study paths for more programs (ROADMAP 7.1; ADR-0016 decision 7): the 2026
-  CFA® Program beside the 2027 one, the CIPM® Program, the CMT® Program and the
-  CQF® program, each level listing the models that relate to its topic areas.
-  Study paths show the exam weights the issuing body publishes, say which topic
-  areas no formula serves, and link the program's own page once; each model's
-  documentation page lists its topic areas in every program. The 2027 CFA® Program
-  mapping gains the topic areas nineteen models also relate to, among them Level
-  III's derivatives, portfolio construction and three pathways.
+- Study paths for the CQF® program (ROADMAP 7.1; ADR-0016 decision 7) beside the
+  2027 CFA® Program's, each level listing the models that relate to its topic
+  areas. Study paths say which topic areas no formula serves and link the
+  program's own page once; each model's documentation page lists its topic areas
+  in every program. The 2027 CFA® Program mapping gains the topic areas nineteen
+  models also relate to, among them Level III's derivatives, portfolio
+  construction and three pathways.
 - The catalog plan, `syllabi/plan.toml` (ADR-0016 decision 1): 434 formula
   families, 50 built and the rest scheduled to a release or deferred with the
   reason. It is repository data, checked against the registry; no installed
