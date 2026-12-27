@@ -15,6 +15,15 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Added
 
+- The premium data guides (ROADMAP 6.6, ADR-0014 decision 19;
+  `docs/data/premium/`): one for each paid vendor (Tiingo, EODHD, Nasdaq Data
+  Link, Databento), covering what it answers, its key, its plans and limits, the
+  terms that bind you and what never leaves your machine, with the OpenBB page
+  beside them. Their capability matrix lists every provider's class,
+  capabilities, credential, extra, platforms, plans, limits, `llm_use`, cache
+  policy and terms, written from the providers' metadata at each build. Referral
+  links have one file, `docs/data/referrals.toml`, which ships switched off: no
+  page shows one, and the documentation build fails on one without its label.
 - The OpenBB bridge (ROADMAP 6.4, ADR-0014 decision 18; `docs/data/openbb.md`),
   in both directions and never as a hard dependency. Public API inventory:
   `sha256:8348a3483a8d15e7`.

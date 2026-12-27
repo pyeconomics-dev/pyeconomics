@@ -488,6 +488,10 @@ jobs:
           enable-cache: true
       - name: Build the preview, run the gallery and tutorials, export the in-browser examples
         run: uv run --locked --group docs --all-extras sphinx-build -W --keep-going -b html docs docs/_build/html
+      # Phase 6 Step 17: a small documentation build with referral links switched
+      # on, whose built page must carry each link's label. Only this job has Sphinx.
+      - name: Hold a build with referral links on to their labels
+        run: uv run --locked --group docs --all-extras pytest tests/docs/test_referrals.py
       # Phase 5 Step 12: each in-browser example, served over HTTP, loads Pyodide
       # and the pinned wheel in a real browser until a model's first result shows,
       # fetching only what docs/wasm/pyodide-lock.json pins.

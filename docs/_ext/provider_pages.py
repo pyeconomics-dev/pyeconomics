@@ -10,6 +10,9 @@ rate limits, the extra it needs and the hosts it may contact. The build blocks t
 network, so nothing here fetches anything; the pages are written to a git-ignored
 directory and a stale page is removed. A provider id becomes ``<id>.md`` under
 ``reference/providers``, and ``index.md`` lists them.
+
+The same metadata makes the capability matrix (:func:`matrix`), one row for each
+provider in each of its two tables, which ``docs/data/premium/index.md`` includes.
 """
 
 from __future__ import annotations
@@ -19,11 +22,20 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from pyeconomics.data import ProviderInfo
+    from pyeconomics.data.providers.base import Plan
 
 _ID = re.compile(r"[a-z][a-z0-9_]{0,63}")
 _ESCAPED = re.compile(r"([\\`*_{}\[\]<>#|~$])")
 _KEYS_GUIDE = "../../data/keys.md"
+#: The generated capability matrix, git-ignored, and the page that includes it.
+MATRIX = Path("data", "premium", "_matrix.md")
+#: The provider pages as seen from the page that includes the matrix.
+_PAGES = "../../reference/providers"
+#: The licence classes a user pays for, which the matrix lists first.
+_PAID = ("byok", "premium-local")
 
 
 class Catalog(Protocol):
@@ -71,25 +83,30 @@ def _key_setup(info: ProviderInfo) -> str:
     return "No key is needed."
 
 
+def plan_limits(plan: Plan) -> str:
+    """Return a plan's limits as text, or say that it declares none."""
+    return (
+        ", ".join(
+            f"{value:,}{suffix}"
+            for value, suffix in (
+                (plan.per_minute, "/min"),
+                (plan.per_hour, "/hr"),
+                (plan.per_day, "/day"),
+                (plan.per_month, "/month"),
+                (plan.symbols_per_month, " symbols/month"),
+            )
+            if value is not None
+        )
+        or "none declared"
+    )
+
+
 def _plans(info: ProviderInfo) -> str:
     if not info.plans:
         return ""
     rows = []
     for plan in info.plans:
-        limits = (
-            ", ".join(
-                f"{value:,}{suffix}"
-                for value, suffix in (
-                    (plan.per_minute, "/min"),
-                    (plan.per_hour, "/hr"),
-                    (plan.per_day, "/day"),
-                    (plan.per_month, "/month"),
-                    (plan.symbols_per_month, " symbols/month"),
-                )
-                if value is not None
-            )
-            or "none declared"
-        )
+        limits = plan_limits(plan)
         rows.append(
             f"| `{plan.name}` | {limits} | "
             f"{'yes' if plan.storage else 'no'} | "
@@ -152,6 +169,110 @@ def render(info: ProviderInfo) -> str:
         "## Hosts\n\n"
         f"{hosts}\n"
     )
+
+
+def _codes(values: Iterable[str]) -> str:
+    """Join values as code spans, or say that there are none."""
+    return ", ".join(f"`{value}`" for value in values) or "none"
+
+
+def credential(info: ProviderInfo) -> str:
+    """Return what a user supplies: each part's variables, a contact or nothing."""
+    kind = info.auth.kind.value
+    if kind == "contact":
+        return "a contact (`PYECONOMICS_SEC_CONTACT`)"
+    if kind != "key":
+        return "none"
+    variables = _codes(
+        name
+        for variable, part in zip(info.key_variables, info.auth.part_names, strict=True)
+        for name in (variable, *info.auth.aliases_of(part))
+    )
+    return variables if info.auth.required else f"{variables} (optional)"
+
+
+def _published(info: ProviderInfo) -> str:
+    """Return a source's own published limits on one line."""
+    return (
+        ", ".join(
+            f"{limit.requests:,}/{limit.per}"
+            + (" without a key" if limit.without_key else "")
+            for limit in info.rate_limits
+        )
+        or "none declared"
+    )
+
+
+def access_row(info: ProviderInfo) -> tuple[str, ...]:
+    """Return a provider's cells in the matrix's first table."""
+    return (
+        f"[{_text(info.name)}]({_PAGES}/{info.id}.md)",
+        f"`{info.id}`",
+        f"`{info.terms.licence.value}`",
+        ", ".join(capability.value for capability in info.capabilities),
+        credential(info),
+        f"`{info.extra}`" if info.extra else "none",
+        ", ".join(platform.value for platform in info.platforms),
+    )
+
+
+def terms_row(info: ProviderInfo) -> tuple[str, ...]:
+    """Return a provider's cells in the matrix's second table."""
+    terms = info.terms
+    plans = "; ".join(f"`{plan.name}`: {plan_limits(plan)}" for plan in info.plans)
+    return (
+        f"[{_text(info.name)}]({_PAGES}/{info.id}.md)",
+        plans or "no plans",
+        _published(info),
+        f"`{terms.llm_use.value}`",
+        f"`{terms.cache.value}`",
+        f"[terms]({terms.terms_url}), read {terms.checked.isoformat()}",
+    )
+
+
+ACCESS_HEADER = (
+    "Source",
+    "Id",
+    "Class",
+    "Capabilities",
+    "Credential",
+    "Extra",
+    "Platforms",
+)
+TERMS_HEADER = (
+    "Source",
+    "Plans and their limits",
+    "Published limits",
+    "`llm_use`",
+    "Caching",
+    "Terms",
+)
+
+
+def _table(header: tuple[str, ...], rows: Iterable[tuple[str, ...]]) -> str:
+    lines = [header, tuple("---" for _ in header), *rows]
+    return "\n".join(f"| {' | '.join(cells)} |" for cells in lines) + "\n"
+
+
+def matrix(infos: Iterable[ProviderInfo]) -> str:
+    """Return the capability matrix: every provider, the paid ones first."""
+    ordered = sorted(
+        infos, key=lambda info: (info.terms.licence.value not in _PAID, info.id)
+    )
+    return (
+        "### What each source offers and needs\n\n"
+        f"{_table(ACCESS_HEADER, map(access_row, ordered))}\n"
+        "### Limits and terms\n\n"
+        f"{_table(TERMS_HEADER, map(terms_row, ordered))}"
+    )
+
+
+def write_matrix(source: Path, catalog: Catalog) -> Path:
+    """Write the capability matrix under the documentation's source directory."""
+    path = source / MATRIX
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(matrix(catalog.infos()).encode("utf-8"))
+    return path
 
 
 def _index(infos: tuple[ProviderInfo, ...]) -> str:
@@ -233,6 +354,7 @@ def setup(app: Any) -> dict[str, object]:  # noqa: ANN401
                 Path(application.srcdir) / "reference" / "providers",
                 registry.installed(),
             )
+            write_matrix(Path(application.srcdir), registry.installed())
         except ValueError as error:
             raise ExtensionError(str(error)) from error
 

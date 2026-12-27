@@ -76,7 +76,8 @@ $ curl http://127.0.0.1:8000/version
 A `library-only` source's terms keep its data with you, under your own key. Keep
 its attribution and notice with anything you copy out of the app, and do not pass
 the data on where its terms forbid that. `pyeconomics data sources` lists each
-source's class, and {doc}`/reference/sources` its terms.
+source's class, and {doc}`/reference/sources` its terms. {doc}`/data/premium/index` has a
+guide to each paid source.
 
 ## Reach it from another machine
 

@@ -1,0 +1,20 @@
+# docs/data/referrals.toml
+# Referral links, the one place they are declared (ADR-0014 decision 19).
+#
+# While `enabled` is false no page of the documentation renders one. Turning it on
+# is the maintainer's decision, in a pull request of their own, which also
+# replaces each `url` with the link the vendor issued to Pyeconomics LLC: the
+# loader (docs/_ext/referrals.py) refuses a url that is still the programme's own
+# page. An entry is only for a data or software company whose provider pyeconomics
+# ships; a broker-dealer, an investment adviser or an issuer of securities is
+# refused (ROADMAP section 5, "No securities referrals").
+
+enabled = false
+
+# "earn 15% on referred payments": https://affiliates.eodhd.com/, read 2026-12-27.
+# No programme was found that day for Tiingo, Nasdaq Data Link or Databento.
+[[referral]]
+provider = "eodhd"
+category = "data"
+programme = "https://affiliates.eodhd.com/"
+url = "https://affiliates.eodhd.com/"

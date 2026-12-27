@@ -9,6 +9,9 @@ directions:
 - **From OpenBB**, pyeconomics models are the commands `obb.pyeconomics.models`,
   `obb.pyeconomics.describe` and `obb.pyeconomics.run`.
 
+The capability matrix in [Premium data](premium/index.md) sets the bridge beside
+every other source.
+
 Neither is needed to use pyeconomics, and nothing of OpenBB is loaded until you
 use it.
 

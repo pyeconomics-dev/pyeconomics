@@ -26,7 +26,8 @@ script for every domain, and the
 {doc}`Python-for-finance tutorials <tutorials/finance/index>` teach pandas, return
 statistics, Monte Carlo simulation and portfolio mathematics. **Know what you
 want?** The {doc}`how-to guides <how-to/index>` get results into pandas, R and
-Excel. **Studying?** The {doc}`study paths <study-paths/index>` list our model
+Excel. **Paying for data?** The {doc}`premium data guides <data/premium/index>`
+cover each vendor's key, plans and terms. **Studying?** The {doc}`study paths <study-paths/index>` list our model
 pages by syllabus topic. **Coming from 0.2.x?** Read the
 {doc}`migration guide <migration>`. 0.2.x reached end of life with 1.0.0; its
 documentation stays at [docs.pyeconomics.dev/en/v0.2.6](https://docs.pyeconomics.dev/en/v0.2.6/).
@@ -66,6 +67,7 @@ data/index
 data/bindings
 data/fallback
 data/keys
+data/premium/index
 data/cache
 data/networks
 data/openbb

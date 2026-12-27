@@ -198,6 +198,9 @@ and never a candidate: what answers it depends on the OpenBB extensions you
 installed, so it cannot promise a concept's definition. [OpenBB](openbb.md) says
 how to read one.
 
+Each vendor pyeconomics reads has a guide to its key, plans and terms: see
+[Premium data](premium/index.md).
+
 ## The definition checklist
 
 Each candidate below was compared with its concept on five points: the measure,
