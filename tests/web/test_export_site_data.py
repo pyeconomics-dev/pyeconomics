@@ -294,6 +294,12 @@ def test_syllabi_come_from_the_one_loader() -> None:
     assert export.syllabus_loader() is export.syllabus_loader()
 
 
+def test_the_site_reads_a_named_part_of_the_cleared_files() -> None:
+    # catalog.ts refuses a second syllabus until Phase 7 Step 12's filter.
+    assert export.SITE_SYLLABI == ("analyst-program-2027",)
+    assert set(export.SITE_SYLLABI) <= set(export.syllabus_loader().CLEARED)
+
+
 def test_documents_are_deterministic() -> None:
     for build in (
         export.problems_document,

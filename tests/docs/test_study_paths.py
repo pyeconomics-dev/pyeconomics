@@ -33,6 +33,12 @@ CURRICULUM: Final = re.compile(
     re.IGNORECASE,
 )
 
+MARK_WORDS: Final = ("cfa", "cipm", "gips", "garp", "frm", "caia", "cmt", "cqf")
+#: A mark without its symbol, except as an issuing body's own name.
+MARKS: Final = re.compile(
+    r"\b(?:CFA(?!®| Institute)|CIPM(?!®)|CMT(?!®| Association)|CQF(?!®| Institute))\b"
+)
+
 
 @pytest.fixture
 def generator(monkeypatch: pytest.MonkeyPatch) -> Iterator[ModuleType]:
@@ -82,7 +88,10 @@ def test_a_level_lists_every_topic_and_the_models_mapped_to_it(
             ] == [t.title for t in topics]
             for topic in topics:
                 section = page.split(f"## {topic.title}\n", 1)[1].split("\n## ", 1)[0]
-                assert topic.url in section
+                if topic.weight:
+                    assert f"Weight: {topic.weight[0]}" in section
+                else:
+                    assert "Weight" not in section
                 mapped = [
                     model_id
                     for model_id in syllabus.models
@@ -97,7 +106,22 @@ def test_a_level_lists_every_topic_and_the_models_mapped_to_it(
                     url = f"https://pyeconomics.dev/models/{domain}/{name}/"
                     assert f"[Calculator]({url})" in section
                 if not mapped:
+                    assert "No model relates to this topic area yet" in section
                     assert "https://pyeconomics.dev/coverage/" in section
+
+
+def test_a_topic_no_formula_serves_gives_the_plans_reason(
+    generator: ModuleType, titles: dict[str, str], tmp_path: Path
+) -> None:
+    loader = sys.modules["model_pages"].syllabus_loader()
+    unserved = {item.topic: item.reason for item in loader.load_plan().unserved}
+    assert "analyst-program-2027:l1-ethics" in unserved
+    generator.write_pages(tmp_path, _load(generator), titles, unserved)
+    page = (tmp_path / "analyst-program-2027" / "level-1.md").read_text("utf-8")
+    section = page.split("## Ethical and Professional Standards\n", 1)[1]
+    section = section.split("\n## ", 1)[0]
+    assert unserved["analyst-program-2027:l1-ethics"] in section
+    assert "yet" not in section
 
 
 def test_a_level_names_the_mark_as_an_adjective_with_the_notice(
@@ -106,21 +130,39 @@ def test_a_level_names_the_mark_as_an_adjective_with_the_notice(
     for syllabus in _load(generator):
         for level in syllabus.levels:
             page = generator.render_level(syllabus, level, titles)
-            assert page.startswith(f"# 2027 CFA® Program: {level.title}\n")
-            assert "CFA Program" not in page
-            assert re.search(r"\bCFA\b(?!®| Institute)", page) is None
-            assert generator.NOTICES["CFA Institute"] in page
+            assert page.startswith(f"# {syllabus.title}: {level.title}\n")
+            assert MARKS.search(re.sub(r"\]\([^)]*\)", "]", page)) is None, page
+            assert generator.NOTICES[syllabus.issuer] in page
             assert "not affiliated with" in page
+            # One plain text link to the program's own page, and no other of theirs.
+            assert re.findall(r"\]\((https://[^)]*)\)", page).count(syllabus.url) == 1
+            assert page.count(syllabus.site) == 1
+            assert "cover" not in page.replace("/coverage/", "")
 
 
-def test_the_notice_is_the_one_the_notices_page_and_the_site_carry(
+def test_every_issuer_has_a_notice_on_the_notices_page(generator: ModuleType) -> None:
+    text = (ROOT / "docs" / "notices.md").read_text("utf-8")
+    assert {syllabus.issuer for syllabus in _load(generator)} == set(generator.NOTICES)
+    for notice in generator.NOTICES.values():
+        assert notice in text
+
+
+def test_the_site_carries_the_notice_of_the_program_it_names(
     generator: ModuleType,
 ) -> None:
-    text = generator.NOTICES["CFA Institute"]
-    assert text in (ROOT / "docs" / "notices.md").read_text("utf-8")
     links = (ROOT / "web" / "src" / "lib" / "links.ts").read_text("utf-8")
     joined = "".join(re.findall(r'^  "(.*?)"[ +;]*$', links, re.MULTILINE))
-    assert text in joined
+    text = generator.NOTICES["CFA Institute"].partition(". ")
+    assert joined.startswith("CFA® and Chartered Financial Analyst® are registered")
+    assert text[2] in joined
+
+
+def test_the_index_gives_each_notice_once(
+    generator: ModuleType,
+) -> None:
+    index = generator.render_index(_load(generator))
+    for notice in generator.NOTICES.values():
+        assert index.count(notice) == 1
 
 
 def test_no_page_holds_curriculum_wording(
@@ -138,7 +180,8 @@ def test_no_page_path_carries_a_mark(
     generator: ModuleType, titles: dict[str, str], tmp_path: Path
 ) -> None:
     for path in generator.write_pages(tmp_path, _load(generator), titles):
-        assert "cfa" not in path.relative_to(tmp_path).as_posix().lower()
+        relative = path.relative_to(tmp_path).as_posix().lower()
+        assert not any(mark in relative for mark in MARK_WORDS), relative
 
 
 def test_another_issuer_gets_a_plain_notice(generator: ModuleType) -> None:

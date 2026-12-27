@@ -108,32 +108,40 @@ def syllabus_loader() -> ModuleType:
 def curriculum_section(model_id: str, syllabi: Sequence[Any]) -> str:
     """Return the curriculum section's text: each syllabus's tags for the model.
 
-    Each syllabus that maps the model gets a line naming it (its title carries
-    the issuer's mark as an adjective) and one linked item per topic; a model
-    no syllabus maps says so and points to the coverage matrix.
+    Each syllabus that maps the model gets one item, which names it as ADR-0016
+    decision 7 allows (its title carries the issuer's mark as an adjective, with
+    one link to the program's own page and the issuer beside it) and lists its
+    topic areas; each issuer's notice follows. A model no syllabus maps says so and
+    points to the coverage matrix.
     """
-    blocks: list[str] = []
-    for syllabus in syllabi:
-        topics = syllabus.topics_of(model_id)
-        if not topics:
-            continue
-        items = [
-            f"- [{syllabus.level(topic.level).title}: {topic.title}]({topic.url})"
-            for topic in topics
-        ]
-        blocks.append(
-            f"{syllabus.title} topic areas this model relates to, "
-            f"as factual tags linking to {syllabus.issuer}:\n\n" + "\n".join(items)
+    from study_paths import notices  # noqa: PLC0415 - it imports this module
+
+    named = [syllabus for syllabus in syllabi if syllabus.topics_of(model_id)]
+    items = []
+    for syllabus in named:
+        areas = ", ".join(
+            f"{topic.title} ({syllabus.level(topic.level).title})"
+            for topic in syllabus.topics_of(model_id)
         )
-    if not blocks:
+        items.append(
+            f"- [{syllabus.title}]({syllabus.url}), {syllabus.issuer}: {areas}"
+        )
+    if not items:
         return (
             "No syllabus topic is mapped to this model yet; the coverage matrix is "
             f"at <{COVERAGE_URL}>."
         )
-    blocks.append(
-        "pyeconomics is not affiliated with any issuing body; see {doc}`/notices`."
+    return "\n\n".join(
+        (
+            (
+                "This model relates to these topic areas, as factual tags in each "
+                "issuing body's own names:"
+            ),
+            "\n".join(items),
+            *notices(named),
+            "See {doc}`/notices`.",
+        )
     )
-    return "\n\n".join(blocks)
 
 
 def write_pages(

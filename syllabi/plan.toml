@@ -1,0 +1,4309 @@
+# syllabi/plan.toml
+# The catalog plan (ADR-0016): every formula family the targets, ROADMAP section 4
+# 7.2's domain table and the 2024 wishlist need, with the topics it serves, the
+# targets it counts towards and where it stands. scripts/web/syllabi.py loads it,
+# against plan.schema.json, and refuses it when it disagrees with the registry, the
+# syllabus files, the golden cases or the roadmap's batches.
+#
+# - `planned`: a batch step builds it (`batch`), or it waits (`deferred`, with why).
+#   A batch builds its entries in this order, at most twenty of them.
+# - `implemented`: registered, and it meets the model definition of done.
+# - `verified`: every golden case is covered by a check recorded here (decision 2).
+#   `checks` on an implemented entry are the ones already made, and never all.
+#
+# An entry names a target's topic exactly when it counts towards the target. A
+# program ADR-0016 decision 7 has not cleared has a neutral target and no topics.
+# Mappings are drafted from topic names and our own cards, and change only with the
+# maintainer's review. Our own words throughout: no issuer's mark and no program.
+
+format = 1
+
+[[targets]]
+id = "analyst-program-2027"
+release = 35
+syllabus = "analyst-program-2027"
+
+[[targets]]
+id = "performance-program-2027"
+release = 35
+
+[[targets]]
+id = "risk-program-part-1"
+release = 35
+
+[[targets]]
+id = "alternatives-program-level-1"
+release = 35
+
+[[targets]]
+id = "risk-program-part-2"
+release = 45
+
+[[targets]]
+id = "alternatives-program-level-2"
+release = 45
+
+[[unserved]]
+topic = "analyst-program-2027:l1-ethics"
+reason = "Conduct and professional standards: no formula."
+
+[[unserved]]
+topic = "analyst-program-2027:l2-ethics"
+reason = "Conduct and professional standards: no formula."
+
+[[unserved]]
+topic = "analyst-program-2027:l3-ethics"
+reason = "Conduct and professional standards: no formula."
+
+# --- built: the catalog of releases 1.0.0 and before --------------------------------
+
+[[entries]]
+id = "accounting.financial_ratios"
+title = "Financial ratios and DuPont"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-financial-statement-analysis",
+  "analyst-program-2027:l2-financial-statement-analysis",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.scoring_models"
+title = "Accounting scoring models"
+evidence = "practitioner"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-financial-statement-analysis",
+  "analyst-program-2027:l2-financial-statement-analysis",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "asset_pricing.factor_model_tests"
+title = "Tests of factor models: GRS and Fama-MacBeth"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l2-portfolio-construction"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "asset_pricing.factor_regression"
+title = "Factor regressions: CAPM to the six-factor model"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-equities", "analyst-program-2027:l1-portfolio-construction",
+  "analyst-program-2027:l2-quantitative-methods",
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+  "quant-program-2026:risk-and-return",
+]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "risk-program-part-1",
+  "risk-program-part-2", "alternatives-program-level-1",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "corporate.capital_budgeting"
+title = "Capital budgeting"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-corporate-finance",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.cost_of_capital"
+title = "Cost of capital and beta"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-corporate-finance", "analyst-program-2027:l1-equities",
+  "analyst-program-2027:l2-corporate-finance", "analyst-program-2027:l2-equities",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "corporate.leverage"
+title = "Operating and financial leverage"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.binomial_tree"
+title = "Binomial option tree"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-derivatives-risk",
+  "analyst-program-2027:l2-derivatives-risk",
+  "quant-program-2026:equities-currencies",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "derivatives.black_scholes_merton"
+title = "Black-Scholes-Merton options"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l3-derivatives-risk",
+  "quant-program-2026:equities-currencies",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "derivatives.forwards"
+title = "Forward prices and values"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-economics", "analyst-program-2027:l1-derivatives-risk",
+  "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l2-alternative-investments",
+  "analyst-program-2027:l3-derivatives-risk",
+  "quant-program-2026:equities-currencies",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "derivatives.futures_fx_options"
+title = "Futures and currency options"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l3-derivatives-risk",
+  "quant-program-2026:equities-currencies",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.interest_rate_swap"
+title = "Interest rate swap"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-derivatives-risk",
+  "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l3-derivatives-risk",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "econometrics.garch"
+title = "GARCH, GJR-GARCH and EGARCH volatility"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:risk-and-return",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "econometrics.ols"
+title = "Ordinary least squares"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-quantitative-methods",
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:machine-learning-1",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "econometrics.time_series"
+title = "ARIMA, VAR and cointegration tests"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l2-quantitative-methods"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "equity.cape"
+title = "Cyclically adjusted price-to-earnings ratio (CAPE)"
+evidence = "practitioner"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-equities", "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.dividend_discount"
+title = "Dividend discount valuation"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l1-equities", "analyst-program-2027:l2-equities"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.free_cash_flow"
+title = "Free cash flow and DCF valuation"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-equities", "analyst-program-2027:l2-equities",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.implied_risk_premium"
+title = "Implied equity risk premium"
+evidence = "practitioner"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-equities", "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.bond_pricing"
+title = "Bond price and yield"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries.checks]]
+kind = "oracle"
+library = "QuantLib"
+library_version = "1.44.1"
+date = "2026-12-27"
+model_version = 2
+cases = ["us_30_360_long_stub_may_31_regression"]
+
+[[entries]]
+id = "fixed_income.convexity"
+title = "Bond convexity"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-fixed-income", "analyst-program-2027:l2-fixed-income",
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries.checks]]
+kind = "oracle"
+library = "QuantLib"
+library_version = "1.44.1"
+date = "2026-12-27"
+model_version = 2
+cases = ["us_30_360_long_stub_may_31_regression"]
+
+[[entries]]
+id = "fixed_income.credit_spread"
+title = "Credit spread and default"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-fixed-income", "analyst-program-2027:l2-fixed-income",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "risk-program-part-2",
+  "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "fixed_income.curve_bootstrap"
+title = "Spot, par and forward curves"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-fixed-income", "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "fixed_income.curve_fitting"
+title = "Nelson-Siegel and Svensson yield curves"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.duration"
+title = "Bond duration"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-fixed-income", "analyst-program-2027:l2-fixed-income",
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries.checks]]
+kind = "oracle"
+library = "QuantLib"
+library_version = "1.44.1"
+date = "2026-12-27"
+model_version = 2
+cases = ["us_30_360_long_stub_may_31_regression"]
+
+[[entries]]
+id = "fixed_income.interest_rate_tree"
+title = "Binomial interest-rate tree"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.money_market"
+title = "Money-market yields"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l1-fixed-income"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.hypothesis_tests"
+title = "Hypothesis tests from summary statistics"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l1-quantitative-methods"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "foundations.returns"
+title = "Return toolkit"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l1-quantitative-methods"]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "foundations.risk_statistics"
+title = "Risk statistics"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-quantitative-methods",
+  "analyst-program-2027:l1-portfolio-construction",
+]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "risk-program-part-1",
+  "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "foundations.simulation"
+title = "Monte Carlo simulation"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-quantitative-methods",
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-asset-allocation",
+  "quant-program-2026:building-blocks", "quant-program-2026:equities-currencies",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.time_value"
+title = "Time value of money"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-quantitative-methods",
+  "analyst-program-2027:l3-private-wealth-pathway",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "international.parity_conditions"
+title = "International parity conditions"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-economics", "analyst-program-2027:l2-economics",
+  "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027", "risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "macro.debt_dynamics"
+title = "Public debt dynamics"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.neutral_rate"
+title = "Neutral rate of interest"
+evidence = "contested"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-economics", "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.okun_law"
+title = "Okun's law"
+evidence = "practitioner"
+status = "implemented"
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.output_gap"
+title = "Output gap"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-economics", "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.phillips_curve"
+title = "Expectations-augmented Phillips curve"
+evidence = "contested"
+status = "implemented"
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.policy_rule"
+title = "Monetary-policy rules"
+evidence = "practitioner"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-economics", "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.recession_probability"
+title = "Yield-curve recession probability"
+evidence = "practitioner"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-economics", "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.solow_growth"
+title = "Solow growth model"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-economics", "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "performance.brinson_attribution"
+title = "Brinson attribution"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "performance.return_measurement"
+title = "Return measurement"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-quantitative-methods",
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l3-performance-measurement",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "performance.risk_adjusted"
+title = "Risk-adjusted performance"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-portfolio-construction",
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-performance-measurement",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "risk-program-part-1",
+  "risk-program-part-2", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "portfolio.black_litterman"
+title = "Black-Litterman expected returns and weights"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "quant-program-2026:risk-and-return",
+]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "portfolio.mean_variance"
+title = "Mean-variance portfolios"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-portfolio-construction",
+  "analyst-program-2027:l3-asset-allocation",
+  "quant-program-2026:risk-and-return",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "portfolio.risk_based_allocation"
+title = "Risk-based allocation: inverse volatility, risk parity and HRP"
+evidence = "practitioner"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "quant-program-2026:risk-and-return",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-2"]
+
+[[entries]]
+id = "portfolio.utility"
+title = "Utility, risky share and Kelly fraction"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l1-portfolio-construction",
+  "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-2"]
+
+[[entries]]
+id = "risk.value_at_risk"
+title = "Value-at-risk and expected shortfall"
+evidence = "standard"
+status = "implemented"
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "quant-program-2026:risk-and-return",
+]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "risk-program-part-1",
+  "risk-program-part-2", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "risk.var_backtest"
+title = "VaR backtests"
+evidence = "standard"
+status = "implemented"
+topics = ["analyst-program-2027:l2-portfolio-construction"]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+# --- Step 20: Quantitative Methods ----------------------------------------------------
+
+[[entries]]
+id = "foundations.descriptive_statistics"
+title = "Descriptive statistics: quantiles, trimmed means, correlation, Jarque-Bera"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l1-quantitative-methods"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "foundations.probability"
+title = "Probability: total probability, Bayes' rule and moments over scenarios"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l1-quantitative-methods"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.discrete_distributions"
+title = "Discrete distributions: uniform, Bernoulli, binomial and Poisson"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l1-quantitative-methods",
+  "quant-program-2026:building-blocks",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.continuous_distributions"
+title = "Continuous distributions: normal, lognormal, exponential, t, chi-square and F"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l1-quantitative-methods",
+  "quant-program-2026:building-blocks",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "foundations.confidence_intervals"
+title = "Standard errors, confidence intervals and sample size"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l1-quantitative-methods"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.resampling"
+title = "Bootstrap and jackknife standard errors"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l1-quantitative-methods"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.independence_tests"
+title = "Tests of independence: Pearson, Spearman, Kendall and contingency tables"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l1-quantitative-methods"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.rank_tests"
+title = "Rank and sign tests: Wilcoxon, Mann-Whitney, Kruskal-Wallis and runs"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l1-quantitative-methods"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "econometrics.regression_diagnostics"
+title = "Regression diagnostics: serial correlation, heteroskedasticity, influence"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l2-quantitative-methods"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "econometrics.model_selection"
+title = "Choosing a regression: information criteria, nested F and cross-validation"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:machine-learning-1",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "econometrics.logistic_regression"
+title = "Logistic regression with odds ratios"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:machine-learning-1",
+]
+targets = ["analyst-program-2027", "risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "econometrics.trend_models"
+title = "Linear, log-linear and seasonal trends"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l2-quantitative-methods"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "econometrics.autoregression"
+title = "Autoregressions: mean-reverting level and chained forecasts"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l2-quantitative-methods"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "econometrics.time_series_diagnostics"
+title = "Autocorrelation, Dickey-Fuller and ARCH tests of one series"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = ["analyst-program-2027:l2-quantitative-methods"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "econometrics.penalized_regression"
+title = "Ridge, LASSO and elastic-net regression"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:machine-learning-1",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.principal_components"
+title = "Principal components"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:risk-and-return", "quant-program-2026:machine-learning-2",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "econometrics.clustering"
+title = "Clustering: k-means and hierarchical"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:machine-learning-2",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "econometrics.classifiers"
+title = "Classification by decision trees and nearest neighbours"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:machine-learning-1",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "econometrics.classification_metrics"
+title = "Classification metrics: precision, recall, F1 and the ROC curve"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:machine-learning-1",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "foundations.text_features"
+title = "Text features and feature scaling: term frequency, TF-IDF, standardization"
+evidence = "standard"
+status = "planned"
+batch = 20
+topics = [
+  "analyst-program-2027:l2-quantitative-methods",
+  "quant-program-2026:machine-learning-2",
+]
+targets = ["analyst-program-2027"]
+
+# --- Step 21: Fixed Income I ----------------------------------------------------------
+
+[[entries]]
+id = "fixed_income.yield_measures"
+title = "Yield measures: current, simple, street and tax-equivalent, by periodicity"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = ["analyst-program-2027:l1-fixed-income"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "fixed_income.spot_curve_pricing"
+title = "Arbitrage-free bond value from spot rates, with stripping gains"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = [
+  "analyst-program-2027:l1-fixed-income", "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "fixed_income.yield_spreads"
+title = "Yield spreads: G-, I- and Z-spreads and swap spreads"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = [
+  "analyst-program-2027:l1-fixed-income", "analyst-program-2027:l2-fixed-income",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "fixed_income.matrix_pricing"
+title = "Matrix pricing of a bond from comparable yields"
+evidence = "practitioner"
+status = "planned"
+batch = 21
+topics = ["analyst-program-2027:l1-fixed-income"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.floating_rate_note"
+title = "Floating-rate notes: quoted and discount margins"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = [
+  "analyst-program-2027:l1-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "fixed_income.horizon_return"
+title = "Horizon return: coupons, reinvestment, roll-down and rolling yield"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = [
+  "analyst-program-2027:l1-fixed-income", "analyst-program-2027:l2-fixed-income",
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "fixed_income.portfolio_duration"
+title = "Portfolio duration and convexity, money duration and basis-point value"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = [
+  "analyst-program-2027:l1-fixed-income",
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "fixed_income.empirical_duration"
+title = "Empirical duration from yield and price changes"
+evidence = "practitioner"
+status = "planned"
+batch = 21
+topics = [
+  "analyst-program-2027:l1-fixed-income",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.curve_factor_exposure"
+title = "Exposure to the level, steepness and curvature of the yield curve"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "fixed_income.amortizing_bond"
+title = "Bond cash flows: amortizing, sinking-fund, step-up and indexed bonds"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = ["analyst-program-2027:l1-fixed-income"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.repo"
+title = "Repurchase agreements: repo rate, haircut and variation margin"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = ["analyst-program-2027:l1-fixed-income"]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.capped_floored_floater"
+title = "Capped and floored floaters on an interest-rate tree"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = ["analyst-program-2027:l2-fixed-income"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.one_sided_duration"
+title = "One-sided durations of bonds with embedded options"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = ["analyst-program-2027:l2-fixed-income"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.convertible_bond"
+title = "Convertible bonds: conversion value, premium and minimum value"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = ["analyst-program-2027:l2-fixed-income"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "fixed_income.bond_futures"
+title = "Bond futures: conversion factor, cheapest to deliver and implied repo rate"
+evidence = "standard"
+status = "planned"
+batch = 21
+topics = [
+  "analyst-program-2027:l2-fixed-income", "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l3-derivatives-risk",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+# --- Step 22: Equity ------------------------------------------------------------------
+
+[[entries]]
+id = "equity.index_construction"
+title = "Index weighting, price and total returns, divisor and rebalancing"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l1-equities",
+  "analyst-program-2027:l3-performance-measurement",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "equity.margin_trading"
+title = "Margin trading: leverage, margin calls, short sales and leveraged return"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l1-equities"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "equity.return_decomposition"
+title = "A realized equity return split into yield, growth and re-rating"
+evidence = "practitioner"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l1-equities", "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.sustainable_growth"
+title = "Sustainable growth from retention and return on equity"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l1-equities", "analyst-program-2027:l2-equities"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.multistage_dividend"
+title = "Three-stage and general multi-stage dividend discounting"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l1-equities", "analyst-program-2027:l2-equities"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.free_cash_flow_bridge"
+title = "Free cash flow from net income, EBITDA and operating cash flow"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l2-equities"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.forecast_valuation"
+title = "Valuation from forecast drivers, with probability-weighted scenarios"
+evidence = "practitioner"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l1-equities", "analyst-program-2027:l2-equities"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.price_multiples"
+title = "Price and enterprise-value multiples against peers"
+evidence = "practitioner"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l1-equities", "analyst-program-2027:l2-equities",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.justified_multiples"
+title = "Justified multiples from growth, payout and required return"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l1-equities", "analyst-program-2027:l2-equities"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.residual_income"
+title = "Residual income valuation with a fading continuing value"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l2-equities"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.asset_based_valuation"
+title = "Asset-based and sum-of-the-parts valuation"
+evidence = "practitioner"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l1-equities", "analyst-program-2027:l2-equities",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.private_company_valuation"
+title = "Private-company value: capitalized cash flow and excess earnings"
+evidence = "practitioner"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l2-equities",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.private_company_discounts"
+title = "Discounts for lack of control and lack of marketability"
+evidence = "practitioner"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l2-equities",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.multifactor_cost_of_equity"
+title = "Cost of equity: adjusted beta, the market model and multifactor models"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l1-equities", "analyst-program-2027:l2-corporate-finance",
+  "analyst-program-2027:l2-equities",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.risk_premium_buildup"
+title = "Equity premium build-ups: historical, supply-side and bond-yield-plus"
+evidence = "practitioner"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l2-corporate-finance", "analyst-program-2027:l2-equities",
+  "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.preferred_stock"
+title = "Preferred stock value and yield"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = [
+  "analyst-program-2027:l1-corporate-finance", "analyst-program-2027:l1-equities",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.rights_issue"
+title = "Rights issues, splits and stock dividends: the ex-rights price"
+evidence = "standard"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l1-equities"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "equity.earnings_surprise"
+title = "Standardized earnings surprise and price momentum"
+evidence = "practitioner"
+status = "planned"
+batch = 22
+topics = ["analyst-program-2027:l2-equities"]
+targets = ["analyst-program-2027"]
+
+# --- Step 23: Financial Statement Analysis --------------------------------------------
+
+[[entries]]
+id = "accounting.inventory_valuation"
+title = "Inventory: FIFO, LIFO and average cost, the LIFO reserve and write-downs"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.depreciation"
+title = "Depreciation and amortization of long-lived assets"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.impairment"
+title = "Impairment, revaluation and disposal of long-lived assets"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.capitalized_costs"
+title = "Capitalizing against expensing: interest, development and software costs"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = [
+  "analyst-program-2027:l1-financial-statement-analysis",
+  "analyst-program-2027:l2-financial-statement-analysis",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.deferred_tax"
+title = "Deferred tax assets and liabilities and the effective tax rate"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.leases"
+title = "Leases for lessee and lessor"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.debt_amortization"
+title = "Carrying amount of debt by the effective-interest method"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.revenue_recognition"
+title = "Revenue recognition over time and by performance obligation"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.cash_flow_statement"
+title = "Operating cash flow by the direct and indirect methods"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.earnings_per_share"
+title = "Basic and diluted earnings per share"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.common_size"
+title = "Common-size statements and trend analysis"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l1-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.credit_ratios"
+title = "Credit ratios: EBITDA leverage and funds from operations to debt"
+evidence = "practitioner"
+status = "planned"
+batch = 23
+topics = [
+  "analyst-program-2027:l1-financial-statement-analysis",
+  "analyst-program-2027:l1-fixed-income",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "accounting.forecast_statements"
+title = "Driver-based forecasts of the three statements"
+evidence = "practitioner"
+status = "planned"
+batch = 23
+topics = [
+  "analyst-program-2027:l1-financial-statement-analysis",
+  "analyst-program-2027:l2-financial-statement-analysis",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.pension"
+title = "Defined-benefit pensions: funded status and periodic cost"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l2-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.share_based_compensation"
+title = "Share-based compensation expense and dilution"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l2-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.business_combination"
+title = "Acquisitions: goodwill, noncontrolling interest and consolidation"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l2-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.intercorporate_investments"
+title = "Financial assets at amortized cost or fair value, and the equity method"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l2-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.currency_translation"
+title = "Foreign-currency translation: current-rate and temporal methods"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l2-financial-statement-analysis"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.earnings_quality"
+title = "Earnings quality: accruals, cash-flow and persistence measures"
+evidence = "practitioner"
+status = "planned"
+batch = 23
+topics = [
+  "analyst-program-2027:l1-financial-statement-analysis",
+  "analyst-program-2027:l2-financial-statement-analysis",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "accounting.financial_institutions"
+title = "Bank capital and liquidity ratios and insurers' combined ratios"
+evidence = "standard"
+status = "planned"
+batch = 23
+topics = ["analyst-program-2027:l2-financial-statement-analysis"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+# --- Step 24: Corporate Finance -------------------------------------------------------
+
+[[entries]]
+id = "corporate.working_capital"
+title = "Working capital and the cash conversion cycle"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.trade_credit"
+title = "Cost of trade credit"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.short_term_borrowing"
+title = "Effective cost of credit lines, bankers' acceptances and commercial paper"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.project_cash_flows"
+title = "After-tax cash flows of expansion and replacement projects"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.npv_profile"
+title = "NPV profiles, crossover rates and multiple IRRs"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.capital_rationing"
+title = "Capital rationing across projects"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.project_sensitivity"
+title = "Project sensitivity, scenarios and break-even inputs"
+evidence = "practitioner"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.real_options"
+title = "Real options: timing, expansion, abandonment and switching"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.return_on_invested_capital"
+title = "Return on invested capital and its spread over the cost of capital"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = [
+  "analyst-program-2027:l1-corporate-finance", "analyst-program-2027:l2-equities",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.economic_value_added"
+title = "Economic value added and market value added"
+evidence = "practitioner"
+status = "planned"
+batch = 24
+topics = [
+  "analyst-program-2027:l2-corporate-finance", "analyst-program-2027:l2-equities",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.modigliani_miller"
+title = "Modigliani-Miller propositions with and without taxes"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.tradeoff_capital_structure"
+title = "The trade-off optimum: tax shield against distress costs"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.adjusted_present_value"
+title = "Adjusted present value"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = [
+  "analyst-program-2027:l1-corporate-finance",
+  "analyst-program-2027:l2-corporate-finance",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.marginal_cost_of_capital"
+title = "Marginal cost of capital schedule and break points"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l1-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.dividend_policy"
+title = "Dividend policy: residual, stable and target-payout adjustment"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l2-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.dividend_taxation"
+title = "Effective tax on dividends and the ex-dividend price drop"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l2-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.share_repurchase"
+title = "Share repurchases' effect on earnings and book value per share"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = [
+  "analyst-program-2027:l1-corporate-finance",
+  "analyst-program-2027:l2-corporate-finance",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.merger_exchange_ratio"
+title = "Merger offers: exchange ratios and the split of synergies"
+evidence = "standard"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l2-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.merger_accretion"
+title = "Merger accretion and dilution of earnings per share"
+evidence = "practitioner"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l2-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "corporate.restructuring_value"
+title = "Value of divestitures, spin-offs and takeover premiums"
+evidence = "practitioner"
+status = "planned"
+batch = 24
+topics = ["analyst-program-2027:l2-corporate-finance"]
+targets = ["analyst-program-2027"]
+
+# --- Step 25: Economics ---------------------------------------------------------------
+
+[[entries]]
+id = "micro.supply_demand"
+title = "Supply and demand equilibrium"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "micro.elasticity"
+title = "Price, income and cross-price elasticities"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "micro.surplus"
+title = "Consumer and producer surplus, tax incidence and deadweight loss"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "micro.cost_curves"
+title = "Cost curves with break-even and shutdown points"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "micro.market_structure"
+title = "Profit-maximizing output under competition and monopoly"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "micro.market_concentration"
+title = "Market concentration: Herfindahl-Hirschman, concentration ratio and Lerner"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.national_accounts"
+title = "GDP by expenditure and income, and the GDP deflator"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.price_indexes"
+title = "Price indexes: Laspeyres, Paasche and Fisher, and inflation"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.labor_market_rates"
+title = "Unemployment, participation and employment rates"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.potential_growth"
+title = "Potential growth from the labour force and labour productivity"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = [
+  "analyst-program-2027:l2-economics", "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.fiscal_multiplier"
+title = "Spending, tax and balanced-budget multipliers"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.cyclical_balance"
+title = "Structural and cyclical budget balances"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.money_multiplier"
+title = "Money multiplier and money creation"
+evidence = "contested"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "macro.quantity_theory"
+title = "The quantity theory of money: velocity and the Cambridge equation"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "international.exchange_rate_quotes"
+title = "Cross rates, bid-ask quotes and triangular arbitrage"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics", "analyst-program-2027:l2-economics"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "international.forward_points"
+title = "Forward points and premiums, and marking a forward to market"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics", "analyst-program-2027:l2-economics"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "international.carry_trade"
+title = "Carry-trade return and its break-even exchange rate"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = [
+  "analyst-program-2027:l2-economics", "analyst-program-2027:l3-derivatives-risk",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "international.trade_gains"
+title = "Comparative advantage, terms of trade and the cost of a tariff"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "international.balance_of_payments"
+title = "Balance of payments and the saving-investment identity"
+evidence = "standard"
+status = "planned"
+batch = 25
+topics = ["analyst-program-2027:l1-economics", "analyst-program-2027:l2-economics"]
+targets = ["analyst-program-2027"]
+
+# --- Step 26: Derivatives I -----------------------------------------------------------
+
+[[entries]]
+id = "derivatives.option_payoff"
+title = "Payoff and profit of calls, puts and forwards"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = ["analyst-program-2027:l1-derivatives-risk"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "derivatives.put_call_parity"
+title = "Put-call and put-call-forward parity with synthetic positions"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = ["analyst-program-2027:l1-derivatives-risk"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "derivatives.option_bounds"
+title = "Option price bounds, exercise value and time value"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = ["analyst-program-2027:l1-derivatives-risk"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.replication"
+title = "Replicating portfolios: the asset and bond positions behind a derivative"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = [
+  "analyst-program-2027:l1-derivatives-risk",
+  "analyst-program-2027:l2-derivatives-risk",
+  "quant-program-2026:equities-currencies",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.futures_settlement"
+title = "Futures margin, daily settlement, basis and convexity adjustment"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = ["analyst-program-2027:l1-derivatives-risk"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.forward_rate_agreement"
+title = "Forward rate agreements: price, value and settlement"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = [
+  "analyst-program-2027:l1-derivatives-risk",
+  "analyst-program-2027:l2-derivatives-risk",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.bond_forward"
+title = "Forwards on coupon bonds with accrued interest"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = ["analyst-program-2027:l2-derivatives-risk"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.currency_swap"
+title = "Currency swaps: price and value"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = [
+  "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l3-derivatives-risk",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.equity_swap"
+title = "Equity and total return swaps"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = [
+  "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l3-derivatives-risk",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.caps_floors"
+title = "Interest-rate caps and floors by the Black model"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = [
+  "analyst-program-2027:l2-derivatives-risk",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.swaption"
+title = "European swaptions by the Black model"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = [
+  "analyst-program-2027:l2-derivatives-risk",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.rate_option_tree"
+title = "Interest-rate options on a binomial tree"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = ["analyst-program-2027:l2-derivatives-risk"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.option_hedging"
+title = "Delta, gamma and vega hedging"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = [
+  "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l3-derivatives-risk",
+  "quant-program-2026:equities-currencies",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "derivatives.volatility_smile"
+title = "Implied volatility by strike and maturity: smile, skew and term structure"
+evidence = "standard"
+status = "planned"
+batch = 26
+topics = [
+  "analyst-program-2027:l2-derivatives-risk",
+  "analyst-program-2027:l3-derivatives-risk",
+  "quant-program-2026:equities-currencies",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+# --- Step 28: Alternatives I ----------------------------------------------------------
+
+[[entries]]
+id = "alternatives.fund_performance"
+title = "Private fund performance: IRR, TVPI, DPI, RVPI and the J-curve"
+evidence = "standard"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "alternatives.hedge_fund_fees"
+title = "Hedge-fund fees: hurdles, high-water marks and the fee as an option"
+evidence = "standard"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l2-alternative-investments",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "alternatives.carried_interest_waterfall"
+title = "Carried-interest waterfalls: hurdle, catch-up and clawback"
+evidence = "standard"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.commitment_pacing"
+title = "Commitment pacing: contributions, distributions and net asset value"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = [
+  "analyst-program-2027", "alternatives-program-level-1",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "alternatives.venture_capital_method"
+title = "Venture-capital method: pre-money value, dilution and option pools"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = ["analyst-program-2027:l3-private-markets-pathway"]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.leveraged_buyout"
+title = "Leveraged buyouts: sources and uses, debt paydown and value creation"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l2-corporate-finance",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.private_debt_yield"
+title = "Private-debt yields: fees, discounts, payment in kind and warrants"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.recovery_valuation"
+title = "Distressed-debt recovery through the capital structure"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = ["analyst-program-2027:l3-private-markets-pathway"]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.catastrophe_bond"
+title = "Catastrophe bonds: expected loss and spread"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+targets = ["alternatives-program-level-1", "alternatives-program-level-2"]
+
+[[entries]]
+id = "alternatives.property_valuation"
+title = "Property value: operating income, capitalization rates and cash flow"
+evidence = "standard"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l2-alternative-investments",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.property_leverage"
+title = "Property debt: loan-to-value, coverage and levered return"
+evidence = "standard"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.reit_valuation"
+title = "REIT valuation: net asset value, FFO and AFFO"
+evidence = "standard"
+status = "planned"
+batch = 28
+topics = ["analyst-program-2027:l2-alternative-investments"]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.infrastructure_valuation"
+title = "Infrastructure concessions: cash flow, coverage ratios and equity return"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.land_value"
+title = "Farmland and timberland: rents, rotation and the option to develop"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = ["analyst-program-2027:l1-alternative-investments"]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.commodity_futures_return"
+title = "Commodity futures: spot, roll and collateral return and the curve's shape"
+evidence = "standard"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l1-alternative-investments",
+  "analyst-program-2027:l2-alternative-investments",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "alternatives.hedge_fund_exposures"
+title = "Hedge-fund strategy exposures to market and strategy factors"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = ["analyst-program-2027:l2-alternative-investments"]
+targets = [
+  "analyst-program-2027", "alternatives-program-level-1",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "alternatives.arbitrage_spreads"
+title = "Merger, convertible and pairs spreads and their implied probabilities"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = ["analyst-program-2027:l2-alternative-investments"]
+targets = [
+  "analyst-program-2027", "alternatives-program-level-1",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "alternatives.trend_signal"
+title = "Trend signals: moving averages, breakouts and time-series momentum"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = ["analyst-program-2027:l2-alternative-investments"]
+targets = [
+  "analyst-program-2027", "alternatives-program-level-1",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "alternatives.return_unsmoothing"
+title = "Unsmoothing appraisal-based and stale-priced returns"
+evidence = "standard"
+status = "planned"
+batch = 28
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-portfolio-construction",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-1",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "alternatives.digital_asset_returns"
+title = "Digital assets: issuance, staking yield and fund premiums"
+evidence = "practitioner"
+status = "planned"
+batch = 28
+topics = ["analyst-program-2027:l1-alternative-investments"]
+targets = ["analyst-program-2027", "alternatives-program-level-1"]
+
+# --- Step 29: Fixed Income II ---------------------------------------------------------
+
+[[entries]]
+id = "fixed_income.vasicek_model"
+title = "Vasicek short-rate model: curve and bond prices"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "fixed_income.cox_ingersoll_ross"
+title = "Cox-Ingersoll-Ross short-rate model"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "fixed_income.ho_lee_model"
+title = "Ho-Lee short-rate model fitted to the curve"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "fixed_income.pathwise_valuation"
+title = "Bond value along rate paths, on a tree and by Monte Carlo"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = ["analyst-program-2027:l2-fixed-income"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.unexpected_loss"
+title = "Expected and unexpected loss of a loan and of a portfolio"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = ["analyst-program-2027:l2-fixed-income"]
+targets = ["analyst-program-2027", "risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.single_factor_loss"
+title = "One-factor portfolio loss: the worst-case default rate"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = ["quant-program-2026:fixed-income-credit"]
+targets = ["risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.rating_transition"
+title = "Rating transitions and the return they imply"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.credit_valuation_adjustment"
+title = "Credit valuation adjustment from an exposure profile and default risk"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = ["analyst-program-2027:l2-fixed-income"]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.structural_credit_model"
+title = "Merton's structural model and distance to default"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-1",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "fixed_income.credit_default_swap"
+title = "Credit default swaps: upfront, running spread and value"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.hazard_rate_bootstrap"
+title = "Hazard rates bootstrapped from credit default swap spreads"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l2-fixed-income",
+  "quant-program-2026:fixed-income-credit",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "fixed_income.mortgage_prepayment"
+title = "Mortgage pools: prepayment speeds, cash flows and average life"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = ["analyst-program-2027:l1-fixed-income"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "fixed_income.tranche_waterfall"
+title = "Securitization: excess spread and sequential, pro-rata and credit tranches"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l1-fixed-income",
+  "analyst-program-2027:l3-private-markets-pathway",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "risk-program-part-2",
+  "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "fixed_income.immunization"
+title = "Immunization of one and several liabilities, and contingent immunization"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = ["analyst-program-2027:l3-portfolio-management-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.cash_flow_matching"
+title = "Cash-flow matching of liabilities at least cost"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = ["analyst-program-2027:l3-portfolio-management-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.liability_hedge"
+title = "Liability-driven hedge ratios from basis-point values"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.curve_strategy_return"
+title = "Bullet, barbell and butterfly returns when the curve moves"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.credit_strategy_return"
+title = "Credit portfolios: excess spread, duration times spread and loss"
+evidence = "practitioner"
+status = "planned"
+batch = 29
+topics = ["analyst-program-2027:l3-portfolio-management-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.leveraged_portfolio_return"
+title = "Leveraged fixed-income return and duration"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "fixed_income.inflation_breakeven"
+title = "Inflation-linked bonds and break-even inflation"
+evidence = "standard"
+status = "planned"
+batch = 29
+topics = [
+  "analyst-program-2027:l1-fixed-income",
+  "analyst-program-2027:l2-portfolio-construction",
+]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+# --- Step 30: Portfolio Construction --------------------------------------------------
+
+[[entries]]
+id = "asset_pricing.market_lines"
+title = "Capital allocation, capital market and security market lines"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = ["analyst-program-2027:l1-portfolio-construction"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "asset_pricing.multifactor_model"
+title = "Multifactor models: sensitivities, factor premiums and arbitrage"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "risk-program-part-2",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "asset_pricing.discount_rate_components"
+title = "What a discount rate is made of: real rate, inflation and premiums"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.active_risk"
+title = "Active risk and return decomposed by factor and position"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-performance-measurement",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "performance-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "portfolio.fundamental_law"
+title = "The fundamental law of active management and the optimal active risk"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "portfolio.asset_class_returns"
+title = "Expected returns of asset classes: Grinold-Kroner and building blocks"
+evidence = "practitioner"
+status = "planned"
+batch = 30
+topics = ["analyst-program-2027:l3-asset-allocation"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.singer_terhaar"
+title = "Singer-Terhaar international risk premiums"
+evidence = "practitioner"
+status = "planned"
+batch = 30
+topics = ["analyst-program-2027:l3-asset-allocation"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.shrinkage_estimates"
+title = "Shrinking estimated returns and covariances toward a target"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = ["analyst-program-2027:l3-asset-allocation"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.safety_first"
+title = "Safety-first ratio and shortfall risk"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l1-quantitative-methods",
+  "analyst-program-2027:l3-asset-allocation",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.surplus_optimization"
+title = "Surplus and liability-relative optimization, and surplus at risk"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = ["analyst-program-2027:l3-asset-allocation"]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "portfolio.risk_budget"
+title = "Risk budgets: marginal and absolute contributions to risk"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-asset-allocation",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-2", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "portfolio.resampled_frontier"
+title = "Resampled mean-variance frontiers"
+evidence = "contested"
+status = "planned"
+batch = 30
+topics = ["analyst-program-2027:l3-asset-allocation"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.robust_mean_variance"
+title = "Robust mean-variance portfolios under uncertain estimates"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = ["analyst-program-2027:l3-asset-allocation"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.cvar_optimization"
+title = "Portfolios that minimize expected shortfall"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "quant-program-2026:risk-and-return",
+]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "portfolio.maximum_diversification"
+title = "Maximum-diversification portfolios"
+evidence = "practitioner"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.goals_based_allocation"
+title = "Goals-based allocation across sub-portfolios"
+evidence = "practitioner"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-private-wealth-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.rebalancing_bands"
+title = "Rebalancing bands and the cost of drift"
+evidence = "practitioner"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-portfolio-construction",
+]
+targets = ["analyst-program-2027", "alternatives-program-level-2"]
+
+[[entries]]
+id = "portfolio.fund_tracking"
+title = "Exchange-traded funds: tracking error, premium and holding cost"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.backtest_statistics"
+title = "Backtest statistics, with the Sharpe ratio deflated for trials"
+evidence = "practitioner"
+status = "planned"
+batch = 30
+topics = ["analyst-program-2027:l2-portfolio-construction"]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "portfolio.trading_costs"
+title = "Trading costs: implementation shortfall, benchmarks and market impact"
+evidence = "standard"
+status = "planned"
+batch = 30
+topics = [
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+# --- Step 31: Derivatives II ----------------------------------------------------------
+
+[[entries]]
+id = "derivatives.covered_positions"
+title = "Covered calls, protective puts and collars"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "derivatives.option_spreads"
+title = "Vertical, butterfly, condor and box spreads"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "derivatives.straddles"
+title = "Straddles and strangles"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "derivatives.calendar_spread"
+title = "Calendar spreads"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.equity_futures_hedge"
+title = "Changing a portfolio's beta with futures"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.duration_futures_hedge"
+title = "Changing a portfolio's duration with bond futures"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = [
+  "analyst-program-2027:l3-derivatives-risk",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.duration_swap_hedge"
+title = "Changing a portfolio's duration with swaps and swaptions"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = [
+  "analyst-program-2027:l3-derivatives-risk",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.minimum_variance_hedge"
+title = "Minimum-variance hedge ratio and cross hedging"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "derivatives.currency_hedge"
+title = "Currency hedging: domestic return, hedge ratios and roll yield"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = ["analyst-program-2027", "alternatives-program-level-2"]
+
+[[entries]]
+id = "derivatives.allocation_overlay"
+title = "Changing an allocation with futures and swaps, and equitizing cash"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = [
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-derivatives-risk",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.policy_rate_probability"
+title = "Policy-rate change probabilities from futures prices"
+evidence = "practitioner"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "derivatives.variance_swap"
+title = "Variance swaps: strike, payoff and marking to market"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = [
+  "analyst-program-2027", "alternatives-program-level-1",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "derivatives.volatility_index"
+title = "Replicating a volatility index from option prices"
+evidence = "standard"
+status = "planned"
+batch = 31
+topics = ["analyst-program-2027:l3-derivatives-risk"]
+targets = ["analyst-program-2027", "alternatives-program-level-2"]
+
+[[entries]]
+id = "derivatives.exotic_payoffs"
+title = "Payoffs and parity relations of exotic options"
+evidence = "standard"
+status = "planned"
+batch = 31
+targets = ["risk-program-part-1", "alternatives-program-level-2"]
+
+# --- Step 32: Performance -------------------------------------------------------------
+
+[[entries]]
+id = "performance.return_approximations"
+title = "Approximate returns: original Dietz, linked internal rates and unit values"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.attribution_linking"
+title = "Linking attribution over periods: Menchero, GRAP and Frongello"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.return_contribution"
+title = "Contribution to return and geometric attribution"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.currency_attribution"
+title = "Multi-currency attribution"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.fixed_income_attribution"
+title = "Fixed-income attribution by carry, curve, spread and selection"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.factor_attribution"
+title = "Factor-based attribution of active return"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = [
+  "analyst-program-2027:l3-performance-measurement",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "risk-program-part-2",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "performance.macro_attribution"
+title = "Sponsor-level attribution from policy to managers"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.style_analysis"
+title = "Returns-based style analysis"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = [
+  "analyst-program-2027:l3-performance-measurement",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "risk-program-part-2",
+  "alternatives-program-level-1", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "performance.portfolio_characteristics"
+title = "Equity portfolio characteristics and holdings-based style"
+evidence = "practitioner"
+status = "planned"
+batch = 32
+topics = [
+  "analyst-program-2027:l3-performance-measurement",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.benchmark_quality"
+title = "Tests of a benchmark's quality"
+evidence = "practitioner"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.alpha_significance"
+title = "Alpha's significance and the appraisal ratio: skill, luck and record length"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "performance.market_timing"
+title = "Market-timing regressions: Treynor-Mazuy and Henriksson-Merton"
+evidence = "standard"
+status = "planned"
+batch = 32
+targets = [
+  "performance-program-2027", "risk-program-part-2", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "performance.active_share"
+title = "Active share"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = [
+  "analyst-program-2027:l3-performance-measurement",
+  "analyst-program-2027:l3-portfolio-management-pathway",
+]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.manager_weights"
+title = "Splitting active risk between active and index managers"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.fee_adjusted_return"
+title = "Gross and net returns under common fee schedules"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+[[entries]]
+id = "performance.downside_ratios"
+title = "Omega, Kappa, upside-potential and value-at-risk ratios"
+evidence = "practitioner"
+status = "planned"
+batch = 32
+targets = ["performance-program-2027", "alternatives-program-level-1"]
+
+[[entries]]
+id = "performance.selectivity_decomposition"
+title = "Fama's decomposition: selectivity, diversification and net selectivity"
+evidence = "standard"
+status = "planned"
+batch = 32
+targets = ["performance-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "performance.drawdown_statistics"
+title = "Drawdown statistics and ratios: ulcer index, Sterling, Burke and Martin"
+evidence = "practitioner"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "alternatives-program-level-1",
+]
+
+[[entries]]
+id = "performance.public_market_equivalent"
+title = "Public-market equivalents: Kaplan-Schoar, Long-Nickels and direct alpha"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-private-markets-pathway"]
+targets = [
+  "analyst-program-2027", "performance-program-2027", "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "performance.composite_dispersion"
+title = "Composite returns, dispersion and three-year risk"
+evidence = "standard"
+status = "planned"
+batch = 32
+topics = ["analyst-program-2027:l3-performance-measurement"]
+targets = ["analyst-program-2027", "performance-program-2027"]
+
+# --- Step 33: Risk Measures -----------------------------------------------------------
+
+[[entries]]
+id = "risk.component_value_at_risk"
+title = "Marginal, incremental and component value-at-risk"
+evidence = "standard"
+status = "planned"
+batch = 33
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "quant-program-2026:risk-and-return",
+]
+targets = ["analyst-program-2027", "risk-program-part-2"]
+
+[[entries]]
+id = "risk.delta_gamma_var"
+title = "Value-at-risk of options: delta-normal and delta-gamma"
+evidence = "standard"
+status = "planned"
+batch = 33
+topics = ["analyst-program-2027:l2-portfolio-construction"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "risk.cash_flow_mapping"
+title = "Mapping positions to risk factors for value-at-risk"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.weighted_historical_simulation"
+title = "Age- and volatility-weighted historical simulation"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "risk.filtered_historical_simulation"
+title = "Filtered historical simulation"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.covariance_forecast"
+title = "Exponentially weighted volatilities and correlations"
+evidence = "standard"
+status = "planned"
+batch = 33
+topics = ["quant-program-2026:risk-and-return"]
+targets = ["risk-program-part-1"]
+
+[[entries]]
+id = "risk.spectral_measures"
+title = "Coherent and spectral risk measures"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "risk.quantile_uncertainty"
+title = "Confidence intervals for value-at-risk estimates"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.peaks_over_threshold"
+title = "Tail risk from peaks over a threshold"
+evidence = "standard"
+status = "planned"
+batch = 33
+topics = ["quant-program-2026:risk-and-return"]
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.block_maxima"
+title = "Tail risk from block maxima"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.stress_scenarios"
+title = "Stress and scenario losses, and reverse stress tests"
+evidence = "standard"
+status = "planned"
+batch = 33
+topics = [
+  "analyst-program-2027:l2-portfolio-construction",
+  "analyst-program-2027:l3-asset-allocation",
+]
+targets = [
+  "analyst-program-2027", "risk-program-part-1", "risk-program-part-2",
+  "alternatives-program-level-2",
+]
+
+[[entries]]
+id = "risk.liquidity_adjusted_var"
+title = "Liquidity-adjusted value-at-risk"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.expected_shortfall_backtest"
+title = "Backtests of expected shortfall"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.operational_loss_distribution"
+title = "Operational losses from frequency and severity, with power-law tails"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "risk.operational_risk_capital"
+title = "Operational-risk capital under the Basel standardised approach"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-1", "risk-program-part-2"]
+
+[[entries]]
+id = "risk.risk_adjusted_capital_return"
+title = "Risk-adjusted return on economic capital"
+evidence = "standard"
+status = "planned"
+batch = 33
+targets = ["risk-program-part-1", "risk-program-part-2"]
+
+# --- Step 34: Private Wealth ----------------------------------------------------------
+
+[[entries]]
+id = "portfolio.after_tax_return"
+title = "After-tax returns and accumulation under common tax regimes"
+evidence = "standard"
+status = "planned"
+batch = 34
+topics = [
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-private-wealth-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.accrual_equivalent_return"
+title = "Accrual-equivalent returns, tax drag and tax alpha"
+evidence = "standard"
+status = "planned"
+batch = 34
+topics = ["analyst-program-2027:l3-private-wealth-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.asset_location"
+title = "Asset location across taxable and tax-advantaged accounts"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-private-wealth-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.tax_loss_harvesting"
+title = "Tax-loss harvesting and the choice of tax lots"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = ["analyst-program-2027:l3-private-wealth-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.concentrated_position"
+title = "Concentrated positions: selling, hedging and exchanging after tax"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = ["analyst-program-2027:l3-private-wealth-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.human_capital"
+title = "Human capital as the present value of earnings"
+evidence = "standard"
+status = "planned"
+batch = 34
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-private-wealth-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.household_balance_sheet"
+title = "The household balance sheet with human capital and liabilities"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = [
+  "analyst-program-2027:l3-asset-allocation",
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-private-wealth-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.retirement_income"
+title = "Retirement income: withdrawal rates and spending rules"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = [
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-private-wealth-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.longevity_risk"
+title = "Survival probabilities, term-life premiums and the risk of outliving wealth"
+evidence = "standard"
+status = "planned"
+batch = 34
+topics = ["analyst-program-2027:l3-private-wealth-pathway"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "portfolio.core_capital"
+title = "Core and excess capital"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = ["analyst-program-2027:l3-private-wealth-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.life_insurance_need"
+title = "Life-insurance needs and the cost of a policy"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = ["analyst-program-2027:l3-private-wealth-pathway"]
+targets = ["analyst-program-2027", "risk-program-part-1"]
+
+[[entries]]
+id = "portfolio.annuity_value"
+title = "Immediate and deferred annuities and mortality credits"
+evidence = "standard"
+status = "planned"
+batch = 34
+topics = ["analyst-program-2027:l3-private-wealth-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.gift_and_bequest"
+title = "After-tax value of a gift against a bequest"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = ["analyst-program-2027:l3-private-wealth-pathway"]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.goals_simulation"
+title = "Goals-based Monte Carlo"
+evidence = "practitioner"
+status = "planned"
+batch = 34
+topics = [
+  "analyst-program-2027:l3-portfolio-construction",
+  "analyst-program-2027:l3-private-wealth-pathway",
+]
+targets = ["analyst-program-2027"]
+
+[[entries]]
+id = "portfolio.constant_proportion_insurance"
+title = "Constant-proportion and option-based portfolio insurance"
+evidence = "standard"
+status = "planned"
+batch = 34
+targets = ["alternatives-program-level-2"]
+
+# --- Step 36: Risk Management ---------------------------------------------------------
+
+[[entries]]
+id = "risk.liquidity_horizon_shortfall"
+title = "Expected shortfall across liquidity horizons in the Basel market-risk rules"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.regulatory_capital_ratio"
+title = "Capital, leverage and output-floor ratios of the Basel framework"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.liquidity_coverage"
+title = "Liquidity coverage and net stable funding ratios"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.liquidity_stress"
+title = "Funding gaps and the survival horizon under stress"
+evidence = "practitioner"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.market_liquidity"
+title = "Market liquidity: spreads, price impact and the Amihud ratio"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2", "alternatives-program-level-2"]
+
+[[entries]]
+id = "risk.funds_transfer_pricing"
+title = "Funds transfer pricing"
+evidence = "practitioner"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.economic_value_of_equity"
+title = "Economic value of equity and the duration gap"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.net_interest_income"
+title = "Net interest income sensitivity"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.exposure_profile"
+title = "Expected and potential future exposure"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.netting_collateral"
+title = "Exposure after netting, collateral and initial margin"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.dynamic_correlation"
+title = "Dynamic conditional correlation"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.copula_dependence"
+title = "Copulas and tail dependence"
+evidence = "standard"
+status = "planned"
+batch = 36
+topics = ["quant-program-2026:fixed-income-credit"]
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.economic_capital"
+title = "Economic capital aggregated across risks"
+evidence = "practitioner"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.rating_validation"
+title = "Validating a rating model: accuracy ratio and calibration"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "risk.expected_credit_provision"
+title = "Lifetime expected credit loss provisions"
+evidence = "standard"
+status = "planned"
+batch = 36
+targets = ["risk-program-part-2"]
+
+# --- Step 37: Short-Rate and Credit Models --------------------------------------------
+
+[[entries]]
+id = "fixed_income.hull_white"
+title = "Hull-White model fitted to the curve"
+evidence = "standard"
+status = "planned"
+batch = 37
+topics = ["quant-program-2026:fixed-income-credit"]
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.black_derman_toy"
+title = "Black-Derman-Toy tree fitted to yields and volatilities"
+evidence = "standard"
+status = "planned"
+batch = 37
+targets = ["risk-program-part-2", "alternatives-program-level-2"]
+
+[[entries]]
+id = "fixed_income.black_karasinski"
+title = "Black-Karasinski lognormal short rate"
+evidence = "standard"
+status = "planned"
+batch = 37
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.regression_hedge"
+title = "Yield hedges by regression and by principal components"
+evidence = "standard"
+status = "planned"
+batch = 37
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.first_passage_default"
+title = "First-passage default: the Black-Cox model"
+evidence = "standard"
+status = "planned"
+batch = 37
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.default_correlation"
+title = "Default correlation and copula default times"
+evidence = "standard"
+status = "planned"
+batch = 37
+topics = ["quant-program-2026:fixed-income-credit"]
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.credit_migration_loss"
+title = "Portfolio loss from rating migration"
+evidence = "standard"
+status = "planned"
+batch = 37
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.actuarial_credit_loss"
+title = "Actuarial portfolio credit loss with Poisson defaults"
+evidence = "standard"
+status = "planned"
+batch = 37
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.internal_ratings_capital"
+title = "Basel internal-ratings capital"
+evidence = "standard"
+status = "planned"
+batch = 37
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.simulated_cva"
+title = "Credit and debit valuation adjustments with wrong-way risk"
+evidence = "standard"
+status = "planned"
+batch = 37
+topics = ["quant-program-2026:fixed-income-credit"]
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "fixed_income.synthetic_tranche"
+title = "Synthetic tranche spreads and base correlation"
+evidence = "standard"
+status = "planned"
+batch = 37
+topics = ["quant-program-2026:fixed-income-credit"]
+targets = ["risk-program-part-2"]
+
+# --- Step 38: Option Numerics ---------------------------------------------------------
+
+[[entries]]
+id = "derivatives.american_approximation"
+title = "American option approximations"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.trinomial_tree"
+title = "Trinomial option tree"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.finite_difference"
+title = "Option prices by Crank-Nicolson finite differences"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.least_squares_monte_carlo"
+title = "American options by Longstaff-Schwartz Monte Carlo"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.digital_option"
+title = "Digital and gap options"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.barrier_option"
+title = "Barrier options"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.asian_option"
+title = "Asian options"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.lookback_option"
+title = "Lookback options"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.bachelier_model"
+title = "Bachelier normal model"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:fixed-income-credit"]
+
+[[entries]]
+id = "derivatives.heston_model"
+title = "Heston stochastic volatility"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.sabr_model"
+title = "SABR implied volatility"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:fixed-income-credit"]
+
+[[entries]]
+id = "derivatives.local_volatility"
+title = "Dupire local volatility"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.jump_diffusion"
+title = "Merton jump-diffusion"
+evidence = "standard"
+status = "planned"
+batch = 38
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "derivatives.structured_note"
+title = "Principal-protected and equity-linked notes: participation and payoff"
+evidence = "standard"
+status = "planned"
+batch = 38
+targets = ["alternatives-program-level-2"]
+
+# --- Step 39: Econometrics: Cross-Section ---------------------------------------------
+
+[[entries]]
+id = "econometrics.weighted_least_squares"
+title = "Weighted and feasible generalized least squares"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.instrumental_variables"
+title = "Instrumental variables with weak-instrument tests"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.generalized_moments"
+title = "Generalized method of moments"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.panel_regression"
+title = "Panel fixed and random effects with the Hausman test"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.clustered_errors"
+title = "Clustered and Driscoll-Kraay standard errors"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.difference_in_differences"
+title = "Difference-in-differences"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.event_study"
+title = "Event studies of abnormal returns"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.regression_discontinuity"
+title = "Regression discontinuity"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.probit_model"
+title = "Probit regression with marginal effects"
+evidence = "standard"
+status = "planned"
+batch = 39
+topics = ["quant-program-2026:machine-learning-1"]
+
+[[entries]]
+id = "econometrics.count_regression"
+title = "Poisson regression for counts"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.censored_regression"
+title = "Tobit regression for censored outcomes"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.selection_model"
+title = "Heckman's selection model"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.quantile_regression"
+title = "Quantile regression"
+evidence = "standard"
+status = "planned"
+batch = 39
+
+[[entries]]
+id = "econometrics.double_machine_learning"
+title = "Double machine learning"
+evidence = "standard"
+status = "planned"
+batch = 39
+topics = ["quant-program-2026:machine-learning-2"]
+
+# --- Step 40: Econometrics: Time Series -----------------------------------------------
+
+[[entries]]
+id = "econometrics.stationarity_tests"
+title = "Unit-root and stationarity tests beyond Dickey-Fuller"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+[[entries]]
+id = "econometrics.structural_breaks"
+title = "Tests for structural breaks"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+[[entries]]
+id = "econometrics.granger_causality"
+title = "Granger causality"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+[[entries]]
+id = "econometrics.structural_var"
+title = "Structural vector autoregressions"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+[[entries]]
+id = "econometrics.vector_error_correction"
+title = "Vector error correction"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+[[entries]]
+id = "econometrics.local_projections"
+title = "Local projections"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+[[entries]]
+id = "econometrics.markov_switching"
+title = "Markov-switching regressions"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+[[entries]]
+id = "econometrics.state_space_model"
+title = "State-space models and the Kalman filter"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+[[entries]]
+id = "econometrics.dynamic_factor_nowcast"
+title = "Nowcasting with a dynamic factor model"
+evidence = "standard"
+status = "planned"
+batch = 40
+
+# --- Step 41: Macro Canon -------------------------------------------------------------
+
+[[entries]]
+id = "macro.new_keynesian_model"
+title = "The three-equation New Keynesian model"
+evidence = "standard"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.is_lm"
+title = "The IS-LM model"
+evidence = "standard"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.aggregate_demand_supply"
+title = "Aggregate demand and aggregate supply"
+evidence = "standard"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.ramsey_growth"
+title = "The Ramsey growth model"
+evidence = "standard"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.overlapping_generations"
+title = "The overlapping-generations model"
+evidence = "standard"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.real_business_cycle"
+title = "A real business cycle model"
+evidence = "contested"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.fiscal_multiplier_path"
+title = "Cumulative fiscal multipliers under different monetary responses"
+evidence = "contested"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.laffer_curve"
+title = "The Laffer curve and the revenue-maximizing tax rate"
+evidence = "contested"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.ricardian_equivalence"
+title = "Ricardian equivalence"
+evidence = "contested"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.beveridge_curve"
+title = "The Beveridge curve"
+evidence = "standard"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.sahm_rule"
+title = "The Sahm rule"
+evidence = "practitioner"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.money_demand"
+title = "Money demand"
+evidence = "standard"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.inflation_expectations"
+title = "Inflation expectations from break-evens, less risk and liquidity premiums"
+evidence = "contested"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.nairu_filter"
+title = "A time-varying natural rate of unemployment by Kalman filter"
+evidence = "contested"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.term_premium"
+title = "Term-premium decompositions of the yield curve"
+evidence = "contested"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.mccallum_rule"
+title = "The McCallum rule for base money growth"
+evidence = "practitioner"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.friedman_rule"
+title = "Friedman's money-growth and zero-nominal-rate rules"
+evidence = "historical"
+status = "planned"
+batch = 41
+
+[[entries]]
+id = "macro.natural_rate_filter"
+title = "Estimating the natural rate of interest with the Laubach-Williams filter"
+evidence = "contested"
+status = "planned"
+batch = 41
+
+# --- Step 42: International and Micro Canon -------------------------------------------
+
+[[entries]]
+id = "international.mundell_fleming"
+title = "The Mundell-Fleming model"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "international.exchange_rate_overshooting"
+title = "Dornbusch exchange-rate overshooting"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "international.monetary_exchange_rate"
+title = "Monetary models of the exchange rate"
+evidence = "contested"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "international.portfolio_balance"
+title = "The portfolio-balance model of the exchange rate"
+evidence = "contested"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "international.behavioral_equilibrium_rate"
+title = "Behavioural equilibrium exchange rates"
+evidence = "contested"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "international.fundamental_equilibrium_rate"
+title = "Fundamental equilibrium exchange rates"
+evidence = "contested"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "international.net_investment_position"
+title = "Net international investment position and valuation effects"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "international.effective_exchange_rate"
+title = "Nominal and real effective exchange rates"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "international.factor_endowments"
+title = "The Heckscher-Ohlin model of trade"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.production_function"
+title = "Cobb-Douglas and CES production"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.consumer_choice"
+title = "Consumer choice: utility, demand, income and substitution effects"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.oligopoly"
+title = "Cournot, Bertrand and Stackelberg oligopoly"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.monopoly_pricing"
+title = "Monopoly pricing: markups, price discrimination and two-part tariffs"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.nash_equilibrium"
+title = "Nash equilibria of two-player games"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.auctions"
+title = "Auctions: bids, revenue and reserve prices"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.pigouvian_tax"
+title = "Externalities and the Pigouvian tax"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.prospect_theory"
+title = "Prospect theory: value and probability weighting"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.quasi_hyperbolic_discounting"
+title = "Beta-delta discounting"
+evidence = "standard"
+status = "planned"
+batch = 42
+
+[[entries]]
+id = "micro.herding_measures"
+title = "Herding measures"
+evidence = "practitioner"
+status = "planned"
+batch = 42
+
+# --- Step 43: Quant and Asset-Pricing Canon -------------------------------------------
+
+[[entries]]
+id = "foundations.day_count_compounding"
+title = "Day-count and compounding conventions"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "foundations.covariance_shrinkage"
+title = "Ledoit-Wolf covariance shrinkage"
+evidence = "standard"
+status = "planned"
+batch = 43
+topics = ["quant-program-2026:risk-and-return"]
+
+[[entries]]
+id = "foundations.root_finding"
+title = "Root finding: bisection, Newton and Brent"
+evidence = "standard"
+status = "planned"
+batch = 43
+topics = ["quant-program-2026:building-blocks"]
+
+[[entries]]
+id = "foundations.minimization"
+title = "Minimizing a function: gradient, quasi-Newton and simplex methods"
+evidence = "standard"
+status = "planned"
+batch = 43
+topics = ["quant-program-2026:machine-learning-1"]
+
+[[entries]]
+id = "foundations.quasi_random"
+title = "Variance reduction: Sobol sequences and control variates"
+evidence = "standard"
+status = "planned"
+batch = 43
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "foundations.correlated_paths"
+title = "Correlated random paths"
+evidence = "standard"
+status = "planned"
+batch = 43
+topics = ["quant-program-2026:equities-currencies"]
+
+[[entries]]
+id = "foundations.bootstrap_intervals"
+title = "Bootstrap intervals: percentile, bias-corrected and block"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "foundations.normality_tests"
+title = "Tests of normality"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "asset_pricing.arbitrage_pricing_theory"
+title = "Arbitrage pricing with statistical factors"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "asset_pricing.macro_factor_model"
+title = "Factors from macroeconomic surprises"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "asset_pricing.q_factor_model"
+title = "The q-factor model"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "asset_pricing.betting_against_beta"
+title = "Betting against beta"
+evidence = "contested"
+status = "planned"
+batch = 43
+targets = ["risk-program-part-2"]
+
+[[entries]]
+id = "asset_pricing.quality_minus_junk"
+title = "Quality minus junk"
+evidence = "contested"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "asset_pricing.hansen_jagannathan_bounds"
+title = "Hansen-Jagannathan bounds"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "asset_pricing.portfolio_sorts"
+title = "Portfolio sorts"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "asset_pricing.beta_adjustments"
+title = "Beta adjustments: Blume, Vasicek and nonsynchronous trading"
+evidence = "standard"
+status = "planned"
+batch = 43
+
+[[entries]]
+id = "asset_pricing.anomaly_portfolios"
+title = "Published anomaly portfolios, before and after publication"
+evidence = "contested"
+status = "planned"
+batch = 43
+
+# --- Step 44: Alternatives II ---------------------------------------------------------
+
+[[entries]]
+id = "alternatives.stock_to_flow"
+title = "The stock-to-flow model of bitcoin's price"
+evidence = "rejected"
+status = "planned"
+batch = 44
+
+[[entries]]
+id = "alternatives.network_value_ratios"
+title = "Digital-asset value ratios: NVT and MVRV"
+evidence = "practitioner"
+status = "planned"
+batch = 44
+
+[[entries]]
+id = "alternatives.automated_market_maker"
+title = "Automated market makers: price impact and impermanent loss"
+evidence = "standard"
+status = "planned"
+batch = 44
+
+[[entries]]
+id = "alternatives.digital_asset_factors"
+title = "Factor models of digital-asset returns"
+evidence = "contested"
+status = "planned"
+batch = 44
+
+[[entries]]
+id = "alternatives.hedge_fund_replication"
+title = "Replicating hedge-fund returns with tradable factors"
+evidence = "practitioner"
+status = "planned"
+batch = 44
+targets = ["alternatives-program-level-2"]
+
+[[entries]]
+id = "alternatives.hedge_fund_risk"
+title = "Hedge-fund risk: tails, serial correlation and margin-to-equity"
+evidence = "standard"
+status = "planned"
+batch = 44
+targets = ["alternatives-program-level-2"]
+
+[[entries]]
+id = "alternatives.correlation_swap"
+title = "Correlation swaps"
+evidence = "standard"
+status = "planned"
+batch = 44
+targets = ["alternatives-program-level-2"]
+
+[[entries]]
+id = "alternatives.dispersion_trade"
+title = "Dispersion trades and implied correlation"
+evidence = "standard"
+status = "planned"
+batch = 44
+targets = ["alternatives-program-level-2"]
+
+[[entries]]
+id = "alternatives.private_portfolio_liquidity"
+title = "Liquidity of a private portfolio: overcommitment and secondary discounts"
+evidence = "practitioner"
+status = "planned"
+batch = 44
+targets = ["alternatives-program-level-2"]
+
+[[entries]]
+id = "alternatives.endowment_spending"
+title = "Endowment spending rules"
+evidence = "practitioner"
+status = "planned"
+batch = 44
+targets = ["alternatives-program-level-2"]
+
+[[entries]]
+id = "alternatives.commodity_curve_model"
+title = "Commodity curve models with a mean-reverting convenience yield"
+evidence = "standard"
+status = "planned"
+batch = 44
+targets = ["alternatives-program-level-2"]
+
+[[entries]]
+id = "alternatives.property_price_index"
+title = "Property price indexes: repeat sales and hedonic"
+evidence = "standard"
+status = "planned"
+batch = 44
+targets = ["alternatives-program-level-2"]
+
+# --- deferred: no target needs it -----------------------------------------------------
+
+[[entries]]
+id = "micro.agent_based_market"
+title = "Agent-based markets"
+evidence = "contested"
+status = "planned"
+deferred = "No target needs it, and an agent-based simulation has no published value every implementation reproduces, which a golden case requires."
+
+[[entries]]
+id = "micro.labor_market_search"
+title = "Job search and matching in the labour market"
+evidence = "standard"
+status = "planned"
+deferred = "No target needs it. The Beveridge curve and the labour-market rates cover the wishlist's labour item first."
+
+[[entries]]
+id = "micro.health_demand"
+title = "The demand for health and health insurance"
+evidence = "standard"
+status = "planned"
+deferred = "No target needs it, and the micro domain has to establish its first models before a specialised field."
+
+[[entries]]
+id = "macro.linear_dsge_solver"
+title = "Solving a general linear rational-expectations model"
+evidence = "standard"
+status = "planned"
+deferred = "No target needs it. The New Keynesian and real business cycle models cover the wishlist's DSGE item; ROADMAP section 6 excludes full suites."

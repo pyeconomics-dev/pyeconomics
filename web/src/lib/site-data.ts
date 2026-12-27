@@ -130,6 +130,8 @@ export interface SyllabusTopic {
   level: number;
   title: string;
   url: string;
+  /** The least and most of the level's exam it weighs, in percent, where its issuer publishes them. */
+  weight: [number, number] | null;
 }
 
 /** One syllabus crosswalk from syllabi/ (ADR-0013 decision 12). */
@@ -144,7 +146,7 @@ export interface SyllabusEntry {
   checked: string;
   levels: SyllabusLevel[];
   topics: SyllabusTopic[];
-  /** Per model id, the topic ids it implements. */
+  /** Per model id, the topic ids it relates to. */
   models: Record<string, string[]>;
 }
 

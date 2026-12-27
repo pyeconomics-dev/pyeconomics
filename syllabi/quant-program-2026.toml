@@ -1,0 +1,83 @@
+# syllabi/quant-program-2026.toml
+# The CQF® program's six modules, mapped to the catalog. Factual names and links
+# to the program's own site only: no reading title, lesson or exam content, and a
+# neutral id. The module names were read from the program's own page on the date in
+# `checked`, which shows no exam weights and no year; the id carries the year they
+# were read in. Level 1 is Modules 1 to 3 and Level 2 is Modules 4 to 6. The format
+# is syllabi/schema.json; scripts/web/syllabi.py validates it.
+
+format = 2
+id = "quant-program-2026"
+title = "CQF® program"
+issuer = "CQF Institute"
+site = "https://www.cqf.com/"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+checked = "2026-12-27"
+
+[[levels]]
+level = 1
+title = "Level 1"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+
+[[levels]]
+level = 2
+title = "Level 2"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+
+[[topics]]
+id = "building-blocks"
+level = 1
+title = "Building Blocks of Quantitative Finance"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+
+[[topics]]
+id = "risk-and-return"
+level = 1
+title = "Quantitative Risk & Return"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+
+[[topics]]
+id = "equities-currencies"
+level = 1
+title = "Equities & Currencies"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+
+[[topics]]
+id = "machine-learning-1"
+level = 2
+title = "Data Science & Machine Learning I"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+
+[[topics]]
+id = "machine-learning-2"
+level = 2
+title = "Data Science & Machine Learning II"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+
+[[topics]]
+id = "fixed-income-credit"
+level = 2
+title = "Fixed Income & Credit"
+url = "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+
+[models]
+"asset_pricing.factor_regression" = ["risk-and-return"]
+"derivatives.binomial_tree" = ["equities-currencies"]
+"derivatives.black_scholes_merton" = ["equities-currencies"]
+"derivatives.forwards" = ["equities-currencies"]
+"derivatives.futures_fx_options" = ["equities-currencies"]
+"derivatives.interest_rate_swap" = ["fixed-income-credit"]
+"econometrics.garch" = ["risk-and-return"]
+"econometrics.ols" = ["machine-learning-1"]
+"fixed_income.bond_pricing" = ["fixed-income-credit"]
+"fixed_income.convexity" = ["fixed-income-credit"]
+"fixed_income.credit_spread" = ["fixed-income-credit"]
+"fixed_income.curve_bootstrap" = ["fixed-income-credit"]
+"fixed_income.curve_fitting" = ["fixed-income-credit"]
+"fixed_income.duration" = ["fixed-income-credit"]
+"fixed_income.interest_rate_tree" = ["fixed-income-credit"]
+"foundations.simulation" = ["building-blocks", "equities-currencies"]
+"portfolio.black_litterman" = ["risk-and-return"]
+"portfolio.mean_variance" = ["risk-and-return"]
+"portfolio.risk_based_allocation" = ["risk-and-return"]
+"risk.value_at_risk" = ["risk-and-return"]

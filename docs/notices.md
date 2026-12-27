@@ -5,7 +5,11 @@ use only, provides no personal advice and is not registered with any regulator.
 Models can be wrong or unsuitable for a particular purpose. Read their
 assumptions, limitations and sources, and verify results independently.
 
-CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute. pyeconomics is not affiliated with, endorsed by, or a Prep Provider of CFA Institute.
+CFA®, Chartered Financial Analyst® and CIPM® are registered trademarks owned by CFA Institute. pyeconomics is not affiliated with, endorsed by, or a Prep Provider of CFA Institute.
+
+CMT® and Chartered Market Technician® are registered trademarks owned by CMT Association. pyeconomics is not affiliated with, endorsed by, or reviewed by CMT Association.
+
+CQF® is a trademark owned by CQF Institute. pyeconomics is not affiliated with, endorsed by, or reviewed by CQF Institute or Fitch Learning.
 
 Data comes from each source under its own terms, and its attribution and required
 notices travel with it into every result, table and file. pyeconomics.dev lists every

@@ -116,7 +116,8 @@ The phase lands in 46 layers:
     and II: probability and expectation, distributions and their quantiles,
     sampling, intervals and resampling, the tests and regression measures the
     existing models lack (influence measures and information criteria among
-    them), logistic regression, time-series basics and classification measures.
+    them), logistic and penalised regression, principal components, clustering
+    and classification, text features and time-series basics.
 21. **Fixed income I (7C)** — `fixed_income` at Levels I and II: the yield and
     spread measures the domain lacks, floating-rate margins, matrix pricing,
     roll-down, empirical duration, capped and floored floaters on the existing
@@ -137,8 +138,9 @@ The phase lands in 46 layers:
     economic value added and simple real options.
 25. **Economics (7C)** — `micro`, `macro` and `international` at Levels I and
     II: elasticities and surplus, costs and breakeven, market structures and
-    concentration (`micro` turns live), growth accounting, fiscal and money
-    multipliers, and exchange-rate arithmetic.
+    concentration (`micro` turns live), potential growth, fiscal and money
+    multipliers, the quantity theory of money, the balance of payments and
+    exchange-rate arithmetic.
 26. **Derivatives I (7C)** — `derivatives` at Levels I and II: put-call and
     put-call-forward parity, the Black model for futures options, caps, floors
     and swaptions, the Greeks and delta hedging, and implied volatility.
@@ -153,10 +155,10 @@ The phase lands in 46 layers:
     level, its Private Markets pathway and the CAIA Level I families.
 29. **Fixed income II (7D)** — term-structure, credit and portfolio families:
     the Vasicek, CIR and Ho-Lee models and Monte Carlo valuation, unexpected
-    loss, transition matrices and valuation adjustments, credit default swaps
-    and hazard rates, prepayment and average life, tranches, immunization
-    (contingent included), liability-driven and curve strategies, and inflation
-    breakevens.
+    loss, the one-factor portfolio loss, Merton's structural model, transition
+    matrices and valuation adjustments, credit default swaps and hazard rates,
+    prepayment and average life, tranches, immunization (contingent included),
+    liability-driven and curve strategies, and inflation breakevens.
 30. **Portfolio construction (7D)** — `portfolio` and `asset_pricing` at all
     levels and the Portfolio Management pathway: the security market line,
     multifactor models, the fundamental law of active management, capital-market
@@ -173,24 +175,25 @@ The phase lands in 46 layers:
     equivalents and composite dispersion.
 33. **Risk measures (7D)** — `risk` at Levels II and III and FRM Part I:
     component, incremental and marginal VaR, filtered historical simulation,
-    extreme-value tails, stress scenarios, liquidity-adjusted VaR and the
-    backtests the existing models lack.
+    extreme-value tails, stress scenarios, liquidity-adjusted VaR,
+    operational-loss distributions and the Basel operational-risk capital, and
+    the backtests the existing models lack.
 34. **Private wealth (7D)** — the Private Wealth pathway's families under the
     Personal-circumstance rule: after-tax and accrual-equivalent returns, tax
     alpha and asset location, human capital and the household balance sheet,
     retirement income and longevity, insurance and annuity needs, gifts against
-    bequests and goals-based Monte Carlo, offered hosted only after the AI legal
-    review.
+    bequests, goals-based Monte Carlo and portfolio insurance, offered hosted
+    only after the AI legal review.
 35. **Release: the CFA® Program outline (7D)** — the next minor with wave 2;
     `/coverage/` shows every formula family in the 2027 outline implemented and
     verified, and the FRM Part I, CAIA Level I and CIPM targets met.
 36. **Risk management (7E)** — FRM Part II's market, operational and liquidity
-    families: FRTB expected shortfall, DCC-GARCH and copulas, operational-loss
-    distributions and standardised capital, LCR and NSFR, funds transfer
-    pricing, EVE and NII sensitivities, and exposure profiles.
+    families: FRTB expected shortfall, DCC-GARCH and copulas, regulatory capital
+    ratios, LCR and NSFR, funds transfer pricing, EVE and NII sensitivities, and
+    exposure profiles.
 37. **Short-rate and credit models (7E)** — Hull-White and BDT fitted to the
-    curve, Merton's distance to default, the one-factor Vasicek loss,
-    CreditMetrics, Basel IRB capital and CVA.
+    curve, first-passage default, default correlation, CreditMetrics, Basel IRB
+    capital and CVA.
 38. **Option numerics (7E)** — American approximations, trinomial trees and
     Crank-Nicolson, Longstaff-Schwartz, barrier, Asian, lookback and digital
     options, Heston, SABR, Dupire and jump-diffusion, each capped in hosted
@@ -199,23 +202,24 @@ The phase lands in 46 layers:
     weak-instrument tests, GMM, panel effects with Hausman, clustered and
     Driscoll-Kraay errors, difference-in-differences and event studies,
     regression discontinuity, discrete and limited dependent variables, quantile
-    regression, LASSO and double ML.
+    regression and double ML.
 40. **Econometrics: time series (7E)** — unit-root and break tests, Granger
     causality, SVAR, VECM, local projections, Markov switching, Kalman-filter
     models and dynamic-factor nowcasting.
 41. **Macro canon (7E)** — the New Keynesian three-equation simulator, IS-LM and
     AD-AS, Ramsey and OLG, RBC, fiscal multipliers, the Beveridge curve and the
-    Sahm rule, the quantity theory, breakeven inflation, Kalman NAIRU, term
-    premia, further policy rules and the Laubach-Williams port.
+    Sahm rule, money demand, inflation expectations, the Laffer curve and
+    Ricardian equivalence, Kalman NAIRU, term premia, further policy rules and
+    the Laubach-Williams port.
 42. **International and micro canon (7E)** — Mundell-Fleming, overshooting,
-    monetary and portfolio-balance exchange-rate models, BEER and FEER, the
-    balance of payments and NIIP, effective exchange rates and carry; production
-    functions, oligopoly, monopoly pricing, game solvers, auctions, Pigouvian
-    taxes and behavioural measures.
-43. **Quant and asset-pricing canon (7E)** — shrinkage, principal components,
-    root-finders and optimisers, Sobol sequences, correlated paths and bootstrap
-    intervals; APT and macro factors, q-factor, betting-against-beta and
-    quality, Hansen-Jagannathan bounds, portfolio sorts and beta adjustments.
+    monetary and portfolio-balance exchange-rate models, BEER and FEER, the net
+    international investment position, effective exchange rates and factor
+    endowments; production functions, consumer choice, oligopoly, monopoly
+    pricing, game solvers, auctions, Pigouvian taxes and behavioural measures.
+43. **Quant and asset-pricing canon (7E)** — shrinkage, root-finders and
+    optimisers, Sobol sequences, correlated paths and bootstrap intervals; APT
+    and macro factors, q-factor, betting-against-beta and quality,
+    Hansen-Jagannathan bounds, portfolio sorts and beta adjustments.
 44. **Alternatives II (7E)** — CAIA Level II's quantitative families and the
     rest of the parent's alternatives row: hedge-fund risk and replication,
     correlation and dispersion trades, private-portfolio liquidity, spending
@@ -637,7 +641,10 @@ rules with ADR-0016's accepted decisions:
   formulas, without seeing the implementation or the expected value, within the
   stated tolerance. The batch records the kind, the date, the library's version
   or the evaluator's model, the model's version and the cases (ADR-0016 decision
-  2).
+  2). An oracle covers a case only when a marked test computes that case's own
+  inputs with the library: a test over drawn inputs covers none. Step 6 found no
+  registered model fully covered, so each batch parametrises its domain's oracle
+  tests over the golden cases.
 - **Sources rule.** A golden case cites a published source a reader can obtain —
   a paper, a textbook, a regulator's or standard setter's document, a library's
   documented example — checked against the publisher or Crossref, never memory;
@@ -7006,7 +7013,13 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       `/data/` lists every concept.
     - Step 6 added the syllabi and `syllabi/plan.toml` with
       statuses; Step 8 added the synthetic catalog and its test
-      build.
+      build. `scripts/web/syllabi.py`'s `load_plan()` returns the
+      plan's entries, targets and `unserved` topics (ethics among
+      them), each with the reason no formula serves it, which the
+      page says in place of today's "Planned: Phase 7". The site's
+      `CFA_NOTICE` gains CIPM® and the page carries each other
+      issuer's notice once their files reach it, in the words of
+      `docs/_ext/study_paths.py`'s `NOTICES`.
     - Findings 07–12 and 28 and issues #371, #375 (its part for
       11) and #408 (its part for 12) belong to this step.
 
@@ -10344,16 +10357,17 @@ hygiene.
 > `econometrics.ols` does not report (the Breusch-Godfrey and White tests,
 > influence measures such as leverage, studentized residuals and Cook's
 > distance, and information criteria for choosing among regressions), logistic
-> regression, time-series basics (autoregressive models, their mean-reverting
-> level, and the Dickey-Fuller and ARCH tests), and the evaluation measures of a
-> classifier — for the CFA® Program's Quantitative Methods at Levels I and II
-> and the FRM® Part I quantitative families the plan assigns — each to the
-> definition of done and the Catalog batch rules: `verified` in the plan with
-> its independent check recorded, mapped in every syllabus file whose topics it
-> serves, instrumented for its worked examples, and generated on every surface
-> and page through the registry with no surface code. Parent: ROADMAP §4 7.2
-> (the `foundations` and `econometrics` rows), 7.3 and 7.4; §5 "Model quality &
-> governance".
+> and penalised regression, time-series basics (autoregressive models, their
+> mean-reverting level, and the Dickey-Fuller and ARCH tests), principal
+> components, clustering, classification by trees and nearest neighbours, text
+> features, and the evaluation measures of a classifier — for the CFA® Program's
+> Quantitative Methods at Levels I and II and the FRM® Part I quantitative
+> families the plan assigns — each to the definition of done and the Catalog
+> batch rules: `verified` in the plan with its independent check recorded,
+> mapped in every syllabus file whose topics it serves, instrumented for its
+> worked examples, and generated on every surface and page through the registry
+> with no surface code. Parent: ROADMAP §4 7.2 (the `foundations` and
+> `econometrics` rows), 7.3 and 7.4; §5 "Model quality & governance".
 
 **Branch:** `feature/phase07-step20-quant-methods`
 
@@ -12735,15 +12749,15 @@ not need. New conversation per phase-boundary hygiene.
 > elasticities and consumer and producer surplus, cost curves, breakeven and
 > shutdown points, market structures and concentration measures (the
 > Herfindahl-Hirschman and Lerner indices) — the first `micro` models, which
-> turn the domain live — growth accounting, fiscal and money multipliers, and
-> exchange-rate arithmetic (cross rates, forward points and premiums, carry),
-> for the CFA® Program's Economics at Levels I and II — each to the definition
-> of done and the Catalog batch rules: `verified` in the plan with its
-> independent check recorded, mapped in every syllabus file whose topics it
-> serves, instrumented for its worked examples, and generated on every surface
-> and page through the registry with no surface code. Parent: ROADMAP §4 7.2
-> (the `micro`, `macro` and `international` rows), 7.3 and 7.4; §5 "Model
-> quality & governance".
+> turn the domain live — potential growth, fiscal and money multipliers, the
+> quantity theory of money, the balance of payments, and exchange-rate
+> arithmetic (cross rates, forward points and premiums, carry), for the CFA®
+> Program's Economics at Levels I and II — each to the definition of done and
+> the Catalog batch rules: `verified` in the plan with its independent check
+> recorded, mapped in every syllabus file whose topics it serves, instrumented
+> for its worked examples, and generated on every surface and page through the
+> registry with no surface code. Parent: ROADMAP §4 7.2 (the `micro`, `macro`
+> and `international` rows), 7.3 and 7.4; §5 "Model quality & governance".
 
 **Branch:** `feature/phase07-step25-economics`
 
@@ -14675,13 +14689,14 @@ the arithmetic does not need. New conversation per phase-boundary hygiene.
 
 > **Goal:** Build the entries `syllabi/plan.toml` assigns to this batch — the
 > Vasicek, CIR and Ho-Lee term-structure models, and valuation along pathwise
-> and Monte Carlo rate paths; unexpected loss, rating transition matrices and
-> the credit valuation adjustment from exposure, default probability and
-> recovery; credit default swaps' upfront and running spreads and hazard-rate
-> bootstrapping; prepayment measures (SMM, CPR, the PSA benchmark) and
-> weighted-average life; sequential and pro-rata tranches; immunization,
-> contingent immunization, cash-flow matching and liability-driven investing
-> with basis-point-value hedge ratios; yield-curve strategies' return
+> and Monte Carlo rate paths; unexpected loss, the one-factor Vasicek portfolio
+> loss, Merton's structural model and distance to default, rating transition
+> matrices and the credit valuation adjustment from exposure, default
+> probability and recovery; credit default swaps' upfront and running spreads
+> and hazard-rate bootstrapping; prepayment measures (SMM, CPR, the PSA
+> benchmark) and weighted-average life; sequential and pro-rata tranches;
+> immunization, contingent immunization, cash-flow matching and liability-driven
+> investing with basis-point-value hedge ratios; yield-curve strategies' return
 > decomposition; and inflation breakevens — for the CFA® Program's Fixed Income
 > at Levels I to III and the Portfolio Management pathway, and the FRM® Part I
 > credit families the plan assigns — each to the definition of done and the
@@ -15078,8 +15093,9 @@ unnecessary. New conversation per phase-boundary hygiene.
     <requirement>
       Hold each term-structure model's closed-form bond prices to
       its cited derivation and, where QuantLib implements the
-      model, to QuantLib; extend `credit_spread` with unexpected
-      loss rather than a second expected-loss model; and give
+      model, to QuantLib; leave a loan's expected loss in
+      `credit_spread` and build unexpected loss on it for a loan
+      and a portfolio; and give
       Monte Carlo valuation a seed input, a hosted limit on its
       paths (Budget rule) and a tag from
       `web/src/lib/legal.ts`'s `SIMULATED_TAGS`, which the
@@ -16616,15 +16632,16 @@ examples make unnecessary. New conversation per phase-boundary hygiene.
 > **Goal:** Build the entries `syllabi/plan.toml` assigns to this batch —
 > component, incremental and marginal VaR and expected shortfall, filtered
 > historical simulation, extreme-value tails (peaks over a threshold, block
-> maxima), stress and scenario analysis, liquidity-adjusted VaR, and the
-> backtests the existing models lack — for the CFA® Program's risk management at
-> Levels II and III and the FRM® Part I valuation and risk-model families the
-> plan assigns — each to the definition of done and the Catalog batch rules:
-> `verified` in the plan with its independent check recorded, mapped in every
-> syllabus file whose topics it serves, instrumented for its worked examples,
-> and generated on every surface and page through the registry with no surface
-> code. Parent: ROADMAP §4 7.2 (the `risk` row), 7.3 and 7.4; §5 "Model quality
-> & governance".
+> maxima), stress and scenario analysis, liquidity-adjusted VaR,
+> operational-risk loss distributions and the Basel standardised approach's
+> operational-risk capital, and the backtests the existing models lack — for the
+> CFA® Program's risk management at Levels II and III and the FRM® Part I
+> valuation and risk-model families the plan assigns — each to the definition of
+> done and the Catalog batch rules: `verified` in the plan with its independent
+> check recorded, mapped in every syllabus file whose topics it serves,
+> instrumented for its worked examples, and generated on every surface and page
+> through the registry with no surface code. Parent: ROADMAP §4 7.2 (the `risk`
+> row), 7.3 and 7.4; §5 "Model quality & governance".
 
 **Branch:** `feature/phase07-step33-risk-measures`
 
@@ -18107,17 +18124,16 @@ checklist makes unnecessary. New conversation per phase-boundary hygiene.
 > **Goal:** Build the entries `syllabi/plan.toml` assigns to this batch — the
 > expected-shortfall aggregation across liquidity horizons of the Basel
 > Committee's market-risk standard (FRTB), DCC-GARCH and copula dependence,
-> operational-risk loss distributions and the Basel standardised approach's
-> operational-risk capital, liquidity coverage and net stable funding ratios,
-> funds transfer pricing, the economic value of equity and net interest income
-> sensitivities, and counterparty exposure profiles (expected and potential
-> future exposure) — for the FRM® Part II market, operational, liquidity and
-> treasury families the plan assigns — each to the definition of done and the
-> Catalog batch rules: `verified` in the plan with its independent check
-> recorded, mapped in every syllabus file whose topics it serves, instrumented
-> for its worked examples, and generated on every surface and page through the
-> registry with no surface code. Parent: ROADMAP §4 7.2 (the `risk` row), 7.3
-> and 7.4; §5 "Model quality & governance".
+> regulatory and economic capital, liquidity coverage and net stable funding
+> ratios, funds transfer pricing, the economic value of equity and net interest
+> income sensitivities, and counterparty exposure profiles (expected and
+> potential future exposure) — for the FRM® Part II market, operational,
+> liquidity and treasury families the plan assigns — each to the definition of
+> done and the Catalog batch rules: `verified` in the plan with its independent
+> check recorded, mapped in every syllabus file whose topics it serves,
+> instrumented for its worked examples, and generated on every surface and page
+> through the registry with no surface code. Parent: ROADMAP §4 7.2 (the `risk`
+> row), 7.3 and 7.4; §5 "Model quality & governance".
 
 **Branch:** `feature/phase07-step36-risk-management`
 
@@ -18582,8 +18598,7 @@ phase-boundary hygiene.
 
 > **Goal:** Build the entries `syllabi/plan.toml` assigns to this batch —
 > Hull-White and Black-Derman-Toy trees fitted to the curve and its
-> volatilities, Merton's structural model and distance to default, the
-> one-factor Vasicek portfolio loss and copula default correlation,
+> volatilities, first-passage default and copula default correlation,
 > CreditMetrics' migration-based portfolio loss, the Basel IRB capital formula,
 > and CVA from simulated exposure — the parent's fixed-income canon and the FRM®
 > Part II credit families the plan assigns — each to the definition of done and
@@ -19532,8 +19547,8 @@ per phase-boundary hygiene.
 > and FGLS, IV and 2SLS with weak-instrument tests, GMM, panel fixed and random
 > effects with the Hausman test, clustered and Driscoll-Kraay errors,
 > difference-in-differences and event studies, regression discontinuity, logit
-> and probit, Poisson, Tobit and Heckman, quantile regression, LASSO and double
-> machine learning — the parent's cross-sectional and panel canon — each to the
+> and probit, Poisson, Tobit and Heckman, quantile regression and double machine
+> learning — the parent's cross-sectional and panel canon — each to the
 > definition of done and the Catalog batch rules: `verified` in the plan with
 > its independent check recorded, mapped in every syllabus file whose topics it
 > serves, instrumented for its worked examples, and generated on every surface
@@ -20489,15 +20504,15 @@ the libraries already carry. New conversation per phase-boundary hygiene.
 > **Goal:** Build the entries `syllabi/plan.toml` assigns to this batch — the
 > New Keynesian three-equation simulator, IS-LM and AD-AS, Ramsey and
 > overlapping-generations growth, a real business cycle model, fiscal
-> multipliers, the Beveridge curve and the Sahm rule, the quantity theory of
-> money, breakeven inflation, a Kalman-filter NAIRU, term-premium
-> decompositions, the McCallum, Orphanides and Friedman rules, and the
-> Laubach-Williams port — the parent's macro canon — each to the definition of
-> done and the Catalog batch rules: `verified` in the plan with its independent
-> check recorded, mapped in every syllabus file whose topics it serves,
-> instrumented for its worked examples, and generated on every surface and page
-> through the registry with no surface code. Parent: ROADMAP §4 7.2 (the `macro`
-> row), 7.3 and 7.4; §5 "Model quality & governance".
+> multipliers, the Beveridge curve and the Sahm rule, money demand, inflation
+> expectations from break-evens, the Laffer curve and Ricardian equivalence, a
+> Kalman-filter NAIRU, term-premium decompositions, the McCallum and Friedman
+> rules, and the Laubach-Williams port — the parent's macro canon — each to the
+> definition of done and the Catalog batch rules: `verified` in the plan with
+> its independent check recorded, mapped in every syllabus file whose topics it
+> serves, instrumented for its worked examples, and generated on every surface
+> and page through the registry with no surface code. Parent: ROADMAP §4 7.2
+> (the `macro` row), 7.3 and 7.4; §5 "Model quality & governance".
 
 **Branch:** `feature/phase07-step41-macro-canon`
 
@@ -20968,18 +20983,18 @@ discipline. New conversation per phase-boundary hygiene.
 
 > **Goal:** Build the entries `syllabi/plan.toml` assigns to this batch —
 > Mundell-Fleming, Dornbusch overshooting, monetary and portfolio-balance
-> exchange-rate models, BEER and FEER, the balance of payments and the net
-> international investment position, real and nominal effective exchange rates
-> and carry-trade returns; Cobb-Douglas and CES production and utility, Cournot,
-> Bertrand and Stackelberg oligopoly, monopoly pricing, a two-player Nash
-> solver, auctions, Pigouvian taxes, prospect-theory value and weighting,
-> beta-delta discounting and herding measures — the parent's international and
-> micro canon, and the 2024 wishlist's families the plan schedules here — each
-> to the definition of done and the Catalog batch rules: `verified` in the plan
-> with its independent check recorded, mapped in every syllabus file whose
-> topics it serves, instrumented for its worked examples, and generated on every
-> surface and page through the registry with no surface code. Parent: ROADMAP §4
-> 7.2 (the `international` and `micro` rows), 7.3 and 7.4; §5 "Model quality &
+> exchange-rate models, BEER and FEER, the net international investment
+> position, real and nominal effective exchange rates and factor endowments in
+> trade; Cobb-Douglas and CES production and utility, Cournot, Bertrand and
+> Stackelberg oligopoly, monopoly pricing, a two-player Nash solver, auctions,
+> Pigouvian taxes, prospect-theory value and weighting, beta-delta discounting
+> and herding measures — the parent's international and micro canon, and the
+> 2024 wishlist's families the plan schedules here — each to the definition of
+> done and the Catalog batch rules: `verified` in the plan with its independent
+> check recorded, mapped in every syllabus file whose topics it serves,
+> instrumented for its worked examples, and generated on every surface and page
+> through the registry with no surface code. Parent: ROADMAP §4 7.2 (the
+> `international` and `micro` rows), 7.3 and 7.4; §5 "Model quality &
 > governance".
 
 **Branch:** `feature/phase07-step42-international-micro-canon`
@@ -21448,17 +21463,17 @@ per phase-boundary hygiene.
 
 > **Goal:** Build the entries `syllabi/plan.toml` assigns to this batch —
 > day-count and compounding conventions as a family of their own, Ledoit-Wolf
-> shrinkage, principal components, root-finding and optimisation, Sobol
-> sequences, correlated paths and bootstrap intervals; APT and macro-factor
-> models, the q-factor model, betting-against-beta and quality-minus-junk
-> factors, Hansen-Jagannathan bounds, portfolio sorts, beta adjustments and the
-> Open Source Asset Pricing anomaly portfolios — the parent's foundations and
-> asset-pricing canon — each to the definition of done and the Catalog batch
-> rules: `verified` in the plan with its independent check recorded, mapped in
-> every syllabus file whose topics it serves, instrumented for its worked
-> examples, and generated on every surface and page through the registry with no
-> surface code. Parent: ROADMAP §4 7.2 (the `foundations` and `asset_pricing`
-> rows), 7.3 and 7.4; §5 "Model quality & governance".
+> shrinkage, root-finding and optimisation, Sobol sequences, correlated paths
+> and bootstrap intervals; APT and macro-factor models, the q-factor model,
+> betting-against-beta and quality-minus-junk factors, Hansen-Jagannathan
+> bounds, portfolio sorts, beta adjustments and the Open Source Asset Pricing
+> anomaly portfolios — the parent's foundations and asset-pricing canon — each
+> to the definition of done and the Catalog batch rules: `verified` in the plan
+> with its independent check recorded, mapped in every syllabus file whose
+> topics it serves, instrumented for its worked examples, and generated on every
+> surface and page through the registry with no surface code. Parent: ROADMAP §4
+> 7.2 (the `foundations` and `asset_pricing` rows), 7.3 and 7.4; §5 "Model
+> quality & governance".
 
 **Branch:** `feature/phase07-step43-quant-asset-pricing-canon`
 
@@ -24756,6 +24771,16 @@ whatever is still open here.
     that runs on or after 2027-01-24 reads the mail and drafts the one
     follow-up; Steps 27, 35 and 45 ask the maintainer to decide where either
     letter is unanswered.
+- From Step 6 (the catalog plan; each step's list above says the same):
+  - families moved to the batch their target's release needs: ridge, LASSO and
+    principal components to Step 20 (from 39 and 43); the quantity theory and
+    the balance of payments to Step 25 (from 41 and 42); Merton's structural
+    model and the one-factor portfolio loss to Step 29 (from 37); operational
+    losses and their capital to Step 33 (from 36);
+  - the Orphanides rule is `macro.policy_rule`'s first-difference form already,
+    so Step 41 builds no second one;
+  - no registered model has a check on every golden case, so all 50 start as
+    `implemented`, and the batch of each domain completes their checks.
 - Contract additions under the contract-change rule: none yet; each step that
   makes one records it here with the step that owns it.
 
