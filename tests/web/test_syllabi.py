@@ -225,12 +225,15 @@ def test_a_marked_id_or_file_name_is_refused(
 
 def test_a_format_1_file_stays_valid_and_holds_no_weight(loader: ModuleType) -> None:
     document = seed()
-    document["format"] = 1
-    found = problems(loader, document)
-    assert len(found) == sum("weight" in topic for topic in document["topics"]) > 0
-    assert all("False schema does not allow" in problem for problem in found), found
     for topic in document["topics"]:
         topic.pop("weight", None)
+    document["format"] = 1
+    assert problems(loader, document) == []
+    document["topics"][0]["weight"] = [10, 15]
+    assert problems(loader, document) == [
+        "topics/0: False schema does not allow [10, 15]"
+    ]
+    document["format"] = 2
     assert problems(loader, document) == []
 
 

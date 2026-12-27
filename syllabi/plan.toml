@@ -2239,7 +2239,7 @@ targets = ["analyst-program-2027"]
 
 [[entries]]
 id = "fixed_income.unexpected_loss"
-title = "Expected and unexpected loss of a loan and of a portfolio"
+title = "Unexpected loss of a loan and of a portfolio"
 evidence = "standard"
 status = "planned"
 batch = 29
@@ -4172,7 +4172,7 @@ batch = 43
 
 [[entries]]
 id = "asset_pricing.beta_adjustments"
-title = "Beta adjustments: Blume, Vasicek and nonsynchronous trading"
+title = "Beta adjustments: Vasicek shrinkage and nonsynchronous trading"
 evidence = "standard"
 status = "planned"
 batch = 43
