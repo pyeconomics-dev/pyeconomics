@@ -3328,9 +3328,9 @@ widest contract. New conversation per phase-boundary hygiene.
 
 ---
 
-## Step 5 — 7A Stale Results, Data Availability and Overflow
+## Step 5 — 7A Stale Results, Data Availability and Overflow ✅
 
-**Status:** Not started
+**Status:** Complete — PR #585 (2026-12-27)
 
 > **Goal:** Correct the defects that mislead a visitor today, each with a
 > regression test that fails before the fix (ROADMAP §4 7.6 item 3; Triage rule
@@ -24003,7 +24003,7 @@ workflow above maps directly to the corresponding row below.
 | 2    | Website baseline + tasks      | Fable 5.2     | Complete — PR #569 |
 | 3    | ADR-0015: website experience  | Opus 5.6      | Complete — PR #574 |
 | 4    | ADR-0016: catalog completion  | Opus 5.6      | Complete — PR #577 |
-| 5    | Stale results + availability  | GPT-6.3 Astra | Not started |
+| 5    | Stale results + availability  | Opus 5.6 | Complete — PR #585 |
 | 6    | Crosswalks + catalog plan     | GPT-6.3 Astra | Not started |
 | 7    | Design system                 | Fable 5.2     | Not started |
 | 8    | The catalog at scale          | GPT-6.3 Astra | Not started |
