@@ -14,8 +14,9 @@ user's installation can send telemetry.
   module's own, never the SDK's global one, and with no integration, so nothing
   is captured but what :class:`Telemetry` sends: an exception that reached the
   server's last resort, a worker's problem of status 500 or more, and a snapshot
-  provider's failure. The client sends no default personal data, request body,
-  local variable or breadcrumb, and :func:`clean_event` rebuilds every event
+  provider's failure. The client collects none of the SDK's data categories
+  (:data:`NO_COLLECTION`), sends no trace, log, metric, check-in or breadcrumb,
+  and :func:`clean_event` rebuilds every event
   from an allowlist: each string goes through
   :func:`~pyeconomics.surfaces.problems.scrub`, and an exception's message is
   withheld, as a problem withholds an unexpected error's message.
@@ -67,13 +68,14 @@ if TYPE_CHECKING:
     from opentelemetry.trace import Tracer
     from sentry_sdk import Client
     from sentry_sdk.transport import Transport
-    from sentry_sdk.types import Event, Hint
+    from sentry_sdk.types import DataCollectionUserOptions, Event, Hint
 
     from pyeconomics.data.snapshots.writer import Report
 
 __all__ = [
     "DEPLOYMENT_VARIABLE",
     "DURATION_BUCKETS",
+    "NO_COLLECTION",
     "OTLP_ENDPOINT_VARIABLE",
     "OTLP_HEADERS_VARIABLE",
     "SENTRY_DSN_VARIABLE",
@@ -88,8 +90,8 @@ __all__ = [
     "status_class",
 ]
 
-#: The share of requests traced, by OpenTelemetry and, should anything start
-#: one, by Sentry; low, because the free tiers count spans.
+#: The share of requests OpenTelemetry traces; low, because the free tier counts
+#: spans. Sentry traces nothing.
 TRACES_SAMPLE_RATE: Final = 0.05
 #: The request and task histograms' bucket bounds, in seconds; few, because each
 #: bound is a series of its own in Grafana Cloud's 10,000.
@@ -108,6 +110,25 @@ TAGS: Final = frozenset(
         "status",
     }
 )
+#: Every ``data_collection`` category of the Sentry SDK, off. SDK 3 collects each
+#: one it is not told about (user details, bodies, headers, local variables), so
+#: the mapping names them all, and a test fails on a category it lacks. A frame's
+#: source lines stay: they are this package's public code, and
+#: :func:`clean_event` scrubs them.
+NO_COLLECTION: Final[DataCollectionUserOptions] = {
+    "user_info": False,
+    "cookies": {"mode": "off"},
+    "http_headers": {"request": {"mode": "off"}},
+    "http_bodies": [],
+    "url_query_params": {"mode": "off"},
+    "graphql": {"document": False, "variables": False},
+    "gen_ai": {"inputs": False, "outputs": False},
+    "mcp": {"inputs": False, "outputs": False},
+    "database_query_data": False,
+    "queues": False,
+    "stack_frame_variables": False,
+    "frame_context_lines": 5,
+}
 #: What an exception's message becomes in an error event.
 WITHHELD: Final = "(withheld: pyeconomics never reports an unexpected error's message)"
 
@@ -257,14 +278,13 @@ def clean_event(
 ) -> dict[str, Any] | None:
     """Rebuild an error event from an allowlist, every string scrubbed.
 
-    Sentry's ``before_send`` and ``before_send_transaction``. What survives: the
-    event's id, time, platform, level, logger, release and environment; its
-    message; each exception's type and module, with its message withheld, and
-    each frame's file, function, line and source lines; the tags in
-    :data:`TAGS` whose values are plain identifiers or route templates; the
-    fingerprint and the SDK's name. A request, a user, extra
-    data, contexts, breadcrumbs, local variables, modules and the server's name
-    never leave.
+    Sentry's ``before_send``. What survives: the event's id, time, platform,
+    level, logger, release and environment; its message; each exception's type
+    and module, with its message withheld, and each frame's file, function, line
+    and source lines; the tags in :data:`TAGS` whose values are plain identifiers
+    or route templates; the fingerprint and the SDK's name. A request, a user,
+    extra data, contexts, breadcrumbs, local variables, modules and the server's
+    name never leave.
 
     >>> clean_event({"level": "error", "message": "GET https://h.example/x?k=1",
     ...              "user": {"ip_address": "203.0.113.9"}, "tags": {"q": "1"}})
@@ -402,11 +422,16 @@ def _before_send(event: Event, _hint: Hint) -> Event | None:
     return cast("Event", clean_event(event))
 
 
+def _drop(_item: object, _hint: object) -> None:
+    """Sentry's hook for what this service never sends: nothing leaves."""
+
+
 def _sentry(dsn: str, identity: _Identity, transport: type[Transport] | None) -> Client:
     import sentry_sdk  # noqa: PLC0415 - the hosted group
 
-    # Neither send_default_pii nor data_collection is passed: the latter would
-    # switch to defaults that collect addresses and bodies (ADR-0013 decision 15).
+    # No traces_sample_rate, so no Sentry span is ever recorded: before_send never
+    # sees one, and before_send_span could not drop it. Check-ins, logs and metrics
+    # have hooks of their own too, and each drops everything.
     return sentry_sdk.Client(
         dsn=dsn,
         release=identity.release,
@@ -415,20 +440,18 @@ def _sentry(dsn: str, identity: _Identity, transport: type[Transport] | None) ->
         default_integrations=False,
         auto_enabling_integrations=False,
         integrations=[],
-        include_local_variables=False,
+        data_collection=NO_COLLECTION,
         max_request_body_size="never",
         max_breadcrumbs=0,
         attach_stacktrace=False,
         auto_session_tracking=False,
         send_client_reports=False,
-        enable_metrics=False,
-        enable_logs=False,
-        propagate_traces=False,
         trace_propagation_targets=[],
-        traces_sample_rate=TRACES_SAMPLE_RATE,
         before_send=_before_send,
-        before_send_transaction=_before_send,
-        before_breadcrumb=lambda _crumb, _hint: None,
+        before_send_check_in=_drop,
+        before_send_log=_drop,
+        before_send_metric=_drop,
+        before_breadcrumb=_drop,
         transport=transport,
         shutdown_timeout=2,
     )
@@ -569,13 +592,19 @@ class Telemetry:
         if self.sentry is None:
             return
         try:
+            from sentry_sdk.scope import Scope, use_scope  # noqa: PLC0415
             from sentry_sdk.utils import event_from_exception  # noqa: PLC0415
 
-            event, hint = event_from_exception(
-                (type(error), error, error.__traceback__),
-                client_options=self.sentry.options,
-                mechanism={"type": "pyeconomics", "handled": True},
-            )
+            # The SDK reads the current client's options, and this client is never
+            # the current one: without a scope of its own, for this call alone, the
+            # SDK's defaults would collect every frame's local variables.
+            scope = Scope()
+            scope.set_client(self.sentry)
+            with use_scope(scope):
+                event, hint = event_from_exception(
+                    (type(error), error, error.__traceback__),
+                    mechanism={"type": "pyeconomics", "handled": True},
+                )
             event["tags"] = self._tags(route=route)
             self._capture(event, hint)
         except Exception:  # noqa: BLE001 - telemetry never breaks a request

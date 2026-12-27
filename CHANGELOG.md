@@ -288,6 +288,10 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   wheels, in place of `arch>=8.0` behind a `python_full_version < '3.15'`
   marker (issue #154). `econometrics.garch` runs on Python 3.15 and no longer
   names a gap there; its outputs are unchanged within its golden tolerances.
+- The hosted service reports errors through sentry-sdk 3 (`sentry-sdk>=3.1.0` in
+  the `hosted` group). That SDK collects user details, bodies and local
+  variables unless told not to, so every category is now off by name; an error
+  event holds what it held before, and Sentry's own tracing is off.
 
 ### Fixed
 
