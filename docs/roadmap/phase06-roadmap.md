@@ -10104,6 +10104,9 @@ estimated from the model's measured levels or its previous version's.
 > Gemini 4 Argon; Balanced Backup was GPT-6.2 Sol; Quality Backup was GPT-6.2
 > Sol.
 
+> Ran 2026-12-27: Cost Backup — Opus 5.6 (supersedes Opus 5.5) on Claude Code;
+> the session could not read its level.
+
 **Model rationale:** Knowledge is PRIMARY and coding SECONDARY: guides that must
 state each vendor's terms, limits and data flows exactly, a matrix generated
 from metadata, and a small guarded data file with its tests. Complexity is
@@ -10946,6 +10949,62 @@ checklists make unnecessary. New conversation per phase-boundary hygiene.
       skipped in the pull request. No Bloomberg owner smoke runs, and
       the release notes say the Bloomberg provider is deferred to issue
       #444.
+    </requirement>
+
+    <requirement>
+      Permission close-out (added by Step 17, which ran on
+      2026-12-27): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
+    </requirement>
+
+    <requirement>
+      Carried Alpaca provider (added by Step 17, which ran on
+      2026-12-27, from Step 10): Alpaca's 30-day advance written
+      notice went by email on 2026-12-02 (UTC), so 30 days elapse on
+      2027-01-01 (Alpaca Support replied 2026-12-02 that a library
+      each user runs with their own credentials for personal analysis
+      fits personal, non-commercial use; a multi-user or public app
+      needs written approval). If this step runs on or after
+      2027-01-01, include `alpaca` here (`https://data.alpaca.markets`,
+      `/v2` US stock bars and `/v1beta3` crypto bars; two-part
+      header credentials `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY`
+      via `Authentication.in_parts`; Basic 200/min, Algo Trader Plus
+      10,000/min; `X-RateLimit-Limit`, `-Remaining` and `-Reset`;
+      no referral link because Alpaca Securities LLC is FINRA CRD
+      288202; synthetic cassettes, notices, docs and owner smoke),
+      with its key in this step's kickoff request; otherwise carry
+      this requirement into the next Phase 6 step's task block.
+    </requirement>
+
+    <requirement>
+      From Step 17 (2026-12-27), the premium guides. The README links
+      them under `latest`, because `stable` lacks them until this
+      release: change that one link to `stable` with the version. A
+      paid provider this step ships (Alpaca) needs its guide,
+      `docs/data/premium/<provider>.md`, in the shared shape, its line
+      in that directory's index, and its file name in
+      `docs/conftest.py`; `tests/docs/test_premium_guides.py` fails
+      until all are there. If the maintainer turns referral links on,
+      that is a pull request of its own, which puts the link the vendor
+      issued to Pyeconomics LLC in `docs/data/referrals.toml`: the
+      documentation build refuses the programme's page in its place.
+      EODHD (15% of referred payments, read 2026-12-27) is the one
+      entry; no programme was found for Tiingo, Nasdaq Data Link or
+      Databento.
     </requirement>
 
     <requirement>

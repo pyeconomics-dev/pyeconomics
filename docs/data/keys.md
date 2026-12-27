@@ -247,7 +247,8 @@ A source you pay for is classed `byok` (your own subscription, with its key
 and terms) or `premium-local` (a licence on your own machine, such as a
 terminal's). Its data is for you alone: the hosted site, the hosted API and
 their snapshots never serve it, and hosted mode refuses it before any request.
-The source's own documentation names the keys it issues and its plans.
+The source's own documentation names the keys it issues and its plans, and the
+[premium data guides](premium/index.md) cover each one pyeconomics reads.
 
 **Keys in parts.** A vendor that issues a key id and a secret has one
 variable for each part, `<PROVIDER>_<PART>` (`ACME_KEY_ID`, `ACME_SECRET` for a

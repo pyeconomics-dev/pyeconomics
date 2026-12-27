@@ -104,6 +104,13 @@ the command line's `--strict`, the REST API's `?strict=true` and `strict` in
 MCP's `get_series`. [The fallback policy](fallback.md) has the rules, the record
 each answer keeps, and the table of where each kind of data can come from.
 
+## Paid sources
+
+If you pay for data, the [premium data guides](premium/index.md) say how to use
+each vendor's within your licence: what it covers, how to set its key, what your
+plan allows, the terms that bind you and what stays on your machine. Their
+capability matrix compares every source on one page, the free ones included.
+
 ## OpenBB
 
 If you use OpenBB, the `openbb` provider reads a command of your own OpenBB as a

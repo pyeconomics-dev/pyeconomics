@@ -700,6 +700,32 @@ From Phase 6 Step 16, which builds the OpenBB bridge (ADR-0014 decision 18;
   schedule and opens an issue on a failure or a timeout. They are two files
   because a called workflow's job may ask for no permission its caller lacks.
 
+From Phase 6 Step 17, which writes the premium guides (ADR-0014 decision 19;
+`docs/data/premium/`):
+
+- Every paid provider has a guide, `docs/data/premium/<provider>.md`, in one
+  shape (`SECTIONS` in `tests/docs/test_premium_guides.py`), listed in that
+  directory's index and in `docs/conftest.py`. The test holds its facts table,
+  plans, quoted notice and hosts to the provider's metadata, so a terms date, a
+  plan or a notice moves in the guide with the provider. OpenBB's is
+  `docs/data/openbb.md`. Never write that a guide's reader may do something the
+  terms do not say.
+- The capability matrix is `provider_pages.matrix`, written at each build to the
+  git-ignored `docs/data/premium/_matrix.md`, which the index includes. Never
+  write a row by hand; a new field of `ProviderInfo` a user would compare gets
+  its column there and its check in the test.
+- A referral link is declared in `docs/data/referrals.toml` and nowhere else.
+  `docs/_ext/referrals.py` refuses a broker-dealer, an investment adviser or an
+  issuer of securities (`INELIGIBLE`: add a vendor that is one with its provider),
+  any category but `data` or `software`, and, with links on, a `url` that is
+  still the programme's page. It reads every HTML build back and fails on a
+  declared link that is unlabelled, outside its guide or shown while `enabled` is
+  false. Turning it on is the maintainer's, in a pull request of their own.
+  ci.yml's docs job runs `tests/docs/test_referrals.py`, because its small builds
+  need Sphinx, which the test cells lack.
+- An example in a guide reads a key from a prompt into a `Secret` and shows no
+  answer; it is a `pycon` block, which does not run.
+
 ## Snapshot rules
 
 From Phase 5 Step 8, which builds the hosted data plane (ADR-0013 decision 6):

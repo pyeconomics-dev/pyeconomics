@@ -45,6 +45,7 @@ extensions = [
     "model_pages",
     "study_paths",
     "provider_pages",
+    "referrals",
     "concept_pages",
     "problem_pages",
 ]
@@ -85,6 +86,8 @@ exclude_patterns = [
     "operations/**",
     # The site's design record and dogfooding protocol (Phase 5 Step 17).
     "design/**",
+    # The generated capability matrix, which data/premium/index.md includes.
+    "data/premium/_matrix.md",
     "phase*-qa-findings.md",
     "conftest.py",
 ]

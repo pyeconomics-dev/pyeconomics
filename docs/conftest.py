@@ -203,6 +203,11 @@ PAGES: Final = Sybil(
         "exports.md",
         "api.md",
         "ai.md",
+        # docs/data/premium/, beside its index.md.
+        "tiingo.md",
+        "eodhd.md",
+        "nasdaq_data_link.md",
+        "databento.md",
     ],
     excludes=[
         "roadmap/*",
