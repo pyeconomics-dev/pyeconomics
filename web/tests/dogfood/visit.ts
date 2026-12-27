@@ -15,7 +15,7 @@ import { parseArgs } from "node:util";
 import { chromium, type Locator, type Page } from "@playwright/test";
 
 import { VIEWPORTS } from "./pages.ts";
-import { BASE_URL, LAUNCH, choose, measure, personal, prepare, redact, settled, write } from "./support.ts";
+import { BASE_URL, LAUNCH, choose, measure, personal, prepare, redact, settled, wholePage, write } from "./support.ts";
 
 const HELP = `Usage: node tests/dogfood/visit.ts --path <page> [options]
 
@@ -189,7 +189,7 @@ async function main(): Promise<number> {
     count += 1;
     const file = `visits/${values.name}/${String(count).padStart(2, "0")}-${name.replace(/[^\w-]/g, "_")}-${String(width)}-${theme}.png`;
     await settled(page);
-    saved.push(write(file, await page.screenshot({ fullPage: full, mask: personal(page) })));
+    saved.push(write(file, full ? await wholePage(page, personal(page)) : await page.screenshot({ mask: personal(page) })));
   };
   const output: string[] = [];
   let failed = false;

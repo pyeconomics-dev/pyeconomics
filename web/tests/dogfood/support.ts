@@ -292,19 +292,72 @@ export async function measure(page: Page): Promise<Measures> {
   });
 }
 
-/** The first screen, the whole page and the page as viewport-high tiles. */
+/**
+ * The whole page in one picture, laid out as its window shows it (issue #591).
+ * Chromium draws a whole page without its scrollbar, so the page was laid out
+ * again over the room the scrollbar had taken: at 320 pixels the picture was 305
+ * wide, held a page 320 wide with its right edge cut off, and ended in a blank
+ * strip where that page was shorter. While the picture is taken, a page that has
+ * a scrollbar keeps its room reserved.
+ */
+export async function wholePage(page: Page, mask: Locator[]): Promise<Buffer> {
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
+  });
+  try {
+    return await page.screenshot({ fullPage: true, mask });
+  } finally {
+    await page.evaluate(() => document.documentElement.style.removeProperty("scrollbar-gutter"));
+  }
+}
+
+/**
+ * A whole page's picture cut into tiles `height` pixels high from the top, the
+ * last as high as what is left, at most MAX_TILES of them. A tile's bounds come
+ * from the picture alone (issue #591): measured on the page and drawn from a
+ * picture of another height, a tile could start below the picture's end. The
+ * cutting is done on a canvas in a blank page of the same browser, because the
+ * site's policy governs its own pages.
+ */
+export async function cut(page: Page, picture: Buffer, height: number): Promise<Buffer[]> {
+  const blank = await page.context().newPage();
+  try {
+    const slices = await blank.evaluate(
+      async ({ data, step, most }) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const { naturalWidth: width, naturalHeight: whole } = image;
+        const canvas = document.createElement("canvas");
+        const drawn: string[] = [];
+        for (let y = 0; y < whole && drawn.length < most; y += step) {
+          canvas.width = width;
+          canvas.height = Math.min(step, whole - y);
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("no canvas to cut a picture on");
+          context.drawImage(image, 0, -y);
+          drawn.push(canvas.toDataURL("image/png").slice("data:image/png;base64,".length));
+        }
+        return drawn;
+      },
+      { data: picture.toString("base64"), step: height, most: MAX_TILES },
+    );
+    return slices.map((slice) => Buffer.from(slice, "base64"));
+  } finally {
+    await blank.close();
+  }
+}
+
+/** The first screen, the whole page, and that picture as viewport-high tiles. */
 export async function screenshots(page: Page, stem: string): Promise<{ first: string; full: string; tiles: string[] }> {
-  const size = page.viewportSize() ?? { width: 1440, height: 900 };
   const mask = personal(page);
   const first = write(`${stem}.first.png`, await page.screenshot({ mask }));
-  const full = write(`${stem}.full.png`, await page.screenshot({ fullPage: true, mask }));
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  const tiles: string[] = [];
-  for (let index = 0; index * size.height < height && index < MAX_TILES; index += 1) {
-    const y = index * size.height;
-    const clip = { x: 0, y, width: size.width, height: Math.min(size.height, height - y) };
-    tiles.push(write(`${stem}.tile-${String(index + 1).padStart(2, "0")}.png`, await page.screenshot({ fullPage: true, clip, mask })));
-  }
+  const whole = await wholePage(page, mask);
+  const full = write(`${stem}.full.png`, whole);
+  const tiles = (await cut(page, whole, page.viewportSize()?.height ?? 900)).map((tile, index) =>
+    write(`${stem}.tile-${String(index + 1).padStart(2, "0")}.png`, tile),
+  );
   return { first, full, tiles };
 }
 
