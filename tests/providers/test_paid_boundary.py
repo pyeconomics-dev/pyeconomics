@@ -42,6 +42,7 @@ from pyeconomics.data import (
 )
 from pyeconomics.data.catalog.definitions import Candidate, Concept, Tier
 from pyeconomics.data.modes import Mode
+from pyeconomics.data.providers.base import Access
 from pyeconomics.data.registry import ProviderRegistry
 from pyeconomics.data.resolver import resolve
 from pyeconomics.data.snapshots import set as snapshot_set_module
@@ -205,7 +206,14 @@ def test_a_paid_provider_reaches_only_its_hosts_and_leaks_no_key(
         for file in (ledger.path(), notices.path(), cache.path()):
             if file.exists():
                 check.add(file.name, file.read_bytes())
-    assert pool.calls, f"{provider.info.id} sent no request"
+    if provider.info.access is Access.SESSION:
+        # A session's client sends for itself: this transport carries nothing for
+        # it, not even refused. What OpenBB is given and what comes back is in
+        # tests/integrations/test_openbb_bridge.py.
+        assert provider.info.hosts == ()
+        assert pool.calls == []
+    else:
+        assert pool.calls, f"{provider.info.id} sent no request"
     hosts = {urlsplit(call.url).hostname or "" for call in pool.calls}
     assert hosts <= set(provider.info.hosts)
     assert not [host for host in hosts if PYECONOMICS_HOST.search(host)]

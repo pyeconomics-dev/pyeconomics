@@ -258,6 +258,14 @@ jobs:
           #   licences hook allows it only through the reviewed entry in
           #   scripts/checks/licence_exceptions.toml, approved in that step's
           #   pull request.
+          # - aiohappyeyeballs (PSF-2.0, a permissive licence) comes in only
+          #   through the optional openbb extra (openbb-core -> aiohttp; Phase 6
+          #   Step 16) and the test group that proves it. It is misread as
+          #   typing-extensions is: GitHub reports "0BSD AND BSD-3-Clause AND
+          #   GPL-1.0-or-later AND PSF-2.0 AND Python-2.0", but 2.7.1's wheel
+          #   and sdist name the GPL only in the Python licence's own text,
+          #   which says it is GPL-compatible. The maintainer approved it on
+          #   2026-12-26; the licences hook reads its real metadata either way.
           # - quantecon (test group only, Phase 3 Step 14: the never-skipped
           #   oracle for macro.output_gap's Hamilton filter) publishes no licence
           #   metadata; its repository's LICENSE is BSD-3-Clause. It pulls in
@@ -381,6 +389,7 @@ jobs:
             pkg:npm/lightningcss-linux-x64-musl,
             pkg:npm/lightningcss-win32-arm64-msvc,
             pkg:npm/lightningcss-win32-x64-msvc,
+            pkg:pypi/aiohappyeyeballs,
             pkg:pypi/astroid,
             pkg:pypi/defusedxml,
             pkg:pypi/xlrd,

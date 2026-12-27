@@ -87,7 +87,7 @@ def test_a_vendor_s_client_is_banned_by_declaring_its_extra() -> None:
 
 
 def test_the_installed_list_bans_the_library_only_clients() -> None:
-    assert check.banned() == ("blpapi", "keyring", "yfinance")
+    assert check.banned() == ("blpapi", "keyring", "openbb-core", "yfinance")
 
 
 def dists(*names: str) -> Any:  # noqa: ANN401
@@ -109,4 +109,4 @@ def test_main_fails_on_an_installed_client(
     assert "installs yfinance" in capsys.readouterr().err
     monkeypatch.setattr(importlib.metadata, "distributions", dists("pandas"))
     assert check.main() == 0
-    assert "none of blpapi, keyring, yfinance" in capsys.readouterr().out
+    assert "none of blpapi, keyring, openbb-core, yfinance" in capsys.readouterr().out

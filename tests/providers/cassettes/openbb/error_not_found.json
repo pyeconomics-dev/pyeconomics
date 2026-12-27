@@ -1,0 +1,1 @@
+{"provider":"openbb","recorded_on":"2026-12-25T12:00:00+00:00","requests":[{"body":{"command":"federal_reserve.ny.nosuchrate","parameters":{},"provider":"federal_reserve"},"method":"POST","parameters":[],"response":{"body":"{\"error\": \"command\", \"names\": []}","encoding":"utf-8","headers":{},"status":404},"url":"https://openbb-session.localhost/run"}],"synthetic":true}

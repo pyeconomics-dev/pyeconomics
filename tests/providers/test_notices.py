@@ -376,6 +376,16 @@ NOTICES: dict[str, Row] = {
         terms_url="https://databento.com/legal/user-agreement",
         checked=dt.date(2026, 12, 22),
     ),
+    "openbb": Row(
+        attribution="Source: the user's own OpenBB installation.",
+        notice=(
+            'Read through OpenBB, which says: "OpenBB does not host or serve '
+            "data.\" Coverage, rate limits and terms of use are the source's own, "
+            "and the user's agreement with it decides what the data may be used for."
+        ),
+        terms_url="https://docs.openbb.co/odp/python/extensions/providers",
+        checked=dt.date(2026, 12, 25),
+    ),
     "toy_json": Row(
         attribution="Source: Toy JSON Agency (a test fixture with invented numbers).",
         notice=(

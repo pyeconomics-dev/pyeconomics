@@ -569,6 +569,9 @@ def _check_auth(info: ProviderInfo, report: _Report) -> None:
         isinstance(terms, Terms)
         and _get(terms, "licence") is LicenceClass.BYOK
         and not (kind is AuthKind.KEY and required is True)
+        # A session's own client holds the user's credential (OpenBB's): the
+        # provider declares none, because pyeconomics never reads it.
+        and not (_get(info, "access") is Access.SESSION and kind is AuthKind.NONE)
     ):
         report.add("auth", "a byok source is on the user's own key: it requires one")
 
