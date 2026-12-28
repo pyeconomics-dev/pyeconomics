@@ -20,18 +20,24 @@ from pyeconomics.core import Registry
 from pyeconomics.core.cards import CURRICULUM_NOTE, ModelCard
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from types import ModuleType
+
+DURATION = "fixed_income.duration"
 
 
 @pytest.fixture
-def generator() -> ModuleType:
+def generator(monkeypatch: pytest.MonkeyPatch) -> Iterator[ModuleType]:
     path = Path(__file__).resolve().parents[2] / "docs" / "_ext" / "model_pages.py"
+    monkeypatch.syspath_prepend(str(path.parent))  # it imports study_paths' notices
     spec = importlib.util.spec_from_file_location("model_pages_test", path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module
+    yield module
+    for name in ("study_paths", "model_pages"):
+        sys.modules.pop(name, None)
 
 
 def test_cards_and_domain_indexes(generator: ModuleType, tmp_path: Path) -> None:
@@ -152,12 +158,22 @@ def test_a_page_lists_its_models_syllabus_tags(
     generator: ModuleType, tmp_path: Path
 ) -> None:
     syllabi = generator.syllabus_loader().load()
-    section = generator.curriculum_section("fixed_income.duration", syllabi)
-    assert section.startswith("2027 CFA® Program topic areas this model relates to")
-    assert "formulas" not in section.split(":\n", 1)[0]
-    assert "- [Level I: Fixed Income](https://www.cfainstitute.org/" in section
-    assert "- [Level II: Fixed Income](https://www.cfainstitute.org/" in section
-    assert section.endswith("see {doc}`/notices`.")
+    section = generator.curriculum_section(DURATION, syllabi)
+    assert section.startswith("This model relates to these topic areas")
+    named = [syllabus for syllabus in syllabi if syllabus.topics_of(DURATION)]
+    for syllabus in named:
+        # One link to the program's own page, its issuer beside it, its notice after.
+        assert section.count(f"]({syllabus.url})") == 1 + sum(
+            other.url == syllabus.url for other in named if other is not syllabus
+        )
+        assert f"- [{syllabus.title}]({syllabus.url}), {syllabus.issuer}: " in section
+    (seed,) = [s for s in named if s.id == "analyst-program-2027"]
+    assert f"{seed.issuer}: Fixed Income (Level I), Fixed Income (Level II)" in section
+    assert section.count("pyeconomics is not affiliated with") == len(
+        {syllabus.issuer for syllabus in named}
+    )
+    assert "cover" not in section
+    assert section.endswith("See {doc}`/notices`.")
     catalog = Registry.from_models(zero_coupon)
     generator.write_pages(tmp_path, catalog, syllabi)
     page = (tmp_path / "fixed_income" / "toy_zero_coupon.md").read_text("utf-8")
@@ -172,4 +188,4 @@ def test_every_registered_models_page_lists_its_tags(generator: ModuleType) -> N
     syllabi = generator.syllabus_loader().load()
     for model_id in registry.ids():
         section = generator.curriculum_section(model_id, syllabi)
-        assert "- [Level " in section, model_id
+        assert "- [2027 CFA® Program](" in section, model_id

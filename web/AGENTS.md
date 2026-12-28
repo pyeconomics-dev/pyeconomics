@@ -214,11 +214,14 @@ From Phase 5 Step 7, which builds navigation, search and the syllabus seed:
   domain or a new generated page joins `DOMAINS` or `sitePages()` and the
   dist tests.
 - `syllabi/` holds `schema.json` and one TOML file per syllabus version:
-  factual topic names, levels, links to the issuing body and model ids only.
+  factual topic names, levels, links to the issuing body, model ids and, in
+  format 2, the weight range the issuer publishes on a public page.
   `scripts/web/syllabi.py` is its one loader, for the site data export
-  (`syllabi.json`) and `docs/_ext/model_pages.py`; it refuses an unknown or
-  non-canonical model id, an unknown topic, a link off the issuer's `site`,
-  any text over 40 characters and any id holding `cfa`. Never store a
+  (`syllabi.json`, which holds only the files `SITE_SYLLABI` names until Phase 7
+  Step 12) and the documentation's model pages and study paths; it refuses an
+  unknown or non-canonical model id, an unknown topic, a link off the issuer's
+  `site`, any text over 40 characters, an issuer's mark in an id or a file name and
+  a file ADR-0016 decision 7 has not cleared. Never store a
   learning outcome, reading title or exam text, and change a mapping only
   with the maintainer's review, recorded in the pull request.
 - No URL path or query value the site writes carries `cfa` (ROADMAP §5,

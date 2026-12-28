@@ -37,7 +37,8 @@ migration guide (ADR-0007):
 - Study paths are generated: `docs/_ext/study_paths.py` writes the git-ignored
   `docs/study-paths/` from `scripts/web/syllabi.py`, one page per level, each
   path carrying the syllabus's neutral id. Its pages hold only the crosswalk's
-  names and links and our own pages; a new issuer's marks join `NOTICES`.
+  names and weights, one link to the program's own page and our own pages; a new
+  issuer's marks join `NOTICES`. A topic no formula serves gives the plan's reason.
 - Each model's documentation page links its web page (`model_pages.web_url`).
   `tests/docs/test_cross_links.py` reads the site's rules from the TypeScript and
   holds the two sets equal, and `web/tests/site/site.test.ts` proves each built

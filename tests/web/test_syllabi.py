@@ -3,10 +3,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for scripts/web/syllabi.py, the one loader of the syllabus crosswalks.
 
-The seed in ``syllabi/`` must load, map every registered model and hold no
-mark in an id; the loader must refuse an unknown model id, an unknown topic,
-a link off the issuing body's site, a marked id and any text longer than a
-topic name, wherever the schema would let it through (ADR-0013 decision 12).
+Every file in ``syllabi/`` must load, and the 2027 seed map every registered
+model; the loader must refuse an unknown model id, an unknown topic, a link off
+the issuing body's site, an issuer's mark in an id or a file name, a file whose
+program is not cleared for publication and any text longer than a topic name,
+wherever the schema would let it through (ADR-0013 decision 12; ADR-0016
+decision 7). The plan beside them has its own tests (``test_plan.py``).
 """
 
 from __future__ import annotations
@@ -42,6 +44,11 @@ def loader() -> ModuleType:
     return module
 
 
+@pytest.fixture(scope="module")
+def syllabi(loader: ModuleType) -> dict[str, Any]:
+    return {syllabus.id: syllabus for syllabus in loader.load()}
+
+
 def seed() -> dict[str, Any]:
     return tomllib.loads(SEED.read_text(encoding="utf-8"))
 
@@ -53,8 +60,19 @@ def problems(loader: ModuleType, document: dict[str, Any]) -> list[str]:
     return result
 
 
-def test_the_seed_loads_and_maps_every_registered_model(loader: ModuleType) -> None:
-    (syllabus,) = loader.load()
+def test_every_cleared_file_loads_and_no_other(
+    loader: ModuleType, syllabi: dict[str, Any]
+) -> None:
+    assert tuple(syllabi) == loader.CLEARED
+    for syllabus in syllabi.values():
+        assert "®" in syllabus.title, syllabus.id
+        assert set(syllabus.models) <= set(registry.ids()), syllabus.id
+
+
+def test_the_seed_loads_and_maps_every_registered_model(
+    syllabi: dict[str, Any],
+) -> None:
+    syllabus = syllabi["analyst-program-2027"]
     assert syllabus.id == "analyst-program-2027"
     assert syllabus.title == "2027 CFA® Program"
     assert sorted(syllabus.models) == sorted(registry.ids())
@@ -68,6 +86,8 @@ def test_the_seed_loads_and_maps_every_registered_model(loader: ModuleType) -> N
     assert [t.id for t in syllabus.topics_of("fixed_income.duration")] == [
         "l1-fixed-income",
         "l2-fixed-income",
+        "l3-portfolio-construction",
+        "l3-portfolio-management-pathway",
     ]
     assert syllabus.level(3).title == "Level III"
 
@@ -90,8 +110,8 @@ def test_the_seed_holds_names_only_and_neutral_ids(loader: ModuleType) -> None:
         assert "cfa" not in identifier.lower()
 
 
-def test_the_json_shape_is_what_the_site_reads(loader: ModuleType) -> None:
-    (syllabus,) = loader.load()
+def test_the_json_shape_is_what_the_site_reads(syllabi: dict[str, Any]) -> None:
+    syllabus = syllabi["analyst-program-2027"]
     document = syllabus.to_json()
     assert set(document) == {
         "id",
@@ -109,6 +129,7 @@ def test_the_json_shape_is_what_the_site_reads(loader: ModuleType) -> None:
         "level": 1,
         "title": "Ethical and Professional Standards",
         "url": syllabus.topics[0].url,
+        "weight": None,
     }
     assert list(document["models"]) == sorted(document["models"])
     json.dumps(document)
@@ -173,11 +194,55 @@ def test_an_extra_field_is_refused(loader: ModuleType) -> None:
     assert any("Additional properties" in problem for problem in found), found
 
 
-def test_a_marked_id_is_refused(loader: ModuleType) -> None:
+MARKS = ("cfa", "cipm", "gips", "garp", "frm", "caia", "cmt", "cqf")
+
+
+def test_the_marks_are_the_ones_the_decision_lists(loader: ModuleType) -> None:
+    assert loader.MARKS == MARKS
+    schema = json.loads(loader.SCHEMA.read_bytes())
+    assert f"(?:{'|'.join(MARKS)})" in schema["$defs"]["id"]["pattern"]
+
+
+@pytest.mark.parametrize("mark", MARKS)
+def test_a_marked_id_or_file_name_is_refused(
+    loader: ModuleType, monkeypatch: pytest.MonkeyPatch, mark: str
+) -> None:
     document = seed()
-    document["topics"][0]["id"] = "cfa-l1-ethics"
+    document["topics"][0]["id"] = f"{mark}-l1-ethics"
     found = problems(loader, document)
     assert any(problem.startswith("topics/0/id") for problem in found), found
+    # The loader refuses it too, whatever the schema says.
+    monkeypatch.setattr(loader, "_schema_problems", lambda _document: [])
+    assert f"id '{mark}-l1-ethics' carries a mark; ids stay neutral" in problems(
+        loader, document
+    )
+    document = seed()
+    document["id"] = f"{mark}-2027"
+    found = loader.check(document, name=f"{mark}-2027", model_ids=registry.ids())
+    assert f"file name '{mark}-2027' carries a mark; file names stay neutral" in found
+
+
+def test_a_format_1_file_stays_valid_and_holds_no_weight(loader: ModuleType) -> None:
+    document = seed()
+    for topic in document["topics"]:
+        topic.pop("weight", None)
+    document["format"] = 1
+    assert problems(loader, document) == []
+    document["topics"][0]["weight"] = [10, 15]
+    assert problems(loader, document) == [
+        "topics/0: False schema does not allow [10, 15]"
+    ]
+    document["format"] = 2
+    assert problems(loader, document) == []
+
+
+@pytest.mark.parametrize("weight", [[14, 11], [11], [11, 101], [11.5, 14], "11-14"])
+def test_a_weight_that_is_no_range_of_percents_is_refused(
+    loader: ModuleType, weight: object
+) -> None:
+    document = seed()
+    document["topics"][0]["weight"] = weight
+    assert problems(loader, document)
 
 
 def test_a_link_off_the_issuers_site_is_refused(loader: ModuleType) -> None:
@@ -206,16 +271,38 @@ def test_structure_problems_are_each_named(loader: ModuleType) -> None:
 def test_load_names_the_file_and_refuses_one_named_for_another_id(
     loader: ModuleType, tmp_path: Path
 ) -> None:
-    (tmp_path / "renamed-2027.toml").write_bytes(SEED.read_bytes())
+    (tmp_path / "quant-program-2026.toml").write_bytes(SEED.read_bytes())
     (tmp_path / "broken.toml").write_bytes(b"format = [")
     with pytest.raises(loader.SyllabusError) as raised:
         loader.load(tmp_path)
     assert raised.value.problems[0].startswith("broken.toml: not TOML")
     assert raised.value.problems[1] == (
-        "renamed-2027.toml: id 'analyst-program-2027' is not the file's name "
-        "'renamed-2027'"
+        "quant-program-2026.toml: id 'analyst-program-2027' is not the file's name "
+        "'quant-program-2026'"
     )
     assert "2 problem(s) in syllabi/" in str(raised.value)
+
+
+def test_a_file_whose_program_is_not_cleared_is_refused(
+    loader: ModuleType, tmp_path: Path
+) -> None:
+    text = SEED.read_text("utf-8").replace("analyst-program-2027", "risk-program-2027")
+    (tmp_path / "risk-program-2027.toml").write_bytes(text.encode("utf-8"))
+    with pytest.raises(loader.SyllabusError) as raised:
+        loader.load(tmp_path)
+    assert raised.value.problems == (
+        (
+            "risk-program-2027.toml: its program is not cleared for publication "
+            "(ADR-0016 decision 7)"
+        ),
+    )
+
+
+def test_the_plan_beside_the_files_is_no_syllabus(
+    loader: ModuleType, tmp_path: Path
+) -> None:
+    (tmp_path / "plan.toml").write_bytes(b"not a syllabus")
+    assert loader.load(tmp_path) == ()
 
 
 def test_load_takes_the_registry_by_default_and_given_ids_otherwise(
@@ -223,4 +310,4 @@ def test_load_takes_the_registry_by_default_and_given_ids_otherwise(
 ) -> None:
     with pytest.raises(loader.SyllabusError, match="not a registered model"):
         loader.load(model_ids=["fixed_income.duration"])
-    assert loader.load(model_ids=registry.ids())[0].id == "analyst-program-2027"
+    assert loader.load(model_ids=registry.ids()) == loader.load()

@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pyeconomics.dev/syllabi/schema.json",
-  "$comment": "syllabi/schema.json. The format of one syllabus version (ROADMAP section 4 7.1; ADR-0013 decision 12): factual topic names, levels, links to the issuing body and the model ids each topic implements. No learning-outcome wording, reading title or exam content: every text field is at most a topic name long, and ids never carry a mark. scripts/web/syllabi.py validates each TOML file against it.",
+  "$comment": "syllabi/schema.json. The format of one syllabus version (ROADMAP section 4 7.1; ADR-0013 decision 12): factual topic names, levels, links to the issuing body and, per model id, the topics it relates to. Format 2 (ADR-0016) adds each topic's weight, only where the issuer publishes it on a public page; a format 1 file stays valid. No learning-outcome wording, reading title or exam content: every text field is at most a topic name long, and ids never carry an issuer's mark. scripts/web/syllabi.py validates each syllabus file against it; plan.toml has plan.schema.json.",
   "title": "A syllabus version mapped to pyeconomics models",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "id", "title", "issuer", "site", "url", "checked", "levels", "topics", "models"],
   "properties": {
     "format": {
-      "description": "The format of this file; changes only with an incompatible change.",
-      "const": 1
+      "description": "The format of this file: 2 where a topic may carry a weight.",
+      "enum": [1, 2]
     },
     "id": {
       "description": "The syllabus version's neutral id: the file's name without .toml.",
@@ -65,12 +65,19 @@
           "id": { "$ref": "#/$defs/id" },
           "level": { "type": "integer", "minimum": 1, "maximum": 10 },
           "title": { "$ref": "#/$defs/text" },
-          "url": { "$ref": "#/$defs/url" }
+          "url": { "$ref": "#/$defs/url" },
+          "weight": {
+            "description": "The least and most of the level's exam it weighs, in percent; the same number twice for a fixed weight.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "integer", "minimum": 0, "maximum": 100 }
+          }
         }
       }
     },
     "models": {
-      "description": "Per model id, the ids of the topics it implements.",
+      "description": "Per model id, the ids of the topics it relates to.",
       "type": "object",
       "maxProperties": 2000,
       "propertyNames": {
@@ -86,12 +93,18 @@
       }
     }
   },
+  "if": { "properties": { "format": { "const": 1 } } },
+  "then": {
+    "properties": {
+      "topics": { "items": { "properties": { "weight": false } } }
+    }
+  },
   "$defs": {
     "id": {
-      "description": "A neutral slug: lowercase words joined by hyphens, never a mark.",
+      "description": "A neutral slug: lowercase words joined by hyphens, never an issuer's mark.",
       "type": "string",
       "maxLength": 40,
-      "pattern": "^(?!.*cfa)[a-z0-9]+(?:-[a-z0-9]+)*$"
+      "pattern": "^(?!.*(?:cfa|cipm|gips|garp|frm|caia|cmt|cqf))[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "text": {
       "description": "A name, no longer than a topic name: never a learning outcome or reading title.",

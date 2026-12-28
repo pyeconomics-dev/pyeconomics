@@ -450,6 +450,18 @@ describe("navigation", () => {
   });
 });
 
+describe("programs whose issuers have not cleared their names", () => {
+  // scripts/web/syllabi.py UNCLEARED_NAMES, held equal by tests/docs/test_program_names.py
+  // (ADR-0016 decision 7).
+  const UNCLEARED =
+    /\b(?:CAIA|Chartered Alternative Investment Analyst|FRM|Financial Risk Manager|GARP|Global Association of Risk Professionals)\b/;
+
+  it("are named on no page", () => {
+    const found = DOCUMENTS.filter((file) => UNCLEARED.test(readFileSync(join(DIST, file), "utf8")));
+    expect(found).toEqual([]);
+  });
+});
+
 describe("CFA Institute's marks", () => {
   it("never puts cfa in a path or query value of the site's own URLs", () => {
     const found: string[] = [];

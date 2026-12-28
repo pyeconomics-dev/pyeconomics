@@ -35,7 +35,13 @@ describe("the seed", () => {
 
   it("gives each model its topics in the file's order", () => {
     const topics = topicsOf("asset_pricing.factor_regression", syllabusData).map(({ topic }) => topic.id);
-    expect(topics).toEqual(["l1-equities", "l1-portfolio-construction", "l2-quantitative-methods", "l2-portfolio-construction"]);
+    expect(topics).toEqual([
+      "l1-equities",
+      "l1-portfolio-construction",
+      "l2-quantitative-methods",
+      "l2-portfolio-construction",
+      "l3-portfolio-management-pathway",
+    ]);
     expect(topicsOf("no.such_model", syllabusData)).toEqual([]);
   });
 });
@@ -142,8 +148,8 @@ describe("related models", () => {
       MODELS,
       syllabusData,
     ).map((other) => other.id);
-    // Both Fixed Income topics of duration are shared by credit_spread and curve_bootstrap.
-    expect(related.slice(0, 2).sort()).toEqual(["fixed_income.credit_spread", "fixed_income.curve_bootstrap"]);
+    // Convexity shares duration's four topic areas, and credit_spread three of them.
+    expect(related.slice(0, 2)).toEqual(["fixed_income.convexity", "fixed_income.credit_spread"]);
   });
 });
 

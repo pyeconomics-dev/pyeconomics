@@ -35,10 +35,10 @@ directory, ``web/src/data/generated/`` by default:
   profile's fields with whether hosted mode can serve each one (a field whose
   concept has a hosted-safe source), so a calculator offers live data only
   where the hosted site can read it (ADR-0013 decision 11). Sorted by id;
-- ``syllabi.json``: every syllabus crosswalk in ``syllabi/`` (the 2027 CFA®
-  Program seed first), its levels, topics and the models each topic covers,
-  through ``scripts/web/syllabi.py``, which refuses an unknown model id and any
-  text longer than a topic name (ADR-0013 decision 12);
+- ``syllabi.json``: each syllabus crosswalk in ``syllabi/`` the site reads
+  (``SITE_SYLLABI``), its levels, its topics with their weights and the topics
+  each model relates to, through ``scripts/web/syllabi.py``, which refuses an
+  unknown model id and any text longer than a topic name (ADR-0013 decision 12);
 - ``golden.json``: every golden case (``tests/golden/``, read with
   ``tomllib``) with its inputs as JSON and the answer the Python API gives in
   this environment: the status and the canonical bytes of the result, or of
@@ -351,8 +351,15 @@ def syllabus_loader() -> ModuleType:
     return module
 
 
+#: The syllabus files the site reads, of those ADR-0016 decision 7 has cleared (the
+#: loader refuses any other). The ``/models/`` filters read one syllabus, and
+#: ``web/src/lib/catalog.ts`` refuses a second, until Phase 7 Step 12 adds a
+#: syllabus filter and removes this list.
+SITE_SYLLABI: Final = ("analyst-program-2027",)
+
+
 def syllabi_document() -> dict[str, Any]:
-    """Describe every syllabus crosswalk, sorted by id.
+    """Describe each syllabus crosswalk the site reads, sorted by id.
 
     Raises
     ------
@@ -362,7 +369,9 @@ def syllabi_document() -> dict[str, Any]:
     syllabi = syllabus_loader().load()
     return {
         "format": SITE_DATA_FORMAT,
-        "syllabi": [syllabus.to_json() for syllabus in syllabi],
+        "syllabi": [
+            syllabus.to_json() for syllabus in syllabi if syllabus.id in SITE_SYLLABI
+        ],
     }
 
 

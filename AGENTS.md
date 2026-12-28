@@ -108,7 +108,8 @@ web/               the Astro site (Phase 5, ADR-0013 decision 2): its own Node
                    Vitest and tests/e2e Playwright
 syllabi/           syllabus crosswalks: a JSON Schema and one TOML file per
                    syllabus version; Phase 5 seeds the 2027 CFA Program
-                   (decision 12), Phase 7 adds the rest
+                   (decision 12), Phase 7 adds the rest and plan.toml, the
+                   catalog plan, with its own schema
 packages/pyeconomics-app/  the uv workspace member whose wheel carries only
                    the built site, behind the [app] extra (decision 16)
 planning/          roadmodel's planning kit, re-exported by its updater: never edit

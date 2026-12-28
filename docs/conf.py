@@ -44,6 +44,7 @@ extensions = [
     "in_browser",
     "model_pages",
     "study_paths",
+    "program_names",
     "provider_pages",
     "referrals",
     "concept_pages",

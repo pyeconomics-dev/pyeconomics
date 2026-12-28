@@ -17,10 +17,17 @@ What a batch builds:
   the plan assigns to it, at most twenty, in the plan's order. In the same pull
   request it moves each finished entry from `planned` to `implemented`, and an
   entry it cannot finish to a later batch, with the reason. It adds no entry of its
-  own. The plan and the registry agree (the agreement test, Step 6).
+  own. The plan and the registry agree: `load_plan()` refuses it otherwise, and
+  `tests/web/test_plan.py` runs it. A built entry's title, evidence and topics are
+  its model's and the syllabus files', word for word.
+- **Targets (6).** An entry names a target's topic exactly when it counts towards
+  the target, and its batch comes before the target's release. A family that only
+  touches a topic (the canon's exchange-rate models, say) names no topic until its
+  model maps it. A topic no formula serves is listed under `unserved` with its
+  reason.
 - **Ids and packages (3).** An entry is a family of related formulas, built as one
   model with calculations. Its id has exactly two parts, whatever package holds the
-  module (`plan.schema.json`, Step 6). A subpackage is only a place for files, for
+  module (`syllabi/plan.schema.json`). A subpackage is only a place for files, for
   three or more related modules, listed in the domain's own `__all__`. A released
   model's module never moves. `micro` and `alternatives` turn live with their first
   model: an entry point, `planned: null` in `paths.ts` and a gallery script. A new
@@ -37,8 +44,11 @@ What a batch builds:
   and the card's formulas, never the implementation or the expected value). The
   plan records the kind, the library's version or the evaluator's model, the date,
   the model's version and the cases. The loader refuses `verified` when a case has
-  no check or the model's version has moved (Step 6). Never record a check that
-  did not run. A batch also completes the checks of its domain's older models.
+  no check, and any check when the model's version has moved. An oracle covers a
+  case only when a marked test computes that case's own inputs with the library: a
+  test over drawn inputs covers none, which is why no model was `verified` when
+  Step 6 wrote the plan. Never record a check that did not run. A batch also
+  completes the checks of its domain's older models.
 - **Sources (7, 14).** A golden case cites a source a reader can obtain, checked
   against the publisher or Crossref, never memory. No card, example, golden case or
   worked example derives from any program's curriculum, questions or examples
@@ -85,7 +95,15 @@ How a program is named (7):
   card, tag, tool description, release note or changelog entry, and has no file in
   `syllabi/`: the plan counts its families under a neutral target id. An issuer's
   answer is recorded in `docs/operations/permissions.md`, and clearing a program is
-  a change to the loader's list of cleared files (Step 6), never to a page alone.
+  a change to `scripts/web/syllabi.py`, never to a page alone: its file joins
+  `CLEARED`, its names leave `UNCLEARED_NAMES` and its notice joins `NOTICES`.
+  Every built page is read for those names (`docs/_ext/program_names.py`, which
+  fails the documentation build, and `web/tests/site/`), and the loader refuses any
+  issuer's mark (`MARKS`) in an id, a file name or the plan.
+- **Files that wait** (amendment of 2026-12-27): the CMT® Program's file joins in
+  Step 28 and the CIPM® one in Step 32, each once a person has confirmed its names,
+  whose date goes in `checked`. Until then no page names either. The 2026 CFA®
+  Program gets no file, and no file carries exam weights, though format 2 can.
 - The conditions: the name as an adjective, its symbol at the first and most
   prominent use on each page, the issuer named, one plain text link, the notice
   `NOTICES` holds, no logo, and no mark in an id, a path, a query or a file name. A

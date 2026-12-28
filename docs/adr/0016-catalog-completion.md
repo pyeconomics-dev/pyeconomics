@@ -8,6 +8,10 @@
 - Extends: ADR-0003 (permanent ids, minor releases), ADR-0004 (the licence
   allowlist), ADR-0012 decisions 13 and 14 (the MCP server's tools) and ADR-0013
   decision 12 (the syllabus seed), by addition
+- Amended 2026-12-27 (syllabus files, Phase 7 Step 6): the 2026 CFA® Program
+  gets no file, the CIPM® file waits for Step 32 and the CMT® file for Step 28,
+  and no file carries exam weights. See "Amendment of 2026-12-27" under decision
+  7.
 
 ## Context and problem
 
@@ -380,6 +384,28 @@ downloaded into the repository.
 
 **Sources.** [S1] to [S10]; `docs/operations/counsel-review.md`;
 `docs/operations/permissions.md`.
+
+#### Amendment of 2026-12-27: the files that wait
+
+This decision had a person confirm the topic names of three programs at Step 6,
+because no agent may open the two issuers' sites. The maintainer decided there
+that the files can wait:
+
+- **The 2026 CFA® Program gets no file.** The 2027 outline succeeds it, and no
+  target, batch or page depends on it.
+- **The CIPM® file joins in Step 32**, the performance batch, before Step 35's
+  release needs it. Until then the plan counts that target's families under its
+  neutral id, as it does for a program that is not cleared.
+- **The CMT® file joins in Step 28**, the batch that builds the first trend
+  models. It has no target.
+- **Both programs stay cleared.** Without a file no page names them. A person
+  still confirms the names before a file joins, and its `checked` holds that
+  date.
+- **No file carries exam weights.** Format 2 can hold them; the maintainer chose
+  names only.
+- **The 2027 file's names were not checked again.** They stand as they have
+  since 2026-11-02, the date its `checked` keeps, so the consequence above that
+  a person confirms them at Step 6 does not hold.
 
 ### 8. The worked-example contract
 

@@ -7,6 +7,8 @@ assumptions, limitations and sources, and verify results independently.
 
 CFA® and Chartered Financial Analyst® are registered trademarks owned by CFA Institute. pyeconomics is not affiliated with, endorsed by, or a Prep Provider of CFA Institute.
 
+CQF® is a trademark owned by CQF Institute. pyeconomics is not affiliated with, endorsed by, or reviewed by CQF Institute or Fitch Learning.
+
 Data comes from each source under its own terms, and its attribution and required
 notices travel with it into every result, table and file. pyeconomics.dev lists every
 source with its licence class and notices on
