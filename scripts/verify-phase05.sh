@@ -277,8 +277,24 @@ elif n == 7:
     agents = text("AGENTS.md")
     for entry in ("web/ ", "syllabi/ ", "packages/pyeconomics-app/ "):
         assert re.search(r"^" + re.escape(entry), agents, re.M), entry
-    for heading in ("Web rules", "Snapshot rules", "Observability rules", "Growth signal rules", "Legal and trust rules", "Design rules"):
-        assert re.search(r"^## " + heading + r"\s*$", agents, re.M), heading
+    # The rules moved to topic files: the root keeps each heading and names the
+    # file under it, and the file holds the rules under the same heading.
+    for heading, path in {
+        "Web rules": "web/AGENTS.md",
+        "Snapshot rules": "docs/agents/snapshots.md",
+        "Observability rules": "docs/agents/observability.md",
+        "Growth signal rules": "docs/agents/growth-signals.md",
+        "Legal and trust rules": "AGENTS.md",
+        "Design rules": "docs/agents/design.md",
+    }.items():
+        section = re.search(r"^## " + heading + r"\s*\n(.*?)(?=^## |\Z)", agents, re.M | re.S)
+        assert section, heading
+        rules = section[1]
+        if path != "AGENTS.md":
+            assert f"`{path}`" in rules, f"{heading} does not name {path}"
+            assert re.match(r"# " + heading + r"\s*\n", text(path)), path
+            rules = text(path)
+        assert re.search(r"^- ", rules, re.M), f"{heading} holds no rule"
 # Step 3: web foundation.
 elif n == 8:
     assert git("ls-files", "--", "web/package.json") and git("ls-files", "--", "web/package-lock.json")

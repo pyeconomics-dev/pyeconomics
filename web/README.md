@@ -137,7 +137,7 @@ the Access application and the token are in
 
 ## Rules
 
-The web rules in [AGENTS.md](../AGENTS.md) govern this directory: one policy
+The web rules in [AGENTS.md](AGENTS.md) govern this directory: one policy
 from `csp.config.ts`, never loosened by a page; no third-party script; no
 secret in the bundle; formulas as MathML; `dependencies` only for what ships to
 browsers.

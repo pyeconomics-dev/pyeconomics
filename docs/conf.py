@@ -82,6 +82,8 @@ exclude_patterns = [
     "examples/**",
     "roadmap/**",
     "adr/**",
+    # The coding agents' topic rules, which root AGENTS.md lists.
+    "agents/**",
     "releases/**",
     "operations/**",
     # The site's design record and dogfooding protocol (Phase 5 Step 17).
