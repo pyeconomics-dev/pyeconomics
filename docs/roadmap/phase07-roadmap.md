@@ -62,11 +62,12 @@ The phase lands in 46 layers:
    ran with, exports that follow the displayed run, one availability rule across
    the explorer, the data list and the concept pages, and reflow from 320 px
    (findings 19, 20, 25, 26, 32).
-6. **Syllabus crosswalks and the catalog plan (7B)** — the 2026 CFA Program
-   file, the 2027 file completed, and the FRM, CAIA, CIPM, CMT and CQF files in
-   the same format; `syllabi/plan.toml`, every formula family planned with its
-   batch or its deferral; the 0.2.x wishlist mapped; the coverage matrix reading
-   the plan's statuses.
+6. **Syllabus crosswalks and the catalog plan (7B)** — the 2027 CFA Program
+   file's mapping completed and the CQF file beside it, in one format;
+   `syllabi/plan.toml`, every formula family planned with its batch or its
+   deferral; the 0.2.x wishlist mapped; the coverage matrix reading the plan's
+   statuses. (Amended 2026-12-27: the CMT file joins in Step 28 and the CIPM
+   file in Step 32; the 2026 CFA Program gets none.)
 7. **Design system (7A)** — the type, colour, spacing and interaction rules
    ADR-0015 accepts, as tokens and a component kit for the three layouts in both
    themes, with touch-target, focus, motion and late-font checks, for the site
@@ -3800,9 +3801,9 @@ conversation per phase-boundary hygiene.
 
 ---
 
-## Step 6 — 7B Syllabus Crosswalks and the Catalog Plan
+## Step 6 — 7B Syllabus Crosswalks and the Catalog Plan ✅
 
-**Status:** Not started
+**Status:** Complete — PR #593 (2026-12-27)
 
 > **Goal:** Complete the crosswalks and write the plan every batch builds to
 > (ROADMAP §4 7.1 and 7.5; ADR-0016 decisions 1, 2, 3, 6, 7 and 15): the 2027
@@ -3821,6 +3822,13 @@ conversation per phase-boundary hygiene.
 > table given an entry; and a test that fails when the plan and the registry
 > disagree. Parent: ROADMAP §4 7.1, 7.2 and 7.5; §5 "Legal & brand guardrails".
 
+> Amended 2026-12-27, during the step, by the maintainer's decision: the 2026
+> CFA® Program gets no file; the CIPM® file waits for Step 32 and the CMT® file
+> for Step 28, where a person confirms their names; no file carries weight
+> ranges; and the 2027 file's names were not checked again, so its `checked`
+> stays 2026-11-02 (ADR-0016, amendment of 2026-12-27). Where the goal and the
+> task below ask for more, this note governs.
+
 **Branch:** `feature/phase07-step6-crosswalks`
 
 **Deploys:** staging — the merge's `deploy-staging.yml` run serves the 2027
@@ -3828,27 +3836,11 @@ file's completed mappings on `/coverage/`; Read the Docs `latest` builds the
 study-path pages of every syllabus decision 7 has cleared
 (`docs/_ext/study_paths.py`).
 
-|               |          | Cost              | Balanced          | Quality           |
-| ------------- | -------- | ----------------- | ----------------- | ----------------- |
-| **Pick**      | Model    | **GPT-6.3 Astra** | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
-|               | Platform | Codex             | Codex             | Codex             |
-|               | Level    | Low               | High              | XHigh             |
-|               | ECI      | ≈169.9            | ≈172.3            | ≈173.5            |
-|               | Price    | $8.57/1M          | $9.29/1M          | $10.44/1M         |
-| **Runner‑up** | Model    | **Gemini Carbon** | **Gemini Carbon** | **Gemini Carbon** |
-|               | Platform | Antigravity       | Antigravity       | Antigravity       |
-|               | Level    | Low               | Medium            | High              |
-|               | ECI      | ≈166.7            | ≈167.9            | 169.1             |
-|               | Price    | $4.67/1M          | $9.59/1M          | $22.80/1M         |
-| **Backup**    | Model    | **Fable 5.2**     | **Fable 5.2**     | **Fable 5.2**     |
-|               | Platform | Claude Code       | Claude Code       | Claude Code       |
-|               | Level    | Low               | High              | XHigh             |
-|               | ECI      | ≈167.7            | ≈170.1            | ≈171.3            |
-|               | Price    | $12.81/1M         | $14.20/1M         | $17.81/1M         |
-
-Ranked for knowledge, high complexity. Price: list $ per 1M tokens (3 in : 1
-out), the output part scaled by the tokens the model writes at that level. ≈
-estimated from the model's measured levels or its previous version's.
+| Setting  | Value       |
+| -------- | ----------- |
+| Model    | Opus 5.6    |
+| Platform | Claude Code |
+| Effort   | XHigh       |
 
 **Conversation:** New
 
@@ -3857,6 +3849,11 @@ estimated from the model's measured levels or its previous version's.
 > XHigh; Cost Runner-up was Sonnet 5.5; Balanced Runner-up was GPT-6.2 Sol;
 > Quality Runner-up was GPT-6.3 Astra; Cost Backup was Gemini Neon; Balanced
 > Backup was Gemini Neon; Quality Backup was Gemini Neon.
+
+> Settings updated 2026-12-27: was GPT-6.3 Astra · Low, High and XHigh as the
+> Cost, Balanced and Quality Picks; Gemini Carbon · Low, Medium and High as the
+> Runners-up; and Fable 5.2 · Low, High and XHigh as the Backups. The maintainer
+> chose to run the step on Opus 5.6, which was in none of its cells.
 
 **Model rationale:** Knowledge is PRIMARY and planning SECONDARY: six issuers'
 published outlines read into factual topic lists, and a plan of several hundred
@@ -4350,13 +4347,12 @@ on. New conversation per phase-boundary hygiene.
 
 ### Step 6 acceptance criteria
 
-- `syllabi/` holds the 2026 and 2027 CFA® Program, CIPM®, CMT® and CQF® files,
-  and the FRM® and CAIA® files only if their issuers have answered, each with
-  the date a person confirmed its names (or, for the CQF®, the date its page was
-  read) in `checked`, weight ranges only where an issuer publishes them there,
-  no module, reading or learning-outcome title, neutral ids, and each issuer's
-  notice in `NOTICES`; the loader refuses every issuer's mark in an id, a file
-  name or the plan, under a test.
+- `syllabi/` holds the 2027 CFA® Program and CQF® files, and the FRM® and CAIA®
+  files only if their issuers have answered; `checked` holds the date each
+  file's names were read, which stays 2026-11-02 for the 2027 file (amended
+  2026-12-27, above); no module, reading or learning-outcome title, neutral ids,
+  and each issuer's notice in `NOTICES`; the loader refuses every issuer's mark
+  in an id, a file name or the plan, under a test.
 - One list of the files decision 7 has cleared is read by the site export and
   the docs alike, and no program awaiting its issuer's answer is named on a
   page, under a test.
@@ -4369,15 +4365,15 @@ on. New conversation per phase-boundary hygiene.
   every golden case, `verified`, and the pull request gives the count;
   stock-to-flow is scheduled to Step 44 as `rejected`; the agreement test
   passes.
-- The maintainer's confirmation of the names and review of the mappings and the
-  plan are recorded in the pull request; the site's `syllabi.json` still holds
-  the 2027 file alone, and the docs build a study path for every level of every
-  cleared file.
+- The maintainer's decision on the names and review of the mappings and the plan
+  are recorded in the pull request; the site's `syllabi.json` still holds the
+  2027 file alone, and the docs build a study path for every level of every
+  file.
 - **Deployed & verified:** the `deploy-staging.yml` run on this step's merge
   commit succeeded, and through the edge with the Access service token staging's
   `/coverage/` shows the 2027 file's completed mappings; Read the Docs' `latest`
-  build of the merge commit shows a study path for each syllabus decision 7 has
-  cleared, with its issuer's notice, and none for a program awaiting an answer.
+  build of the merge commit shows a study path for each syllabus file, with its
+  issuer's notice, and none for a program awaiting an answer.
 - **Security gate clean** (always the final criterion): the pre-commit security
   gate passed on this step's diff — secret/PII scan clean, SAST clean,
   dependency audit clean — and no syllabus file or plan entry holds an issuer's
@@ -6121,9 +6117,10 @@ hygiene.
       three to five published values and a complete worked example
       for each. Its "More information" fixes how a page's question
       is worded and names the first Field Guide pages.
-    - Step 6 added the cleared syllabi (CFA® Program 2026 and
-      2027, CIPM®, CMT® and CQF®; FRM® and CAIA® only once their
-      issuers answer) and the catalog plan, with one list of the
+    - Step 6 added the cleared syllabi (the 2027 CFA® Program and
+      the CQF®; CMT® joins in Step 28 and CIPM® in Step 32, FRM®
+      and CAIA® only once their issuers answer) and the catalog
+      plan, with one list of the
       files ADR-0016 decision 7 has cleared for publication
       (`scripts/web/syllabi.py`);
       `docs/_ext/study_paths.py` generates `docs/study-paths/` for
@@ -14622,6 +14619,20 @@ the arithmetic does not need. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
+      Add the CMT® Program's file, which Step 6 left to this batch
+      (ADR-0016, amendment of 2026-12-27). At kickoff, in the one
+      batched request, ask the maintainer, or a person they name, to
+      confirm or correct the names of its knowledge domains in the
+      issuer's latest program guide, link given; names only, no
+      weights, and no agent opens cmtassociation.org. Write the file
+      under a neutral id with that date in `checked`, map every
+      model and plan entry that relates to it, add its id to
+      `CLEARED`, and put decision 7's notice in `NOTICES` and
+      `docs/notices.md`. Without that confirmation the file waits
+      again, by an edit to this roadmap, and the batch does not.
+    </requirement>
+
+    <requirement>
       Map each entry in every syllabus file whose topics it serves
       and ask the maintainer to review the mappings together,
       once, recording their answer in the pull request; regenerate
@@ -14666,6 +14677,8 @@ the arithmetic does not need. New conversation per phase-boundary hygiene.
 - `alternatives` is live, with its gallery script, the staging health run after
   the merge checked its golden case, and every waterfall's variant is on its
   card and held by a golden case for each variant it offers.
+- The CMT® Program's file is in `syllabi/` with the date a person confirmed its
+  names, or an edit to this roadmap says which step it waits for.
 - The maintainer's review of the syllabus mappings is recorded in the pull
   request, the snapshots are reviewed, and the batch's measured CI cost keeps
   the projection within ADR-0016's budget.
@@ -16565,6 +16578,22 @@ examples make unnecessary. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
+      Add the CIPM® file, which Step 6 left to this batch (ADR-0016,
+      amendment of 2026-12-27) and Step 35's release needs. At
+      kickoff, in the one batched request, ask the maintainer, or a
+      person they name, to confirm or correct its topic names at
+      both levels on the issuer's exam page, link given; names only,
+      no weights, and no agent opens cfainstitute.org. Write the
+      file under a neutral id with that date in `checked`, name it
+      as the plan target's `syllabus`, give every entry that counts
+      towards the target its topics, whatever its domain, add its id
+      to `CLEARED`, and put decision 7's wording with CIPM® in
+      `NOTICES`, `docs/notices.md` and, where the site names it, its
+      own notice. Without that confirmation the file waits again, by
+      an edit to this roadmap, and the batch does not.
+    </requirement>
+
+    <requirement>
       Map each entry in every syllabus file whose topics it serves
       and ask the maintainer to review the mappings together,
       once, recording their answer in the pull request; regenerate
@@ -16608,6 +16637,8 @@ examples make unnecessary. New conversation per phase-boundary hygiene.
   no dist-test, accessibility or CSP failure.
 - Every linking method reproduces its paper's example and sums to the
   multi-period excess return under a property test.
+- The CIPM® file is in `syllabi/` with the date a person confirmed its names,
+  the plan's target names it, and every topic it holds has an entry or a reason.
 - The maintainer's review of the syllabus mappings is recorded in the pull
   request, the snapshots are reviewed, and the batch's measured CI cost keeps
   the projection within ADR-0016's budget.
@@ -24019,7 +24050,7 @@ workflow above maps directly to the corresponding row below.
 | 3    | ADR-0015: website experience  | Opus 5.6      | Complete — PR #574 |
 | 4    | ADR-0016: catalog completion  | Opus 5.6      | Complete — PR #577 |
 | 5    | Stale results + availability  | Opus 5.6      | Complete — PR #585 |
-| 6    | Crosswalks + catalog plan     | GPT-6.3 Astra | Not started |
+| 6    | Crosswalks + catalog plan     | Opus 5.6      | Complete — PR #593 |
 | 7    | Design system                 | Fable 5.2     | Not started |
 | 8    | The catalog at scale          | GPT-6.3 Astra | Not started |
 | 9    | Navigation + footer           | GPT-6.3 Astra | Not started |
@@ -24766,7 +24797,8 @@ whatever is still open here.
     with the maintainer's decision.
 - From Step 4 (ADR-0016 decision 7; `docs/operations/permissions.md`):
   - #579, letter 9 to GARP, not sent until the maintainer copies the address
-    from GARP's site — Step 6's kickoff asks for it;
+    from GARP's site — Step 6 asked and it can wait; the next kickoff that asks
+    is Step 27's, whose release is the first to decide on an unanswered letter;
   - #578, letter 10 to the CAIA Association, sent 2026-12-25 — the first step
     that runs on or after 2027-01-24 reads the mail and drafts the one
     follow-up; Steps 27, 35 and 45 ask the maintainer to decide where either
@@ -24780,7 +24812,9 @@ whatever is still open here.
   - the Orphanides rule is `macro.policy_rule`'s first-difference form already,
     so Step 41 builds no second one;
   - no registered model has a check on every golden case, so all 50 start as
-    `implemented`, and the batch of each domain completes their checks.
+    `implemented`, and the batch of each domain completes their checks;
+  - the CMT® file joins in Step 28 and the CIPM® file in Step 32, each once a
+    person has confirmed its names (ADR-0016, amendment of 2026-12-27).
 - Contract additions under the contract-change rule: none yet; each step that
   makes one records it here with the step that owns it.
 

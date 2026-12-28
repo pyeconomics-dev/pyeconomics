@@ -507,11 +507,10 @@ def test_every_target_is_planned_and_every_family_comes_before_its_release(
         assert all(e.batch < target.release for e in entries if e.batch), target.id
 
 
-def test_a_target_without_a_syllabus_file_is_an_uncleared_programs(plan: Any) -> None:  # noqa: ANN401
+def test_a_target_names_its_syllabus_file_once_it_has_one(plan: Any) -> None:  # noqa: ANN401
     files = {path.stem for path in loader.SYLLABI.glob("*.toml")}
     for target in plan.targets:
-        if target.syllabus is None:
-            assert target.id not in files | set(loader.CLEARED)
+        assert (target.id in files) == (target.syllabus == target.id), target.id
 
 
 def test_every_wishlist_item_and_prototype_has_an_entry(plan: Any) -> None:  # noqa: ANN401

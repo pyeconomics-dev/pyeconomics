@@ -1653,6 +1653,12 @@ Gemini (web / app) at Medium, and the Balanced Pick is Gemini 4 Neon on Gemini
 > only when an independent check covers every golden case (ADR-0016 decisions 1,
 > 2 and 7).
 
+> Amended 2026-12-27 (Phase 7 Step 6): the 2026 CFA Program gets no file,
+> because the 2027 outline succeeds it. The CIPM file joins with the performance
+> batch (Step 32) and the CMT file with the first alternatives batch (Step 28),
+> each once a person has confirmed its names. No file carries weight ranges
+> (ADR-0016, amendment of 2026-12-27).
+
 #### 7.2 Domain batches
 
 Each domain is a subpackage and a web-navigation section. The batches ship

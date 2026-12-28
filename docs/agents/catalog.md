@@ -100,6 +100,10 @@ How a program is named (7):
   Every built page is read for those names (`docs/_ext/program_names.py`, which
   fails the documentation build, and `web/tests/site/`), and the loader refuses any
   issuer's mark (`MARKS`) in an id, a file name or the plan.
+- **Files that wait** (amendment of 2026-12-27): the CMT® Program's file joins in
+  Step 28 and the CIPM® one in Step 32, each once a person has confirmed its names,
+  whose date goes in `checked`. Until then no page names either. The 2026 CFA®
+  Program gets no file, and no file carries exam weights, though format 2 can.
 - The conditions: the name as an adjective, its symbol at the first and most
   prominent use on each page, the issuer named, one plain text link, the notice
   `NOTICES` holds, no logo, and no mark in an id, a path, a query or a file name. A

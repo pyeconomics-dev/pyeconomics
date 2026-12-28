@@ -56,7 +56,8 @@ GOLDEN: Final = ROOT / "tests" / "golden"
 MAX_TEXT: Final = 40
 
 #: The syllabus files ADR-0016 decision 7 has cleared for publication, by id. The
-#: site export and the documentation read no other: :func:`load` refuses one.
+#: site export and the documentation read no other: :func:`load` refuses one. A
+#: file of a cleared program joins once a person has confirmed its names.
 CLEARED: Final = (
     "analyst-program-2027",
     "quant-program-2026",
