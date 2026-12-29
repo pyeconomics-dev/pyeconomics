@@ -184,6 +184,54 @@ slow connection would then never show the face the design is built on, and becau
 test or a baseline would be drawn in whichever font won a race of a tenth of a
 second. Issue #359 keeps the question open with these numbers.
 
+#### Measured again in Phase 7 Step 7 (2026-12-29)
+
+Issue #359 asked for the platforms no session had, and issue #409 had found a page
+that moved at a width no check held. `web/scripts/late-font-probe.ts` is the
+instrument: it serves the build, holds every font file back a second and a half, and
+opens eight pages (the six above, the bond-pricing page of #409 and the regression
+page of #359's later comment) in Chromium and in WebKit, in a desktop's window, a
+window 820 wide, and under a phone's and a tablet's emulation. It prints the browser's
+own cumulative layout shift where the browser reports one (Chromium) and, for every
+browser, the same quantity worked out from where each element stood before and after
+the fonts arrived; in Chromium the two agree to within 0.03. The workflow
+`late-fonts.yml` runs it on Linux and on macOS.
+
+**What was wrong, and is fixed.**
+
+- **The reading measure was in `ch`.** `ch` is the width of the zero of whichever
+  font is drawn. The fallback faces are scaled to Literata's width over running
+  text, but their figures are not Literata's: Georgia's zero, scaled, is 10.48
+  pixels wide at 16 and Literata's is 9.27, 13% less. A box 68ch wide was 713 pixels
+  until the font arrived and 630 after, and every paragraph, list and heading it
+  bound was set again. That, not the faces' fit, was most of what a late font moved
+  wherever a page was wider than its measure: 0.223 and 0.319 on two model pages in
+  a window 820 wide, on Windows, where the faces had been thought to fit. The
+  measure is the same 68 characters, written in rem (`--measure-reading`), and no
+  width in a stylesheet is in `ch` (`tests/unit/tokens.test.ts`).
+- **The trail from the home page wrapped in one face only** (#409). On a phone 412
+  wide the bond-pricing page's trail took two lines in the fallback face and one in
+  Literata, and the page moved up 24 pixels (0.253). The trail is one line at every
+  width in any font: a crumb that does not fit is cut short with an ellipsis, the
+  page's own first. `late-fonts.spec.ts` holds that page at Lighthouse's phone (412
+  wide at a density of 1.75), and reads the trail's height before and after.
+
+**How well the faces fit**, as the ratio of a text's width in the fallback face to
+its width in Literata (Windows, Georgia; the same at 14 to 24 pixels and at densities
+of 1, 1.75 and 2.625, so a letter's width is in proportion to its size there):
+
+| Text | Regular | Headings |
+| --- | --- | --- |
+| Running prose (what the faces were fitted to) | 1.001 | 1.000 |
+| The privacy policy's first paragraph | 1.003 | 1.002 |
+| Company names and titles, capitalised | 1.011 | 1.012 |
+| Figures (`1,234.56`, a date, a rate) | 1.116 | 1.095 |
+| Figures set lining and of one width (the kit's `type-value`) | 1.036 | 1.074 |
+
+A face matches a paragraph, not each word of it. Where a paragraph ends within a
+word of its line's edge, the two faces can still break it at different words and
+give it a line more or less; nothing short of not swapping the font ends that.
+
 ## Screenshots
 
 Each image shows a page's first screen at 390, 820 and 1440 wide, light above dark.

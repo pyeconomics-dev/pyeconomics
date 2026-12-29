@@ -69,7 +69,7 @@ export default function ProblemPanel({ problem, status, retryAfter, localSlugs, 
   const detail = typeof problem.detail === "string" ? problem.detail : null;
   const fields = fieldProblems(problem);
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-destructive p-4" data-problem={slug ?? "unknown"}>
+    <div className="callout flex flex-col gap-2" data-tone="problem" data-problem={slug ?? "unknown"}>
       <h4 className="font-semibold">{title}</h4>
       {/* The detail repeats the field errors in the API's own words: shown only when there are none. */}
       {detail && fields.length === 0 && <p className="whitespace-pre-wrap">{detail}</p>}

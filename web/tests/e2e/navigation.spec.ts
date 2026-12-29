@@ -1,7 +1,8 @@
 // web/tests/e2e/navigation.spec.ts
 // Navigation (Phase 5 Step 7; ADR-0013 decision 10): the header's fifteen
-// domain sections, as a row on a wide screen and a disclosure menu on a small
-// one, both worked from the keyboard; the /models/ filters, worked from the
+// domain sections, as a row on a wide screen and a menu on a small one (the
+// platform's popover since Phase 7 Step 7; ADR-0015 decision 2), both worked
+// from the keyboard; the /models/ filters, worked from the
 // keyboard, kept in the query string, counted from the registry and the seed,
 // and reading the query string as data only; and axe at WCAG 2.2 AA on
 // /models/ with filters applied, /coverage/ and an empty-state domain page.
@@ -49,22 +50,31 @@ test("a wide screen shows the fifteen domain sections in the header, reachable b
   await expect(row.getByRole("link", { name: "Foundations" })).toHaveAttribute("aria-current", "page");
 });
 
-test("a small screen puts the sections in a disclosure menu the keyboard opens", async ({ page, watch }) => {
+test("a small screen puts the sections in a menu the keyboard opens and Escape closes", async ({ page, watch }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/coverage/");
   await expect(page.locator("[data-domains-row]")).toBeHidden();
-  const summary = page.locator("[data-domains-menu] > summary");
-  await summary.focus();
-  await page.keyboard.press("Enter");
+  const button = page.getByRole("banner").getByRole("button", { name: "Menu" });
   const menu = page.locator("[data-domains-menu]");
-  await expect(menu).toHaveAttribute("open", "");
+  await expect(menu).toBeHidden();
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeVisible();
   const micro = menu.getByRole("link", { name: "Microeconomics" });
   await expect(micro).toBeVisible();
+  // Open, it passes axe in both themes: its items are named and read against the header's ground.
+  expect(await axe(page)).toEqual([]);
   await page.keyboard.press("Tab");
   await expect(menu.getByRole("link", { name: "Foundations" })).toBeFocused();
+  // Escape closes it and focus returns to its button, with no script (targets.spec.ts holds both themes).
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Enter");
   await micro.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/models\/micro\/$/);
+  await expect(menu).toBeHidden();
   expect(await axe(page)).toEqual([]);
   expect(watch.violations).toEqual([]);
 });

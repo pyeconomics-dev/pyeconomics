@@ -8,11 +8,6 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 
 import { formatList, listHint, listShape, parseList } from "@/lib/lists";
 
-const BOX =
-  "max-h-96 min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm shadow-xs " +
-  "outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 " +
-  "aria-invalid:border-destructive disabled:opacity-50";
-
 export default function ListWidget({ id, htmlName, value, schema, required, disabled, readonly, rawErrors, onChange, onBlur, onFocus }: WidgetProps) {
   const shape = useMemo(() => listShape(schema as Record<string, unknown>), [schema]);
   const [text, setText] = useState(() => formatList(value, shape));
@@ -39,7 +34,7 @@ export default function ListWidget({ id, htmlName, value, schema, required, disa
       <textarea
         id={id}
         name={htmlName ?? id}
-        className={BOX}
+        className="control max-h-96 w-full font-mono"
         value={text}
         rows={rows}
         required={required}
@@ -52,7 +47,7 @@ export default function ListWidget({ id, htmlName, value, schema, required, disa
         onBlur={(event) => onBlur(id, event.target.value)}
         onFocus={(event) => onFocus(id, event.target.value)}
       />
-      <p id={hint} className="text-xs text-muted-foreground">
+      <p id={hint} className="note">
         {listHint(shape)}
       </p>
     </div>

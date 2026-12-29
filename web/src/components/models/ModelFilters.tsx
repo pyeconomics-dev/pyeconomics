@@ -10,6 +10,7 @@
 // themselves, through the same check, and kept (Phase 5 Step 18).
 import { useEffect, useState } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import {
   applyFilters,
   filterQuery,
@@ -21,10 +22,6 @@ import {
   type Filters,
   withFilter,
 } from "@/lib/filters";
-
-const SELECT =
-  "h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none " +
-  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 export interface ModelFiltersProps {
   models: FilterModel[];
@@ -76,14 +73,14 @@ export default function ModelFilters({ models, facets }: ModelFiltersProps) {
           const counts = optionCounts(models, filters, facet.key);
           const selected = filters.get(facet.key) ?? "";
           return (
-            <div key={facet.key} className="flex min-w-0 flex-col gap-1">
-              <label htmlFor={`filter-${facet.key}`} className="text-sm font-medium">
+            <div key={facet.key} className="flex min-w-0 flex-col gap-1.5">
+              <label htmlFor={`filter-${facet.key}`} className="type-label">
                 {facet.label}
               </label>
               <select
                 id={`filter-${facet.key}`}
                 name={facet.key}
-                className={SELECT}
+                className="control w-full"
                 value={selected}
                 onChange={(event) => choose(facet.key, event.target.value)}
               >
@@ -112,7 +109,7 @@ export default function ModelFilters({ models, facets }: ModelFiltersProps) {
         {active && (
           <button
             type="button"
-            className="text-sm text-link underline underline-offset-4"
+            className={buttonVariants({ variant: "outline" })}
             onClick={() => {
               setFilters(new Map());
               window.history.replaceState(null, "", window.location.pathname);

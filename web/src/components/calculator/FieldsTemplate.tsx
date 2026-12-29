@@ -35,7 +35,7 @@ export default function FieldsTemplate({ title, properties, schema, formData }: 
   const cell = (name: string) => (wide(nodes.get(name)) ? "min-w-0 @xl:col-span-2" : "min-w-0");
   return (
     <div className="@container flex flex-col gap-4" data-fields="">
-      {title && <p className="font-medium">{title}</p>}
+      {title && <p className="type-label">{title}</p>}
       <div className={GRID}>
         {needed.map((property) => (
           <div key={property.name} className={cell(property.name)}>
@@ -50,9 +50,9 @@ export default function FieldsTemplate({ title, properties, schema, formData }: 
           open={open}
           onToggle={(event) => setOpen(event.currentTarget.open)}
         >
-          <summary className="cursor-pointer py-3 text-sm font-medium">
+          <summary className="type-label">
             {optional.length === 1 ? "1 optional input" : `${String(optional.length)} optional inputs`}:{" "}
-            <span className="font-normal text-muted-foreground">
+            <span className="note">
               {optional.map((property) => fieldTitle(property.name)).join(", ")}
             </span>
           </summary>

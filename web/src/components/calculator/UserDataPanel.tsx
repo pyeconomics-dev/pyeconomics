@@ -28,10 +28,7 @@ import {
 
 /** The rows of a file the preview shows. */
 const PREVIEW_ROWS = 5;
-const CONTROL =
-  "rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs focus-visible:border-ring " +
-  "focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none";
-const SMALL_BUTTON = buttonVariants({ variant: "outline", size: "sm" });
+const QUIET_BUTTON = buttonVariants({ variant: "outline" });
 
 export interface UserDataPanelProps {
   modelId: string;
@@ -133,29 +130,29 @@ export default function UserDataPanel({ modelId, schema, calculation, example, o
   };
 
   return (
-    <details className="rounded-md border p-4" data-user-data={modelId}>
-      <summary className="cursor-pointer font-medium">Use my own data (CSV or XLSX)</summary>
-      <div className="mt-4 flex flex-col gap-4 text-sm">
+    <details className="rounded-md border px-4" data-user-data={modelId}>
+      <summary className="type-label">Use my own data (CSV or XLSX)</summary>
+      <div className="flex flex-col gap-4 pb-4 text-sm">
         <p className="max-w-3xl">
           Fill the list inputs from a file of your own. The file is read here, in your browser, and never uploaded: only
           the values you choose are written into the form and sent with the run. At most 5 MB; formulas count only as the
           values the file saved, and links and macros are ignored.
         </p>
         <div className="flex flex-wrap items-end gap-4">
-          <label className="flex flex-col gap-1">
-            <span className="font-medium">File</span>
+          <label className="flex max-w-full flex-col gap-1.5">
+            <span className="type-label">File</span>
             <input
               id={`${id}-file`}
               type="file"
               accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              className={CONTROL}
+              className="control"
               disabled={reading}
               onChange={(event) => void read(event.target.files?.[0])}
             />
           </label>
           <button
             type="button"
-            className={SMALL_BUTTON}
+            className={QUIET_BUTTON}
             onClick={() => saveText(templateCsv(fields, example), `${modelId.replaceAll(".", "_")}_template.csv`)}
           >
             Download a template CSV
@@ -197,12 +194,12 @@ export default function UserDataPanel({ modelId, schema, calculation, example, o
               {fields.map((field) =>
                 field.shape.matrix ? (
                   <fieldset key={field.name} className="flex flex-col gap-1" data-map-field={field.name}>
-                    <legend className="font-medium">
-                      <code>{field.name}</code> <span className="font-normal text-muted-foreground">({fieldHint(field)})</span>
+                    <legend>
+                      <code className="type-id">{field.name}</code> <span className="note">({fieldHint(field)})</span>
                     </legend>
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-x-5">
                       {table.columns.map((column, index) => (
-                        <label key={`${column}-${String(index)}`} className="flex items-center gap-1">
+                        <label key={`${column}-${String(index)}`} className="choice">
                           <input
                             type="checkbox"
                             checked={(matrices.get(field.name) ?? []).includes(index)}
@@ -215,13 +212,12 @@ export default function UserDataPanel({ modelId, schema, calculation, example, o
                     {problems.get(field.name) && <p className="text-destructive">{problems.get(field.name)}</p>}
                   </fieldset>
                 ) : (
-                  <label key={field.name} className="flex flex-col gap-1" data-map-field={field.name}>
+                  <label key={field.name} className="flex max-w-full flex-col gap-1.5" data-map-field={field.name}>
                     <span>
-                      <code className="font-medium">{field.name}</code>{" "}
-                      <span className="text-muted-foreground">({fieldHint(field)})</span>
+                      <code className="type-id">{field.name}</code> <span className="note">({fieldHint(field)})</span>
                     </span>
                     <select
-                      className={CONTROL}
+                      className="control"
                       value={lists.get(field.name) ?? ""}
                       onChange={(event) => {
                         const next = new Map(lists);
@@ -243,7 +239,7 @@ export default function UserDataPanel({ modelId, schema, calculation, example, o
               )}
             </div>
             <div>
-              <button type="button" className={SMALL_BUTTON} onClick={fill}>
+              <button type="button" className={QUIET_BUTTON} onClick={fill}>
                 Fill the form
               </button>
             </div>

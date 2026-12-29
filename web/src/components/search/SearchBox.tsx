@@ -12,10 +12,6 @@ import SearchResults from "@/components/search/SearchResults";
 import { trackOnce } from "@/lib/events";
 import { MAX_QUERY, search, type SearchHit } from "@/lib/search";
 
-const INPUT =
-  "h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none " +
-  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
 /** How long typing pauses before a search runs, in milliseconds. */
 const PAUSE = 120;
 
@@ -106,7 +102,7 @@ export default function SearchBox() {
         placeholder="Search models and data"
         autoComplete="off"
         maxLength={MAX_QUERY}
-        className={INPUT}
+        className="control w-full"
         onInput={(event) => {
           setQuery(event.currentTarget.value);
           setOpen(true);

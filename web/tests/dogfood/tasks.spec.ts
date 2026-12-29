@@ -154,7 +154,8 @@ const TASKS: readonly Task[] = [
     label: "The domains menu on a phone",
     phoneOnly: true,
     run: async (page, shot) => {
-      await page.locator("[data-domains-menu] summary").click();
+      // The menu's button: a popover's since Phase 7 Step 7, a disclosure's summary on a copy released before it.
+      await page.locator("[data-menu-toggle], [data-domains-menu] summary").first().click();
       await shot("open");
     },
   },

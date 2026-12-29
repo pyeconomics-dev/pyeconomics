@@ -33,14 +33,14 @@ export default function VisitCounting() {
   return (
     <fieldset
       id="count-my-visits"
-      className="mt-4 min-w-0 rounded-md border p-3"
+      className="mt-4 min-w-0 rounded-md border px-3 pb-2"
       data-visit-counting=""
       data-hydrated={state === null ? "false" : "true"}
     >
-      <legend className="px-1 font-medium">Count my visits</legend>
+      <legend className="type-label px-1">Count my visits</legend>
       <div className="flex gap-6">
         {(["on", "off"] as const).map((value) => (
-          <label key={value} className="flex items-center gap-2">
+          <label key={value} className="choice">
             <input
               type="radio"
               name="count-my-visits"
@@ -55,7 +55,7 @@ export default function VisitCounting() {
           </label>
         ))}
       </div>
-      <p className="mt-2 min-h-5 text-sm text-muted-foreground" role="status">
+      <p className="note min-h-5" role="status">
         {state === null ? "" : SAID.get(state)}
       </p>
     </fieldset>

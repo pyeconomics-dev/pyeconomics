@@ -1,0 +1,187 @@
+# .github/workflows/late-fonts.yml
+# How far a page moves when its fonts arrive late, on the systems the gate does
+# not run on (Phase 7 Step 7; issues #359 and #409). The gate is
+# web/tests/e2e/late-fonts.spec.ts, in ci.yml's web job: Chromium on this
+# runner's Linux. A late font is drawn first in the system's own serif, so what
+# a visitor sees depends on the system: this builds the site once and runs
+# web/scripts/late-font-probe.ts over it in Chromium and WebKit on Linux (as
+# the runner sets text, with letter widths in proportion to their size, and
+# with Android's serif in place of the runner's) and on macOS, a desktop's
+# window and a phone's and a tablet's emulation each.
+#
+# It is an instrument, not a gate: a job fails when the probe cannot run, never
+# on a figure. Each job writes its table to the run's summary and uploads its
+# rows; docs/design/direction.md ("Late fonts") records what was measured and
+# when. Dispatch it after a change to the fonts, their fallback faces or the
+# probe; a pull request that changes the probe or this file runs it too.
+name: late-fonts
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/late-fonts.yml
+      - web/scripts/late-font-probe.ts
+
+permissions: {}
+
+concurrency:
+  group: late-fonts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up uv and Python 3.14
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.14"
+          enable-cache: true
+      - name: Set up Node.js from web/.nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+      - name: Install the locked environment with every extra
+        run: uv sync --locked --all-extras
+      # npm ci installs exactly the lockfile; no package may run an install script.
+      - name: Install the site's tools from their lockfile
+        working-directory: web
+        run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Export the site data and build the site
+        working-directory: web
+        run: npm run data && npm run build
+      - name: Upload the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: late-fonts-dist
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  measure:
+    name: measure (${{ matrix.name }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The runner as it is: a Linux desktop at ordinary density, whose
+          # Chromium rounds each letter to whole pixels.
+          - name: linux
+            os: ubuntu-latest
+            fonts: runner
+            arguments: ""
+          # The same, with letter widths in proportion to their size, as the gate runs.
+          - name: linux-proportional
+            os: ubuntu-latest
+            fonts: runner
+            arguments: "--flag=--font-render-hinting=none"
+          # The runner as it is, with a rule that asks the browser to set letters
+          # in proportion to their size: the remedy issue #359 weighs.
+          - name: linux-geometric
+            os: ubuntu-latest
+            fonts: runner
+            arguments: "--style=body{text-rendering:geometricPrecision}"
+          # Android's serif in place of the runner's: no Georgia, no Times New
+          # Roman or Liberation Serif, so the stack reaches the Noto Serif face.
+          - name: linux-android-serif
+            os: ubuntu-latest
+            fonts: android
+            arguments: "--profile chromium-android --profile chromium-phone-412"
+          - name: macos
+            os: macos-latest
+            fonts: runner
+            arguments: ""
+    env:
+      ARGUMENTS: ${{ matrix.arguments }}
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js from web/.nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+      - name: Install the site's tools from their lockfile
+        working-directory: web
+        run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: late-fonts-dist
+          path: web/dist
+      - name: Install Playwright's Chromium and WebKit
+        working-directory: web
+        run: npx --no-install playwright install --with-deps chromium webkit
+      # Android has no Georgia, Times New Roman or Liberation Serif; its serif
+      # is Noto Serif. The runner's Liberation fonts are hidden from fontconfig
+      # and Noto Serif is installed, so `local()` finds what a phone would.
+      - name: Put Android's serif in place of the runner's
+        if: matrix.fonts == 'android'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --no-install-recommends fonts-noto-core
+          mkdir -p "$HOME/.config/fontconfig"
+          cat > "$HOME/.config/fontconfig/fonts.conf" <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <selectfont>
+              <rejectfont>
+                <pattern><patelt name="family"><string>Liberation Serif</string></patelt></pattern>
+                <pattern><patelt name="family"><string>Times New Roman</string></patelt></pattern>
+                <pattern><patelt name="family"><string>Georgia</string></patelt></pattern>
+              </rejectfont>
+            </selectfont>
+            <alias><family>serif</family><prefer><family>Noto Serif</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-cache --force
+          fc-match serif
+          test -z "$(fc-list 'Liberation Serif')"
+      - name: Measure
+        working-directory: web
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The arguments are this file's own, a list of the probe's options.
+          # shellcheck disable=SC2086
+          node scripts/late-font-probe.ts --json "$RUNNER_TEMP/late-fonts.json" $ARGUMENTS | tee "$RUNNER_TEMP/late-fonts.md"
+          cat "$RUNNER_TEMP/late-fonts.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the rows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: late-fonts-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/late-fonts.json
+            ${{ runner.temp }}/late-fonts.md
+          if-no-files-found: error
+          retention-days: 30

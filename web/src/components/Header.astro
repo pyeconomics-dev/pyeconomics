@@ -5,16 +5,21 @@
 // sections in ROADMAP §4 7.2's order. On a wide screen (lg and up) the main
 // links and the search box share the first row and the sections are a second
 // row of links. Below that, the header is one row: the mark, a link to
-// /search/ and a "Menu" disclosure whose panel opens beneath the header,
-// holding the sections first (so Tab from the summary reaches Foundations)
-// and the main links after them; browsers make a <details> operable from the
-// keyboard with no script. The search box is an
+// /search/ and a "Menu" button whose panel opens beneath the header, holding
+// the sections first (so Tab from the button reaches Foundations) and the main
+// links after them. The panel is the platform's own popover (Phase 7 Step 7;
+// ADR-0015 decision 2): the button opens it, Escape or a press outside closes
+// it and returns focus to the button, with no script, and a browser that does
+// not know `popover` shows its links under the row. Every link and button here
+// is a primary control, 44 pixels each way at least (decision 9;
+// tests/e2e/targets.spec.ts). The search box is an
 // island hydrated only when a visitor reaches for it (client:interaction),
 // and until then a plain form that opens /search/. The mark is the font-free
 // brand SVG; the wordmark is text in the site's face. Under 360 pixels, which
-// is also a desktop window at 400% zoom, the row closes its gaps and the menu
-// drops its bars, so all three controls fit 320 pixels less a scrollbar
-// (Phase 7 Step 5; WCAG 2.2, 1.4.10 Reflow).
+// is also a desktop window at 400% zoom, the row closes its gaps, the wordmark
+// is set a size down and the menu's button is its bars alone (its word stays
+// for a screen reader), so three controls of a target's width each fit 320
+// pixels less a scrollbar (Phase 7 Steps 5 and 7; WCAG 2.2, 1.4.10 Reflow).
 import SearchBox from "@/components/search/SearchBox";
 import { NAVIGATION } from "@/lib/links";
 import { DOMAINS, domainPath } from "@/lib/paths";
@@ -25,7 +30,7 @@ const mainCurrent = (href: string) => (href.startsWith("/") && here.startsWith(h
 ---
 
 <header class="site-header">
-  <div class="relative mx-auto flex max-w-6xl items-center gap-x-6 px-4 py-2 max-[22.5rem]:gap-x-2 max-[22.5rem]:px-3 lg:py-3">
+  <div class="header-row">
     <a href="/" class="brand flex shrink-0 items-center gap-2 no-underline">
       <img src="/favicon.svg" alt="" width="32" height="32" class="size-8" />
       <span class="brand-name">pyeconomics</span>
@@ -49,38 +54,36 @@ const mainCurrent = (href: string) => (href.startsWith("/") && here.startsWith(h
     <a href="/search/" class="icon-link ml-auto lg:hidden" aria-label="Search the site">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
     </a>
-    <nav aria-label="Domains" class="lg:hidden">
-      <details class="site-menu" data-domains-menu="">
-        <summary class="menu-toggle">Menu</summary>
-        <div class="menu-panel text-sm">
-          <p class="menu-heading">Domains</p>
-          <ul class="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
-            {
-              DOMAINS.map((domain) => (
-                <li>
-                  <a href={domainPath(domain.id)} class="menu-link" aria-current={current(domainPath(domain.id))}>
-                    {domain.title}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-          <p class="menu-heading">Site</p>
-          <ul class="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
-            {
-              NAVIGATION.map((link) => (
-                <li>
-                  <a href={link.href} class="menu-link" aria-current={mainCurrent(link.href)}>
-                    {link.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </details>
-    </nav>
+    <button type="button" class="menu-toggle lg:hidden" popovertarget="site-menu" data-menu-toggle="">
+      <span class="menu-word">Menu</span>
+    </button>
   </div>
+  <nav id="site-menu" popover aria-label="Domains" class="menu-panel text-sm lg:hidden" data-domains-menu="">
+    <p class="menu-heading">Domains</p>
+    <ul class="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+      {
+        DOMAINS.map((domain) => (
+          <li>
+            <a href={domainPath(domain.id)} class="menu-link" aria-current={current(domainPath(domain.id))}>
+              {domain.title}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="menu-heading">Site</p>
+    <ul class="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+      {
+        NAVIGATION.map((link) => (
+          <li>
+            <a href={link.href} class="menu-link" aria-current={mainCurrent(link.href)}>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
   <nav aria-label="Domains" class="mx-auto hidden max-w-6xl text-sm lg:block" data-domains="">
     <ul class="domains-row flex flex-wrap gap-x-1 px-4 pb-2" data-domains-row="">
       {

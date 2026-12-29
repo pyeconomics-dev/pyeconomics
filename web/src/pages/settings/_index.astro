@@ -4,7 +4,9 @@
 // decision 17). Named with a leading underscore so Astro ignores it unless
 // `astro.config.ts` injects it in the app wheel's build (`SITE_FLAVOUR=app`).
 // Kept out of Pagefind (no `searchable` prop) and carries no third-party
-// script, tracker or error reporter.
+// script, tracker or error reporter. A Workbench page (src/lib/layouts.ts;
+// ADR-0015 decisions 1 and 11): Phase 7 Step 7 set it from the kit, and its
+// words, fields and requests are Phase 6's.
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import KeySettings from "@/components/settings/KeySettings";
 import Base from "@/layouts/Base.astro";
@@ -24,7 +26,7 @@ const trail: Crumb[] = [
 >
   <Breadcrumbs trail={trail} />
   <h1 class="page-title">{SETTINGS.title}</h1>
-  <p class="mt-4 max-w-3xl text-lg">
+  <p class="lead measure mt-4">
     Store and delete data-provider API keys in your operating system keyring on this machine, and check each
     provider&apos;s active plan, usage and terms. This page ships only in the local app (<code>pyeconomics serve</code>)
     and never sends a key off{" "}

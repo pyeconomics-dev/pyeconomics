@@ -27,7 +27,9 @@
 // of a model the site cannot serve all the data of naming the profiles that
 // run here, and the room each calculator's card holds for its form. Phase 7
 // Step 5: each series' label, its page's heading and /data/'s counts are the
-// availability rule's, in the mode of the build (the app's is local).
+// availability rule's, in the mode of the build (the app's is local). Phase 7
+// Step 7: every page's <body> names the layout ADR-0015 decision 1 gives its
+// route (src/lib/layouts.ts), and every row of that table has a page.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +39,7 @@ import { describe, expect, it } from "vitest";
 import { attributes, checkPage, siteFlavour, startTags } from "../../scripts/headers.ts";
 import { availability, catalogSentence, countAvailability, seriesWords } from "@/lib/availability";
 import { buildMode } from "@/lib/build-info";
+import { LAYOUTS, LAYOUT_NAMES, layoutRow } from "@/lib/layouts";
 import { DOMAINS, ORIGIN, conceptPath, domainPath, modelPath } from "@/lib/paths";
 import { dataProfiles, docsUrl, symbolsOf, unservedSources } from "@/lib/models";
 import { ANALYTICS, FORMS, SETTINGS_PAGE } from "../../csp.config.ts";
@@ -359,6 +362,25 @@ describe("every page", () => {
         }
       }
     }
+  });
+
+  it("names the layout ADR-0015 gives its route on its body, and every row of the table has a page (Phase 7 Step 7)", () => {
+    const routes = new Set<string>();
+    const layouts = new Set<string>();
+    for (const file of DOCUMENTS) {
+      const body = tags(readFileSync(join(DIST, file), "utf8")).filter((tag) => tag.startsWith("<body"));
+      expect(body, file).toHaveLength(1);
+      const row = layoutRow(`/${file}`);
+      expect(row, `${file}: no row of LAYOUTS takes this route`).toBeDefined();
+      expect(attributes(body[0] ?? "").get("data-layout"), file).toBe(row?.layout);
+      routes.add(row?.route ?? "");
+      layouts.add(row?.layout ?? "");
+    }
+    expect([...layouts].sort()).toEqual([...LAYOUT_NAMES].sort());
+    // A row no page takes is a route that is gone, but for the Field Guide, which
+    // Step 15 builds, and the settings page, which only the app's build has.
+    const unbuilt = ["/guide/", ...(SETTINGS_PAGE ? [] : ["/settings/"])];
+    expect(LAYOUTS.map((row) => row.route).filter((route) => !routes.has(route)).sort()).toEqual(unbuilt.sort());
   });
 
   it("keeps the 404 page out of the index", () => {

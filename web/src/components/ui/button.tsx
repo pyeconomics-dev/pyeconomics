@@ -1,6 +1,16 @@
 // web/src/components/ui/button.tsx
-// shadcn/ui's Button (new-york-v4 registry, copied in unchanged but for the
-// import of cn), rendered to static HTML unless a page hydrates it.
+// The kit's button (Phase 7 Step 7; ADR-0015 decisions 3 and 9): shadcn/ui's
+// Button, restyled through the tokens alone. Every size is a primary control's
+// target, at least 44 CSS pixels each way and drawn at that size
+// (`min-h-target`, src/styles/tokens.css), so a compact layout sets buttons
+// closer together and never smaller. Its colours are the theme's tokens in
+// light and dark alike: no palette colour, no `dark:` variant and no ring of
+// its own (the page's one focus outline, global.css, is the kit's).
+// A link that acts as a button takes `buttonVariants()` on the `<a>`, because
+// `asChild` does not cross from an Astro page into a React component; the
+// class takes the link's underline off itself, and names itself `button`, which
+// styles nothing and tells tests/e2e/targets.spec.ts that a link is a control.
+// Rendered to static HTML unless a page hydrates it.
 import { Slot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
@@ -8,28 +18,19 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "button inline-flex min-h-target min-w-target shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md whitespace-nowrap no-underline transition-control disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
-        outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        outline: "border border-input bg-card text-foreground shadow-xs hover:bg-accent",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
+        ghost: "text-foreground hover:bg-accent",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
-        icon: "size-9",
-        "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
-        "icon-lg": "size-10",
+        default: "px-4 type-label",
+        lg: "min-h-12 px-6 text-base font-semibold",
+        icon: "px-0 type-label",
       },
     },
     defaultVariants: {

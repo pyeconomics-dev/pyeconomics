@@ -20,13 +20,6 @@ import { seriesWords } from "@/lib/availability";
 import { facetValues, searchConcepts, topicAnchor, type ConceptListing, type ConceptQuery } from "@/lib/explorer";
 import type { ServerMode } from "@/lib/series-request";
 
-const CONTROL =
-  "h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none " +
-  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-const SEARCH =
-  "h-11 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs outline-none " +
-  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
 export interface ConceptSearchProps {
   concepts: ConceptListing[];
   /** The mode the page was built for. */
@@ -112,24 +105,24 @@ export default function ConceptSearch({ concepts, mode }: ConceptSearchProps) {
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         onSubmit={(event) => event.preventDefault()}
       >
-        <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-4">
-          <label htmlFor="concept-search" className="font-medium">
+        <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-4">
+          <label htmlFor="concept-search" className="type-label">
             Search the series
           </label>
           <input
             id="concept-search"
             type="search"
-            className={SEARCH}
+            className="control w-full"
             value={query.text}
             placeholder="unemployment, treasury 10-year, core inflation"
             onChange={(event) => set({ text: event.target.value })}
           />
         </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="concept-frequency" className="text-sm font-medium">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor="concept-frequency" className="type-label">
             Frequency
           </label>
-          <select id="concept-frequency" className={CONTROL} value={query.frequency} onChange={(event) => set({ frequency: event.target.value })}>
+          <select id="concept-frequency" className="control w-full" value={query.frequency} onChange={(event) => set({ frequency: event.target.value })}>
             <option value="">Any</option>
             {frequencies.map((value) => (
               <option key={value} value={value}>
@@ -138,11 +131,11 @@ export default function ConceptSearch({ concepts, mode }: ConceptSearchProps) {
             ))}
           </select>
         </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="concept-topic" className="text-sm font-medium">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor="concept-topic" className="type-label">
             Topic
           </label>
-          <select id="concept-topic" className={CONTROL} value={query.topic} onChange={(event) => set({ topic: event.target.value })}>
+          <select id="concept-topic" className="control w-full" value={query.topic} onChange={(event) => set({ topic: event.target.value })}>
             <option value="">Any</option>
             {topics.map((value) => (
               <option key={value} value={value}>
@@ -151,7 +144,7 @@ export default function ConceptSearch({ concepts, mode }: ConceptSearchProps) {
             ))}
           </select>
         </div>
-        <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:self-end lg:pb-2">
+        <label className="choice text-sm sm:col-span-2 lg:self-end">
           <input id="concept-served" type="checkbox" checked={query.served} onChange={(event) => set({ served: event.target.checked })} />
           Only the series this site charts
         </label>

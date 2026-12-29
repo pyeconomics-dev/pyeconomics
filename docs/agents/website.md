@@ -34,8 +34,10 @@ How a website step works:
 - **Widths.** Every page reflows from 320 CSS px and is checked at 320, 390, 412
   and 1440 px in both themes; only a formula, a table, code or a chart scrolls,
   in its own box (9; `pages.spec.ts`, and `reflow.spec.ts` for every page at 320).
-  Under 360 px the header drops the menu button's bars and tightens its gaps
-  (`global.css`): a new header control has to fit there with the scrollbar drawn.
+  Under 360 px the header tightens its gaps, sets its wordmark a size down and
+  draws the menu button as its bars alone, its word kept for a screen reader
+  (`global.css`): each header control is a 44 px target there too, and a new one
+  has to fit with the scrollbar drawn.
   CI's Linux letters are wider than Windows': before pushing, probe a page at 320
   with `* { letter-spacing: 0.04em }`, which found what only the runner had. A
   select is as wide as its longest option, so its field takes `max-w-full`.
@@ -47,7 +49,11 @@ What the pages do:
 
 - **Layouts (1).** Every route has one layout, Library, Workbench or Field Guide,
   in `web/src/lib/layouts.ts` (`LAYOUTS`), written as `data-layout` on the body;
-  a new route joins the table (`tests/site/site.test.ts`, Step 7). A model's page
+  a new route joins the table, or the build stops (`tests/site/site.test.ts`,
+  Step 7; `tests/unit/layouts.test.ts` reads the table out of ADR-0015 itself).
+  Two routes are not in the ADR's table by name and take the Library's: the 404
+  page, which it names in a word, and `/problems/`, the index of the problem
+  pages, which it does not name (`UNNAMED_ROUTES`). A model's page
   runs calculator, calculation, method, evidence, code; a Field Guide page runs
   question, answer, givens, steps, formula, evidence, sources.
 - **Navigation (2).** Models, Data and search are visible at every width, one

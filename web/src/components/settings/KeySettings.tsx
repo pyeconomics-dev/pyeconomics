@@ -10,6 +10,12 @@
 //   response (success, refusal or network failure).
 // - Nothing is written to localStorage, sessionStorage, cookies or URLs.
 // - Neither error reporting (Sentry) nor analytics is imported here.
+//
+// Its look is the kit's (Phase 7 Step 7; ADR-0015 decision 11: Phase 6 owns what
+// this page does, Phase 7 how it looks): each provider on a tool's panel, its
+// fields the kit's controls, its state a pill, its messages callouts, its
+// configuration in the site's one code box. Its words, fields and requests are
+// Phase 6's, unchanged, and tests/local/key-settings.spec.ts passes unedited.
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 
 import CopyButton from "@/components/calculator/CopyButton";
@@ -32,10 +38,8 @@ import {
   type LocalKeysDocument,
 } from "@/lib/local-keys";
 
-const INPUT_CLASS =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs " +
-  "outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 " +
-  "disabled:cursor-not-allowed disabled:opacity-60";
+/** A block of configuration, in the site's one look for code. */
+const CODE = "code-box min-w-0 flex-1 overflow-x-auto rounded-md px-4 py-3 text-xs";
 
 const CONFIG_SNIPPET = `# In pyeconomics.toml (run \`pyeconomics config path\` to find it):
 cache_licensed = true
@@ -55,7 +59,7 @@ class SettingsBoundary extends Component<{ children: ReactNode }, { failed: bool
   override render(): ReactNode {
     if (this.state.failed) {
       return (
-        <p className="rounded-md border border-destructive p-4 text-sm" role="alert">
+        <p className="callout text-sm" data-tone="problem" role="alert">
           Key settings stopped working. Reload this page to try again.
         </p>
       );
@@ -98,11 +102,12 @@ function ProblemAlert({ problem }: { problem: KeyProblem }) {
   const help = problemHelpHref(problem);
   return (
     <div
-      className="mt-3 flex flex-col gap-1.5 rounded-md border border-destructive p-3 text-sm"
+      className="callout mt-3 flex flex-col gap-1.5 text-sm"
+      data-tone="problem"
       role="alert"
       data-problem={problem.slug ?? "unknown"}
     >
-      <p className="font-semibold text-foreground">{problem.title}</p>
+      <p className="type-label">{problem.title}</p>
       {problem.detail && <p className="text-foreground">{problem.detail}</p>}
       {help && (
         <p>
@@ -202,29 +207,29 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
 
   return (
     <section
-      className="min-w-0 rounded-lg border bg-card p-5 text-card-foreground shadow-xs"
+      className="panel min-w-0"
       aria-labelledby={`provider-${provider.id}`}
       data-provider={provider.id}
       data-licence={provider.licence}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="min-w-0">
-          <h3 id={`provider-${provider.id}`} className="text-lg font-semibold text-foreground">
+          <h3 id={`provider-${provider.id}`} className="subsection-title">
             {provider.name}
           </h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <p className="note mt-0.5">
             <code>{provider.id}</code> · {licenceLabel(provider.licence)} · Cache: {cachePolicyLabel(provider.cache_policy)}
           </p>
         </div>
         <span
-          className="inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium text-foreground"
+          className="pill"
           data-provider-status={statusText.toLowerCase().replaceAll(" ", "-")}
         >
           {statusText}
         </span>
       </div>
 
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="note mt-2">
         {termsHref ? (
           <>
             <a href={termsHref} rel="noopener noreferrer">
@@ -238,7 +243,7 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
       </p>
 
       {shadowed && (
-        <p className="mt-3 rounded-md border bg-muted/40 px-3 py-2 text-sm text-foreground" data-shadowed="">
+        <p className="callout mt-3 text-sm" data-shadowed="">
           An environment variable or <code>.env</code> file currently supplies at least one part of this key. Those
           sources take precedence over the OS keyring in the credential chain.
         </p>
@@ -252,7 +257,7 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
         onSubmit={(event) => {
           void handleSubmit(event);
         }}
-        className="mt-4 flex flex-col gap-4"
+        className="mt-4 flex flex-col gap-row"
         data-key-form={provider.id}
       >
         {provider.parts.map((part) => {
@@ -261,12 +266,12 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
           return (
             <div key={part.name} className="flex flex-col gap-1.5" data-part={part.name}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <label htmlFor={inputId} className="text-sm font-medium text-foreground">
+                <label htmlFor={inputId} className="type-label">
                   {partLabel(part, provider.parts.length)}
                   {part.required ? "" : " (optional)"}
                 </label>
-                <span className="text-xs text-muted-foreground" data-part-status={part.name}>
-                  Status: <strong className="font-medium text-foreground">{sourceLabel(part.source, part.set)}</strong>
+                <span className="note" data-part-status={part.name}>
+                  Status: <strong className="type-label text-foreground">{sourceLabel(part.source, part.set)}</strong>
                 </span>
               </div>
               <input
@@ -280,9 +285,9 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
                 disabled={busy || !keyringAvailable}
                 aria-describedby={helpId}
                 placeholder={part.set ? "Enter a new value to replace the stored key" : "Paste your key"}
-                className={INPUT_CLASS}
+                className="control w-full"
               />
-              <p id={helpId} className="text-xs text-muted-foreground">
+              <p id={helpId} className="note">
                 Environment variable: <code>{part.variable}</code>
                 {part.aliases.length > 0 ? (
                   <>
@@ -307,7 +312,7 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
           <button
             type="submit"
             disabled={busy || !keyringAvailable}
-            className={buttonVariants({ variant: "default", size: "sm" })}
+            className={buttonVariants()}
           >
             {busy ? "Working…" : "Save to OS keyring"}
           </button>
@@ -317,7 +322,7 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
             onClick={() => {
               void handleDelete();
             }}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "outline" })}
           >
             {anyKeyring ? "Delete from OS keyring" : "Clear OS keyring entry"}
           </button>
@@ -326,13 +331,13 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
 
       <div data-provider-feedback={provider.id}>
         {feedback?.kind === "saved" || feedback?.kind === "deleted" ? (
-          <div className="mt-3 rounded-md border p-3 text-sm text-foreground" role="status">
-            <p className="font-medium">{feedback.message}</p>
-            {feedback.note && <p className="mt-1 text-muted-foreground">{feedback.note}</p>}
+          <div className="callout mt-3 text-sm" data-tone="done" role="status">
+            <p className="type-label">{feedback.message}</p>
+            {feedback.note && <p className="note mt-1">{feedback.note}</p>}
           </div>
         ) : null}
         {feedback?.kind === "validation" ? (
-          <p className="mt-3 rounded-md border border-destructive p-3 text-sm text-foreground" role="alert">
+          <p className="callout mt-3 text-sm" data-tone="problem" role="alert">
             {feedback.message}
           </p>
         ) : null}
@@ -341,7 +346,7 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
 
       {provider.plan !== null && (
         <div className="mt-5 border-t pt-4 text-sm" data-provider-plan={provider.id}>
-          <h4 className="font-semibold text-foreground">Plan and usage (read-only)</h4>
+          <h4 className="type-label">Plan and usage (read-only)</h4>
           <dl className="mt-2 grid gap-x-6 gap-y-1.5 sm:grid-cols-[12rem_1fr]">
             <dt className="font-medium text-muted-foreground">Active plan</dt>
             <dd className="text-foreground">
@@ -372,13 +377,13 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
             )}
           </dl>
           {provider.usage !== null && provider.usage.opt_in_required && !provider.usage.counted && (
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="note mt-2">
               Usage counting for this provider requires opt-in (<code>track_usage = true</code> or{" "}
               <code>PYECONOMICS_TRACK_USAGE=1</code>).
             </p>
           )}
           <div className="mt-3">
-            <p className="text-xs text-muted-foreground">
+            <p className="note">
               Change the active plan in <code>pyeconomics.toml</code> or via environment variable, or inspect usage
               with <code>pyeconomics data usage</code>:
             </p>
@@ -387,7 +392,7 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
                 role="region"
                 aria-label={`${provider.name} plan configuration`}
                 tabIndex={0}
-                className="min-w-0 flex-1 overflow-x-auto rounded-md border bg-muted/40 p-2.5 text-xs"
+                className={CODE}
               >
                 <code>{planConfigSnippet(provider.id, provider.plan.name)}</code>
               </pre>
@@ -395,7 +400,6 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
                 text={planConfigSnippet(provider.id, provider.plan.name)}
                 label="Copy"
                 ariaLabel={`Copy ${provider.name} plan configuration`}
-                size="xs"
               />
             </div>
           </div>
@@ -423,9 +427,9 @@ function KeySettingsInner() {
   }, [load]);
 
   return (
-    <div className="mt-6 flex flex-col gap-6" data-key-settings="" data-ready={state.kind} data-pagefind-ignore="all">
+    <div className="mt-6 flex flex-col gap-block" data-key-settings="" data-ready={state.kind} data-pagefind-ignore="all">
       {state.kind === "loading" && (
-        <p className="text-sm text-muted-foreground" role="status">
+        <p className="note" role="status">
           Loading local key settings…
         </p>
       )}
@@ -436,7 +440,7 @@ function KeySettingsInner() {
           <div className="mt-3">
             <button
               type="button"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={buttonVariants({ variant: "outline" })}
               onClick={() => {
                 setState({ kind: "loading" });
                 void load();
@@ -451,14 +455,14 @@ function KeySettingsInner() {
       {state.kind === "ready" && (
         <>
           <section
-            className="min-w-0 rounded-lg border bg-card p-5 text-card-foreground shadow-xs"
+            className="panel min-w-0"
             aria-labelledby="local-config-heading"
             data-local-config=""
           >
-            <h2 id="local-config-heading" className="text-lg font-semibold text-foreground">
+            <h2 id="local-config-heading" className="subsection-title">
               Local configuration (read-only)
             </h2>
-            <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+            <p className="note measure mt-2">
               Keys saved below travel only to this machine&apos;s loopback server (<code>/local/keys</code>) and are
               stored in your operating system keyring. Nothing entered here is written to{" "}
               <code>pyeconomics.toml</code>, browser storage, cookies, URLs, or any remote host.
@@ -479,11 +483,11 @@ function KeySettingsInner() {
                 {state.data.track_usage ? "On (track_usage = true)" : "Off (default)"}
               </dd>
             </dl>
-            <details className="mt-4 text-sm">
-              <summary className="cursor-pointer font-medium text-foreground">
+            <details className="mt-2 text-sm">
+              <summary className="type-label">
                 How to change caching, usage tracking, or active plans
               </summary>
-              <p className="mt-2 max-w-3xl text-muted-foreground">
+              <p className="note measure">
                 Policy settings stay read-only in the browser. Edit <code>pyeconomics.toml</code> or set environment
                 variables before starting <code>pyeconomics serve</code>:
               </p>
@@ -492,23 +496,23 @@ function KeySettingsInner() {
                   role="region"
                   aria-label="Local configuration snippet"
                   tabIndex={0}
-                  className="min-w-0 flex-1 overflow-x-auto rounded-md border bg-muted/40 p-3 text-xs"
+                  className={CODE}
                 >
                   <code>{CONFIG_SNIPPET}</code>
                 </pre>
-                <CopyButton text={CONFIG_SNIPPET} label="Copy" ariaLabel="Copy local configuration snippet" size="xs" />
+                <CopyButton text={CONFIG_SNIPPET} label="Copy" ariaLabel="Copy local configuration snippet" />
               </div>
             </details>
           </section>
 
-          <section aria-labelledby="providers-heading" className="flex flex-col gap-4">
-            <h2 id="providers-heading" className="text-xl font-semibold text-foreground">
+          <section aria-labelledby="providers-heading" className="flex flex-col gap-row">
+            <h2 id="providers-heading" className="section-title">
               Data providers taking a key
             </h2>
             {state.data.providers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No installed data providers require an API key.</p>
+              <p className="note">No installed data providers require an API key.</p>
             ) : (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-inline">
                 {state.data.providers.map((provider) => (
                   <ProviderCard
                     key={provider.id}

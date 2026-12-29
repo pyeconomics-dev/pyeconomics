@@ -17,6 +17,9 @@
 // A production build given its website id (csp.config.ts analyticsBuild) adds
 // the cookie-less analytics tracker, served from our own origin
 // (src/lib/analytics.ts); no other build loads it (Phase 5 Step 15).
+// The <body> names the page's layout, Library, Workbench or Field Guide, as
+// `data-layout` (Phase 7 Step 7; src/lib/layouts.ts), which sets the page's
+// spacing in global.css and nothing else.
 import { ANALYTICS } from "../../csp.config.ts";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
@@ -24,6 +27,7 @@ import { trackerAttributes } from "@/lib/analytics";
 import { ORIGIN } from "@/lib/models";
 import { ogImagePath } from "@/lib/pages";
 import { PRELOAD_FONTS } from "@/lib/fonts";
+import { layoutOf } from "@/lib/layouts";
 import { jsonLdText } from "@/lib/structured-data";
 import "@/styles/global.css";
 
@@ -52,6 +56,8 @@ interface Props {
 
 const { title, description, jsonLd, noindex = false, searchable = false, signup = true, paintWith } = Astro.props;
 const tracker = ANALYTICS ? trackerAttributes(ANALYTICS.websiteId) : null;
+// The page's layout (ADR-0015 decision 1). A route the table lacks stops the build here.
+const layout = layoutOf(Astro.url.pathname);
 const pageTitle = title === "pyeconomics" ? title : `${title} · pyeconomics`;
 const canonical = new URL(Astro.url.pathname, ORIGIN).href;
 const image = new URL(ogImagePath(Astro.url.pathname), ORIGIN).href;
@@ -92,13 +98,8 @@ const image = new URL(ogImagePath(Astro.url.pathname), ORIGIN).href;
     {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLdText(jsonLd)} />}
     {tracker && <script is:inline defer {...tracker} />}
   </head>
-  <body class="flex min-h-screen flex-col">
-    <a
-      href="#main"
-      class="sr-only rounded-md bg-background px-4 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
-    >
-      Skip to content
-    </a>
+  <body class="flex min-h-screen flex-col" data-layout={layout}>
+    <a href="#main" class="skip-link">Skip to content</a>
     <Header />
     <main
       id="main"

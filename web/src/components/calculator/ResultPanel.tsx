@@ -14,6 +14,7 @@
 import { useState } from "react";
 
 import CopyButton from "@/components/calculator/CopyButton";
+import { buttonVariants } from "@/components/ui/button";
 import { fieldTitle } from "@/lib/calculator";
 import type { VariableTable } from "@/lib/models";
 import {
@@ -39,8 +40,8 @@ import {
 const CELL = "py-2 pr-3 align-top wrap-anywhere";
 /** Units that say nothing beside a value: a choice's text and a flag. */
 const SILENT_UNITS: ReadonlySet<string> = new Set(["", "text", "flag"]);
-const BUTTON =
-  "rounded-md border px-2 py-1 text-xs hover:bg-accent disabled:opacity-50 focus-visible:outline-2";
+/** Paging is a primary control (ADR-0015 decision 9). */
+const BUTTON = buttonVariants({ variant: "outline" });
 
 function ArrayValue({ name, values }: { name: string; values: readonly unknown[] }) {
   const [page, setPage] = useState(0);
@@ -55,7 +56,7 @@ function ArrayValue({ name, values }: { name: string; values: readonly unknown[]
         ))}
       </ol>
       {pages > 1 && (
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" className={BUTTON} disabled={page === 0} onClick={() => setPage(page - 1)}>
             Previous
           </button>
@@ -93,15 +94,17 @@ function OutputsTable({ table, outputs }: { table: VariableTable | undefined; ou
   return (
     <div className="flex flex-col gap-2">
       {long && (
-        <label className="flex items-center gap-2 text-sm" data-describe="">
+        <label className="choice text-sm" data-describe="">
           <input type="checkbox" checked={described} onChange={(event) => setDescribed(event.target.checked)} />
           Say what each of the {rows.length} outputs is
         </label>
       )}
+    {/* The run's answer, on the answer's ground (Phase 7 Step 7): each output a label with its id, its value in the value's type. */}
+    <div className="answer">
     <table className="w-full table-fixed border-collapse text-left text-sm" data-outputs="">
       <caption className="mb-2 text-left">
-        <span className="font-medium">Outputs of this run</span>
-        <span className="block text-xs text-muted-foreground">
+        <span className="type-label">Outputs of this run</span>
+        <span className="note block">
           Shown to ten significant digits; the JSON and every download hold the exact values.
         </span>
       </caption>
@@ -121,12 +124,12 @@ function OutputsTable({ table, outputs }: { table: VariableTable | undefined; ou
           return (
             <tr key={row.name} className="border-b" data-output={row.name}>
               <th scope="row" className={`${CELL} font-normal`}>
-                <span className="block font-medium">{fieldTitle(row.name)}</span>
-                <code className="block text-xs text-muted-foreground">{row.name}</code>
+                <span className="type-label block">{fieldTitle(row.name)}</span>
+                <code className="type-id block text-muted-foreground">{row.name}</code>
                 {described && row.description && <span className="mt-1 block text-muted-foreground">{row.description}</span>}
               </th>
               <td className={`${CELL} pr-0`}>
-                <span className="font-mono">
+                <span className="type-value">
                   {Array.isArray(value) ? <ArrayValue name={row.name} values={value} /> : displayValue(value, row.unit)}
                 </span>
                 {!SILENT_UNITS.has(row.unit) && (
@@ -140,6 +143,7 @@ function OutputsTable({ table, outputs }: { table: VariableTable | undefined; ou
         })}
       </tbody>
     </table>
+    </div>
     </div>
   );
 }
@@ -276,16 +280,16 @@ export function PendingResult({ table, cancelled }: { table: VariableTable | und
   const outputs = Object.fromEntries((table?.rows ?? []).map((row) => [row.name, PENDING]));
   return (
     <div className="@container flex flex-col gap-4" data-pending="" aria-busy={!cancelled}>
-      <p className="rounded-md border px-3 py-2 text-sm" data-run-summary="">
+      <p className="callout text-sm" data-run-summary="">
         {cancelled ? "This run was cancelled because an input changed, so it has no answer." : "Running the model…"}
       </p>
       <OutputsTable table={table} outputs={outputs} />
       <div>
-        <h4 className="font-medium">Warnings</h4>
+        <h4 className="type-label">Warnings</h4>
         <p className="text-sm">{PENDING}</p>
       </div>
       <div className="rounded-md border px-4 py-3" data-manifest="">
-        <h4 className="text-sm font-medium">Manifest: what makes this result reproducible</h4>
+        <h4 className="type-label">Manifest: what makes this result reproducible</h4>
         <div className="mt-2 flex flex-col gap-3 text-sm">
           <p className="text-muted-foreground">
             The same model version and inputs give the same result hash on every surface: the website, Python, the
@@ -295,7 +299,7 @@ export function PendingResult({ table, cancelled }: { table: VariableTable | und
             {MANIFEST_LABELS.map((label) => (
               <div key={label} className="contents">
                 <dt className="text-muted-foreground">{label}</dt>
-                <dd className="font-mono text-xs">{PENDING}</dd>
+                <dd className="type-id">{PENDING}</dd>
               </div>
             ))}
           </dl>
@@ -313,18 +317,18 @@ export default function ResultPanel({ result, table, sourceNames, units, stale }
   return (
     <div className="@container flex flex-col gap-4">
       {stale ? (
-        <p className="rounded-md border border-foreground px-3 py-2 text-sm font-medium" data-stale="">
+        <p className="callout text-sm" data-tone="stale" data-stale="">
           The inputs have changed since this run, so this is the answer to the earlier ones. Press Run to update it;
           until then it cannot be copied or downloaded.
         </p>
       ) : (
-        <p className="rounded-md border border-success px-3 py-2 text-sm" data-run-summary="">
+        <p className="callout text-sm" data-tone="done" data-run-summary="">
           {runSummary(result)}
         </p>
       )}
       <OutputsTable table={table} outputs={result.outputs} />
       <div>
-        <h4 className="font-medium">Warnings</h4>
+        <h4 className="type-label">Warnings</h4>
         {result.warnings.length > 0 ? (
           <ul className="list-disc pl-6 text-sm">
             {result.warnings.map((warning, index) => (
@@ -340,7 +344,7 @@ export default function ResultPanel({ result, table, sourceNames, units, stale }
       {read.length > 0 && <ReadValues values={read} names={sourceNames} units={units} />}
       {records.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className="font-medium">Sources</h4>
+          <h4 className="type-label">Sources</h4>
           <ul className="flex flex-col gap-2 text-sm">
             {records.map((record, index) => (
               <Source key={`${record.provider}-${record.series_id}-${String(index)}`} record={record} names={sourceNames} />
@@ -350,7 +354,7 @@ export default function ResultPanel({ result, table, sourceNames, units, stale }
       )}
       {facts.length > 0 && (
         <div className="rounded-md border px-4 py-3" data-manifest="">
-          <h4 className="text-sm font-medium">Manifest: what makes this result reproducible</h4>
+          <h4 className="type-label">Manifest: what makes this result reproducible</h4>
           <div className="mt-2 flex flex-col gap-3 text-sm">
             <p className="text-muted-foreground">
               The same model version and inputs give the same result hash on every surface: the website, Python, the
@@ -360,7 +364,7 @@ export default function ResultPanel({ result, table, sourceNames, units, stale }
               {facts.map((fact) => (
                 <div key={fact.label} className="contents">
                   <dt className="text-muted-foreground">{fact.label}</dt>
-                  <dd className="font-mono text-xs wrap-anywhere">{fact.value}</dd>
+                  <dd className="type-id wrap-anywhere">{fact.value}</dd>
                 </div>
               ))}
             </dl>
