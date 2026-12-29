@@ -153,7 +153,7 @@ jobs:
           fetch-depth: 0
       # Scans the pull request's commits, or the pushed commits, for verified
       # and unverifiable credentials.
-      - uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
+      - uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
           version: 3.99.0
           extra_args: --results=verified,unknown
