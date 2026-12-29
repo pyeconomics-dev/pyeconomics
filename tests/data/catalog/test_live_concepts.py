@@ -14,7 +14,9 @@ A generated family is sampled rather than repeated: the Penn World Table for
 the United States in every variable and for every economy in real GDP, and the
 SPF at the survey quarter and four quarters ahead for every variable. A
 candidate whose key is not configured on the machine is skipped; the weekly run
-configures the four keys (FRED, BLS, BEA, Census).
+configures the four keys (FRED, BLS, BEA, Census). A paid source's candidate is
+never asked here: its owner reads it with ``scripts/byok_smoke.py --concept``,
+which prints no value (ADR-0014 decision 9).
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ from typing import Any
 import pytest
 
 from pyeconomics import data
-from pyeconomics.data import Mode, ObservationFrequency, catalog
+from pyeconomics.data import LicenceClass, Mode, ObservationFrequency, catalog
 from pyeconomics.data.catalog.definitions import Candidate, Concept
 from pyeconomics.data.credentials import has_key
 
@@ -47,6 +49,7 @@ _CURVE_SPAN = 12
 #: two months late: on 2026-11-30 its daily files ended 2026-09-30, so a 60-day
 #: window held nothing and every daily concept failed (#437).
 _PUBLICATION_LAG = {"ken_french": 150}
+_PAID_CLASSES = {LicenceClass.BYOK, LicenceClass.PREMIUM_LOCAL}
 _SAMPLED_PWT = {"us"}
 _SAMPLED_HORIZONS = {"median_h0", "median_h4", "median_10y"}
 
@@ -75,8 +78,14 @@ def window(concept: Concept, provider: str | None = None) -> dict[str, Any]:
     return arguments
 
 
+def paid(provider: str) -> bool:
+    """Whether a source is paid, so only its owner may ask it live."""
+    info = data.registry.installed().provider_class(provider).info
+    return info.terms.licence in _PAID_CLASSES
+
+
 def pairs() -> list[tuple[str, str]]:
-    """Every sampled (concept id, provider id) over the catalog's candidates."""
+    """Every sampled (concept id, provider id) over the free sources' candidates."""
     found: list[tuple[str, str]] = []
     for concept in catalog.concepts():
         if sampled(concept):
@@ -85,6 +94,7 @@ def pairs() -> list[tuple[str, str]]:
                 for provider in dict.fromkeys(
                     c.provider for c in concept.candidates if isinstance(c, Candidate)
                 )
+                if not paid(provider)
             )
     return found
 
