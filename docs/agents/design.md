@@ -351,8 +351,12 @@ From Phase 7 Step 7, which built the design system ADR-0015 decides (decisions 1
   `.code-box`, `.font-mono` and `type-id` turn ligatures off by the variant and by
   the features, because a feature setting outranks the variant and the body asks
   for `liga` (`targets.spec.ts` reads both; issue #565).
-- **The trail is one line** at every width and in every font (`.breadcrumb`): a
-  crumb that does not fit is cut short with an ellipsis, the page's own first.
+- **The trail is one line** at every width and in every font (`.breadcrumb`):
+  where it does not fit, the page's own crumb, the last, is cut short with an
+  ellipsis, and under 360 pixels the trail starts at its second crumb. Only the
+  last crumb may shrink: a crumb asked to give up a hundredth of a pixel, its
+  share when all may shrink, loses its last letters to an ellipsis on a Linux
+  desktop ("Mod…"), which only the runner's baselines showed.
   A row near the top of a page that wraps in one face and not in the other moves
   the whole page when the font arrives (issue #409): hold its room, or keep it to
   one line. `late-fonts.spec.ts` holds the trail's height before and after, on

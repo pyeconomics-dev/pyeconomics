@@ -586,11 +586,18 @@
 
   /*
    * The trail from the home page (Breadcrumbs.astro). One line at every width,
-   * whatever the font: each crumb may be cut short with an ellipsis, the
-   * page's own long before the ones that lead to it, and the line's height is
-   * the smaller target's, not the font's. A trail that wrapped did so in one
-   * face and not the other, and moved the page when the font arrived (issue
-   * #409). The cut is on the crumb's own box, so its focus ring is drawn whole.
+   * whatever the font: the page's own crumb, the last, is cut short with an
+   * ellipsis where the line runs out, and the line's height is the smaller
+   * target's, not the font's. A trail that wrapped did so in one face and not
+   * the other, and moved the page when the font arrived (issue #409). The cut
+   * is on the crumb's own box, so its focus ring is drawn whole.
+   *
+   * Only the last crumb gives way. The ones that lead to it keep their width
+   * exactly: a crumb asked to shrink by a hundredth of a pixel, its share when
+   * every crumb may shrink, loses its last letters to an ellipsis on a Linux
+   * desktop ("Mod…", seen in the first baselines the runner drew). Under 360
+   * pixels the trail starts at its second crumb, so that what is left still
+   * fits beside it; the mark in the header leads home.
    */
   .breadcrumb {
     color: var(--muted-foreground);
@@ -606,12 +613,12 @@
 
   .breadcrumb li {
     display: flex;
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: none;
+    white-space: nowrap;
   }
 
   .breadcrumb li:last-child {
-    flex-shrink: 999;
+    flex: 0 1 auto;
     min-width: 1.75rem;
   }
 
@@ -621,11 +628,21 @@
     margin-inline: 0.5rem;
   }
 
-  .breadcrumb li > * {
+  .breadcrumb li:last-child > * {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  @media (width < 22.5rem) {
+    .breadcrumb li:first-child:not(:last-child) {
+      display: none;
+    }
+
+    .breadcrumb li:nth-child(2)::before {
+      content: none;
+    }
   }
 
   .breadcrumb [aria-current="page"] {

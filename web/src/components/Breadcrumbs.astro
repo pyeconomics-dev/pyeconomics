@@ -5,8 +5,9 @@
 // leaves the trail out of a page's text (data-pagefind-ignore).
 //
 // The trail is one line at every width and in every font (Phase 7 Step 7;
-// issue #409): a crumb that does not fit is cut short with an ellipsis, the
-// page's own first, whose name the heading under it gives in full. Until then
+// issue #409): where it does not fit, the page's own crumb is cut short with
+// an ellipsis (the heading under it gives the name in full), and under 360
+// pixels the trail starts at its second crumb. Until then
 // the last crumb wrapped to a second line in the fallback face at a phone's
 // width and did not in Literata, so a late font moved the whole page up by a
 // line (`.breadcrumb`, src/styles/global.css; tests/e2e/late-fonts.spec.ts

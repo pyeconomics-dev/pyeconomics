@@ -121,7 +121,11 @@ async function serve(root: string): Promise<{ origin: string; server: Server }> 
 export interface Row {
   profile: string;
   page: string;
-  /** Whether the page asked for a font file, which was then held until after its places were noted. */
+  /**
+   * Whether the text font came late and did come: the page asked for a font
+   * file, the text face was not loaded when the places were noted, and it was
+   * when they were read again. A row without this measured nothing.
+   */
   late: boolean;
   /** The browser's own cumulative layout shift, or null where it reports none. */
   shift: number | null;
@@ -131,6 +135,14 @@ export interface Row {
   furthest: number;
   /** What moved furthest. */
   what: string;
+}
+
+/** The state of the text font's upright face, as the page's own font set gives it ("unloaded", "loading", "loaded" or "error"). */
+async function textFace(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const faces = [...document.fonts].filter((face) => face.family.replaceAll('"', "") === "Literata Variable" && face.style === "normal");
+    return faces.map((face) => face.status).join(",") || "none";
+  });
 }
 
 /** Note where every element stands, in the fallback face. */
@@ -244,13 +256,24 @@ async function measure(browser: Browser, profile: Profile, origin: string, path:
     await page.waitForTimeout(400);
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await before(page);
+    const early = await textFace(page);
     await page.waitForTimeout(hold);
     open();
+    // Read off the face itself: WebKit's `fonts.check` says yes of a font it has not fetched.
+    await page
+      .waitForFunction(
+        () => [...document.fonts].some((face) => face.family.replaceAll('"', "") === "Literata Variable" && face.style === "normal" && face.status === "loaded"),
+        undefined,
+        { timeout: 15_000 },
+      )
+      .catch(() => undefined);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    await page.waitForFunction(() => document.fonts.check('1rem "Literata Variable"'), undefined, { timeout: 15_000 });
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
     await page.waitForTimeout(800);
-    return { profile: profile.name, page: path, late: asked > 0, ...(await after(page)) };
+    const arrived = await textFace(page);
+    const late = asked > 0 && !early.includes("loaded") && arrived.includes("loaded");
+    const measured = await after(page);
+    return { profile: profile.name, page: path, late, ...measured, what: late ? measured.what : `not measured: the text face was ${early} before and ${arrived} after` };
   } finally {
     await context.close();
   }
@@ -312,7 +335,7 @@ async function main(): Promise<number> {
   process.stdout.write("| Profile | Page | Shift (browser's) | Moved (worked out) | Furthest | What |\n| --- | --- | --- | --- | --- | --- |\n");
   for (const row of rows) {
     const shift = row.shift === null ? "n/a" : row.shift.toFixed(3);
-    process.stdout.write(`| ${row.profile} | \`${row.page}\` | ${shift} | ${row.moved.toFixed(3)} | ${String(row.furthest)} px | ${row.late ? row.what || "nothing" : "the page asked for no font"} |\n`);
+    process.stdout.write(`| ${row.profile} | \`${row.page}\` | ${shift} | ${row.moved.toFixed(3)} | ${String(row.furthest)} px | ${row.what || "nothing"} |\n`);
   }
   process.stdout.write("\n| Profile | What it is | Largest shift | Largest moved | Pages over 0.1 |\n| --- | --- | --- | --- | --- |\n");
   for (const profile of profiles) {
