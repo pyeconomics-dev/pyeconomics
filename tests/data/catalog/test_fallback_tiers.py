@@ -173,6 +173,23 @@ def test_no_premium_candidate_ships_while_the_terminal_is_deferred() -> None:
 # --- the order across four tiers ----------------------------------------------
 
 
+def test_the_live_run_asks_no_paid_candidate() -> None:
+    # The weekly run of 2026-12-28 asked Tiingo, whose key never reaches CI, and
+    # failed (#594). This runs offline, so a new paid candidate fails here first.
+    import test_live_concepts as live  # noqa: PLC0415 - the live suite's own list
+
+    licences = {
+        provider: registry.installed().provider_class(provider).info.terms.licence
+        for concept in catalog.concepts()
+        for candidate in concept.candidates
+        if isinstance(candidate, Candidate)
+        for provider in [candidate.provider]
+    }
+    paid = {provider for provider, licence in licences.items() if licence in PAID}
+    assert paid, "the catalog names no paid candidate"
+    assert {provider for _, provider in live.pairs()} == set(licences) - paid
+
+
 @pytest.mark.parametrize("missing", range(4))
 def test_a_missing_key_skips_to_the_next_tier(
     missing: int, isolated: Isolation

@@ -60,8 +60,9 @@ decisions 3 to 9; `docs/data/keys.md`, and "A paid provider" in
   (`leftovers` names the path, never the value) and names a paid source's
   failure by its class only. A paid source's live checks run on the
   maintainer's machine only: `providers-live.yml` skips both classes
-  (`test_provider_contract.py live_providers`), and `test_live_workflows.py`
-  fails if its environment names a key that is not a free source's.
+  (`test_provider_contract.py live_providers`, `test_live_concepts.py pairs`),
+  and `test_live_workflows.py` fails if its environment names a key that is not
+  a free source's.
 - The container's banned list is derived (`scripts/checks/hosted_banned.py`):
   the requirements of every extra that only providers which are not
   hosted-safe declare, less what anything else needs, plus `keyring` and
