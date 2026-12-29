@@ -1213,15 +1213,20 @@
    * hosted site's BLS record, measured on staging in the confirmation round:
    * the stand-in data's is 90 pixels shorter on a phone), a shorter one leaves
    * space under it, and nothing moves either way. Held only where scripts run.
+   * Phase 7 Step 7 added four rem on a phone and two on a wider page: the
+   * copy and download controls under the chart are primary controls now, a
+   * target tall, and the line beneath them is set as long text, which took 50
+   * and 30 pixels of the space that had been spare (20 more on the runner,
+   * whose letters are wider: tests/e2e/explorer.spec.ts holds the space).
    */
   @media (scripting: enabled) {
     .chart-room {
-      min-height: 84rem;
+      min-height: 88rem;
     }
 
     @media (width >= 40rem) {
       .chart-room {
-        min-height: 66rem;
+        min-height: 68rem;
       }
     }
   }
