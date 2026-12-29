@@ -4381,9 +4381,9 @@ on. New conversation per phase-boundary hygiene.
 
 ---
 
-## Step 7 — 7A Design System
+## Step 7 — 7A Design System ✅
 
-**Status:** Not started
+**Status:** Complete — PR #597 (2026-12-29)
 
 > **Goal:** Build the shared type, colour, spacing and interaction rules
 > ADR-0015 accepts, in both themes, for the public site and the local app
@@ -24068,7 +24068,7 @@ workflow above maps directly to the corresponding row below.
 | 4    | ADR-0016: catalog completion  | Opus 5.6      | Complete — PR #577 |
 | 5    | Stale results + availability  | Opus 5.6      | Complete — PR #585 |
 | 6    | Crosswalks + catalog plan     | Opus 5.6      | Complete — PR #593 |
-| 7    | Design system                 | Fable 5.2     | Not started |
+| 7    | Design system                 | Fable 5.2     | Complete — PR #597 |
 | 8    | The catalog at scale          | GPT-6.3 Astra | Not started |
 | 9    | Navigation + footer           | GPT-6.3 Astra | Not started |
 | 10   | Worked examples + study paths | GPT-6.3 Astra | Not started |
