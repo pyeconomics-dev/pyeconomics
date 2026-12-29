@@ -121,7 +121,7 @@ async function serve(root: string): Promise<{ origin: string; server: Server }> 
 export interface Row {
   profile: string;
   page: string;
-  /** Whether the first paint came before the text font, which is what is measured. */
+  /** Whether the page asked for a font file, which was then held until after its places were noted. */
   late: boolean;
   /** The browser's own cumulative layout shift, or null where it reports none. */
   shift: number | null;
@@ -139,15 +139,16 @@ async function before(page: Page): Promise<void> {
     const store = window as unknown as { __places?: Map<Element, DOMRect>; __shifts?: number[] };
     store.__places = new Map([...document.querySelectorAll("body *")].map((element) => [element, element.getBoundingClientRect()]));
     store.__shifts = [];
-    try {
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
-          if (!entry.hadRecentInput) store.__shifts?.push(entry.value);
-        }
-      }).observe({ type: "layout-shift", buffered: true });
-    } catch {
+    // A browser that reports no layout shift (WebKit) takes the request and answers nothing: ask first.
+    if (!PerformanceObserver.supportedEntryTypes.includes("layout-shift")) {
       delete store.__shifts;
+      return;
     }
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+        if (!entry.hadRecentInput) store.__shifts?.push(entry.value);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
   });
 }
 
@@ -199,15 +200,36 @@ async function measure(browser: Browser, profile: Profile, origin: string, path:
   const context = await browser.newContext({ ...profile.context, baseURL: origin, bypassCSP: style !== undefined });
   try {
     if (style !== undefined) {
+      // The rule goes in as soon as the document has a root, before anything is drawn.
       await context.addInitScript((css) => {
-        const sheet = document.createElement("style");
-        sheet.textContent = css;
-        document.documentElement.append(sheet);
+        const add = () => {
+          const sheet = document.createElement("style");
+          sheet.textContent = css;
+          document.documentElement.append(sheet);
+        };
+        if (document.documentElement) add();
+        else {
+          const watcher = new MutationObserver(() => {
+            if (!document.documentElement) return;
+            watcher.disconnect();
+            add();
+          });
+          watcher.observe(document, { childList: true });
+        }
       }, style);
     }
     const page = await context.newPage();
+    // Every font file waits at a gate, which opens `hold` milliseconds after the places are
+    // noted: the fonts are late by construction, whatever the browser says of them (WebKit's
+    // `fonts.check` says yes of a font it has not fetched) and however long the page took.
+    let asked = 0;
+    let open: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
     await page.route("**/*.woff2", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, hold));
+      asked += 1;
+      await gate;
       await route.continue();
     });
     // The API is not served here: a request to it waits, and is dropped with the page.
@@ -216,21 +238,19 @@ async function measure(browser: Browser, profile: Profile, origin: string, path:
       () => undefined,
     );
     await page.goto(path, { waitUntil: "domcontentloaded" });
-    const late = await page.evaluate(
-      () => new Promise<boolean>((resolve) => requestAnimationFrame(() => resolve(!document.fonts.check('1rem "Literata Variable"')))),
-    );
     // A fallback face is a local font, which a browser also loads, in a few
     // milliseconds: until it has, the text is in the system's serif as it is,
-    // which is not the layout a visitor is left looking at. A fifth of the hold
-    // passes before the places are noted.
-    await page.waitForTimeout(Math.min(400, hold / 5));
+    // which is not the layout a visitor is left looking at.
+    await page.waitForTimeout(400);
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await before(page);
+    await page.waitForTimeout(hold);
+    open();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await page.waitForFunction(() => document.fonts.check('1rem "Literata Variable"'), undefined, { timeout: 15_000 });
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
-    await page.waitForTimeout(500);
-    return { profile: profile.name, page: path, late, ...(await after(page)) };
+    await page.waitForTimeout(800);
+    return { profile: profile.name, page: path, late: asked > 0, ...(await after(page)) };
   } finally {
     await context.close();
   }
@@ -287,12 +307,12 @@ async function main(): Promise<number> {
   }
 
   process.stdout.write(
-    `Fonts held back ${String(hold)} ms${flags.length > 0 ? `, Chromium started with ${flags.join(" ")}` : ""}${style === undefined ? "" : `, with the rule ${style}`}, on ${process.platform}.\n\n`,
+    `Fonts held back until ${String(hold)} ms after the page was drawn${flags.length > 0 ? `, Chromium started with ${flags.join(" ")}` : ""}${style === undefined ? "" : `, with the rule ${style}`}, on ${process.platform}.\n\n`,
   );
   process.stdout.write("| Profile | Page | Shift (browser's) | Moved (worked out) | Furthest | What |\n| --- | --- | --- | --- | --- | --- |\n");
   for (const row of rows) {
     const shift = row.shift === null ? "n/a" : row.shift.toFixed(3);
-    process.stdout.write(`| ${row.profile} | \`${row.page}\` | ${shift} | ${row.moved.toFixed(3)} | ${String(row.furthest)} px | ${row.late ? row.what || "nothing" : "the font was not late"} |\n`);
+    process.stdout.write(`| ${row.profile} | \`${row.page}\` | ${shift} | ${row.moved.toFixed(3)} | ${String(row.furthest)} px | ${row.late ? row.what || "nothing" : "the page asked for no font"} |\n`);
   }
   process.stdout.write("\n| Profile | What it is | Largest shift | Largest moved | Pages over 0.1 |\n| --- | --- | --- | --- | --- |\n");
   for (const profile of profiles) {

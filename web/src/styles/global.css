@@ -737,6 +737,22 @@
   .domain-link {
     color: var(--header-muted);
     font-size: 0.875rem;
+    justify-content: flex-start;
+  }
+
+  /*
+   * The domains' links, eight to a row wherever the row is shown, each column
+   * as wide as the longer of its two names. A row that wraps where its words
+   * run out breaks a link earlier or later in the fallback face than in
+   * Literata, and that link crossed the whole page when the font arrived:
+   * 0.05 to 0.07 of a screen on every page of a Linux desktop (issue #359).
+   * A row that breaks at a fixed link moves nothing.
+   */
+  .domains-row {
+    column-gap: 0.25rem;
+    display: grid;
+    grid-template-columns: repeat(8, max-content);
+    padding: 0 1rem 0.5rem;
   }
 
   .nav-link:hover,
