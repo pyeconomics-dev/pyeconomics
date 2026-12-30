@@ -12814,3 +12814,8 @@ as the template for `verify-phase04.sh`._
   released-id ledger (`source_plan() <= set(providers)` and
   `source_plan() <= released("PROVIDERS")`), while the 1.0.0a2 readiness table
   still matches the 31-id Phase 3 source plan exactly.
+
+- Static check 72 (Phase 6 Step 18): 1.1.0's ledger adds the ids of the
+  providers Phase 6 built, so the check no longer asks that `PROVIDERS` holds
+  Phase 3's 31 ids and nothing else. It asks that the ids the ledger dates to
+  `1.0.0a2` are exactly the source plan's.

@@ -377,7 +377,10 @@ elif n == 71:
     ledger = text(core + "_released.py")
     for domain, names in catalog.items():
         assert all('"' + domain + "." + name + '"' in ledger for name in names.split())
-elif n == 72: assert released("PROVIDERS") == source_plan()
+elif n == 72:
+    # A later release adds its own ids; 1.0.0a2's stay exactly Phase 3's.
+    first = set(re.findall(r'"([a-z_]+)": Released\(\s*"[a-z_]+",\s*"1\.0\.0a2"', text(data + "_released.py")))
+    assert first & released("PROVIDERS") == source_plan()
 elif n == 73: contains("docs/releases/1.0.0a2.md", "sec_edgar", "31", "https://pyeconomics.readthedocs.io/en/main/")
 elif n == 74:
     files("scripts/verify-phase03.sh")
@@ -539,7 +542,7 @@ run_static() {
   check 69 "Production alpha tag merged into main" static_check 69
   check 70 "Dated 1.0.0a2 changelog" static_check 70
   check 71 "All eighteen new ids in model ledger" static_check 71
-  check 72 "Exact released provider set" static_check 72
+  check 72 "Exact provider set released in 1.0.0a2" static_check 72
   check 73 "Release notes include SEC and preview guide" static_check 73
   check 74 "Executable Phase 3 verifier in index" static_check 74
   check 75 "QA findings document" static_check 75
