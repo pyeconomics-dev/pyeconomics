@@ -15,6 +15,7 @@ import os
 from typing import TYPE_CHECKING, Any, Final
 
 import pytest
+from known_outages import skipping_known_outages
 from provider_contract import (
     _REPLAY_ONLY,
     check_body_kinds,
@@ -199,9 +200,10 @@ def _once_more_after_a_passing_failure(check: Callable[[], None]) -> None:
 
 
 def _run_live(provider: type[DataProvider], check: Callable[[], None]) -> None:
-    """Run a live check, and skip it if a shared quota stood in the way."""
+    """Run a live check, and skip it on a shared quota or a known outage."""
     try:
-        _once_more_after_a_passing_failure(check)
+        with skipping_known_outages(provider.info.id):
+            _once_more_after_a_passing_failure(check)
     except RateLimitError:
         if provider.info.id not in SHARED_QUOTA:
             raise
