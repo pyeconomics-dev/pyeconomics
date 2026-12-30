@@ -13,19 +13,19 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ## [Unreleased]
 
+## [1.1.0] - RELEASE-DATE
+
+Premium data (Phase 6): paid sources read with your own key, on your own
+machine, beside the free ones, with the data platform's fixes since 1.0.0.
+Phase 7's work since 1.0.0 is under its own heading at the end. Upgrade notes
+are in the release notes: `docs/releases/1.1.0.md`.
+
 ### Added
 
-- Study paths for the CQF® program (ROADMAP 7.1; ADR-0016 decision 7) beside the
-  2027 CFA® Program's, each level listing the models that relate to its topic
-  areas. Study paths say which topic areas no formula serves and link the
-  program's own page once; each model's documentation page lists its topic areas
-  in every program. The 2027 CFA® Program mapping gains the topic areas nineteen
-  models also relate to, among them Level III's derivatives, portfolio
-  construction and three pathways.
-- The catalog plan, `syllabi/plan.toml` (ADR-0016 decision 1): 434 formula
-  families, 50 built and the rest scheduled to a release or deferred with the
-  reason. It is repository data, checked against the registry; no installed
-  package carries it.
+- The released-id ledger records the ids this release makes permanent: the
+  providers `databento`, `eodhd`, `nasdaq_data_link`, `openbb` and `tiingo`, and
+  the concepts `us.equity.adjusted_close` and `us.equity.spy_adjusted_close`.
+  Public API inventory: `sha256:7e8cf58eff9cb240`.
 - The premium data guides (ROADMAP 6.6, ADR-0014 decision 19;
   `docs/data/premium/`): one for each paid vendor (Tiingo, EODHD, Nasdaq Data
   Link, Databento), covering what it answers, its key, its plans and limits, the
@@ -240,25 +240,11 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 - A `Concept` whose candidates are out of tier order is no longer refused when
   it is built; `registry.validate()` reports it under `tier-order`, with every
   other problem of the catalog.
-- A rate read from a source's percentage is the double nearest its decimal.
-  `percent_to_decimal` divides the percentage as written, in decimal
-  arithmetic, so a published 4.57 is `0.0457`, not the double one unit in the
-  last place away that binary division gave and JSON showed as a long run of
-  digits (issue #256). Nothing is rounded to a number of places. About one
-  published rate in four changes in its last digit, in every provider that
-  converts a percentage and in results computed from such a rate, so output
-  compared with an earlier release's (a stored result, a parity check against
-  a deployed service, a snapshot) can differ there, by about one part in
-  10^16. The hosted site's kept history of a series it reads by window
-  (Treasury's curves, the federal funds rate, five BLS series) takes the new
-  values only as that history is read again (issue #523).
-
 - The hosted image's banned list (ci.yml's `container` job and
   `tests/server/test_container.py`) is derived from the providers' extras by
   `scripts/checks/hosted_banned.py`, matched by exact normalized name, so a
   paid vendor's client is banned by declaring its extra. The live provider
   workflow skips the paid classes and holds no key but a free source's.
-
 - Pyeconomics LLC, a Florida limited liability company, now owns pyeconomics and
   operates pyeconomics.dev: the maintainer assigned the project to it in writing
   (ADR-0009). The terms of use, the privacy policy (its controller), the legal
@@ -266,11 +252,9 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   file's copyright line read "Pyeconomics LLC"; `funding.json` names it as a
   for-profit company. Every release stays under its licence, and the governing
   law stays Florida's.
-
 - Email to the contact address now reaches Pyeconomics LLC's own Google Workspace
   mailbox, of which it is an alias, instead of being forwarded by Cloudflare to
   the maintainer's personal mailbox; the privacy policy says so.
-
 - In a browser, through Pyodide, the HTTPS transport refuses before it sends
   anything, with `BrowserFetchError`, whose message gives the browser's limits
   (the cross-origin rules, no proxy) and the local app's command, and the cache
@@ -350,40 +334,11 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   projection (#374). `/search/` says it is searching until the words asked for
   have their answer, where it said "Type to search" or repeated the last words'
   "No results" (#371).
-- The website and the local app no longer show an answer as current once its
-  inputs have changed (website review findings 19 and 20). An edit marks the
-  result as the earlier inputs', beside it, beside Run and to a screen reader;
-  undoing the edit makes it current again; a run in flight is cancelled, and a
-  late answer is never shown; a refused run replaces the result. Copy and every
-  download act on the displayed run alone and are off while it is out of date,
-  and the page says when a file reads live data again.
-- One rule decides what the site offers of a data series: charted here, read on
-  your own computer, or read from Python (findings 25 and 26). Six series that
-  need a meeting's date no longer count as charted on this site, and a series
-  page's heading says what the page gives. The local app's lists and counts
-  describe the app, which serves every series that needs no parameter.
-- Every page reflows in a window 320 pixels wide and at 400% zoom, with its
-  scrollbar drawn (finding 32).
 - `eurostat` search works again. It asked for Eurostat's full list of dataflows,
   which has grown to about 39 MB, over the provider's 20 MB response limit, so
   every search raised `TransportError`. `eurostat`, `ecb`, `oecd` and `imf`
   searches now ask for each dataflow's id and names only (`detail=allstubs`,
   about 7 MB from Eurostat). The limit is unchanged (issue #480).
-- `portfolio.mean_variance` refuses frontier targets far beyond nearly equal
-  expected returns with its `DomainError` alone. The frontier's variances
-  overflowed first, and NumPy's `RuntimeWarning` reached the caller ahead of
-  the refusal (an error wherever warnings are errors). The refusal and every
-  output are unchanged (issue #151).
-- `fixed_income.curve_fitting` is version 2: a fit also starts from up to eight
-  of the grid's basins (the points no worse than every neighbour), not from its
-  eight best points alone. Version 1's starts could all lie in one valley of the
-  sum of squares while a Svensson curve's own decays lay in another, so a fit to
-  the noise-free yields of a Svensson curve could return yields up to 2.7 basis
-  points from them, with no warning (issue #149; see `docs/errata.md`). A fit
-  returns version 1's answer unless a new start reaches a lower sum of squares.
-  `evaluations` counts the added starts, its upper bound is 10144 (it was
-  8528), and a fit takes about half as long again: typically one or two tenths
-  of a second.
 - The first-use notice of a paid source whose terms forbid storage (Nasdaq Data
   Link, the first such) says pyeconomics never keeps its data on disk, whatever
   `cache_licensed` says. It said the data was kept only with `cache_licensed`
@@ -418,9 +373,6 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Security
 
-- The website's build tools use css-what 8.1.0 (GHSA-4x64-245j-54h4, issue
-  #580) and semver 7.8.6, each the patched release of a moderate advisory.
-  Neither reaches a browser.
 - Upgraded the `docs` dependency group to `sphinx>=9.2.0` (`requires-python =
   ">=3.13"` for the `docs` group only; the library remains `>=3.12`) and
   `docutils 0.23.2`, resolving `CVE-2026-144963` and `CVE-2026-144966` in
@@ -435,6 +387,75 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
   maintainer-approved entry covers unpatched `pillow 13.0.0` (`CVE-2026-137940`
   / `GHSA-rr9w-vmjp-9cg9`, `docs` group only via `sphinx-gallery`) until
   2027-01-21.
+
+### Phase 7: website and catalog
+
+#### Added
+
+- Study paths for the CQF® program (ROADMAP 7.1; ADR-0016 decision 7) beside the
+  2027 CFA® Program's, each level listing the models that relate to its topic
+  areas. Study paths say which topic areas no formula serves and link the
+  program's own page once; each model's documentation page lists its topic areas
+  in every program. The 2027 CFA® Program mapping gains the topic areas nineteen
+  models also relate to, among them Level III's derivatives, portfolio
+  construction and three pathways.
+- The catalog plan, `syllabi/plan.toml` (ADR-0016 decision 1): 434 formula
+  families, 50 built and the rest scheduled to a release or deferred with the
+  reason. It is repository data, checked against the registry; no installed
+  package carries it.
+
+#### Changed
+
+- A rate read from a source's percentage is the double nearest its decimal.
+  `percent_to_decimal` divides the percentage as written, in decimal
+  arithmetic, so a published 4.57 is `0.0457`, not the double one unit in the
+  last place away that binary division gave and JSON showed as a long run of
+  digits (issue #256). Nothing is rounded to a number of places. About one
+  published rate in four changes in its last digit, in every provider that
+  converts a percentage and in results computed from such a rate, so output
+  compared with an earlier release's (a stored result, a parity check against
+  a deployed service, a snapshot) can differ there, by about one part in
+  10^16. The hosted site's kept history of a series it reads by window
+  (Treasury's curves, the federal funds rate, five BLS series) takes the new
+  values only as that history is read again (issue #523).
+
+#### Fixed
+
+- The website and the local app no longer show an answer as current once its
+  inputs have changed (website review findings 19 and 20). An edit marks the
+  result as the earlier inputs', beside it, beside Run and to a screen reader;
+  undoing the edit makes it current again; a run in flight is cancelled, and a
+  late answer is never shown; a refused run replaces the result. Copy and every
+  download act on the displayed run alone and are off while it is out of date,
+  and the page says when a file reads live data again.
+- One rule decides what the site offers of a data series: charted here, read on
+  your own computer, or read from Python (findings 25 and 26). Six series that
+  need a meeting's date no longer count as charted on this site, and a series
+  page's heading says what the page gives. The local app's lists and counts
+  describe the app, which serves every series that needs no parameter.
+- Every page reflows in a window 320 pixels wide and at 400% zoom, with its
+  scrollbar drawn (finding 32).
+- `portfolio.mean_variance` refuses frontier targets far beyond nearly equal
+  expected returns with its `DomainError` alone. The frontier's variances
+  overflowed first, and NumPy's `RuntimeWarning` reached the caller ahead of
+  the refusal (an error wherever warnings are errors). The refusal and every
+  output are unchanged (issue #151).
+- `fixed_income.curve_fitting` is version 2: a fit also starts from up to eight
+  of the grid's basins (the points no worse than every neighbour), not from its
+  eight best points alone. Version 1's starts could all lie in one valley of the
+  sum of squares while a Svensson curve's own decays lay in another, so a fit to
+  the noise-free yields of a Svensson curve could return yields up to 2.7 basis
+  points from them, with no warning (issue #149; see `docs/errata.md`). A fit
+  returns version 1's answer unless a new start reaches a lower sum of squares.
+  `evaluations` counts the added starts, its upper bound is 10144 (it was
+  8528), and a fit takes about half as long again: typically one or two tenths
+  of a second.
+
+#### Security
+
+- The website's build tools use css-what 8.1.0 (GHSA-4x64-245j-54h4, issue
+  #580) and semver 7.8.6, each the patched release of a moderate advisory.
+  Neither reaches a browser.
 
 ## [1.0.0] - 2026-11-28
 
@@ -1793,7 +1814,10 @@ The 1.0 skeleton and its publishing pipeline, released to TestPyPI only.
 
 - The 0.2.x code from `main`; it continues on `legacy/0.2.x`.
 
-[Unreleased]: https://github.com/pyeconomics-dev/pyeconomics/compare/v1.0.0rc1...HEAD
+[Unreleased]: https://github.com/pyeconomics-dev/pyeconomics/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/pyeconomics-dev/pyeconomics/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/pyeconomics-dev/pyeconomics/compare/v1.0.0rc2...v1.0.0
+[1.0.0rc2]: https://github.com/pyeconomics-dev/pyeconomics/compare/v1.0.0rc1...v1.0.0rc2
 [1.0.0rc1]: https://github.com/pyeconomics-dev/pyeconomics/compare/v1.0.0b1...v1.0.0rc1
 [1.0.0b1]: https://github.com/pyeconomics-dev/pyeconomics/compare/v1.0.0a2...v1.0.0b1
 [1.0.0a2]: https://github.com/pyeconomics-dev/pyeconomics/compare/v1.0.0a1...v1.0.0a2

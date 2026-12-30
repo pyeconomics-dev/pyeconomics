@@ -60,7 +60,7 @@ Optional extras add econometrics, plotting, the REST API and the MCP server:
   [AI narrative](https://docs.pyeconomics.dev/en/stable/ai.html),
   [data](https://docs.pyeconomics.dev/en/stable/data/index.html),
   [keys](https://docs.pyeconomics.dev/en/stable/data/keys.html) and
-  [premium data](https://docs.pyeconomics.dev/en/latest/data/premium/index.html):
+  [premium data](https://docs.pyeconomics.dev/en/stable/data/premium/index.html):
   a guide to each paid source, and a matrix of what every source offers.
 
 The [release notes](https://github.com/pyeconomics-dev/pyeconomics/blob/main/docs/releases/1.0.0.md)

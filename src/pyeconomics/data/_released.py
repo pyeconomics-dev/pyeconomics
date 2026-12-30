@@ -17,7 +17,7 @@ Examples
 --------
 >>> from pyeconomics.data._released import CONCEPTS, PROVIDERS
 >>> len(PROVIDERS), len(CONCEPTS)
-(31, 171)
+(36, 173)
 """
 
 from __future__ import annotations
@@ -48,8 +48,10 @@ PROVIDERS: Final[Mapping[str, Released]] = MappingProxyType(
         "cleveland_fed": Released("cleveland_fed", "1.0.0a2"),
         "coin_metrics": Released("coin_metrics", "1.0.0a2"),
         "damodaran": Released("damodaran", "1.0.0a2"),
+        "databento": Released("databento", "1.1.0"),
         "dbnomics": Released("dbnomics", "1.0.0a2"),
         "ecb": Released("ecb", "1.0.0a2"),
+        "eodhd": Released("eodhd", "1.1.0"),
         "eurostat": Released("eurostat", "1.0.0a2"),
         "fed_board": Released("fed_board", "1.0.0a2"),
         "fred": Released("fred", "1.0.0a2"),
@@ -57,14 +59,17 @@ PROVIDERS: Final[Mapping[str, Released]] = MappingProxyType(
         "imf": Released("imf", "1.0.0a2"),
         "jkp": Released("jkp", "1.0.0a2"),
         "ken_french": Released("ken_french", "1.0.0a2"),
+        "nasdaq_data_link": Released("nasdaq_data_link", "1.1.0"),
         "nyfed": Released("nyfed", "1.0.0a2"),
         "oecd": Released("oecd", "1.0.0a2"),
         "open_source_asset_pricing": Released("open_source_asset_pricing", "1.0.0a2"),
+        "openbb": Released("openbb", "1.1.0"),
         "openfigi": Released("openfigi", "1.0.0a2"),
         "penn_world_table": Released("penn_world_table", "1.0.0a2"),
         "philadelphia_fed": Released("philadelphia_fed", "1.0.0a2"),
         "sec_edgar": Released("sec_edgar", "1.0.0a2"),
         "shiller": Released("shiller", "1.0.0a2"),
+        "tiingo": Released("tiingo", "1.1.0"),
         "treasury": Released("treasury", "1.0.0a2"),
         "world_bank": Released("world_bank", "1.0.0a2"),
         "yfinance": Released("yfinance", "1.0.0a2"),
@@ -184,6 +189,7 @@ CONCEPTS: Final[Mapping[str, Released]] = MappingProxyType(
         "pwt.rtfpna.it.annual": Released("pwt.rtfpna.it.annual", "1.0.0a2"),
         "pwt.rtfpna.jp.annual": Released("pwt.rtfpna.jp.annual", "1.0.0a2"),
         "pwt.rtfpna.us.annual": Released("pwt.rtfpna.us.annual", "1.0.0a2"),
+        "us.equity.adjusted_close": Released("us.equity.adjusted_close", "1.1.0"),
         "us.equity.cape": Released("us.equity.cape", "1.0.0a2"),
         "us.equity.implied_erp": Released("us.equity.implied_erp", "1.0.0a2"),
         "us.equity.sp500_dividends_buybacks": Released(
@@ -198,6 +204,9 @@ CONCEPTS: Final[Mapping[str, Released]] = MappingProxyType(
         ),
         "us.equity.sp_composite_price": Released(
             "us.equity.sp_composite_price", "1.0.0a2"
+        ),
+        "us.equity.spy_adjusted_close": Released(
+            "us.equity.spy_adjusted_close", "1.1.0"
         ),
         "us.fiscal.average_interest_rate": Released(
             "us.fiscal.average_interest_rate", "1.0.0a2"
