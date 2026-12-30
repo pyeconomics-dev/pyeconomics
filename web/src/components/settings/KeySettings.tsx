@@ -257,7 +257,7 @@ function ProviderCard({ provider, keyringAvailable, onChanged }: ProviderCardPro
         onSubmit={(event) => {
           void handleSubmit(event);
         }}
-        className="mt-4 flex flex-col gap-row"
+        className="mt-4 flex flex-col gap-layout-row"
         data-key-form={provider.id}
       >
         {provider.parts.map((part) => {
@@ -427,7 +427,7 @@ function KeySettingsInner() {
   }, [load]);
 
   return (
-    <div className="mt-6 flex flex-col gap-block" data-key-settings="" data-ready={state.kind} data-pagefind-ignore="all">
+    <div className="mt-6 flex flex-col gap-layout-block" data-key-settings="" data-ready={state.kind} data-pagefind-ignore="all">
       {state.kind === "loading" && (
         <p className="note" role="status">
           Loading local key settings…
@@ -505,14 +505,14 @@ function KeySettingsInner() {
             </details>
           </section>
 
-          <section aria-labelledby="providers-heading" className="flex flex-col gap-row">
+          <section aria-labelledby="providers-heading" className="flex flex-col gap-layout-row">
             <h2 id="providers-heading" className="section-title">
               Data providers taking a key
             </h2>
             {state.data.providers.length === 0 ? (
               <p className="note">No installed data providers require an API key.</p>
             ) : (
-              <div className="flex flex-col gap-inline">
+              <div className="flex flex-col gap-layout-inline">
                 {state.data.providers.map((provider) => (
                   <ProviderCard
                     key={provider.id}

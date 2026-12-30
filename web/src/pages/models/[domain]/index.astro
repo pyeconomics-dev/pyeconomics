@@ -77,7 +77,7 @@ const words = (model: Model) =>
           tag.
         </p>
         {groups.map((group) => (
-          <section class="mt-block" aria-labelledby={`evidence-${group.evidence ?? "none"}`}>
+          <section class="mt-layout-block" aria-labelledby={`evidence-${group.evidence ?? "none"}`}>
             <h2 id={`evidence-${group.evidence ?? "none"}`} class="section-title">
               {group.evidence ? `${group.evidence.charAt(0).toUpperCase()}${group.evidence.slice(1)}` : "Not declared"}
             </h2>

@@ -212,9 +212,10 @@ the fonts arrived; in Chromium the two agree to within 0.03. The workflow
 - **The trail from the home page wrapped in one face only** (#409). On a phone 412
   wide the bond-pricing page's trail took two lines in the fallback face and one in
   Literata, and the page moved up 24 pixels (0.253). The trail is one line at every
-  width in any font: a crumb that does not fit is cut short with an ellipsis, the
-  page's own first. `late-fonts.spec.ts` holds that page at Lighthouse's phone (412
-  wide at a density of 1.75), and reads the trail's height before and after.
+  width in any font: where it does not fit, the page's own crumb is cut short with
+  an ellipsis, and under 360 pixels the trail starts at its second crumb.
+  `late-fonts.spec.ts` holds that page at Lighthouse's phone (412 wide at a density
+  of 1.75), and reads the trail's height before and after.
 
 **How well the faces fit**, as the ratio of a text's width in the fallback face to
 its width in Literata (Windows, Georgia; the same at 14 to 24 pixels and at densities

@@ -18,9 +18,17 @@
 // Vitals call good, and the limit the gate holds.
 //
 // It serves dist/ itself, so it needs only the build: no API and no wrangler.
-// What an island asks the API is left waiting, as on a slow connection, so the
-// island keeps the room it holds and only the fonts move anything. With
-// --origin it reads a copy already served.
+// Its own server holds every font file at a gate, which opens after the places
+// are noted: the fonts are late by construction, in every browser alike. That a
+// font was late and did come is read off the page, as the width of two test
+// strings in the text font before and after; a row whose strings did not change
+// measured nothing and says so, with what the browser reports of the face.
+// (WebKit's `document.fonts.check` says yes of a font it has not fetched, and
+// the first runs' WebKit rows read no movement at all, which no one could tell
+// from a hold that never held.) What an island asks the API is left waiting, as
+// on a slow connection, so the island keeps the room it holds and only the fonts
+// move anything. With --origin it reads a copy already served, and holds the
+// fonts in the browser instead.
 //
 // Usage, after `npm run build`:
 //     node scripts/late-font-probe.ts                         # every profile this machine's browsers allow
@@ -101,8 +109,25 @@ export function fileFor(root: string, pathname: string): string | null {
   return existsSync(wanted) && statSync(wanted).isFile() ? wanted : null;
 }
 
-/** dist/ over loopback, on a port of the system's choosing. */
-async function serve(root: string): Promise<{ origin: string; server: Server }> {
+/** What holds the font files of one page back: how many were asked for, how many were let through, and the way to let them. */
+interface Gate {
+  asked: number;
+  sent: number;
+  open: () => void;
+  opened: Promise<void>;
+}
+
+function gate(): Gate {
+  let open: () => void = () => undefined;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { asked: 0, sent: 0, open, opened };
+}
+
+/** dist/ over loopback, on a port of the system's choosing. A font file waits at the gate `hold` last made. */
+async function serve(root: string): Promise<{ origin: string; server: Server; hold: () => Gate }> {
+  let current: Gate | null = null;
   const server = createServer((request, response) => {
     const file = fileFor(root, request.url ?? "/");
     if (file === null) {
@@ -110,12 +135,31 @@ async function serve(root: string): Promise<{ origin: string; server: Server }> 
       response.end("not found");
       return;
     }
-    response.writeHead(200, { "content-type": TYPES.get(extname(file)) ?? "application/octet-stream", "cache-control": "no-store" });
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- fileFor's answer, inside dist/
-    createReadStream(file).pipe(response);
+    const send = () => {
+      response.writeHead(200, { "content-type": TYPES.get(extname(file)) ?? "application/octet-stream", "cache-control": "no-store" });
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- fileFor's answer, inside dist/
+      createReadStream(file).pipe(response);
+    };
+    const held = current;
+    if (held === null || extname(file) !== ".woff2") {
+      send();
+      return;
+    }
+    held.asked += 1;
+    void held.opened.then(() => {
+      held.sent += 1;
+      send();
+    });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return { origin: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, server };
+  return {
+    origin: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`,
+    server,
+    hold: () => {
+      current = gate();
+      return current;
+    },
+  };
 }
 
 export interface Row {
@@ -123,8 +167,9 @@ export interface Row {
   page: string;
   /**
    * Whether the text font came late and did come: the page asked for a font
-   * file, the text face was not loaded when the places were noted, and it was
-   * when they were read again. A row without this measured nothing.
+   * file, and two test strings in the text font were one width when the places
+   * were noted and another when they were read again. A row without this
+   * measured nothing.
    */
   late: boolean;
   /** The browser's own cumulative layout shift, or null where it reports none. */
@@ -137,12 +182,61 @@ export interface Row {
   what: string;
 }
 
-/** The state of the text font's upright face, as the page's own font set gives it ("unloaded", "loading", "loaded" or "error"). */
+/** What the page's own font set says of the text font's faces: their states, or the families it does hold. For a row that measured nothing. */
 async function textFace(page: Page): Promise<string> {
   return page.evaluate(() => {
-    const faces = [...document.fonts].filter((face) => face.family.replaceAll('"', "") === "Literata Variable" && face.style === "normal");
-    return faces.map((face) => face.status).join(",") || "none";
+    const name = (face: FontFace) => face.family.replaceAll('"', "").replaceAll("'", "").trim();
+    const all = [...document.fonts];
+    const faces = all.filter((face) => name(face).toLowerCase().startsWith("literata variable"));
+    if (faces.length > 0) return faces.map((face) => `${face.style} ${face.status}`).join(", ");
+    return `absent from a font set of ${String(all.length)} (${[...new Set(all.map(name))].slice(0, 6).join(", ") || "empty"})`;
   });
+}
+
+/**
+ * How wide two test strings are in the page's text font, as drawn now. The
+ * fallback faces match Literata over running text, never figure for figure or
+ * letter for letter, so the strings change width when the face does: the proof
+ * that a font was late and did come, read off the page in any browser.
+ *
+ * The strings are put in the page once, before the places are noted, in a box
+ * of no size that clips them, and only read after that. Strings added at each
+ * reading, wider than a phone's window, changed the window's own width under a
+ * phone's emulation, and Chromium counts no shift in the half second after
+ * that: its figure read 0.000 where the page had moved.
+ */
+async function widths(page: Page): Promise<number[]> {
+  return page.evaluate(() => {
+    const store = window as unknown as { __strings?: HTMLElement[] };
+    if (store.__strings === undefined) {
+      const box = document.createElement("div");
+      box.setAttribute("aria-hidden", "true");
+      // Set one property at a time: the page's policy refuses a style attribute, not the object model.
+      box.style.position = "absolute";
+      box.style.left = "0";
+      box.style.top = "0";
+      box.style.width = "0";
+      box.style.height = "0";
+      box.style.overflow = "hidden";
+      box.style.visibility = "hidden";
+      store.__strings = ["0".repeat(10), "WWWWWiiiii"].map((text) => {
+        const string = document.createElement("span");
+        string.textContent = text;
+        string.style.position = "absolute";
+        string.style.whiteSpace = "nowrap";
+        string.style.fontSize = "32px";
+        box.append(string);
+        return string;
+      });
+      document.body.append(box);
+    }
+    return store.__strings.map((string) => Math.round(string.getBoundingClientRect().width * 10) / 10);
+  });
+}
+
+/** Whether the strings are another width now: by more than a half of one percent, which no rounding gives. */
+function changed(was: readonly number[], now: readonly number[]): boolean {
+  return was.some((width, at) => Math.abs((now.at(at) ?? width) - width) > width * 0.005);
 }
 
 /** Note where every element stands, in the fallback face. */
@@ -208,7 +302,7 @@ async function after(page: Page): Promise<Pick<Row, "shift" | "moved" | "furthes
   });
 }
 
-async function measure(browser: Browser, profile: Profile, origin: string, path: string, hold: number, style: string | undefined): Promise<Row> {
+async function measure(browser: Browser, profile: Profile, origin: string, path: string, hold: number, style: string | undefined, held: Gate | null): Promise<Row> {
   const context = await browser.newContext({ ...profile.context, baseURL: origin, bypassCSP: style !== undefined });
   try {
     if (style !== undefined) {
@@ -232,18 +326,17 @@ async function measure(browser: Browser, profile: Profile, origin: string, path:
     }
     const page = await context.newPage();
     // Every font file waits at a gate, which opens `hold` milliseconds after the places are
-    // noted: the fonts are late by construction, whatever the browser says of them (WebKit's
-    // `fonts.check` says yes of a font it has not fetched) and however long the page took.
-    let asked = 0;
-    let open: () => void = () => undefined;
-    const gate = new Promise<void>((resolve) => {
-      open = resolve;
-    });
-    await page.route("**/*.woff2", async (route) => {
-      asked += 1;
-      await gate;
-      await route.continue();
-    });
+    // noted: the fonts are late by construction, however long the page took. The probe's own
+    // server holds them; a copy served elsewhere (--origin) has them held in the browser.
+    const fonts = held ?? gate();
+    if (held === null) {
+      await page.route("**/*.woff2", async (route) => {
+        fonts.asked += 1;
+        await fonts.opened;
+        fonts.sent += 1;
+        await route.continue();
+      });
+    }
     // The API is not served here: a request to it waits, and is dropped with the page.
     await page.route(
       (url) => url.pathname === "/version" || url.pathname.startsWith("/v1/"),
@@ -255,26 +348,29 @@ async function measure(browser: Browser, profile: Profile, origin: string, path:
     // which is not the layout a visitor is left looking at.
     await page.waitForTimeout(400);
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const early = await widths(page);
+    const faceEarly = await textFace(page);
     await before(page);
-    const early = await textFace(page);
     await page.waitForTimeout(hold);
-    open();
-    // Read off the face itself: WebKit's `fonts.check` says yes of a font it has not fetched.
-    await page
-      .waitForFunction(
-        () => [...document.fonts].some((face) => face.family.replaceAll('"', "") === "Literata Variable" && face.style === "normal" && face.status === "loaded"),
-        undefined,
-        { timeout: 15_000 },
-      )
-      .catch(() => undefined);
+    fonts.open();
+    // Wait for the face on the page itself, by the strings' width, for as long as a slow runner may need.
+    const until = Date.now() + 15_000;
+    let arrived = await widths(page);
+    while (!changed(early, arrived) && Date.now() < until) {
+      await page.waitForTimeout(100);
+      arrived = await widths(page);
+    }
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
     await page.waitForTimeout(800);
-    const arrived = await textFace(page);
-    const late = asked > 0 && !early.includes("loaded") && arrived.includes("loaded");
+    const late = fonts.asked > 0 && changed(early, arrived);
     const measured = await after(page);
-    return { profile: profile.name, page: path, late, ...measured, what: late ? measured.what : `not measured: the text face was ${early} before and ${arrived} after` };
+    if (late) return { profile: profile.name, page: path, late, ...measured };
+    const what = `not measured: ${String(fonts.asked)} font files asked for and ${String(fonts.sent)} sent; the test strings were ${early.join(" and ")} px wide before and ${arrived.join(" and ")} after; the text face was ${faceEarly} before and ${await textFace(page)} after`;
+    return { profile: profile.name, page: path, late, ...measured, what };
   } finally {
+    // A page closed before its fonts were let through must not leave them waiting.
+    held?.open();
     await context.close();
   }
 }
@@ -319,7 +415,7 @@ async function main(): Promise<number> {
       }
       try {
         for (const profile of mine) {
-          for (const path of pages) rows.push(await measure(browser, profile, origin, path, hold, style));
+          for (const path of pages) rows.push(await measure(browser, profile, origin, path, hold, style, served?.hold() ?? null));
         }
       } finally {
         await browser.close();
@@ -334,17 +430,25 @@ async function main(): Promise<number> {
   );
   process.stdout.write("| Profile | Page | Shift (browser's) | Moved (worked out) | Furthest | What |\n| --- | --- | --- | --- | --- | --- |\n");
   for (const row of rows) {
-    const shift = row.shift === null ? "n/a" : row.shift.toFixed(3);
-    process.stdout.write(`| ${row.profile} | \`${row.page}\` | ${shift} | ${row.moved.toFixed(3)} | ${String(row.furthest)} px | ${row.what || "nothing"} |\n`);
+    // A row that measured nothing prints no figure: its zero is not a result.
+    const shift = row.shift === null || !row.late ? "n/a" : row.shift.toFixed(3);
+    const moved = row.late ? row.moved.toFixed(3) : "n/a";
+    process.stdout.write(`| ${row.profile} | \`${row.page}\` | ${shift} | ${moved} | ${row.late ? `${String(row.furthest)} px` : "n/a"} | ${row.what || "nothing"} |\n`);
   }
   process.stdout.write("\n| Profile | What it is | Largest shift | Largest moved | Pages over 0.1 |\n| --- | --- | --- | --- | --- |\n");
   for (const profile of profiles) {
-    const mine = rows.filter((row) => row.profile === profile.name);
-    if (mine.length === 0) continue;
+    const all = rows.filter((row) => row.profile === profile.name);
+    if (all.length === 0) continue;
+    const mine = all.filter((row) => row.late);
+    if (mine.length === 0) {
+      process.stdout.write(`| ${profile.name} | ${profile.what} | not measured | not measured | not measured (${String(all.length)} pages) |\n`);
+      continue;
+    }
     const shifts = mine.flatMap((row) => (row.shift === null ? [] : [row.shift]));
     const over = mine.filter((row) => (row.shift ?? row.moved) >= 0.1).map((row) => row.page);
+    const unmeasured = all.length - mine.length;
     process.stdout.write(
-      `| ${profile.name} | ${profile.what} | ${shifts.length > 0 ? Math.max(...shifts).toFixed(3) : "n/a"} | ${Math.max(...mine.map((row) => row.moved)).toFixed(3)} | ${over.length > 0 ? over.join(", ") : "none"} |\n`,
+      `| ${profile.name} | ${profile.what} | ${shifts.length > 0 ? Math.max(...shifts).toFixed(3) : "n/a"} | ${Math.max(...mine.map((row) => row.moved)).toFixed(3)} | ${over.length > 0 ? over.join(", ") : "none"}${unmeasured > 0 ? ` (${String(unmeasured)} not measured)` : ""} |\n`,
     );
   }
   for (const line of skipped) process.stdout.write(`\nSkipped ${line}\n`);

@@ -192,6 +192,17 @@ describe("the kit's tokens (Phase 7 Step 7; ADR-0015 decisions 3 and 9)", () => 
     expect(row("workbench")).toBeLessThan(row("field-guide"));
   });
 
+  it("names no spacing key after what a display class ends in (the pills of /sources/)", () => {
+    // Tailwind reads `inline-<key>` as a width and `block-<key>` as a height. A
+    // spacing key named `block` made the class `inline-block` three rem wide,
+    // and `flex`, `grid` and `table` would do the same to their inline classes.
+    const TOKENS = readFileSync(join(SOURCE, "styles", "tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const keys = TOKENS.split("--spacing-").slice(1).map((rest) => rest.slice(0, rest.indexOf(":")).trim());
+    expect(keys).toEqual(["target", "target-min", "layout-block", "layout-row", "layout-inline"]);
+    const ENDINGS = ["block", "flex", "grid", "table", "inline"];
+    expect(keys.filter((key) => ENDINGS.includes(key))).toEqual([]);
+  });
+
   it("is asked about by no component: only the layout itself and its table name data-layout", () => {
     const asking = files(SOURCE)
       .filter((path) => /\.(?:astro|ts|tsx|css)$/.test(path))

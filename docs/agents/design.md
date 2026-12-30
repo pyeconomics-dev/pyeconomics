@@ -324,10 +324,18 @@ From Phase 7 Step 7, which built the design system ADR-0015 decides (decisions 1
 - **Density.** `--space-block` (between a page's sections), `--space-row` (between
   the rows of one block) and `--space-inline` (between things side by side, and a
   box's padding) are set by each `[data-layout]` rule in `global.css`, which sets
-  nothing else; `mt-block`, `gap-row`, `p-inline` and the like name them. A
-  component reads the names and never asks which layout it is in: nothing under
-  `src/` but `Base.astro` and `layouts.ts` names `data-layout`
+  nothing else; `mt-layout-block`, `gap-layout-row`, `p-layout-inline` and the
+  like name them. A component reads the names and never asks which layout it is
+  in: nothing under `src/` but `Base.astro` and `layouts.ts` names `data-layout`
   (`tokens.test.ts`).
+- **A spacing key in `tokens.css` is never a word a display class ends in**
+  (`block`, `flex`, `grid`, `table`): Tailwind reads `inline-<key>` as a width
+  and `block-<key>` as a height, so the key `block` made every `inline-block`
+  three rem wide, and the pills on `/sources/` broke after each word. No local look had opened that page at that width; the
+  runner's baselines showed it. `tokens.test.ts` refuses such a key, and
+  `site.test.ts` fails on a display class that sets anything but `display` in
+  the built stylesheets. Look at every baseline the runner draws, not at a
+  sample of them.
 - **Targets and focus.** A primary control (ADR-0015 decision 9's list) is at
   least `--target-primary`, 44 CSS pixels, each way, and is drawn at that size: a
   compact layout sets controls closer together, never smaller. Every other target
