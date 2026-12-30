@@ -1,0 +1,53 @@
+# .github/workflows/rerun-dropped.yml
+# Reruns a `ci` run whose only trouble is jobs GitHub never gave a machine
+# (issue #513). scripts/checks/rerun_dropped.py decides, and says what it asks:
+# one job that failed on a machine and nothing is rerun, a run has at most six
+# attempts, and a run a newer push replaced is left alone.
+#
+# - `workflow_run` always runs this file and the script from `main`, never a
+#   pull request's copy, so a pull request cannot reach the token. The job takes
+#   nothing from the event but the run's numeric id and attempt.
+# - `actions: write`, which the rerun needs, is this one job's only write.
+# - The pause is there because reruns minutes apart lost the same machine again
+#   (the data in #513).
+
+name: rerun-dropped
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] runs main's code only, reads no artifact
+    workflows: [ci]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: rerun-dropped-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    name: rerun the jobs that got no machine
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 6
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+            github.com:443
+      - name: Check out main's script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rerun the run if only dropped jobs failed it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python3 scripts/checks/rerun_dropped.py "$GITHUB_REPOSITORY" "$RUN_ID" --pause 600

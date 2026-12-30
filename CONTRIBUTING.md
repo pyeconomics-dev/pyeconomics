@@ -49,7 +49,9 @@ Run every hook by hand with `uv run prek run --all-files`.
    step, summary, test plan, breaking changes, rollback plan, licence check and
    sensitive-data checklist.
 5. Every required check must pass. Pull requests are squash-merged, so the
-   pull request title becomes the commit on `main`.
+   pull request title becomes the commit on `main`. A `tests (macos-latest, …)`
+   job that GitHub cancelled without giving it a machine is run again by itself,
+   up to five times (`rerun-dropped.yml`); any other failure is yours to read.
 
 ### Commit conventions
 
