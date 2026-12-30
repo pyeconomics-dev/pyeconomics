@@ -14,8 +14,8 @@
 pyeconomics provides 50 tested, cited economics and finance model
 families across 13 domains: foundations, fixed income, derivatives,
 international, equity, corporate, accounting, portfolio, performance, risk,
-econometrics, macroeconomics and asset pricing. The data platform adds 31
-providers, 171 catalog concepts and live bindings with real-time vintages.
+econometrics, macroeconomics and asset pricing. The data platform adds 36
+providers, 173 catalog concepts and live bindings with real-time vintages.
 Every model is served identically through the Python API, the `pyeconomics`
 command line, the REST API (`pyeconomics serve`), the MCP server
 (`pyeconomics mcp`), the web app and tabular or reproducibility-bundle exports.
@@ -63,8 +63,8 @@ Optional extras add econometrics, plotting, the REST API and the MCP server:
   [premium data](https://docs.pyeconomics.dev/en/stable/data/premium/index.html):
   a guide to each paid source, and a matrix of what every source offers.
 
-The [release notes](https://github.com/pyeconomics-dev/pyeconomics/blob/main/docs/releases/1.0.0.md)
-list what 1.0 contains and its known limitations. The
+The [release notes](https://github.com/pyeconomics-dev/pyeconomics/blob/main/docs/releases/1.1.0.md)
+list what 1.1 contains and its known limitations. The
 [project roadmap](https://github.com/pyeconomics-dev/pyeconomics/blob/main/docs/roadmap/ROADMAP.md)
 and [architecture decisions](https://github.com/pyeconomics-dev/pyeconomics/tree/main/docs/adr)
 record the plan.

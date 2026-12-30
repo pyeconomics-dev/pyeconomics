@@ -25,7 +25,7 @@ are in the release notes: `docs/releases/1.1.0.md`.
 - The released-id ledger records the ids this release makes permanent: the
   providers `databento`, `eodhd`, `nasdaq_data_link`, `openbb` and `tiingo`, and
   the concepts `us.equity.adjusted_close` and `us.equity.spy_adjusted_close`.
-  Public API inventory: `sha256:7e8cf58eff9cb240`.
+  Public API inventory: `sha256:c9cd628ffddebf74`.
 - The premium data guides (ROADMAP 6.6, ADR-0014 decision 19;
   `docs/data/premium/`): one for each paid vendor (Tiingo, EODHD, Nasdaq Data
   Link, Databento), covering what it answers, its key, its plans and limits, the

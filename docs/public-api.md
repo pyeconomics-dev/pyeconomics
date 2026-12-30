@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:7e8cf58eff9cb240`
+Inventory fingerprint: `sha256:c9cd628ffddebf74`
 
 ## What is public
 
@@ -592,8 +592,8 @@ pages by address.
 ```text
 family /models/<domain>/<model>/ 50
 family /models/<domain>/ 15
-family /data/<concept>/ 171
-family /problems/<slug>/ 33
+family /data/<concept>/ 173
+family /problems/<slug>/ 35
 page /
 page /about/
 page /assistants/
