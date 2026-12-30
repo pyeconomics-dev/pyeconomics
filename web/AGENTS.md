@@ -126,7 +126,7 @@ From Phase 5 Step 5, which generates the model and problem pages:
   in `problems.json`; a new error-table row needs its guide.
 - Every page, the 404 page aside, gets a canonical link, Open Graph and
   Twitter tags and a 1200x630 image drawn at build time
-  (`src/pages/og/[...slug].ts`, astro-og-canvas, the Noto Sans files of
+  (`src/pages/og/[...slug].ts`, `src/lib/og-image.ts`, astro-og-canvas, the Noto Sans files of
   `@fontsource/noto-sans` and the repository's mark: nothing is fetched); a
   generated page joins `sitePages()` in `src/lib/pages.ts`.
 - `scripts/indexing.ts` runs after `headers.ts`: it writes `robots.txt` and
