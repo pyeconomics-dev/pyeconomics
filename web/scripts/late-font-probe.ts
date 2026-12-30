@@ -30,6 +30,12 @@
 // move anything. With --origin it reads a copy already served, and holds the
 // fonts in the browser instead.
 //
+// A page is served without the one word `upgrade-insecure-requests` of its
+// policy tag. WebKit obeys it on loopback too (Chromium does not), asks for the
+// stylesheet over https, which this server does not speak, and draws the page
+// unstyled: its first runs moved nothing because there was no font to change.
+// A copy read through --origin must be served over https for WebKit.
+//
 // Usage, after `npm run build`:
 //     node scripts/late-font-probe.ts                         # every profile this machine's browsers allow
 //     node scripts/late-font-probe.ts --profile webkit-iphone --hold 300
@@ -39,7 +45,7 @@
 // --style adds a rule to every page before it is drawn, to try a remedy without
 // a build; the page's policy is set aside for that run alone.
 // WebKit needs `npx playwright install webkit`; a browser that is not installed is skipped and named.
-import { createReadStream, existsSync, statSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize, sep } from "node:path";
@@ -109,6 +115,9 @@ export function fileFor(root: string, pathname: string): string | null {
   return existsSync(wanted) && statSync(wanted).isFile() ? wanted : null;
 }
 
+/** The directive of the page's policy tag that this server cannot honour, with the separator after it. */
+const UPGRADE = "upgrade-insecure-requests;";
+
 /** What holds the font files of one page back: how many were asked for, how many were let through, and the way to let them. */
 interface Gate {
   asked: number;
@@ -137,6 +146,12 @@ async function serve(root: string): Promise<{ origin: string; server: Server; ho
     }
     const send = () => {
       response.writeHead(200, { "content-type": TYPES.get(extname(file)) ?? "application/octet-stream", "cache-control": "no-store" });
+      if (extname(file) === ".html") {
+        // Over plain http on loopback, WebKit would upgrade every request the page makes (see the head of this file).
+        // eslint-disable-next-line security/detect-non-literal-fs-filename -- fileFor's answer, inside dist/
+        response.end(readFileSync(file, "utf8").replace(UPGRADE, ""));
+        return;
+      }
       // eslint-disable-next-line security/detect-non-literal-fs-filename -- fileFor's answer, inside dist/
       createReadStream(file).pipe(response);
     };
