@@ -14,6 +14,9 @@ from __future__ import annotations
 import base64
 import secrets
 import socket
+import ssl
+import threading
+from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -193,6 +196,34 @@ def test_an_https_proxy_carries_tls_inside_tls(
         response = send(transport(authority))
     assert response.status == 200
     assert proxy.lines == [connect_line()]
+
+
+def test_one_thread_alone_uses_the_https_proxys_tls_connection(
+    authority: Authority, source: Source, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # OpenSSL allows one thread at a time on a connection. A relay with a thread
+    # for each direction now and then closed a tunnel early (issue #531).
+    users: defaultdict[ssl.SSLSocket, set[int]] = defaultdict(set)
+
+    def watch(name: str) -> None:
+        real = getattr(ssl.SSLSocket, name)
+
+        def used(self: ssl.SSLSocket, *args: Any) -> Any:
+            if self.server_side:
+                users[self].add(threading.get_ident())
+            return real(self, *args)
+
+        monkeypatch.setattr(ssl.SSLSocket, name, used)
+
+    watch("recv")
+    watch("sendall")
+    context = authority.server_context(LOOPBACK)
+    with Proxy({HOST: source.port}, context=context) as proxy:
+        monkeypatch.setenv("HTTPS_PROXY", f"https://{LOOPBACK}:{proxy.port}")
+        response = send(transport(authority))
+    assert response.status == 200
+    # The proxy's connection and the source's, each with one thread.
+    assert [len(threads) for threads in users.values()] == [1, 1]
 
 
 def test_each_hop_of_a_redirect_goes_through_the_proxy(

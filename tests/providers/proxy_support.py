@@ -27,6 +27,7 @@ import contextlib
 import datetime as dt
 import hmac
 import ipaddress
+import select
 import socket
 import ssl
 import threading
@@ -219,6 +220,25 @@ def _reply(
     connection.sendall(("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + body)
 
 
+def _forward(source: socket.socket, sink: socket.socket) -> bool:
+    """Copy what has arrived, without waiting for more; return False at the end.
+
+    It reads until nothing is left, because TLS can hold decrypted bytes that
+    ``select`` does not see.
+    """
+    while True:
+        source.settimeout(0)
+        try:
+            chunk = source.recv(_CHUNK)
+        except (BlockingIOError, ssl.SSLWantReadError):
+            return True
+        finally:
+            source.settimeout(_TIMEOUT)
+        if not chunk:
+            return False
+        sink.sendall(chunk)
+
+
 class _Server:
     """A loopback listener that serves each connection on a thread of its own."""
 
@@ -378,17 +398,18 @@ class Proxy(_Server):
 
     @staticmethod
     def _relay(client: socket.socket, upstream: socket.socket) -> None:
-        """Copy bytes both ways until either side ends, then end both."""
+        """Copy bytes both ways until either side ends, then end both.
 
-        def pump(source: socket.socket, sink: socket.socket) -> None:
+        One thread does all of it. With an ``https://`` proxy the client's side is
+        a TLS connection, which two threads may not use at once: a read during the
+        other thread's write now and then reported an end, or an error, that had
+        not happened, and the tunnel closed under the request (issue #531).
+        """
+        sinks = {client: upstream, upstream: client}
+        with contextlib.suppress(OSError):
+            while ready := select.select(list(sinks), [], [], _TIMEOUT)[0]:
+                if not all(_forward(source, sinks[source]) for source in ready):
+                    break
+        for side in sinks:
             with contextlib.suppress(OSError):
-                while chunk := source.recv(_CHUNK):
-                    sink.sendall(chunk)
-            for side in (source, sink):
-                with contextlib.suppress(OSError):
-                    side.shutdown(socket.SHUT_RDWR)
-
-        back = threading.Thread(target=pump, args=(upstream, client), daemon=True)
-        back.start()
-        pump(client, upstream)
-        back.join(timeout=_TIMEOUT)
+                side.shutdown(socket.SHUT_RDWR)
