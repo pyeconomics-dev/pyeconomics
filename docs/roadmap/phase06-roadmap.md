@@ -10972,35 +10972,22 @@ checklists make unnecessary. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
-      Carried Alpaca provider (added by Step 17, which ran on
-      2026-12-27, from Step 10): Alpaca's 30-day advance written
-      notice went by email on 2026-12-02 (UTC), so 30 days elapse on
-      2027-01-01 (Alpaca Support replied 2026-12-02 that a library
-      each user runs with their own credentials for personal analysis
-      fits personal, non-commercial use; a multi-user or public app
-      needs written approval). If this step runs on or after
-      2027-01-01, include `alpaca` here (`https://data.alpaca.markets`,
-      `/v2` US stock bars and `/v1beta3` crypto bars; two-part
-      header credentials `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY`
-      via `Authentication.in_parts`; Basic 200/min, Algo Trader Plus
-      10,000/min; `X-RateLimit-Limit`, `-Remaining` and `-Reset`;
-      no referral link because Alpaca Securities LLC is FINRA CRD
-      288202; synthetic cassettes, notices, docs and owner smoke),
-      with its key in this step's kickoff request; otherwise carry
-      this requirement into the next Phase 6 step's task block.
+      The Alpaca provider stays out of this release (the maintainer,
+      2026-12-30), although its 30-day notice ends on 2027-01-01. Do
+      not add `alpaca` here, whatever the date, and do not carry it
+      into Step 19: it follows the release in a pull request of its
+      own. What that pull request needs is in "Carried over during
+      execution" at the end of this roadmap.
     </requirement>
 
     <requirement>
       From Step 17 (2026-12-27), the premium guides. The README links
       them under `latest`, because `stable` lacks them until this
-      release: change that one link to `stable` with the version. A
-      paid provider this step ships (Alpaca) needs its guide,
-      `docs/data/premium/<provider>.md`, in the shared shape, its line
-      in that directory's index, and its file name in
-      `docs/conftest.py`; `tests/docs/test_premium_guides.py` fails
-      until all are there. If the maintainer turns referral links on,
-      that is a pull request of its own, which puts the link the vendor
-      issued to Pyeconomics LLC in `docs/data/referrals.toml`: the
+      release: change that one link to `stable` with the version. This
+      step ships no new paid provider, so it adds no guide. If the
+      maintainer turns referral links on, that is a pull request of its
+      own, which puts the link the vendor issued to Pyeconomics LLC in
+      `docs/data/referrals.toml`: the
       documentation build refuses the programme's page in its place.
       EODHD (15% of referred payments, read 2026-12-27) is the one
       entry; no programme was found for Tiingo, Nasdaq Data Link or
@@ -12333,6 +12320,23 @@ whatever is still open here.
   what Step 16 shipped written into Step 17's context (the `openbb` guide stands
   outside `docs/data/premium/`). Bloomberg is deferred (#444), so nothing of it
   was built.
+- From the maintainer (2026-12-30): the Alpaca provider (`alpaca`), carried from
+  Step 10 to Step 18, stays out of `1.1.0`. It follows the release in a pull
+  request of its own and ships in a later minor. That pull request needs:
+  - no wait: the 30-day notice went by email on 2026-12-02 (UTC) and ends on
+    2027-01-01. Alpaca Support replied on 2026-12-02 that a library each user
+    runs with their own credentials for personal analysis fits personal,
+    non-commercial use; a multi-user or public app needs written approval;
+  - the source: `https://data.alpaca.markets`, `/v2` US stock bars and `/v1beta3`
+    crypto bars; the two-part header credentials `APCA-API-KEY-ID` and
+    `APCA-API-SECRET-KEY` through `Authentication.in_parts`; 200 requests a
+    minute on Basic and 10,000 on Algo Trader Plus; and `X-RateLimit-Limit`,
+    `-Remaining` and `-Reset`;
+  - synthetic cassettes, its notices, reference page and owner smoke, with the
+    maintainer's test key asked for when it starts;
+  - its guide, `docs/data/premium/alpaca.md`, its line in that directory's index
+    and its file name in `docs/conftest.py` (`tests/docs/test_premium_guides.py`);
+  - no referral link: Alpaca Securities LLC is a FINRA broker-dealer (CRD 288202).
 - From the maintainer (2026-12-03): the operator switch to Pyeconomics LLC,
   which this roadmap had listed as outside its steps, together with the
   assignment of the project's intellectual property and the trademark filing —
