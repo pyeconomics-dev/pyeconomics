@@ -456,6 +456,10 @@ are in the release notes: `docs/releases/1.1.0.md`.
 - The website's build tools use css-what 8.1.0 (GHSA-4x64-245j-54h4, issue
   #580) and semver 7.8.6, each the patched release of a moderate advisory.
   Neither reaches a browser.
+- The website's and the Node tools' js-yaml is 4.3.3 (GHSA-2xrw-5p2q-h55j), and
+  the website's build tools use ws 8.23.4 (GHSA-w7p6-25gg-jppr,
+  GHSA-rx28-c24h-x234, GHSA-25qv-j4h4-x525, GHSA-8862-65x6-997w) and minimatch
+  11.0.25. None reaches a browser.
 
 ## [1.0.0] - 2026-11-28
 
