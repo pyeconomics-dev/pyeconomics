@@ -71,7 +71,7 @@ describe("the result panel", () => {
   const result: Result = {
     model_id: "a.b",
     model_version: 1,
-    inputs: {},
+    inputs: { inflation: 0.034, weight: 0.5 },
     outputs: { rate: 0.05, path: [1, 2, 3], note: MARKUP },
     warnings: [{ code: "w", message: MARKUP }],
     manifest: {
@@ -98,7 +98,7 @@ describe("the result panel", () => {
   };
 
   it("shows outputs with units, warnings and each source as text", () => {
-    const html = renderToString(<ResultPanel result={result} table={table} sourceNames={{ bea: "Bureau of Economic Analysis" }} stale={false} />);
+    const html = renderToString(<ResultPanel result={result} table={table} sourceNames={{ bea: "Bureau of Economic Analysis" }} units={{ inflation: "rate" }} stale={false} />);
     expect(elements(html)).not.toContain("img");
     expect(elements(html)).not.toContain("script");
     expect(html).toContain("Bureau of Economic Analysis");
@@ -111,13 +111,19 @@ describe("the result panel", () => {
     // A data warning in words, with its code after them (the confirmation round: the code led).
     expect(html).toMatch(/not those known on the as-of date\.\s*(<!-- -->)?\s*<code[^>]*>revised_data<\/code>/);
     expect(html).toContain("<td");
+    // The value the data filled an input with, as a percent, with its source; an input the visitor typed is not listed.
+    const read = /<table[^>]*data-read-values=""[\s\S]*?<\/table>/.exec(html)?.[0] ?? "";
+    expect(read).toContain("0.034 (3.4%)");
+    expect(read).toContain("Bureau of Economic Analysis");
+    expect(read).toContain("2020-01-31 to 2026-02-28");
+    expect(read).not.toContain("Weight");
     // A terms page that is not https is not linked.
     expect(html).not.toContain("javascript:");
   });
 
   it("says a stale result is the earlier inputs', in the place of its summary, and hands no manifest over (Phase 7 Step 5)", () => {
     const panel = (stale: boolean) =>
-      renderToString(<ResultPanel result={result} table={table} sourceNames={{}} stale={stale} />);
+      renderToString(<ResultPanel result={result} table={table} sourceNames={{}} units={{}} stale={stale} />);
     const [current, stale] = [panel(false), panel(true)];
     expect(current).toContain("data-run-summary");
     expect(current).not.toContain("data-stale");
@@ -198,12 +204,12 @@ describe("a long result (Phase 5 Step 18's rounds 2 and 3)", () => {
     }) as unknown as Result;
 
   it("lists more than eight outputs without their descriptions until asked, and fewer with them", () => {
-    const long = renderToString(<ResultPanel result={result(9)} table={{ calculation: null, rows: rows(9) }} sourceNames={{}} stale={false} />);
+    const long = renderToString(<ResultPanel result={result(9)} table={{ calculation: null, rows: rows(9) }} sourceNames={{}} units={{}} stale={false} />);
     expect(long).toContain("Say what each of the <!-- -->9<!-- --> outputs is");
     expect(long).not.toContain("What output 0 is");
     // Every output is still there by name, with its id and value.
     expect(long.split("data-output=").length - 1).toBe(9);
-    const short = renderToString(<ResultPanel result={result(8)} table={{ calculation: null, rows: rows(8) }} sourceNames={{}} stale={false} />);
+    const short = renderToString(<ResultPanel result={result(8)} table={{ calculation: null, rows: rows(8) }} sourceNames={{}} units={{}} stale={false} />);
     expect(short).not.toContain("data-describe");
     expect(short).toContain("What output 0 is");
   });

@@ -21,14 +21,17 @@ import {
   MANIFEST_LABELS,
   PAGE_SIZE,
   asOfText,
+  datesText,
   displayValue,
   formatValue,
   pageCount,
   pageOf,
+  readValues,
   sourceRecords,
   manifestFacts,
   retrievedText,
   runSummary,
+  type ReadValue,
   type Result,
   type SourceRecord,
 } from "@/lib/results";
@@ -164,9 +167,7 @@ export function Source({ record, names }: { record: SourceRecord; names: Readonl
         {(record.observation_start ?? record.observation_end) && (
           <>
             <dt className="text-muted-foreground">Observations</dt>
-            <dd>
-              {record.observation_start ?? "…"} to {record.observation_end ?? "…"}
-            </dd>
+            <dd>{datesText(record)}</dd>
           </>
         )}
         {record.retrieved_at && (
@@ -202,10 +203,56 @@ export function Source({ record, names }: { record: SourceRecord; names: Readonl
   );
 }
 
+/**
+ * The values a live run took from its sources, beside the names of the inputs
+ * they filled: what a reader needs to check the answer or repeat it by hand.
+ */
+function ReadValues({ values, names, units }: { values: ReadValue[]; names: Readonly<Record<string, string>>; units: Readonly<Record<string, string>> }) {
+  const unitOf = new Map(Object.entries(units));
+  return (
+    <table className="w-full table-fixed border-collapse text-left text-sm" data-read-values="">
+      <caption className="mb-2 text-left">
+        <span className="font-medium">Values this run read</span>
+      </caption>
+      <thead>
+        <tr className="border-b">
+          <th scope="col" className={`${CELL} w-[55%]`}>
+            Input
+          </th>
+          <th scope="col" className={`${CELL} pr-0`}>
+            Value
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {values.map(({ field, value, records }) => (
+          <tr key={field} className="border-b" data-read-value={field}>
+            <th scope="row" className={`${CELL} font-normal`}>
+              <span className="block font-medium">{fieldTitle(field)}</span>
+              {records.map((record, index) => (
+                <span key={`${record.provider}-${record.series_id}-${String(index)}`} className="block text-xs text-muted-foreground">
+                  {names[record.provider] ?? record.provider}, {datesText(record)}
+                </span>
+              ))}
+            </th>
+            <td className={`${CELL} pr-0 font-mono`}>
+              {Array.isArray(value)
+                ? `${String(value.length)} ${value.length === 1 ? "value" : "values"}`
+                : displayValue(value, unitOf.get(field))}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export interface ResultPanelProps {
   result: Result;
   table: VariableTable | undefined;
   sourceNames: Readonly<Record<string, string>>;
+  /** Each input's unit, for the values a live run read. */
+  units: Readonly<Record<string, string>>;
   /** Whether the form has changed since this run: its values are still shown, as the earlier inputs' answer. */
   stale: boolean;
 }
@@ -259,8 +306,9 @@ export function PendingResult({ table, cancelled }: { table: VariableTable | und
   );
 }
 
-export default function ResultPanel({ result, table, sourceNames, stale }: ResultPanelProps) {
+export default function ResultPanel({ result, table, sourceNames, units, stale }: ResultPanelProps) {
   const records = sourceRecords(result);
+  const read = readValues(result);
   const facts = manifestFacts(result);
   return (
     <div className="@container flex flex-col gap-4">
@@ -289,6 +337,7 @@ export default function ResultPanel({ result, table, sourceNames, stale }: Resul
           <p className="text-sm">None.</p>
         )}
       </div>
+      {read.length > 0 && <ReadValues values={read} names={sourceNames} units={units} />}
       {records.length > 0 && (
         <div className="flex flex-col gap-2">
           <h4 className="font-medium">Sources</h4>

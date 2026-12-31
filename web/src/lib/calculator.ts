@@ -7,7 +7,7 @@
 // chosen calculation (whether this site serves them is src/lib/availability.ts's
 // to say), and the inputs a run posts. Nothing here reads the network or storage.
 import { notServed } from "@/lib/availability";
-import { bounds, cardOrder, dataProfiles, isNode, members, unit, variables, type DataProfile, type Node, type VariableTable } from "@/lib/models";
+import { bounds, cardOrder, dataProfiles, isNode, members, unit, unwrap, variables, type DataProfile, type Node, type VariableTable } from "@/lib/models";
 import type { ChartSpec } from "@/lib/figure";
 import type { Model } from "@/lib/registry-schema";
 import type { ConceptEntry, ProblemEntry, SourceEntry, SurfaceEntry } from "@/lib/site-data";
@@ -512,6 +512,15 @@ export function propertiesFor(schema: Node, calculation: unknown): string[] {
   const found = members(schema).find(([value]) => value === null || value === calculation);
   const properties = found && isNode(found[1].properties) ? found[1].properties : {};
   return Object.keys(properties);
+}
+
+/** Each input's unit for a calculation, as its card writes it. */
+export function inputUnits(schema: Node, calculation: unknown): Record<string, string> {
+  const found = members(schema).find(([value]) => value === null || value === calculation);
+  const properties = found && isNode(found[1].properties) ? found[1].properties : {};
+  return Object.fromEntries(
+    Object.entries(properties).flatMap(([name, node]) => (isNode(node) ? [[name, unit(unwrap(node))]] : [])),
+  );
 }
 
 /**

@@ -24,6 +24,8 @@ export default function SearchBox() {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[] | null>(null);
+  // The query those hits answer: an earlier one's "No results" is never said of this one.
+  const [answered, setAnswered] = useState("");
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -47,6 +49,7 @@ export default function SearchBox() {
         (found) => {
           if (current) {
             setHits(found);
+            setAnswered(query);
             // That a search ran, once per page view; never what was asked.
             trackOnce("search");
           }
@@ -86,7 +89,7 @@ export default function SearchBox() {
 
   const status = failed
     ? "Search could not load."
-    : hits === null
+    : hits === null || answered !== query
       ? ""
       : `${String(hits.length)} ${hits.length === 1 ? "result" : "results"} shown.`;
 
@@ -120,7 +123,7 @@ export default function SearchBox() {
           ) : hits && hits.length > 0 ? (
             <SearchResults hits={hits} compact />
           ) : (
-            <p className="text-sm">No results.</p>
+            <p className="text-sm">{answered === query ? "No results." : "Searching…"}</p>
           )}
           <p className="mt-2 border-t pt-2 text-sm">
             <a href={`/search/?q=${encodeURIComponent(query.trim())}`}>All results</a>

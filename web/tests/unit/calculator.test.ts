@@ -27,12 +27,14 @@ import {
 import { formatList, listShape, parseList } from "@/lib/lists";
 import {
   asOfText,
+  datesText,
   displayValue,
   formatValue,
   manifestFacts,
   pageCount,
   pageOf,
   parseResult,
+  readValues,
   runSummary,
   sourceRecords,
 } from "@/lib/results";
@@ -330,6 +332,36 @@ describe("a result's summary and manifest", () => {
       "The run finished: 2 outputs, 1 warning. It read 2 data series, with observations to 2026-09-30: each is listed under Sources.",
     );
     expect(runSummary({ ...result, warnings: [], manifest: {} })).toBe("The run finished: 2 outputs, no warnings.");
+  });
+
+  it("calls a date later than the day a source was read a projection, never an observation", () => {
+    const base = { provider: "cbo", series_id: "S", licence: "hosted-safe", attribution: "C", retrieved_at: "2026-12-30T23:31:08+00:00" };
+    const ahead = { ...base, observation_start: "2026-12-31", observation_end: "2026-12-31" };
+    const history = { ...base, observation_start: "1949-03-31", observation_end: "2036-12-31" };
+    const past = { ...base, observation_start: "2026-11-30", observation_end: "2026-11-30" };
+    expect(datesText(past)).toBe("2026-11-30");
+    expect(datesText(ahead)).toBe("2026-12-31: a projection, later than the day it was read");
+    expect(datesText(history)).toBe("1949-03-31 to 2036-12-31: projections after 2026-12-30, the day it was read");
+    // With no day of reading, nothing says which dates are ahead.
+    expect(datesText({ ...history, retrieved_at: null })).toBe("1949-03-31 to 2036-12-31");
+    expect(asOfText(history)).toBe("projections to 2036-12-31");
+    expect(runSummary({ ...result, warnings: [], manifest: { data_sources: [past, ahead] } })).toBe(
+      "The run finished: 2 outputs, no warnings. It read 2 data series, with observations to 2026-11-30 and a projection for 2026-12-31: each is listed under Sources.",
+    );
+  });
+
+  it("lists the inputs the data filled with the values the result holds, one row a field", () => {
+    const source = (field: string | null, provider: string) => ({ provider, series_id: "S", field, licence: "hosted-safe", attribution: "A" });
+    const live = {
+      ...result,
+      inputs: { inflation: 0.034, unemployment: 0.04 },
+      manifest: { data_sources: [source("inflation", "bea"), source("inflation", "bls"), source("other", "bls"), source(null, "bls"), source("unemployment", "bls")] },
+    };
+    expect(readValues(live).map(({ field, value, records }) => [field, value, records.length])).toEqual([
+      ["inflation", 0.034, 2],
+      ["unemployment", 0.04, 1],
+    ]);
+    expect(readValues(result)).toEqual([]);
   });
 
   it("lists the manifest's facts a reader checks a result by, and only those it holds", () => {

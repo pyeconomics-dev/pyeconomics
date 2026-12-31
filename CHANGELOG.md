@@ -340,6 +340,16 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ### Fixed
 
+- `macro.policy_rule` on live data with no `as_of` date read the natural rate of
+  unemployment for 2036, the end of the Congressional Budget Office's projection,
+  beside today's unemployment: an `AsOf.PERIOD` binding with no date now reads the
+  period that contains the day the data was read. On the data of 2026-12-30 the
+  balanced-approach rule moves from 5.54% to 5.99% (`docs/errata.md`).
+- The website and the local app show the values a live run read, each with its
+  source and date, and call a date later than the day the data was read a
+  projection (#374). `/search/` says it is searching until the words asked for
+  have their answer, where it said "Type to search" or repeated the last words'
+  "No results" (#371).
 - The website and the local app no longer show an answer as current once its
   inputs have changed (website review findings 19 and 20). An edit marks the
   result as the earlier inputs', beside it, beside Run and to a screen reader;

@@ -69,6 +69,37 @@ test("/search/ lists results with a model's domain and summary, sends nothing of
   expect(watch.errors).toEqual([]);
 });
 
+test("/search/ says it is searching until the words asked for have their answer", async ({ page }) => {
+  // The index waits, as on a slow connection; staging took up to six seconds.
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/pagefind/pagefind.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  // Words the index holds, but no page all together.
+  await page.goto("/search/?q=how+much+does+a+bond+price+change+when+yields+rise");
+  const status = page.locator("[data-search-status]");
+  await expect(status).toHaveText("Searching…");
+  release();
+  await expect(status).toHaveText("No results for “how much does a bond price change when yields rise”.");
+  // The next words' status never repeats the last ones' "No results".
+  const said = await page.evaluate(() => {
+    const line = document.querySelector("[data-search-status]");
+    const seen: string[] = [];
+    new MutationObserver(() => seen.push(line?.textContent ?? "")).observe(line as Element, { childList: true, characterData: true, subtree: true });
+    return ((window as unknown as { seen: string[] }).seen = seen);
+  });
+  expect(said).toEqual([]);
+  await page.locator("#search-query").fill("duration");
+  await expect(status).toContainText("results for “duration”");
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen[0]).toBe("Searching…");
+  expect(seen.filter((text) => text.startsWith("No results"))).toEqual([]);
+});
+
 test("/search/ treats the query as text", async ({ page, watch }) => {
   await page.goto(`/search/?q=${encodeURIComponent('<img src=x onerror="document.title=1">')}`);
   await expect(page.locator("[data-search-status]")).toContainText("<img src=x");

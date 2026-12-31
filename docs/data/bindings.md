@@ -168,7 +168,9 @@ concepts=None, parameters=None, strict=False, **overrides)` returns a `Bound`: t
 input field, in each field's own unit, and one record per bound field.
 
 - `as_of` is the evaluation date. Left out, each binding reads the latest data at
-  its series' last observation.
+  its series' last observation. A series of projections runs years ahead, so an
+  `AsOf.PERIOD` binding then reads the period that contains the day the data was
+  read.
 - `vintage` replaces every binding's own policy: `"latest"` reads revised data.
 - `mode` is `library` or `hosted`, as for `pyeconomics.data.get`; in hosted mode
   only sources whose terms allow a hosted service are read.
@@ -240,7 +242,7 @@ future.
 | `as_of` and `REAL_TIME`, a source keeps vintages | the vintage `as_of:YYYY-MM-DD` | `vintage` is `as_of:...`; `realtime` covers the date |
 | `as_of` and `REAL_TIME`, no source usable in the mode keeps vintages of the series | the latest data | warning code `revised_data` |
 | `LATEST` | the latest data | warning code `revised_data` |
-| no `as_of` | the latest data, at the last observation | none, unless the source itself says so |
+| no `as_of` | the latest data, at the last observation (for a projection, the period of the day it was read) | none, unless the source itself says so |
 
 Revised data is never passed off as real time. Its record carries `revised_data`,
 the `Bound` lists the fields in `bound.revised`, and the result carries a

@@ -29,6 +29,8 @@ interface Task {
   label: string;
   /** Phone only (the domains menu is a desktop row). */
   phoneOnly?: boolean;
+  /** Not in the local app, which serves every source and so shows no such notice. */
+  hostedOnly?: boolean;
   /** Captured on staging after each deploy too, where the workflow runs `--grep capture`. */
   deployed?: boolean;
   run: (page: Page, shot: Shot, note: Note) => Promise<void>;
@@ -160,6 +162,7 @@ const TASKS: readonly Task[] = [
     id: "library-only",
     path: "/models/equity/cape/",
     label: "A model whose data the hosted site may not serve",
+    hostedOnly: true,
     run: async (page, shot) => {
       const section = await calculator(page);
       await shot("notice", page.locator("[data-library-only]"));
@@ -177,7 +180,7 @@ const TASKS: readonly Task[] = [
     run: async (page, shot, note) => {
       const status = page.locator("[data-search-status]");
       const asked = async (name: string) => {
-        await expect(status).not.toHaveText(/^Type to search/, { timeout: 30_000 });
+        await expect(status).not.toHaveText(/^(Type to search|Searching)/, { timeout: 30_000 });
         await page.waitForTimeout(500);
         note(`${name}: ${redact((await status.innerText()).trim())}`);
         const first = page.locator("[data-search-results] a").first();
@@ -381,7 +384,7 @@ const TASKS: readonly Task[] = [
     : []),
 ];
 
-for (const task of TASKS) {
+for (const task of TASKS.filter((entry) => !(APP && entry.hostedOnly))) {
   for (const viewport of TASK_VIEWPORTS.filter((size) => size.phone || !task.phoneOnly)) {
     for (const theme of THEMES) {
       test(`tasks ${task.id} ${viewport.name} ${theme}${task.deployed ? " (capture)" : ""}`, async ({ browser }) => {
