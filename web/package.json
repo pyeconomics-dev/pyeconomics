@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@fontsource-variable/literata": "5.3.1",
-    "@fontsource/stix-two-math": "5.3.1",
+    "@fontsource/stix-two-math": "6.0.0",
     "@rjsf/core": "6.11.1",
     "@rjsf/shadcn": "6.11.1",
     "@rjsf/utils": "6.11.1",
