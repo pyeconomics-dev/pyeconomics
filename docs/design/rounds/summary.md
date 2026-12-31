@@ -19,6 +19,7 @@ stopped, what it cost and what is left.
 | [Confirmation](confirmation.md), on staging | 2026-11-18 | 7.38 | 0.00 | 0 | 1 | 19 | 27 | 20, 1, 0 |
 | [Production](production.md), the readiness gate's | 2026-11-27 | 7.38 | 0.00 | 0 | 0 | 11 | 13 | 18, 3, 0 |
 | [Phase 7 baseline](phase07-baseline.md), on production 1.0.0 | 2026-12-23 | 7.38 | 0.00 | 0 | 0 | 10 | 17 | 19, 2, 0 |
+| [Phase 6](phase06.md), on staging and the local app | 2026-12-31 | 7.50 | +0.12 | 0 | 3 | 18 | 23 | 22, 0, 0 |
 
 The median is the median of the five evaluators' means over the rubric's eight
 dimensions. By dimension:
@@ -48,6 +49,11 @@ persona, for the pages the redesign builds: scored a second time, their median i
 finding the website review already rates High. Its findings are rows of
 [the findings ledger](../phase07-findings.md); Phase 7 Step 17 is held to 7.38
 and asks the five tasks again.
+
+Phase 6's round (its Step 18) ran on staging before `1.1.0`, with the local app's
+key settings asked for the first time: median 7.50, all 22 tasks passed, and three
+High findings, each fixed before the release (#623). Its row counts what the first
+pass returned, before merging. The five Phase 7 tasks' second median is 7.13.
 
 ## The trend
 
