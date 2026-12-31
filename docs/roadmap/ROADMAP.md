@@ -1423,7 +1423,7 @@ integration; batch 2 is the subset the maintainer holds accounts for
 | EODHD                        | Global end-of-day, intraday, fundamentals         | 20 calls/day free; $19.99/month  | Custom plan only                                    | 1     |
 | Finnhub                      | Global prices, fundamentals, estimates            | Free personal tier; $49.99 billed quarterly | Written approval only                    | 1     |
 | Twelve Data                  | Stocks, FX, crypto, ETFs                          | Free testing tier; Grow $29/month; non-display use only on Ultra, from $329/month | Venture plan and above | Deferred (ADR-0014 decision 1) |
-| Alpaca                       | US consolidated feed, options, crypto             | IEX real-time free; $99/month    | Through OAuth, with notice to Alpaca (Phase 8)      | 1 (after its 30-day notice) |
+| Alpaca                       | US consolidated feed, options, crypto             | IEX real-time free; $99/month    | Through OAuth, with notice to Alpaca (Phase 8)      | 1 (after `1.1.0`) |
 | Nasdaq Data Link             | Sharadar, Zacks and other datasets                | Free key; Sharadar from $69/month| No (no software-as-a-service use)                   | 1     |
 | Databento                    | CME, Nasdaq, OPRA, ICE, Eurex                     | $125 credits; $199/month         | Plan plus exchange licences                         | 2     |
 | Interactive Brokers          | Global multi-asset                                | With a funded account            | Written approval only                               | 2     |
