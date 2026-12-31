@@ -109,7 +109,10 @@ From Phase 3, which builds the data layer (ADR-0011):
   `RateLimitError` only for a source in `SHARED_QUOTA`
   (`tests/providers/test_provider_contract.py`), whose quota everyone fetching
   the file shares; a source joins it only with that evidence, because every
-  other rate limit is an alarm.
+  other rate limit is an alarm. A source that is down for weeks may have a dated
+  entry in `tests/providers/known_outages.py`, which skips its live checks on
+  that one 5xx status for 14 days at most: only in a pull request the maintainer
+  approved, with the outage's issue, and removed once the source answers.
 - The `disabled_providers` setting (issue #162; `PYECONOMICS_DISABLED_PROVIDERS`)
   is enforced by `DataProvider._gate`, first, before `check_configuration` and
   any cache read, so no provider can override it; the resolver skips a

@@ -25,6 +25,7 @@ import datetime as dt
 from typing import Any
 
 import pytest
+from known_outages import skipping_known_outages
 
 from pyeconomics import data
 from pyeconomics.data import LicenceClass, Mode, ObservationFrequency, catalog
@@ -111,9 +112,10 @@ def test_live_each_candidate_answers_its_concept(
 ) -> None:
     _skip_without_key(provider)
     concept = catalog.get(concept_id)
-    result = data.get(
-        concept_id, provider=provider, strict=True, **window(concept, provider)
-    )
+    with skipping_known_outages(provider):
+        result = data.get(
+            concept_id, provider=provider, strict=True, **window(concept, provider)
+        )
     assert len(result.frame.index) > 0
     assert result.source.provider == provider
     assert result.source.concept == concept_id
