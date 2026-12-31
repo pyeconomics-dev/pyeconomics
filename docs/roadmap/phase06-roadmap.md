@@ -10545,9 +10545,9 @@ unnecessary. New conversation per phase-boundary hygiene.
   dependency audit clean — and no guide, example or doctest holds a key or a
   licensed value.
 
-## Step 18 — Release: the Next Minor
+## Step 18 — Release: the Next Minor ✅
 
-**Status:** Not started
+**Status:** Complete — PR #624 (2026-12-31)
 
 > **Goal:** Ship Phase 6 as the next free minor release, expected `1.1.0`
 > (ROADMAP §4 6.6; §5 "Release & tagging"; ADR-0014 decision 21): `1.1.0` if no
@@ -11975,7 +11975,7 @@ workflow above maps directly to the corresponding row below.
 | 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Complete — PR #563 |
 | 16   | OpenBB bridge                  | GPT-6.3 Astra   | Complete — PR #576 |
 | 17   | Guides + referral links        | GPT-6.3 Astra   | Complete — PR #589 |
-| 18   | Release: the next minor        | Opus 5.6        | Not started        |
+| 18   | Release: the next minor        | Opus 5.6        | Complete — PR #624 |
 | 19   | QA + verify-phase06.sh         | GPT-6.3 Astra   | Not started        |
 | V1   | Baseline + process fixes       | CI              | --                 |
 | V2   | ADR-0014                       | CI              | --                 |
