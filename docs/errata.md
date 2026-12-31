@@ -23,7 +23,7 @@ as an input.
 ## 2026-12-22: Svensson fits that stopped in the wrong valley (#149)
 
 Affected: version 1 of `fixed_income.curve_fitting`, in packages `1.0.0a2` to
-`1.0.0`. Corrected in package `1.1.0.dev1`, version 2 of the model. Its
+`1.0.0`. Corrected in package `1.1.0`, version 2 of the model. Its
 permanent id is unchanged.
 
 The `fit` calculation scores a fixed grid of decays and refines the best

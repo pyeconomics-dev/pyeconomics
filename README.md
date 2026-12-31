@@ -23,7 +23,7 @@ Typed inputs declare units and bounds; every result carries
 a reproducible provenance manifest. Rates and percentages are decimals:
 `0.05` means 5%.
 
-1.0.0 is the stable release. Its
+1.1.0 is the stable release. Its
 [public API](https://docs.pyeconomics.dev/en/stable/public-api.html) follows
 Semantic Versioning: nothing in it changes incompatibly before 2.0.
 

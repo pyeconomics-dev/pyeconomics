@@ -4,9 +4,10 @@
 
 | Version                     | Supported                                                   |
 |-----------------------------|-------------------------------------------------------------|
-| 1.0.x (latest: 1.0.0)       | Yes. Fixes ship in the next 1.0.x release.                  |
-| 1.0 pre-releases            | No. Upgrade to 1.0.0.                                       |
-| 0.2.x (last: 0.2.6)         | No. End of life since 2026-11-28, the day 1.0.0 was released; upgrade to 1.0 (see the migration guide). |
+| 1.1.x (latest: 1.1.0)       | Yes. Fixes ship in the next 1.1.x release.                  |
+| 1.0.x (last: 1.0.0)         | No. Upgrade to 1.1.0.                                       |
+| 1.0 pre-releases            | No. Upgrade to 1.1.0.                                       |
+| 0.2.x (last: 0.2.6)         | No. End of life since 2026-11-28, the day 1.0.0 was released; upgrade to 1.1 (see the migration guide). |
 | 0.1.x                       | No.                                                         |
 
 From 1.0.0, the latest 1.x minor release is supported (ADR-0003).
