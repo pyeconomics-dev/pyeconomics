@@ -28,7 +28,7 @@ import pytest
 from pyeconomics.data import DataError
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
 #: The longest an entry may last.
 LONGEST: Final = dt.timedelta(days=14)
@@ -75,7 +75,7 @@ def skipping_known_outages(
     *,
     outages: tuple[Outage, ...] = OUTAGES,
     today: dt.date | None = None,
-) -> Iterator[None]:
+) -> Generator[None]:
     """Skip a live check that fails as a current entry says, and no other."""
     try:
         yield
