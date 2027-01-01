@@ -5692,6 +5692,15 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       `targets.spec.ts` holds every `[popovertarget]` to Escape
       and focus return in both themes. This step rebuilds what
       the menus hold and where they open from, on that popover.
+      Step 7's baselines show one fault it leaves to this step:
+      the header's fifteen domain links stand in a grid whose
+      columns take their widest link, and the current domain is
+      set heavier, so its column is 4 to 6 px wider and the two
+      rows shift by that much from one domain's pages to the
+      next (`.domains-row`, `.domain-link`; compare
+      `model-policy-rule-1440-light.png` with
+      `model-time-value-1440-light.png`). Whatever replaces the
+      row holds each link's room at its heavier weight.
     - ADR-0015 decision 2 fixes the frame: Models, Data and search
       visible at every width; menus as the platform's popover,
       with no script and no change to the policy; a phone's search
