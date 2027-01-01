@@ -13,7 +13,7 @@ and fails when the two differ. It also requires this page's fingerprint, a
 digest of every list, to appear in `CHANGELOG.md`, so a change to the public
 surface is recorded here and in the changelog together.
 
-Inventory fingerprint: `sha256:8348a3483a8d15e7`
+Inventory fingerprint: `sha256:c9cd628ffddebf74`
 
 ## What is public
 
@@ -592,8 +592,8 @@ pages by address.
 ```text
 family /models/<domain>/<model>/ 50
 family /models/<domain>/ 15
-family /data/<concept>/ 171
-family /problems/<slug>/ 33
+family /data/<concept>/ 173
+family /problems/<slug>/ 35
 page /
 page /about/
 page /assistants/
@@ -622,13 +622,9 @@ fails on one that has gone missing or been reused.
 <!-- inventory: ids -->
 ```text
 models 50 src/pyeconomics/core/_released.py
-providers 31 src/pyeconomics/data/_released.py
-concepts 171 src/pyeconomics/data/_released.py
+providers 36 src/pyeconomics/data/_released.py
+concepts 173 src/pyeconomics/data/_released.py
 ```
-
-Two concept ids added since 1.0.0 are permanent from the release that first
-ships them, which adds them to the ledger: `us.equity.adjusted_close` and
-`us.equity.spy_adjusted_close`.
 
 ## Changing the public API
 

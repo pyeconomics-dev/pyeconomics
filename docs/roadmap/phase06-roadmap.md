@@ -10545,9 +10545,9 @@ unnecessary. New conversation per phase-boundary hygiene.
   dependency audit clean — and no guide, example or doctest holds a key or a
   licensed value.
 
-## Step 18 — Release: the Next Minor
+## Step 18 — Release: the Next Minor ✅
 
-**Status:** Not started
+**Status:** Complete — PR #624 (2027-01-01)
 
 > **Goal:** Ship Phase 6 as the next free minor release, expected `1.1.0`
 > (ROADMAP §4 6.6; §5 "Release & tagging"; ADR-0014 decision 21): `1.1.0` if no
@@ -10578,27 +10578,33 @@ Read the Docs `stable`, and production (API, snapshot job and site) through
 
 |               |          | Cost              | Balanced          | Quality           |
 | ------------- | -------- | ----------------- | ----------------- | ----------------- |
-| **Pick**      | Model    | **GPT-6.3 Astra** | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
+| **Pick**      | Model    | **Opus 5.6**      | **Opus 5.6**      | **Opus 5.6**      |
+|               | Platform | Claude Code       | Claude Code       | Claude Code       |
+|               | Level    | Low               | High              | XHigh             |
+|               | ECI      | ≈169.9            | ≈172.3            | ≈173.5            |
+|               | Price    | $6.28/1M          | $6.71/1M          | $7.26/1M          |
+| **Runner‑up** | Model    | **GPT-6.3 Astra** | **GPT-6.3 Astra** | **GPT-6.3 Astra** |
 |               | Platform | Codex             | Codex             | Codex             |
 |               | Level    | Low               | High              | XHigh             |
 |               | ECI      | ≈169.9            | ≈172.3            | ≈173.5            |
 |               | Price    | $8.57/1M          | $9.29/1M          | $10.44/1M         |
-| **Runner‑up** | Model    | **Sonnet 5.5**    | **Fable 5.2**     | **Fable 5.2**     |
-|               | Platform | Claude Code       | Claude Code       | Claude Code       |
-|               | Level    | XHigh             | High              | XHigh             |
-|               | ECI      | ≈164.8            | ≈170.1            | ≈171.3            |
-|               | Price    | $3.72/1M          | $14.20/1M         | $17.81/1M         |
-| **Backup**    | Model    | **Gemini Carbon** | **Gemini Neon**   | **Gemini Neon**   |
+| **Backup**    | Model    | **Gemini Neon**   | **Gemini Neon**   | **Gemini Neon**   |
 |               | Platform | Antigravity       | Antigravity       | Antigravity       |
-|               | Level    | Low               | High              | XHigh             |
-|               | ECI      | ≈166.7            | ≈169.3            | 170.5             |
-|               | Price    | $4.67/1M          | $10.29/1M         | $20.14/1M         |
+|               | Level    | Medium            | High              | XHigh             |
+|               | ECI      | ≈168.5            | ≈169.7            | 170.9             |
+|               | Price    | $9.08/1M          | $10.29/1M         | $20.05/1M         |
 
 Ranked for agentic, high complexity. Price: list $ per 1M tokens (3 in : 1 out),
 the output part scaled by the tokens the model writes at that level. ≈ estimated
 from the model's measured levels or its previous version's.
 
 **Conversation:** New
+
+> Ran 2026-12-31: Cost Pick at Low, Balanced Pick at High or Quality Pick at
+> XHigh — Opus 5.6 (the session could not read its level).
+
+> Settings updated 2026-12-31: was GPT-6.3 Astra · High (Balanced Pick). Opus 5.6
+> is every column's Pick in roadmodel's live ladder, where the release ran.
 
 > Settings updated 2026-12-21 (rerank, roadmodel 0.2.136): Cost Pick was GPT-6.2
 > Sol · Medium; Balanced Pick was GPT-6.2 Sol · XHigh; Quality Pick was Opus 5.5
@@ -11542,6 +11548,26 @@ suits nothing beyond it. New conversation per phase-boundary hygiene.
     </requirement>
 
     <requirement>
+      Permission close-out (added by Step 18, which ran on
+      2026-12-31): the follow-ups of 2026-12-13 to the IMF (#311),
+      the Cleveland Fed (#314) and CFA Institute (#315) had no
+      answer on 2026-12-20; the Atlanta Fed (#313) granted its
+      uses on 2026-12-14, and `gdpnow` stays library-only until
+      its own reclassification pull request merges. If today is
+      before 2027-01-12, do nothing here but copy this requirement,
+      unchanged apart from its "added by" line, into the next
+      Phase 6 step's task block in this step's pull request. On or
+      after 2027-01-12: read the maintainer's mail first
+      (`python -I C:\Users\Admin\.pyeconomics-mail\mail.py read
+      <file> --full-after 2026-12-14`); record any reply in
+      `docs/operations/permissions.md` and its issue (a grant is
+      its own reclassification pull request, ADR-0005 rule 7);
+      close each issue still unanswered as "no answer" (each
+      issue's own rule), with a dated line in `permissions.md`.
+      The source stays library-only.
+    </requirement>
+
+    <requirement>
       Read `scripts/verify-phase05.sh` end to end for structure,
       flag parsing, output format, the record / check / vcheck /
       vstatic conventions and the final summary. Mirror it
@@ -11949,7 +11975,7 @@ workflow above maps directly to the corresponding row below.
 | 15   | Fallback + premium datasets    | GPT-6.3 Astra   | Complete — PR #563 |
 | 16   | OpenBB bridge                  | GPT-6.3 Astra   | Complete — PR #576 |
 | 17   | Guides + referral links        | GPT-6.3 Astra   | Complete — PR #589 |
-| 18   | Release: the next minor        | GPT-6.3 Astra   | Not started        |
+| 18   | Release: the next minor        | Opus 5.6        | Complete — PR #624 |
 | 19   | QA + verify-phase06.sh         | GPT-6.3 Astra   | Not started        |
 | V1   | Baseline + process fixes       | CI              | --                 |
 | V2   | ADR-0014                       | CI              | --                 |
@@ -12320,6 +12346,8 @@ whatever is still open here.
   what Step 16 shipped written into Step 17's context (the `openbb` guide stands
   outside `docs/data/premium/`). Bloomberg is deferred (#444), so nothing of it
   was built.
+- From Step 18 (2026-12-31): the permission close-out copied into Step 19's task
+  block, before its date (2027-01-12).
 - From the maintainer (2026-12-30): the Alpaca provider (`alpaca`), carried from
   Step 10 to Step 18, stays out of `1.1.0`. It follows the release in a pull
   request of its own and ships in a later minor. That pull request needs:

@@ -293,15 +293,19 @@ def test_candidate_series_keys_hold_only_declared_placeholders() -> None:
 
 
 #: Concepts added since the last release, which the next release's ledger takes
-#: (``scripts/release_ledger.py``): Phase 6 Step 15's two vendor-only concepts.
-UNRELEASED = {"us.equity.adjusted_close", "us.equity.spy_adjusted_close"}
+#: (``scripts/release_ledger.py``): none.
+UNRELEASED: set[str] = set()
+#: Concepts 1.1.0 shipped first: Phase 6 Step 15's two vendor-only concepts.
+FIRST_IN_1_1_0 = {"us.equity.adjusted_close", "us.equity.spy_adjusted_close"}
 
 
 def test_the_shipped_ledger_guards_the_released_catalog_and_validate_passes() -> None:
     assert set(RELEASED_CONCEPTS) <= set(catalog.ids())
     assert set(catalog.ids()) - set(RELEASED_CONCEPTS) == UNRELEASED
-    assert len(RELEASED_CONCEPTS) == 171
-    assert all(entry.first_version == "1.0.0a2" for entry in RELEASED_CONCEPTS.values())
+    assert len(RELEASED_CONCEPTS) == 173
+    for name, entry in RELEASED_CONCEPTS.items():
+        first = "1.1.0" if name in FIRST_IN_1_1_0 else "1.0.0a2"
+        assert entry.first_version == first, name
     registry.validate()
     assert "released-concept" in RULES
 

@@ -291,6 +291,8 @@ def test_the_providers_ledger_guards_the_released_set() -> None:
     from pyeconomics.data._released import PROVIDERS  # noqa: PLC0415
 
     assert set(PROVIDERS) <= set(BUILT_IN)
-    assert all(entry.first_version == "1.0.0a2" for entry in PROVIDERS.values())
+    added = {"databento", "eodhd", "nasdaq_data_link", "openbb", "tiingo"}
+    for name, entry in PROVIDERS.items():
+        assert entry.first_version == ("1.1.0" if name in added else "1.0.0a2"), name
     with pytest.raises(TypeError):
         PROVIDERS["x"] = None  # type: ignore[index]

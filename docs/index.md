@@ -1,11 +1,11 @@
 # pyeconomics
 
 pyeconomics is an open library of economics and finance models with typed
-inputs, cited formulas and reproducible results. Version 1.0 includes 50
+inputs, cited formulas and reproducible results. Version 1.1 includes 50
 model families across 13 domains: foundations, fixed income, derivatives,
 international, equity, corporate, accounting, portfolio, performance, risk,
-econometrics, macroeconomics and asset pricing. The data platform provides 31
-sources, 171 catalog concepts and live bindings with real-time vintages.
+econometrics, macroeconomics and asset pricing. The data platform provides 36
+sources, 173 catalog concepts and live bindings with real-time vintages.
 OLS, GARCH and time-series models require the `econometrics` extra; result
 charts use the `plot` extra.
 Each has a generated card with units, bounds, assumptions, limitations and a
