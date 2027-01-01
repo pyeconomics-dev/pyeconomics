@@ -216,7 +216,7 @@ function ReadValues({ values, names, units }: { values: ReadValue[]; names: Read
   return (
     <table className="w-full table-fixed border-collapse text-left text-sm" data-read-values="">
       <caption className="mb-2 text-left">
-        <span className="font-medium">Values this run read</span>
+        <span className="type-label">Values this run read</span>
       </caption>
       <thead>
         <tr className="border-b">
@@ -232,17 +232,19 @@ function ReadValues({ values, names, units }: { values: ReadValue[]; names: Read
         {values.map(({ field, value, records }) => (
           <tr key={field} className="border-b" data-read-value={field}>
             <th scope="row" className={`${CELL} font-normal`}>
-              <span className="block font-medium">{fieldTitle(field)}</span>
+              <span className="type-label block">{fieldTitle(field)}</span>
               {records.map((record, index) => (
                 <span key={`${record.provider}-${record.series_id}-${String(index)}`} className="block text-xs text-muted-foreground">
                   {names[record.provider] ?? record.provider}, {datesText(record)}
                 </span>
               ))}
             </th>
-            <td className={`${CELL} pr-0 font-mono`}>
-              {Array.isArray(value)
-                ? `${String(value.length)} ${value.length === 1 ? "value" : "values"}`
-                : displayValue(value, unitOf.get(field))}
+            <td className={`${CELL} pr-0`}>
+              <span className="type-value">
+                {Array.isArray(value)
+                  ? `${String(value.length)} ${value.length === 1 ? "value" : "values"}`
+                  : displayValue(value, unitOf.get(field))}
+              </span>
             </td>
           </tr>
         ))}
