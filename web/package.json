@@ -27,7 +27,7 @@
     "licences": "uv run --project .. --locked python ../scripts/checks/web_licences.py"
   },
   "dependencies": {
-    "@fontsource-variable/literata": "5.3.1",
+    "@fontsource-variable/literata": "6.0.1",
     "@fontsource/stix-two-math": "5.3.1",
     "@rjsf/core": "6.11.1",
     "@rjsf/shadcn": "6.11.1",
