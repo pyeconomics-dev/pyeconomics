@@ -10547,7 +10547,7 @@ unnecessary. New conversation per phase-boundary hygiene.
 
 ## Step 18 — Release: the Next Minor ✅
 
-**Status:** Complete — PR #624 (2026-12-31)
+**Status:** Complete — PR #624 (2027-01-01)
 
 > **Goal:** Ship Phase 6 as the next free minor release, expected `1.1.0`
 > (ROADMAP §4 6.6; §5 "Release & tagging"; ADR-0014 decision 21): `1.1.0` if no

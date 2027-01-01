@@ -13,7 +13,7 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ## [Unreleased]
 
-## [1.1.0] - RELEASE-DATE
+## [1.1.0] - 2027-01-01
 
 Premium data (Phase 6): paid sources read with your own key, on your own
 machine, beside the free ones, with the data platform's fixes since 1.0.0.
@@ -197,7 +197,7 @@ are in the release notes: `docs/releases/1.1.0.md`.
   `browser-cannot-fetch` (HTTP 501, exit code 7), and `BrowserStoreError` in
   `pyeconomics.data.cache.store`.
 - The bring-your-own-key framework for paid sources (ADR-0014 decisions 3 to 9),
-  which the paid providers of later steps use; no paid provider ships yet.
+  which Tiingo, EODHD, Nasdaq Data Link and Databento use.
   - Keys in parts: `KeyPart` and `Authentication.in_parts` give each part its
     own slot, its own variable `<PROVIDER>_<PART>` and its own keyring user
     `<provider>:<part>`, and `Authentication.aliases` (or a part's `aliases`)

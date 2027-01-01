@@ -118,7 +118,8 @@ None.
 H4 to H6 came from the Phase 7 tasks. The baseline round found H4 and H5 as its own
 High findings and H6 as Medium, and the redesign's steps were written for them:
 ADR-0015 decision 4 settles what the home page hands to a calculator, for one.
-RELEASE-HIGH: the maintainer's decision on whether they hold this release.
+The maintainer decided that they do not hold this release: each stays with the
+Phase 7 step named here.
 
 ### Medium
 
@@ -136,7 +137,7 @@ RELEASE-HIGH: the maintainer's decision on whether they hold this release.
 | M10 | "Loading the calculator" stands for over three seconds after the jump to it | P1 (P3 as Low) | 17 ([#548](https://github.com/pyeconomics-dev/pyeconomics/issues/548)), Step 13 |
 | M11 | Units read "money", "date" and "count" | P1 (P4 P5 as Low) | 21 ([#552](https://github.com/pyeconomics-dev/pyeconomics/issues/552)), Step 13 |
 | M12 | A filtered address shows all 50 models first (a shift of 0.226) | P1 (P2 as Low) | B1 ([#564](https://github.com/pyeconomics-dev/pyeconomics/issues/564)), Step 12 |
-| M13 | Local app: usage tracking reads "Off (default)" beside "Usage today 0 / 20 calls" | P2 | A new issue, below |
+| M13 | Local app: usage tracking reads "Off (default)" beside "Usage today 0 / 20 calls" | P2 | [#625](https://github.com/pyeconomics-dev/pyeconomics/issues/625) |
 | M14 | The "Cost class" filter reads like a price, and the list does not say what its choices mean | P2 (P1 P5 as Low) | 11 ([#375](https://github.com/pyeconomics-dev/pyeconomics/issues/375)), Step 12 |
 | M15 | The duration page never gives the price fall for a one-point rise | P1 | B4 ([#567](https://github.com/pyeconomics-dev/pyeconomics/issues/567)), Step 15 |
 | M16 | Choosing convexity's price-change estimate leaves its yield change empty, so Run is refused | P1 | 15 ([#546](https://github.com/pyeconomics-dev/pyeconomics/issues/546)), Step 13 |
@@ -162,7 +163,7 @@ RELEASE-HIGH: the maintainer's decision on whether they hold this release.
 | L8 | A date error's message under the form does not link to its fields | P1 | 24 ([#373](https://github.com/pyeconomics-dev/pyeconomics/issues/373)), Step 13; both fields are marked (`calculator.spec.ts`) |
 | L9 | Variable tables stand between a formula and its calculator | P1 | 17 ([#548](https://github.com/pyeconomics-dev/pyeconomics/issues/548)), Step 13 |
 | L10 | Text set in the header's box before it wakes was lost on Enter | P1 | [#371](https://github.com/pyeconomics-dev/pyeconomics/issues/371), Step 12; typed text is kept (`hydration.spec.ts`) |
-| L11 | Local app: "Clear OS keyring entry" is offered with nothing stored, a delete asks nothing, and thirty cards have no index | P2 | A new issue, below |
+| L11 | Local app: "Clear OS keyring entry" is offered with nothing stored, a delete asks nothing, and thirty cards have no index | P2 | [#625](https://github.com/pyeconomics-dev/pyeconomics/issues/625) |
 | L12 | A long calculation's name is cut in its list, and a curl line runs off a phone's edge | P2 | [#372](https://github.com/pyeconomics-dev/pyeconomics/issues/372) and [#376](https://github.com/pyeconomics-dev/pyeconomics/issues/376), Step 13 |
 | L13 | A limit in an error message has no separators, where the hint has them | P5 | [#373](https://github.com/pyeconomics-dev/pyeconomics/issues/373), Step 13 |
 | L14 | Under a refused run the code panel still promises the same result | P5 | 18 ([#549](https://github.com/pyeconomics-dev/pyeconomics/issues/549)), Step 13 |
@@ -175,7 +176,8 @@ RELEASE-HIGH: the maintainer's decision on whether they hold this release.
 **New against earlier rounds.** The wrong read behind H2, H3's second fault (the
 last words' "No results" given as the next words' answer), and the local app's
 settings page, which no round had asked about: M13, L11 and the shift its records
-show. RELEASE-ISSUE: the settings page's issue. Everything else has a row or an
+show. The settings page's are in
+[#625](https://github.com/pyeconomics-dev/pyeconomics/issues/625). Everything else has a row or an
 issue already.
 
 ## The baseline round's list, checked after scoring
