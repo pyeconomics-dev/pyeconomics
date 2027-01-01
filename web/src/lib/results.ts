@@ -140,17 +140,70 @@ export function sourceRecords(result: Result): SourceRecord[] {
   return Array.isArray(records) ? records : [];
 }
 
+/** The last of some ISO dates, or undefined for none. */
+function lastDate(dates: readonly (string | null | undefined)[]): string | undefined {
+  return dates
+    .filter((date): date is string => typeof date === "string" && date !== "")
+    .sort()
+    .at(-1);
+}
+
 /**
- * What a run gave, in one line a visitor reads first (Phase 5 Step 18's round
- * 1: nothing said a run had finished, or which data it read): how many outputs
- * and warnings, and, for a run on live data, how many series it read and the
- * date of the latest observation among them.
+ * Whether a date of a record is later than the day the record was read: no one
+ * had observed it, so it is a projection (the CBO's natural rate of
+ * unemployment runs ten years ahead). A record that says no day of reading
+ * settles nothing.
  */
+export function isProjected(record: SourceRecord, date: string | null | undefined): boolean {
+  return Boolean(date && record.retrieved_at && date > record.retrieved_at.slice(0, 10));
+}
+
+/** The dates a record covers, saying which of them are projections. */
+export function datesText(record: SourceRecord): string {
+  const [start, end] = [record.observation_start, record.observation_end];
+  const dates = start && start === end ? start : `${start ?? "…"} to ${end ?? "…"}`;
+  if (isProjected(record, start)) return `${dates}: a projection, later than the day it was read`;
+  if (isProjected(record, end)) return `${dates}: projections after ${String(record.retrieved_at).slice(0, 10)}, the day it was read`;
+  return dates;
+}
+
+/** One input the data filled: its value, and each source it came from. */
+export interface ReadValue {
+  field: string;
+  value: unknown;
+  records: SourceRecord[];
+}
+
+/**
+ * The inputs a live run took from data, in the order its manifest lists them,
+ * with the values it ran on: the result's own `inputs`, never a second read
+ * (Phase 6 Step 18's round: a rate no one could check, because only its
+ * sources' codes and dates were shown).
+ */
+export function readValues(result: Result): ReadValue[] {
+  const inputs = new Map(Object.entries(result.inputs));
+  const found = new Map<string, ReadValue>();
+  for (const record of sourceRecords(result)) {
+    const field = record.field;
+    if (!field || !inputs.has(field)) continue;
+    const entry = found.get(field) ?? { field, value: inputs.get(field), records: [] };
+    entry.records.push(record);
+    found.set(field, entry);
+  }
+  return [...found.values()];
+}
+
 /** How many outputs a result holds, as its table lists them: a family's calculation is not one. */
 export function outputCount(result: Result): number {
   return Object.keys(result.outputs).filter((name) => name !== "calculation").length;
 }
 
+/**
+ * What a run gave, in one line a visitor reads first (Phase 5 Step 18's round
+ * 1: nothing said a run had finished, or which data it read): how many outputs
+ * and warnings, and, for a run on live data, how many series it read, the date
+ * of the latest observation among them and how far any projection runs.
+ */
 export function runSummary(result: Result): string {
   const outputs = outputCount(result);
   const warnings = result.warnings.length;
@@ -160,14 +213,15 @@ export function runSummary(result: Result): string {
   ];
   const records = sourceRecords(result);
   if (records.length > 0) {
-    const latest = records
-      .map((record) => record.observation_end ?? "")
-      .filter((date) => date !== "")
-      .sort()
-      .at(-1);
+    const latest = lastDate(records.map((record) => (isProjected(record, record.observation_end) ? null : record.observation_end)));
+    const ahead = lastDate(records.map((record) => (isProjected(record, record.observation_end) ? record.observation_end : null)));
+    const spans = [
+      ...(latest ? [`observations to ${latest}`] : []),
+      ...(ahead ? [`a projection for ${ahead}`] : []),
+    ];
     parts.push(
       `It read ${String(records.length)} data series` +
-        `${latest ? `, with observations to ${latest}` : ""}: each is listed under Sources.`,
+        `${spans.length > 0 ? `, with ${spans.join(" and ")}` : ""}: each is listed under Sources.`,
     );
   }
   return parts.join(" ");
@@ -239,6 +293,6 @@ export function retrievedText(value: string): string {
 export function asOfText(record: SourceRecord): string {
   if (record.realtime?.realtime_start) return `as published on ${record.realtime.realtime_start}`;
   if (record.vintage) return `vintage ${record.vintage}`;
-  if (record.observation_end) return `observations to ${record.observation_end}`;
+  if (record.observation_end) return `${isProjected(record, record.observation_end) ? "projections" : "observations"} to ${record.observation_end}`;
   return "latest";
 }

@@ -48,6 +48,7 @@ import {
   boundFields,
   exampleLabel,
   fieldTitle,
+  inputUnits,
   outputTable,
   plainErrors,
   propertiesFor,
@@ -656,7 +657,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
           )}
           {outcome.kind === "result" && (
             <>
-              <ResultPanel result={outcome.result} table={outputTable(props.outputs, outcome.result.inputs.calculation)} sourceNames={props.sourceNames} stale={stale} />
+              <ResultPanel result={outcome.result} table={outputTable(props.outputs, outcome.result.inputs.calculation)} sourceNames={props.sourceNames} units={inputUnits(schema, outcome.result.inputs.calculation)} stale={stale} />
               <ChartPanel charts={applicable(props.charts, outcome.result)} document={outcome.result} />
               {downloads(outcome.answer, outcome.request.options.profile !== undefined)}
             </>

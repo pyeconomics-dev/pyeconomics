@@ -171,6 +171,26 @@ def test_the_rule_without_a_date_needs_an_observation() -> None:
     )
 
 
+def test_an_undated_period_rule_stops_at_the_day_the_data_was_read() -> None:
+    # CBO's natural rate runs ten years ahead: its last observation is not today's.
+    quarters = (dt.date(2024, 3, 31), dt.date(2024, 6, 30), dt.date(2034, 12, 31))
+    ahead = Series(
+        quarters, (0.044, 0.043, 0.041), meta(ObservationFrequency.QUARTERLY)
+    )
+    period = Binding("rate", "x.y.z", as_of=AsOf.PERIOD)
+    read = dt.date(2024, 5, 20)
+    assert bnd._rule(period, ahead, None, read=read) == "period(date=2024-05-20)"  # noqa: SLF001
+    # A series that ends before it was read keeps its last observation, and a
+    # date given is the date used.
+    late = dt.date(2035, 1, 2)
+    assert bnd._rule(period, ahead, None, read=late) == "period(date=2034-12-31)"  # noqa: SLF001
+    given = dt.date(2024, 2, 1)
+    assert bnd._rule(period, ahead, given, read=read) == "period(date=2024-02-01)"  # noqa: SLF001
+    # The other rules read actual observations, as before.
+    last = Binding("rate", "x.y.z")
+    assert bnd._rule(last, ahead, None, read=read) == "asof(date=2034-12-31)"  # noqa: SLF001
+
+
 def test_a_dimensionless_decimal_may_fill_a_ratio_field() -> None:
     shape = FieldShape(kind=UnitKind.RATIO, array=False)
     series = Series(

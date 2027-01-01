@@ -471,3 +471,12 @@ adds an outcome and its findings, and touches neither median.
     unchanged. `visit.ts` takes its whole pages in the same way.
   - `web/tests/e2e/harness-tiles.spec.ts` holds a page whose two heights have a
     multiple of the window's height between them.
+- 2026-12-31 (Phase 6 Step 18): the harness waits for the search page's answer. No
+  persona, task, rubric, severity, page or width changes.
+  - `/search/` now says "Searching…" until the words asked for have their answer
+    (three of the step's five evaluators met the old "Type to search" there), so
+    the `question` task state waits for that to end too. Before, it could keep the
+    last words' "No results" as the next words' answer, and did, on a phone.
+  - The local app's run (`DOGFOOD_APP=1`) leaves out the `library-only` state: the
+    app serves every source, so its pages carry no such notice since Phase 7 Step
+    5, and the state waited two minutes for one at each size and theme.

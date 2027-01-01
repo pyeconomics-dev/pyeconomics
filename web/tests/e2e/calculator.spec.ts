@@ -106,6 +106,10 @@ test("live data binds a profile, shows its sources, and the CSV carries the attr
   expect(sent).not.toHaveProperty("inflation");
   await expect(page.getByRole("heading", { name: "Sources" })).toBeVisible();
   await expect(page.getByText("Source: U.S. Bureau of Economic Analysis.").first()).toBeVisible();
+  // The values the data filled in, which the form does not show (Phase 6 Step 18's round).
+  const read = page.locator("#calculator [data-read-values]");
+  await expect(read.locator('[data-read-value="inflation"] td')).toHaveText(/^0\.\d+ \([\d.]+%\)$/);
+  await expect(read.locator('[data-read-value="unemployment"]')).toContainText("Bureau of Labor Statistics");
 
   const download = page.waitForEvent("download");
   await page.locator("#calculator").getByRole("button", { name: "CSV", exact: true }).click();

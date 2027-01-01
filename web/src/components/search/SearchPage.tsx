@@ -3,7 +3,9 @@
 // through Pagefind on the site's own origin (src/lib/search.ts). The query
 // arrives as ?q= from the header's form; it is read as text, sent only to the
 // index in the browser, and written back to the address with replaceState so
-// a search can be shared. Pagefind loads only once there is a query.
+// a search can be shared. Pagefind loads only once there is a query. The hits
+// keep the query they answer: until the present one has its own, the page says
+// it is searching, never what an earlier query found (Phase 6 Step 18's round).
 import { useEffect, useRef, useState } from "react";
 
 import SearchResults from "@/components/search/SearchResults";
@@ -22,7 +24,7 @@ export default function SearchPage() {
   // null until the address has been read, so the first render never
   // rewrites it.
   const [query, setQuery] = useState<string | null>(null);
-  const [hits, setHits] = useState<SearchHit[] | null>(null);
+  const [found, setFound] = useState<{ text: string; hits: SearchHit[] } | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -38,14 +40,14 @@ export default function SearchPage() {
     const address = text === "" ? window.location.pathname : `${window.location.pathname}?q=${encodeURIComponent(text)}`;
     window.history.replaceState(null, "", address);
     if (text === "") {
-      setHits(null);
+      setFound(null);
       return undefined;
     }
     let current = true;
     search(text, LIMIT).then(
-      (found) => {
+      (hits) => {
         if (current) {
-          setHits(found);
+          setFound({ text, hits });
           // That a search ran, once per page view; never what was asked.
           trackOnce("search");
         }
@@ -60,13 +62,16 @@ export default function SearchPage() {
   }, [query]);
 
   const asked = (query ?? "").trim();
+  const hits = found?.hits ?? [];
   const status = failed
     ? "Search could not load. Reload the page to try again."
-    : hits === null
+    : asked === ""
       ? "Type to search every model, data series and page."
-      : hits.length === 0
-        ? `No results for “${asked}”.`
-        : `${String(hits.length)} ${hits.length === 1 ? "result" : "results"} for “${asked}”.`;
+      : found?.text !== asked
+        ? "Searching…"
+        : hits.length === 0
+          ? `No results for “${asked}”.`
+          : `${String(hits.length)} ${hits.length === 1 ? "result" : "results"} for “${asked}”.`;
 
   return (
     <div className="flex min-h-screen flex-col gap-6" data-search-page="">
@@ -96,7 +101,7 @@ export default function SearchPage() {
       <p aria-live="polite" data-search-status="">
         {status}
       </p>
-      {hits && hits.length > 0 && <SearchResults hits={hits} />}
+      {asked !== "" && hits.length > 0 && <SearchResults hits={hits} />}
     </div>
   );
 }

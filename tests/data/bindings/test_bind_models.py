@@ -373,6 +373,15 @@ def test_a_period_binding_refuses_a_quarter_the_source_has_not_published() -> No
         bind_model(bs.output, as_of=dt.date(2024, 12, 15), registry=bs.world(bs.bea()))
 
 
+def test_an_undated_period_binding_reads_the_quarter_the_data_was_read_in() -> None:
+    # A projection: quarters from the end of 2025 to 2030, read on 2026-10-15.
+    bound = bind_model(bs.output, registry=bs.world(bs.bea((2025, 12), 21)))
+    (record,) = bound.sources
+    assert record.transforms == ("period(date=2026-10-15)",)
+    assert record.observation_end == dt.date(2026, 12, 31)
+    assert bound.values["output"] == 22_004.0 * 1e9  # the fifth quarter's
+
+
 def test_the_binding_dataclass_defaults_are_the_documented_ones() -> None:
     binding = Binding("unemployment", "us.unemployment.rate")
     assert binding.as_of is AsOf.LAST_ON_OR_BEFORE

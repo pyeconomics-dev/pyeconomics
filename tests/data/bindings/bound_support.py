@@ -172,13 +172,19 @@ def oecd() -> type[DataProvider]:
     return scripted("oecd", {UK_INFLATION: series})
 
 
-def bea() -> type[DataProvider]:
-    """Real GDP in billions of dollars: BEA's API serves current estimates only."""
+def bea(first: tuple[int, int] = (2023, 12), count: int = 4) -> type[DataProvider]:
+    """Real GDP in billions of dollars: BEA's API serves current estimates only.
+
+    A longer run of quarters than the four published ones stands for a series of
+    projections, a billion dollars apart.
+    """
     from catalog_support import meta  # noqa: PLC0415
 
     series = Series(
-        period_ends(ObservationFrequency.QUARTERLY, (2023, 12), 4),
-        GDP_BILLIONS,
+        period_ends(ObservationFrequency.QUARTERLY, first, count),
+        GDP_BILLIONS
+        if count == len(GDP_BILLIONS)
+        else tuple(GDP_BILLIONS[0] + n for n in range(count)),
         meta(
             ObservationFrequency.QUARTERLY,
             provider="bea",

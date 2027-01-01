@@ -1,5 +1,25 @@
 # Errata
 
+## 2026-12-31: the policy rule's natural rate of unemployment, read for 2036
+
+Affected: `macro.policy_rule` run on live data **with no `as_of` date**, on every
+surface, in packages `1.0.0a2` to `1.0.0`, with the profiles that bind
+`us.unemployment.noncyclical_rate` (`default` and `us_spf`). Corrected in package
+`1.1.0`. The model's formula and version did not change, and a run with `as_of`,
+or on your own inputs, was right.
+
+With no date, a binding reads its series' last observation. The Congressional
+Budget Office's noncyclical rate of unemployment is a projection that runs ten
+years ahead, so the rule set today's unemployment against the natural rate of
+2036. On the data of 2026-12-30 it read 4.163% where the fourth quarter of 2026
+is 4.388%, and the balanced-approach rule prescribed 5.54% where it prescribes
+5.99% (the Taylor 1993 rule, 5.38% where it prescribes 5.60%).
+
+A binding that reads one period now takes, with no date, the period that contains
+the day the data was read. Its record in the manifest names that day and the
+observation used. To repeat an earlier result, pass the natural rate it recorded
+as an input.
+
 ## 2026-12-22: Svensson fits that stopped in the wrong valley (#149)
 
 Affected: version 1 of `fixed_income.curve_fitting`, in packages `1.0.0a2` to

@@ -594,7 +594,7 @@ def _pick(fetched: _Fetched, day: dt.date | None) -> _Read:
     """Apply one binding's as-of rule at the date and record what it read."""
     binding = fetched.binding
     try:
-        rule = _rule(binding, fetched.series, day)
+        rule = _rule(binding, fetched.series, day, read=_read_on(fetched))
         picked = tf.apply(rule, fetched.series)
     except DataError as error:
         msg = f"{fetched.where}: {error}"
@@ -801,16 +801,34 @@ def _serves_vintages(  # noqa: PLR0913 - the recursion carries the bind's mode, 
     return False
 
 
-def _rule(binding: Binding, series: Series, day: dt.date | None) -> str:
+def _read_on(fetched: _Fetched) -> dt.date | None:
+    """Return the day a series was read, the latest of its sources' (UTC)."""
+    instants = [r.retrieved_at for r in fetched.resolved.sources if r.retrieved_at]
+    return max(instants).astimezone(dt.UTC).date() if instants else None
+
+
+def _rule(
+    binding: Binding,
+    series: Series,
+    day: dt.date | None,
+    *,
+    read: dt.date | None = None,
+) -> str:
     """Write the as-of rule as the transform that applies it at the date.
 
-    With no evaluation date the rule is read at the series' last observation.
+    With no evaluation date the rule is read at the series' last observation. A
+    series of projections ends years ahead (CBO's natural rate of unemployment),
+    so a period rule then takes the period that contains ``read``, the day the
+    data was read, whenever the series runs past it: a fact of the data, never
+    this machine's clock.
     """
     if day is None:
         if not series.index:
             msg = "holds no observation"
             raise DataError(msg)
         day = series.index[-1]
+        if binding.as_of is AsOf.PERIOD and read is not None:
+            day = min(day, read)
     match binding.as_of:
         case AsOf.PERIOD:
             return format_transform("period", date=day)
