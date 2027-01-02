@@ -25,6 +25,16 @@ const NARROW = [
   { width: 390, height: 844 },
   { width: 412, height: 915 },
 ] as const;
+/**
+ * The one walk down a page that gets a longer limit than the default 30 s, and
+ * nothing but its limit changes. /sources/ at 320 pixels is the sample's longest
+ * walk: the runner took 26.9 to 28.5 s for it in each of four runs (`main`'s
+ * among them), within 3 s of the limit, and a slower runner then took 32.3 s
+ * and failed a run in which nothing on the page had changed (Phase 7 Step 7).
+ * The time is the walk itself: the test goes down the page 800 pixels at a
+ * time and waits a tenth of a second at each stop.
+ */
+const LONG_WALK = { path: "/sources/", width: 320, limit: 60_000 } as const;
 
 test("the sample pages all exist in the build", () => {
   const built = pages();
@@ -112,6 +122,7 @@ for (const path of SAMPLE) {
     // passes since Step 5; reflow.spec.ts measures 320 with scrollbars drawn.
     for (const size of NARROW) {
       test(`does not scroll sideways at ${String(size.width)} pixels`, async ({ page, api }) => {
+        if (path === LONG_WALK.path && size.width === LONG_WALK.width) test.setTimeout(LONG_WALK.limit);
         await page.setViewportSize(size);
         await page.goto(path);
         await page.waitForLoadState("load");
