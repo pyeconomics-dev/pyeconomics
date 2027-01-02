@@ -105,6 +105,15 @@ export const test = base.extend<{ watch: Watch; api: ApiLog; network: NetworkLog
       await route.fulfill({ response });
     });
     await use(log);
+    // A test may be over while a request is still being forwarded: the menu
+    // test on a concept's page ends in under a second, before the chart's
+    // series has come. The forward was then cut off ("route.fetch: Test
+    // ended") and Playwright failed the test, or the run, for it: in one run
+    // of the suite on the runner after several that passed, and once in 80
+    // repeats of that test here (Phase 7 Step 7). The routes are this
+    // fixture's, so it takes them away when the test is done, and a forward
+    // still on its way is let go.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
   },
   watch: [
     async ({ page }, use) => {
