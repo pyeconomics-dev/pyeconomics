@@ -242,11 +242,12 @@ iPhone 15 in WebKit; the tablet in WebKit is an iPad Pro 11.
 The Linux desktop at 1440 was the one row over the limit in November (0.228 on the
 privacy policy); it reads 0.016. The Linux and macOS rows are the workflow's run on
 the pull request's last commit that changed the site or the probe, on 2026-12-30.
-Windows was measured by hand on 2026-12-29, before the trail's last change and
-before a fix to the pills of `/sources/`; neither changes where a paragraph breaks.
-In WebKit on macOS nothing on the eight pages moved more than 20 pixels in a
-desktop's window, and nothing more than 5 under the phone's and the tablet's
-emulation.
+Windows was measured by hand on 2026-12-29, and again on 2027-01-01 on the build of
+this branch as it stands on release 1.1.0, after the trail's last change and the
+fix to the pills of `/sources/`: 28 pages in four windows, all 112 rows counted,
+and its row above reads the same. In WebKit on macOS nothing on the eight pages
+moved more than 20 pixels in a desktop's window, and nothing more than 5 under the
+phone's and the tablet's emulation.
 
 Three things the rows do not say:
 
