@@ -12,7 +12,7 @@ export default function FieldError({ errors = [], fieldPathId }: FieldErrorProps
     <div className="flex flex-col gap-1" id={errorId(fieldPathId)} data-field-error="">
       {errors.map((error) => (
         // One field's errors are distinct sentences, so each is its own key.
-        <span key={String(error)} className="text-sm font-medium text-destructive">
+        <span key={String(error)} className="type-label text-destructive">
           {error}
         </span>
       ))}

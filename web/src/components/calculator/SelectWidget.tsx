@@ -1,5 +1,5 @@
 // web/src/components/calculator/SelectWidget.tsx
-// The calculator's dropdown: a native <select> in the shadcn/ui look, in place
+// The calculator's dropdown: a native <select> as the kit's `control`, in place
 // of the theme's command-palette select, so every option list (an enum field,
 // a nullable field's two options and a family's calculation selector) works
 // with the keyboard and a screen reader as browsers make it work. RJSF core's
@@ -16,11 +16,6 @@ import {
   getOptionValueFormat,
   type WidgetProps,
 } from "@rjsf/utils";
-
-const SELECT =
-  "h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none " +
-  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 " +
-  "aria-invalid:border-destructive";
 
 export default function SelectWidget({
   schema,
@@ -49,7 +44,7 @@ export default function SelectWidget({
     <select
       id={id}
       name={htmlName ?? id}
-      className={SELECT}
+      className="control w-full"
       value={typeof selected === "string" ? selected : ""}
       required={required}
       disabled={disabled || readonly}
@@ -74,8 +69,8 @@ export default function SelectWidget({
   );
   if (!calculation) return select;
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="type-label">
         {label}
       </label>
       {select}

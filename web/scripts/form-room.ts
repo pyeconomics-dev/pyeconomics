@@ -11,8 +11,10 @@
 // form's layout changes.
 //
 // Usage, after `npm run build`, with `npm run serve` running in another shell:
-//     node scripts/form-room.ts
-import { readFileSync } from "node:fs";
+//     node scripts/form-room.ts [--json FILE]
+// --json writes every model's row (what was held and what was measured, at each
+// width), which a refit regresses on src/lib/calculator.ts roomParts' counts.
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { chromium } from "@playwright/test";
@@ -82,6 +84,10 @@ async function main(): Promise<number> {
       process.stdout.write(`  ${row.id}: held ${String(row.held)}, measured ${String(row.measured)} (${String(row.held - row.measured)})\n`);
     }
   }
+  const at = process.argv.indexOf("--json");
+  const file = at < 0 ? undefined : process.argv[at + 1];
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- the file the caller names for the record
+  if (file !== undefined) writeFileSync(file, `${JSON.stringify(rows, null, 2)}\n`);
   return 0;
 }
 

@@ -4381,9 +4381,9 @@ on. New conversation per phase-boundary hygiene.
 
 ---
 
-## Step 7 — 7A Design System
+## Step 7 — 7A Design System ✅
 
-**Status:** Not started
+**Status:** Complete — PR #597 (2026-12-29)
 
 > **Goal:** Build the shared type, colour, spacing and interaction rules
 > ADR-0015 accepts, in both themes, for the public site and the local app
@@ -4425,6 +4425,8 @@ the visual baselines move only through CI (Design rules).
 Ranked for multimodal, high complexity, novel. Price: list $ per 1M tokens (3 in
 : 1 out), the output part scaled by the tokens the model writes at that level. ≈
 estimated from the model's measured levels or its previous version's.
+
+> Ran 2026-12-29: Quality Pick — Fable 5.2 · XHigh.
 
 **Conversation:** New
 
@@ -5682,7 +5684,23 @@ written checks make unnecessary. New conversation per phase-boundary hygiene.
       headings with a sign-up form, 905 px tall on a phone. The
       header's search box hydrates with `client:interaction`.
     - Step 5 made the header reflow at 320 px; Step 7 built the
-      kit and `targets.spec.ts`.
+      kit and `targets.spec.ts`, made every header link a 44 px
+      target, and already turned the phone menu into a popover
+      (`#site-menu`, opened by `[data-menu-toggle]`, placed under
+      the header's row only under `:popover-open`), with the
+      domains and the main links as it found them:
+      `targets.spec.ts` holds every `[popovertarget]` to Escape
+      and focus return in both themes. This step rebuilds what
+      the menus hold and where they open from, on that popover.
+      Step 7's baselines show one fault it leaves to this step:
+      the header's fifteen domain links stand in a grid whose
+      columns take their widest link, and the current domain is
+      set heavier, so its column is 4 to 6 px wider and the two
+      rows shift by that much from one domain's pages to the
+      next (`.domains-row`, `.domain-link`; compare
+      `model-policy-rule-1440-light.png` with
+      `model-time-value-1440-light.png`). Whatever replaces the
+      row holds each link's room at its heavier weight.
     - ADR-0015 decision 2 fixes the frame: Models, Data and search
       visible at every width; menus as the platform's popover,
       with no script and no change to the policy; a phone's search
@@ -7480,7 +7498,15 @@ conversation per phase-boundary hygiene.
       through `src/lib/calculator.ts` (`fieldTitle`,
       `optionLabel`, `fieldOrder`, `formRoom`); results through
       `src/lib/results.ts`. Step 5 bound results and exports to
-      the displayed run.
+      the displayed run. Step 7 made every part of the form the
+      kit's: its field, input, checkbox, description, help and
+      one-of frame are `FieldTemplate.tsx`, `InputTemplate.tsx`,
+      `CheckboxWidget.tsx` and `FieldText.tsx`, beside
+      `SelectWidget.tsx`, `ListWidget.tsx` and `FieldError.tsx`,
+      and the form theme draws nothing a visitor sees. It refitted
+      `formRoom` to those taller fields: `roomParts` counts a
+      form's parts, and a refit is a least-squares fit of
+      `node scripts/form-room.ts --json FILE` on them.
     - The precompiled validators
       (`scripts/web/compile_validators.mjs`), the forms test
       (`web/tests/unit/forms.test.tsx`, every model's form with
@@ -24051,7 +24077,7 @@ workflow above maps directly to the corresponding row below.
 | 4    | ADR-0016: catalog completion  | Opus 5.6      | Complete — PR #577 |
 | 5    | Stale results + availability  | Opus 5.6      | Complete — PR #585 |
 | 6    | Crosswalks + catalog plan     | Opus 5.6      | Complete — PR #593 |
-| 7    | Design system                 | Fable 5.2     | Not started |
+| 7    | Design system                 | Fable 5.2     | Complete — PR #597 |
 | 8    | The catalog at scale          | GPT-6.3 Astra | Not started |
 | 9    | Navigation + footer           | GPT-6.3 Astra | Not started |
 | 10   | Worked examples + study paths | GPT-6.3 Astra | Not started |

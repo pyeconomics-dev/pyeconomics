@@ -6,6 +6,23 @@
  * a calculator's form. `inline` writes each utility with the variable itself
  * (bg-primary is background-color: var(--primary)), so either stylesheet works
  * on its own.
+ *
+ * Phase 7 Step 7 (ADR-0015 decisions 3 and 9) names the kit's tokens here: the
+ * two surfaces (bg-panel, bg-answer), the reading measure (max-w-reading), the
+ * two target sizes (min-h-target, size-target, min-h-target-min) and the three
+ * spacing names a layout sets (gap-layout-row, mt-layout-block,
+ * px-layout-inline and the like), and gives the four type steps a utility each
+ * (type-label, type-value, type-answer, type-id), which sets the step's size,
+ * weight and figures together: a component never writes a size or a weight of
+ * its own.
+ *
+ * A spacing key is never a word a display class ends in. Tailwind reads
+ * `inline-<key>` as a width and `block-<key>` as a height, so a key named
+ * `block` made the class `inline-block` three rem wide wherever it was used:
+ * the pills on /sources/ broke after every word in the first baselines drawn
+ * for this kit. Hence `layout-block` and not `block`; tests/unit/tokens.test.ts
+ * refuses such a key, and tests/site/site.test.ts a display class that sets
+ * anything but `display` in the built stylesheets.
  */
 @theme inline {
   --font-sans: var(--font-text);
@@ -18,6 +35,7 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -33,9 +51,66 @@
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-panel: var(--surface-panel);
+  --color-answer: var(--surface-answer);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --shadow-xs: var(--shadow-sm);
+  --container-reading: var(--measure-reading);
+  --spacing-target: var(--target-primary);
+  --spacing-target-min: var(--target-min);
+  --spacing-layout-block: var(--space-block);
+  --spacing-layout-row: var(--space-row);
+  --spacing-layout-inline: var(--space-inline);
+}
+
+/* A label: the words beside a control or over a group of them. */
+@utility type-label {
+  font-size: var(--text-label);
+  font-weight: var(--weight-label);
+  line-height: 1.35;
+}
+
+/* A value: what a field holds or a run gives, its figures lining and of one width, so a column of them reads down. */
+@utility type-value {
+  font-size: var(--text-value);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: var(--weight-value);
+  line-height: 1.4;
+}
+
+/* An answer: the figure a page exists to give. */
+@utility type-answer {
+  font-family: var(--font-heading);
+  font-size: var(--text-answer);
+  font-variant-numeric: lining-nums;
+  font-weight: var(--weight-answer);
+  letter-spacing: var(--tracking-heading);
+  line-height: 1.15;
+}
+
+/* An id: the name the API takes, in the code face, beside the words it belongs to and never in their place. */
+@utility type-id {
+  font-family: var(--font-code);
+  font-feature-settings: "liga" 0, "clig" 0, "calt" 0;
+  font-size: var(--text-id);
+  font-variant-ligatures: none;
+  font-weight: var(--weight-text);
+  line-height: 1.4;
+}
+
+/*
+ * A control's own motion: its colours, at the tokens' pace. Never its outline:
+ * the focus ring is there the moment focus is (it faded in from the control's
+ * text colour under Tailwind's `transition-colors`, which names the outline's
+ * colour too: tests/e2e/targets.spec.ts read 1:1 on a button just focused).
+ * Never its opacity either (AGENTS.md Design rules).
+ */
+@utility transition-control {
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }

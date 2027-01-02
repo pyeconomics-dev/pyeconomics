@@ -8,8 +8,8 @@ import CopyButton from "@/components/calculator/CopyButton";
 export default function CopyCommand({ command }: { command: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2" data-command={command}>
-      <code className="max-w-full rounded-md border bg-muted px-2 py-1 text-xs break-all">{command}</code>
-      <CopyButton text={command} label="Copy" ariaLabel={`Copy the command ${command}`} size="xs" />
+      <code className="type-id max-w-full rounded-md border bg-muted px-2 py-1 break-all">{command}</code>
+      <CopyButton text={command} label="Copy" ariaLabel={`Copy the command ${command}`} />
     </div>
   );
 }

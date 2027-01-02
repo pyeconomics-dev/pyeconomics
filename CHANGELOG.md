@@ -13,6 +13,34 @@ The 0.2.x history (0.1.0 to 0.2.6) is in the
 
 ## [Unreleased]
 
+### Changed
+
+- The website and the local app are drawn from one design system (ROADMAP 7.6
+  item 4; ADR-0015 decisions 1, 3, 9 and 11; website review findings 31 and
+  33). Every field, select, choice and button answers over at least 44 by 44
+  CSS pixels and every other target over 24, with one focus outline at 3:1 in
+  both themes; a label, what a field means, a value and an id are each set in a
+  type of their own, and a run's outputs stand on an answer's ground with their
+  values in lining figures of one width. Each page takes one of three layouts
+  (Library, Workbench, Field Guide), which sets its spacing. The phone menu is
+  the browser's own popover: Escape or a press outside closes it and focus
+  returns to its button. The local app's key settings page is drawn from the
+  same parts; what it does is unchanged. No output, address or request changes.
+
+### Fixed
+
+- A page no longer moves when its text font arrives after its first paint in two
+  cases that did (issues #359 and #409). The reading measure was 68 `ch`, the
+  width of whichever font was drawn, and the fallback face's zero is 13% wider
+  than Literata's: a paragraph the measure bound was set again when the font
+  arrived, which moved a model's page by 0.22 to 0.32 of a screen in a window
+  820 pixels wide. The measure is the same 68 characters, now fixed. And the
+  trail from the home page is one line in any font: on a phone it had wrapped in
+  the fallback face only, and moved the bond-pricing page up a line (0.25).
+- Code is drawn as the characters written. A code box no longer joins `<<`, or
+  any other pair, into one glyph where the system's code font has ligatures
+  (issue #565).
+
 ## [1.1.0] - 2027-01-01
 
 Premium data (Phase 6): paid sources read with your own key, on your own

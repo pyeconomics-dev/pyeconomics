@@ -83,19 +83,22 @@ for (const path of SAMPLE) {
 // <details> holds never finishes, because the browser does not render it, so
 // whatever waits for transitions (the tests' useColorScheme among them) waits
 // forever. global.css turns every such transition off; this holds it, with
-// motion allowed, on pages whose islands have loaded their disclosures.
+// motion allowed, on pages whose islands have loaded their disclosures. The
+// header's menu, a disclosure until Phase 7 Step 7, is a popover: closed, its
+// content is not rendered either, global.css gives it the same rule, and it is
+// held here with the disclosures (every page has it).
 test.describe("with motion allowed", () => {
   test.use({ reducedMotion: "no-preference" });
 
   for (const path of ["/", "/models/fixed-income/duration/", "/models/fixed-income/bond-pricing/", "/models/equity/cape/"]) {
-    test(`nothing a closed disclosure holds on ${path} declares a transition`, async ({ page }) => {
+    test(`nothing a closed disclosure or menu holds on ${path} declares a transition`, async ({ page }) => {
       await page.goto(path);
       const calculator = page.locator("[data-calculator]").first();
       await calculator.scrollIntoViewIfNeeded();
       await expect(page.locator('[data-calculator][data-ready="true"]').first()).toBeVisible();
       const found = await page.evaluate(() =>
-        [...document.querySelectorAll("details:not([open])")].flatMap((details) =>
-          [...details.querySelectorAll(":scope > :not(summary), :scope > :not(summary) *")]
+        [...document.querySelectorAll("details:not([open]), [popover]:not(:popover-open)")].flatMap((closed) =>
+          [...closed.querySelectorAll(closed.matches("details") ? ":scope > :not(summary), :scope > :not(summary) *" : "*")]
             .filter((element) => {
               const style = getComputedStyle(element);
               return style.transitionProperty !== "none" && style.transitionDuration.split(",").some((part) => parseFloat(part) > 0);
@@ -104,7 +107,9 @@ test.describe("with motion allowed", () => {
         ),
       );
       expect(found).toEqual([]);
-      expect(await page.locator("details:not([open])").count()).toBeGreaterThan(0);
+      expect(await page.locator("[popover]:not(:popover-open) a").count()).toBeGreaterThan(10);
+      // Each model page here has a closed disclosure of its own; the home page's only one was the menu.
+      if (path !== "/") expect(await page.locator("details:not([open])").count()).toBeGreaterThan(0);
     });
   }
 });

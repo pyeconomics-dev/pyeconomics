@@ -27,10 +27,14 @@ import type { ErrorSchema, RJSFValidationError } from "@rjsf/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import ChartPanel from "@/components/calculator/ChartPanel";
+import CheckboxWidget from "@/components/calculator/CheckboxWidget";
 import CopyButton from "@/components/calculator/CopyButton";
 import CopyCommand from "@/components/calculator/CopyCommand";
 import FieldError from "@/components/calculator/FieldError";
+import FieldTemplate from "@/components/calculator/FieldTemplate";
+import { Description, Help, Shapes } from "@/components/calculator/FieldText";
 import FieldsTemplate from "@/components/calculator/FieldsTemplate";
+import InputTemplate from "@/components/calculator/InputTemplate";
 import ListWidget from "@/components/calculator/ListWidget";
 import ProblemPanel, {
   fieldPath,
@@ -77,8 +81,17 @@ import stylesheet from "@/styles/calculator.css?inline";
 // (src/lib/adopt-styles.ts).
 if (typeof document !== "undefined") adoptStyles(stylesheet);
 
-const WIDGETS = { list: ListWidget, SelectWidget };
-const TEMPLATES = { ObjectFieldTemplate: FieldsTemplate, FieldErrorTemplate: FieldError };
+// Every part of the form is the kit's (Phase 7 Step 7): the theme supplies the form itself and nothing a visitor sees.
+const WIDGETS = { list: ListWidget, SelectWidget, CheckboxWidget };
+const TEMPLATES = {
+  ObjectFieldTemplate: FieldsTemplate,
+  FieldTemplate,
+  BaseInputTemplate: InputTemplate,
+  DescriptionFieldTemplate: Description,
+  FieldHelpTemplate: Help,
+  FieldErrorTemplate: FieldError,
+  MultiSchemaFieldTemplate: Shapes,
+};
 
 /** The downloads beside a result, each the same run with ?format=. */
 const DOWNLOADS: readonly { format: Exclude<RunFormat, "json">; label: string; extension: string }[] = [
@@ -91,10 +104,7 @@ const DOWNLOADS: readonly { format: Exclude<RunFormat, "json">; label: string; e
 
 const SECTION = "flex flex-col gap-3";
 const HEADING = "text-xl font-semibold";
-const SMALL_BUTTON = buttonVariants({ variant: "outline", size: "sm" });
-const CONTROL =
-  "rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs focus-visible:border-ring " +
-  "focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none";
+const QUIET_BUTTON = buttonVariants({ variant: "outline" });
 
 /** What a run came to. */
 type Ending =
@@ -393,11 +403,11 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
   // run read live data.
   const downloads = (answer: RunAnswer | null, reads: boolean) => (
     <div className="flex flex-col gap-2">
-      <h4 className="font-medium">Download</h4>
+      <h4 className="type-label">Download</h4>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className={SMALL_BUTTON}
+          className={QUIET_BUTTON}
           disabled={answer === null || stale}
           onClick={() => {
             if (answer === null || stale) return;
@@ -411,7 +421,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
           <button
             key={entry.format}
             type="button"
-            className={SMALL_BUTTON}
+            className={QUIET_BUTTON}
             disabled={answer === null || stale}
             onClick={() => void download(entry.format, entry.extension)}
           >
@@ -436,7 +446,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
           calculation={calculation}
         />
       )}
-      <p className="text-xs text-muted-foreground">
+      <p className="note">
         Every file carries the result's attributions, notices and manifest: the model's version, the hashes of its inputs
         and result, and where each value came from. The bundle adds a script that runs it again. Formats:{" "}
         {RUN_FORMATS.join(", ")}. <a href="https://docs.pyeconomics.dev/en/main/results.html">What a result holds</a>
@@ -457,9 +467,9 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
   return (
     <>
       {examples.length > 1 && (
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Start from an example</span>
-          <select className={CONTROL} value={example} onChange={(event) => choose(Number(event.target.value))}>
+        <label className="flex flex-col gap-1.5">
+          <span className="type-label">Start from an example</span>
+          <select className="control" value={example} onChange={(event) => choose(Number(event.target.value))}>
             {examples.map((entry, index) => (
               <option key={entry.name} value={index}>
                 {exampleLabel(entry)}
@@ -467,7 +477,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
             ))}
           </select>
           {examples.at(example)?.note && (
-            <span className="text-muted-foreground" data-example-note="">
+            <span className="note" data-example-note="">
               {examples.at(example)?.note}
             </span>
           )}
@@ -475,16 +485,15 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
       )}
 
       {props.profiles.length > 0 && (
-        <fieldset className="flex min-w-0 flex-col gap-2 rounded-md border p-4">
-          <legend className="px-1 font-medium">Where the data comes from</legend>
-          <label className="flex items-center gap-2 text-sm">
+        <fieldset className="flex min-w-0 flex-col rounded-md border px-4 pb-2">
+          <legend className="type-label px-1">Where the data comes from</legend>
+          <label className="choice">
             <input type="radio" name={`${props.modelId}-source`} value="values" checked={source === "values"} onChange={() => setSource("values")} />
             My own values: every input from the form
           </label>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="choice">
             <input
               type="radio"
-              className="mt-1"
               name={`${props.modelId}-source`}
               value="data"
               checked={source === "data"}
@@ -493,7 +502,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
             {served?.kind === "local" ? (
               <span>
                 Live data: on your own computer only
-                <span className="block text-muted-foreground">
+                <span className="note block">
                   This website may not serve this model's data. Choose it to see how to run this page on your computer.
                 </span>
               </span>
@@ -502,13 +511,13 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
             )}
           </label>
           {source === "data" && (
-            <div className="flex flex-col gap-2 pl-6 text-sm">
+            <div className="flex flex-col gap-2 pb-2 pl-8 text-sm">
               <div className="flex flex-wrap gap-4">
-                <label className="flex max-w-full min-w-0 flex-col gap-1">
-                  <span>Profile</span>
+                <label className="flex max-w-full min-w-0 flex-col gap-1.5">
+                  <span className="type-label">Profile</span>
                   {/* Where a profile runs is its group's name, not a tail on every option: a select is as wide as
                       its longest option, and a long one pushed the page past a phone's edge (the confirmation round). */}
-                  <select className={`${CONTROL} max-w-full`} value={profile} onChange={(event) => setProfile(event.target.value)}>
+                  <select className="control" value={profile} onChange={(event) => setProfile(event.target.value)}>
                     {profileGroups.length === 1 && profileGroups[0]?.here
                       ? props.profiles.map(profileOption)
                       : profileGroups.map((group) => (
@@ -518,9 +527,9 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
                         ))}
                   </select>
                 </label>
-                <label className="flex flex-col gap-1">
-                  <span>As of (optional)</span>
-                  <input className={CONTROL} type="date" value={asOf} onChange={(event) => setAsOf(event.target.value)} />
+                <label className="flex flex-col gap-1.5">
+                  <span className="type-label">As of (optional)</span>
+                  <input className="control" type="date" value={asOf} onChange={(event) => setAsOf(event.target.value)} />
                 </label>
               </div>
               {bound.length === 0 ? (
@@ -615,7 +624,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
           <button type="submit" className={buttonVariants()} disabled={running || waiting}>
             {running ? "Running…" : "Run"}
           </button>
-          <span className="text-xs text-muted-foreground">Inputs marked * are required.</span>
+          <span className="note">Inputs marked * are required.</span>
           {/* The run as code is beneath the result, which can be long (Step 18's round 2). */}
           {props.snippets !== false && (
             <a href="#calculator-code" className="text-sm sm:ml-auto" data-code-link="">
@@ -673,7 +682,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
             />
           )}
           {outcome.kind === "refused" && (
-            <div className="flex flex-col gap-2 rounded-md border px-4 py-3 text-sm" data-refused="">
+            <div className="callout flex flex-col gap-2 text-sm" data-tone="problem" data-refused="">
               <p>There is no answer to these inputs until {outcome.reasons.length === 1 ? "this is" : "these are"} fixed:</p>
               <ul className="list-disc pl-6">
                 {outcome.reasons.map((reason) => (
@@ -691,7 +700,7 @@ export default function CalculatorForm({ model, ...props }: CalculatorProps & { 
           <h3 id="calculator-code" className={HEADING}>
             The form's inputs as code
           </h3>
-          <p className="text-sm text-muted-foreground">
+          <p className="note">
             The code follows the form as it stands now, not the result above. Python, the command line, a request and an
             MCP call each give the same result, byte for byte.
           </p>

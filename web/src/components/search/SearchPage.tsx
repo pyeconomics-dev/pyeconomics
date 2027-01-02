@@ -12,10 +12,6 @@ import SearchResults from "@/components/search/SearchResults";
 import { trackOnce } from "@/lib/events";
 import { MAX_QUERY, search, type SearchHit } from "@/lib/search";
 
-const INPUT =
-  "h-10 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs outline-none " +
-  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
 /** How many hits the page lists. */
 const LIMIT = 50;
 
@@ -84,7 +80,7 @@ export default function SearchPage() {
           setQuery(input.current?.value ?? "");
         }}
       >
-        <label htmlFor="search-query" className="font-medium">
+        <label htmlFor="search-query" className="type-label">
           Search
         </label>
         <input
@@ -94,7 +90,7 @@ export default function SearchPage() {
           type="search"
           autoComplete="off"
           maxLength={MAX_QUERY}
-          className={INPUT}
+          className="control w-full"
           onInput={(event) => setQuery(event.currentTarget.value)}
         />
       </form>

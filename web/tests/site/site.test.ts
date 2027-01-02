@@ -27,7 +27,10 @@
 // of a model the site cannot serve all the data of naming the profiles that
 // run here, and the room each calculator's card holds for its form. Phase 7
 // Step 5: each series' label, its page's heading and /data/'s counts are the
-// availability rule's, in the mode of the build (the app's is local).
+// availability rule's, in the mode of the build (the app's is local). Phase 7
+// Step 7: every page's <body> names the layout ADR-0015 decision 1 gives its
+// route (src/lib/layouts.ts), and every row of that table has a page; and a
+// display class sets its display and nothing else in the built stylesheets.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +40,7 @@ import { describe, expect, it } from "vitest";
 import { attributes, checkPage, siteFlavour, startTags } from "../../scripts/headers.ts";
 import { availability, catalogSentence, countAvailability, seriesWords } from "@/lib/availability";
 import { buildMode } from "@/lib/build-info";
+import { LAYOUTS, LAYOUT_NAMES, layoutRow } from "@/lib/layouts";
 import { DOMAINS, ORIGIN, conceptPath, domainPath, modelPath } from "@/lib/paths";
 import { dataProfiles, docsUrl, symbolsOf, unservedSources } from "@/lib/models";
 import { ANALYTICS, FORMS, SETTINGS_PAGE } from "../../csp.config.ts";
@@ -105,6 +109,25 @@ function walk(directory: string): string[] {
   });
 }
 
+/** Tailwind's display classes the site may use, each with the one thing it sets. */
+const DISPLAY_CLASSES: readonly [string, string][] = [
+  ["block", "block"],
+  ["inline", "inline"],
+  ["inline-block", "inline-block"],
+  ["flex", "flex"],
+  ["inline-flex", "inline-flex"],
+  ["grid", "grid"],
+  ["inline-grid", "inline-grid"],
+  ["table", "table"],
+  ["inline-table", "inline-table"],
+  ["table-row", "table-row"],
+  ["table-cell", "table-cell"],
+  ["contents", "contents"],
+  ["flow-root", "flow-root"],
+  ["list-item", "list-item"],
+  ["hidden", "none"],
+];
+
 const FILES = existsSync(DIST) ? walk(DIST) : [];
 const PAGES = FILES.filter((file) => file.endsWith("index.html")).map(
   (file) => `/${file.slice(0, -"index.html".length)}`,
@@ -165,6 +188,30 @@ describe("the build", () => {
     for (const path of ["/", "/models/", "/search/", "/coverage/", "/problems/", ...DOMAINS.map((d) => domainPath(d.id))]) {
       expect(PAGES, path).toContain(path);
     }
+  });
+
+  it("gives a display class its display and nothing else (Phase 7 Step 7: a spacing key made inline-block a width)", () => {
+    // Tailwind reads `inline-<key>` as a width, so a spacing key named `block`
+    // gave `.inline-block` a second rule, `inline-size: 3rem`, and the pills on
+    // /sources/ broke after every word. The calculator's sheet ships inside a
+    // script (it is adopted, never linked), so scripts are read too.
+    const sheets = FILES.filter((file) => file.startsWith("_astro/") && (file.endsWith(".css") || file.endsWith(".js")));
+    expect(sheets.filter((file) => file.endsWith(".css")).length).toBeGreaterThan(0);
+    const wrong: string[] = [];
+    let found = 0;
+    for (const sheet of sheets) {
+      const text = readFileSync(join(DIST, sheet), "utf8");
+      for (const [name, display] of DISPLAY_CLASSES) {
+        for (const rule of text.split(`.${name}{`).slice(1)) {
+          const declarations = rule.slice(0, rule.indexOf("}"));
+          found += 1;
+          if (declarations !== `display:${display}`) wrong.push(`${sheet}: .${name}{${declarations.slice(0, 80)}}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+    // The check reads something: the site does use these classes.
+    expect(found).toBeGreaterThan(5);
   });
 });
 
@@ -359,6 +406,25 @@ describe("every page", () => {
         }
       }
     }
+  });
+
+  it("names the layout ADR-0015 gives its route on its body, and every row of the table has a page (Phase 7 Step 7)", () => {
+    const routes = new Set<string>();
+    const layouts = new Set<string>();
+    for (const file of DOCUMENTS) {
+      const body = tags(readFileSync(join(DIST, file), "utf8")).filter((tag) => tag.startsWith("<body"));
+      expect(body, file).toHaveLength(1);
+      const row = layoutRow(`/${file}`);
+      expect(row, `${file}: no row of LAYOUTS takes this route`).toBeDefined();
+      expect(attributes(body[0] ?? "").get("data-layout"), file).toBe(row?.layout);
+      routes.add(row?.route ?? "");
+      layouts.add(row?.layout ?? "");
+    }
+    expect([...layouts].sort()).toEqual([...LAYOUT_NAMES].sort());
+    // A row no page takes is a route that is gone, but for the Field Guide, which
+    // Step 15 builds, and the settings page, which only the app's build has.
+    const unbuilt = ["/guide/", ...(SETTINGS_PAGE ? [] : ["/settings/"])];
+    expect(LAYOUTS.map((row) => row.route).filter((route) => !routes.has(route)).sort()).toEqual(unbuilt.sort());
   });
 
   it("keeps the 404 page out of the index", () => {

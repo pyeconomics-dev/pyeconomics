@@ -76,11 +76,11 @@ const featuredTool = surface.mcp_tool ?? ownTools[0]?.mcp_tool ?? null;
         <a href="#code">Python, the command line, a REST API or your AI assistant</a>.
       </p>
       <div class="hero-actions">
-        <a href="#try" class={buttonVariants({ size: "lg", className: "no-underline" })}>Try a model</a>
-        <a href="/models/" class={buttonVariants({ variant: "outline", size: "lg", className: "no-underline" })}>
+        <a href="#try" class={buttonVariants({ size: "lg" })}>Try a model</a>
+        <a href="/models/" class={buttonVariants({ variant: "outline", size: "lg" })}>
           Browse the models
         </a>
-        <a href="/data/" class={buttonVariants({ variant: "outline", size: "lg", className: "no-underline" })}>
+        <a href="/data/" class={buttonVariants({ variant: "outline", size: "lg" })}>
           Explore the data
         </a>
       </div>
@@ -114,7 +114,7 @@ const featuredTool = surface.mcp_tool ?? ownTools[0]?.mcp_tool ?? null;
       </p>
       <p><a href={modelPath(featured.id)}>The model's page</a>: every formula, its variables, citations and tests.</p>
     </div>
-    <div class="try-calculator calculator-card" data-pagefind-ignore="all">
+    <div class="try-calculator calculator-card panel" data-pagefind-ignore="all">
       <div class="calculator-slot">
         <Calculator client:visible {...calculator} />
       </div>

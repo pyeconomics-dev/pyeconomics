@@ -20,10 +20,10 @@ import Base from "@/layouts/Base.astro";
       There is no page at this address. It may have moved, or the link may have a typing error.
     </p>
     <div class="flex flex-wrap gap-3">
-      <a href="/search/" class={buttonVariants({ className: "no-underline" })}>Search the site</a>
-      <a href="/models/" class={buttonVariants({ variant: "outline", className: "no-underline" })}>Browse the models</a>
-      <a href="/data/" class={buttonVariants({ variant: "outline", className: "no-underline" })}>Explore the data</a>
-      <a href="/" class={buttonVariants({ variant: "outline", className: "no-underline" })}>Go to the home page</a>
+      <a href="/search/" class={buttonVariants()}>Search the site</a>
+      <a href="/models/" class={buttonVariants({ variant: "outline" })}>Browse the models</a>
+      <a href="/data/" class={buttonVariants({ variant: "outline" })}>Explore the data</a>
+      <a href="/" class={buttonVariants({ variant: "outline" })}>Go to the home page</a>
     </div>
   </section>
 </Base>

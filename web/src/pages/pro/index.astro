@@ -37,7 +37,7 @@ const trail: Crumb[] = [
     would: tell us which plan you would consider, and we will email you if Pro opens, or if we decide not to build it.
   </p>
 
-  <section class="mt-10" aria-labelledby="pro-features">
+  <section class="mt-layout-block" aria-labelledby="pro-features">
     <h2 id="pro-features" class="section-title">Planned features</h2>
     <ul class="mt-4 grid gap-4 sm:grid-cols-2">
       {
@@ -51,7 +51,7 @@ const trail: Crumb[] = [
     </ul>
   </section>
 
-  <section class="mt-10" aria-labelledby="pro-prices">
+  <section class="mt-layout-block" aria-labelledby="pro-prices">
     <h2 id="pro-prices" class="section-title">Indicative prices</h2>
     <p class="mt-2 text-sm text-muted-foreground">In US dollars a month. Not an offer: nothing can be bought.</p>
     <ul class="mt-4 grid gap-4 md:grid-cols-3">
@@ -73,7 +73,7 @@ const trail: Crumb[] = [
             </ul>
             <a
               href="#waitlist"
-              class={buttonVariants({ variant: "outline", className: "mt-auto text-foreground no-underline" })}
+              class={buttonVariants({ variant: "outline", className: "mt-auto" })}
               data-notify-tier={entry.tier}
               {...eventAttributes("pro_preview_click", { tier: entry.tier })}
             >
@@ -85,7 +85,7 @@ const trail: Crumb[] = [
     </ul>
   </section>
 
-  <section class="mt-10" aria-labelledby="pro-waitlist">
+  <section class="mt-layout-block" aria-labelledby="pro-waitlist">
     <h2 id="pro-waitlist" class="section-title">The waitlist</h2>
     <p class="mt-2 mb-4 max-w-3xl">Optional. Leave your email address and the plan you would consider.</p>
     <SignupForm list="waitlist" source="pro-page" id="waitlist" />

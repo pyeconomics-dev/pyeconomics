@@ -21,12 +21,11 @@ export interface CopyButtonProps {
   label: string;
   /** A longer name for a button whose label alone does not say what it copies. */
   ariaLabel?: string;
-  size?: "xs" | "sm";
   /** Off while there is nothing to copy yet (a result on its way). */
   disabled?: boolean;
 }
 
-export default function CopyButton({ text, label, ariaLabel, size = "sm", disabled = false }: CopyButtonProps) {
+export default function CopyButton({ text, label, ariaLabel, disabled = false }: CopyButtonProps) {
   const [state, setState] = useState<Copy>("idle");
 
   useEffect(() => {
@@ -50,11 +49,11 @@ export default function CopyButton({ text, label, ariaLabel, size = "sm", disabl
 
   return (
     <span className="inline-flex flex-wrap items-center gap-2" data-copy={state}>
-      <button type="button" className={buttonVariants({ variant: "outline", size })} aria-label={ariaLabel} disabled={disabled} onClick={copy}>
+      <button type="button" className={buttonVariants({ variant: "outline" })} aria-label={ariaLabel} disabled={disabled} onClick={copy}>
         {state === "copied" ? "Copied" : label}
       </button>
       {/* A live region without the status role: a form's one status line stays the only one. */}
-      <span aria-live="polite" className="text-xs" data-copy-message="">
+      <span aria-live="polite" className="note" data-copy-message="">
         {state === "copied" ? <span className="sr-only">Copied to the clipboard.</span> : null}
         {state === "failed" ? "The browser would not copy it: select the text and copy it." : null}
       </span>

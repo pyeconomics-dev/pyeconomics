@@ -20,6 +20,8 @@ async function overflow(page: Page): Promise<string | null> {
     const root = document.documentElement;
     if (root.scrollWidth <= root.clientWidth) return null;
     const reach = (element: Element) => {
+      // A box that cuts its own words short (the trail's last crumb) reaches as far as its edge and no further.
+      if (getComputedStyle(element).overflowX !== "visible") return element.getBoundingClientRect().right;
       const range = document.createRange();
       range.selectNodeContents(element);
       return Math.max(element.getBoundingClientRect().right, range.getBoundingClientRect().right);
@@ -75,12 +77,13 @@ test.describe("at 400% zoom of a window 1,280 by 1,024", () => {
       for (const control of [
         banner.getByRole("link", { name: "pyeconomics" }),
         banner.getByRole("link", { name: "Search the site" }),
-        banner.locator("summary"),
+        banner.getByRole("button", { name: "Menu" }),
       ]) {
         const box = await control.boundingBox();
         expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
         expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(right);
-        expect(box?.height ?? 0).toBeGreaterThanOrEqual(32);
+        // Each is a primary control, here as at any width (ADR-0015 decision 9; targets.spec.ts).
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
       }
       // Each island in turn is brought into view, which is when it loads. (Not the whole page in steps: a page is
       // up to a hundred of these windows tall, and drawing it at four device pixels to each took 20 seconds.)

@@ -5,14 +5,32 @@
 // same origin, and what only local mode offers lights up from GET /version:
 // live data from a source the hosted site may not serve, and a chart of a
 // concept the snapshot lacks. Each test also fails on any Content Security
-// Policy violation or console error the page raises.
-import { readFileSync } from "node:fs";
+// Policy violation or console error the page raises. Phase 7 Step 7 (ADR-0015
+// decision 10): the app is the site, page for page. It has every page the
+// public site has, and /settings/ besides, and the local server answers each
+// with the page itself, under the layout its route takes.
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import type { Page } from "@playwright/test";
 
+import { layoutOf } from "../../src/lib/layouts.ts";
+import { sitePaths } from "../e2e/catalog.ts";
 import { expect, test } from "../e2e/support.ts";
 
 const SITE = new URL("../../../packages/pyeconomics-app/src/pyeconomics_app/site/", import.meta.url);
+
+/** Every page the packaged site holds, as the path a visitor asks for, sorted. */
+function packagedPages(): string[] {
+  const walk = (directory: URL): string[] =>
+    readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? walk(new URL(`${entry.name}/`, directory)) : entry.name === "index.html" ? [fileURLToPath(directory)] : [],
+    );
+  const root = fileURLToPath(SITE);
+  return walk(SITE)
+    .map((directory) => `/${directory.slice(root.length).split("\\").join("/")}`)
+    .sort();
+}
 
 /** The policy the packaged _headers sends on every path. */
 function packagedPolicy(): string {
@@ -108,4 +126,29 @@ test("local mode lists every concept and charts one the snapshot lacks", async (
   await expect(page.locator("[data-series-chart] .main-svg").first()).toBeVisible();
   expect(watch.violations).toEqual([]);
   expect(watch.errors).toEqual([]);
+});
+
+// ADR-0015 decision 10: the app differs from the site in five things and no
+// others, and a page the site has and the app lacks is not one of them. The
+// site's pages are the site data's (tests/e2e/catalog.ts sitePaths, held equal
+// to src/lib/pages.ts by a unit test); the app's are what its wheel packages.
+test("the app has every page the site has, and /settings/ besides, each served under its layout", async ({ request }) => {
+  test.setTimeout(180_000);
+  const site = sitePaths();
+  const app = packagedPages();
+  expect(site.length).toBeGreaterThan(250);
+  expect(app.filter((path) => !site.includes(path))).toEqual(["/settings/"]);
+  expect(site.filter((path) => !app.includes(path))).toEqual([]);
+  // The server answers each with the page itself: no API route stands in front of one.
+  const wrong: string[] = [];
+  for (const path of app) {
+    const response = await request.get(path);
+    const body = response.status() === 200 ? await response.text() : "";
+    const layout = /<body[^>]*\bdata-layout="([a-z-]+)"/.exec(body)?.[1];
+    if (response.status() !== 200 || !(response.headers()["content-type"] ?? "").startsWith("text/html") || layout !== layoutOf(path)) {
+      wrong.push(`${path}: ${String(response.status())} ${response.headers()["content-type"] ?? ""} ${layout ?? "no layout"}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+  expect(layoutOf("/settings/")).toBe("workbench");
 });

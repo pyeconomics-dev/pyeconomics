@@ -286,3 +286,114 @@ asks, which Step 17 is held to, and 6.63 on the Phase 7 tasks):
   `prompts/`: the protocol's prompt word for word, then the working notes.
   `visit.ts` takes `{"back": true}` for the browser's Back button and chooses
   a select's option by its words or by how they begin.
+
+From Phase 7 Step 7, which built the design system ADR-0015 decides (decisions 1, 3,
+9 and 11; findings 31 and 33 and the baseline's B2; issues #359 and #409):
+
+- **The kit.** A page is composed from `web/src/styles/kit.css` and
+  `web/src/components/ui/`, each part written once from the tokens: `control` on
+  a field (an input, a select, a text box); `choice` on the label of a checkbox or
+  a radio button, which is a native input inside it; `buttonVariants()` on a button
+  or a link that acts as one; `tab` on one of a row of choices that show one thing
+  at a time; `panel` round a tool (`--surface-panel`) and `answer` round what a run
+  or an example gives (`--surface-answer`); `pill` on a short status; `callout`
+  (with `data-tone`: `problem`, `done` or `stale`) on a message set apart;
+  `skip-link`; and `code-box`, with `code-box-tall` for a snippet. A page never
+  writes a control's edge, height, ring or colour of its own.
+  `tests/unit/kit.test.ts` fails on a one-off class anywhere under `src/`: a
+  colour, type size, radius, shadow or ring in brackets, a palette colour, a
+  `dark:` variant, a token at part strength (`bg-muted/40`), and, outside `ui/`,
+  `border-input`, a ring or `outline-none`. Brackets that place things (a grid's
+  columns, a width) are layout and stay. It fails too on a colour written in
+  `kit.css` or outside `global.css`'s `:root` blocks.
+- **Type steps.** Four, each a utility in `tokens.css` that sets its size, weight
+  and figures together: `type-label` (the words beside a control or over a
+  group), `type-value` (what a field holds or a run gives, in lining figures of
+  one width, at 16 pixels so a phone does not zoom in on a field), `type-answer`
+  (the figure a page exists to give) and `type-id` (the name the API takes, in the
+  code face, beside its words and never in their place). What a field means and
+  how to fill it are long text: `note`. Never write a size and a weight for one of
+  these at the call site. The names start `type-`, not `text-`: the class merger
+  (`cn`) reads an unknown `text-…` as a colour and drops the colour beside it.
+- **The form is the kit's.** The calculator's field, input, checkbox, description,
+  help and one-of frame are its own templates (`FieldTemplate.tsx`,
+  `InputTemplate.tsx`, `CheckboxWidget.tsx`, `FieldText.tsx`), beside the select,
+  list, fields and error templates it already had; the form theme supplies the
+  form and nothing a visitor sees. To change how a theme part looks, replace its
+  template; never restyle it by class or by a rule on `data-slot`.
+- **Density.** `--space-block` (between a page's sections), `--space-row` (between
+  the rows of one block) and `--space-inline` (between things side by side, and a
+  box's padding) are set by each `[data-layout]` rule in `global.css`, which sets
+  nothing else; `mt-layout-block`, `gap-layout-row`, `p-layout-inline` and the
+  like name them. A component reads the names and never asks which layout it is
+  in: nothing under `src/` but `Base.astro` and `layouts.ts` names `data-layout`
+  (`tokens.test.ts`).
+- **A spacing key in `tokens.css` is never a word a display class ends in**
+  (`block`, `flex`, `grid`, `table`): Tailwind reads `inline-<key>` as a width
+  and `block-<key>` as a height, so the key `block` made every `inline-block`
+  three rem wide, and the pills on `/sources/` broke after each word. No local look had opened that page at that width; the
+  runner's baselines showed it. `tokens.test.ts` refuses such a key, and
+  `site.test.ts` fails on a display class that sets anything but `display` in
+  the built stylesheets. Look at every baseline the runner draws, not at a
+  sample of them.
+- **Targets and focus.** A primary control (ADR-0015 decision 9's list) is at
+  least `--target-primary`, 44 CSS pixels, each way, and is drawn at that size: a
+  compact layout sets controls closer together, never smaller. Every other target
+  is `--target-min`, 24, or has WCAG 2.2's room round it; a link in a sentence is
+  exempt. A header link's hover and current marks are drawn inside its 44-pixel
+  box (`background-clip`). The one focus indicator is the page's `:focus-visible`
+  outline, two pixels of `--ring`, which `tokens.test.ts` holds to 3:1 on every
+  surface. `tests/e2e/targets.spec.ts` measures every target on the sample pages
+  at 1440, 390 and 320 pixels with the islands loaded, each focus ring in both
+  themes, Escape and focus return on every popover and on the search list, the
+  skip link, and that every field is a `control` and every checkbox and radio
+  button sits in a `choice`. A new kind of control joins its `PRIMARY`.
+- **Menus.** A menu is the platform's popover: a `<button popovertarget>` and an
+  element with `popover`, so Escape and a press outside close it and focus
+  returns, with no script. Its open look is written under `:popover-open` alone,
+  placed on the page under the header's row (`position: absolute`), so a browser
+  that does not know `popover` shows its links in the page. A rule that names
+  `:popover-open` stands alone: a browser drops a whole rule for one selector it
+  does not know.
+- **Code** is drawn as the characters written: `code`, `kbd`, `samp`, `pre`,
+  `.code-box`, `.font-mono` and `type-id` turn ligatures off by the variant and by
+  the features, because a feature setting outranks the variant and the body asks
+  for `liga` (`targets.spec.ts` reads both; issue #565).
+- **The trail is one line** at every width and in every font (`.breadcrumb`):
+  where it does not fit, the page's own crumb, the last, is cut short with an
+  ellipsis, and under 360 pixels the trail starts at its second crumb. Only the
+  last crumb may shrink: a crumb asked to give up a hundredth of a pixel, its
+  share when all may shrink, loses its last letters to an ellipsis on a Linux
+  desktop ("Mod…"), which only the runner's baselines showed.
+  A row near the top of a page that wraps in one face and not in the other moves
+  the whole page when the font arrives (issue #409): hold its room, or keep it to
+  one line. `late-fonts.spec.ts` holds the trail's height before and after, on
+  the phone Lighthouse measures on (412 pixels wide at a density of 1.75).
+- **No width in `ch`.** `ch` is the width of the zero of whichever font is drawn,
+  and the fallback faces' zero is 13% wider than Literata's (their figures are
+  not scaled as their letters are): a box sized in `ch` changes width when the
+  font arrives, and everything it holds is set again. The reading measure is 68
+  of Literata's figures written in rem (`--measure-reading`, `max-w-reading`,
+  `.measure`), and `tokens.test.ts` fails on a `ch` length in a stylesheet or a
+  class. That measure, not the faces' fit, was most of issue #359.
+- **Late fonts are measured where they are read.** `node
+  scripts/late-font-probe.ts` (in `web/`, after a build; it serves `dist/`
+  itself) holds every font file back and prints, for each page, browser and
+  device profile, the browser's own layout shift and the same quantity worked
+  out from the elements' places, which is the only figure WebKit has. The
+  workflow `late-fonts.yml` runs it on Linux (as the runner sets text, in
+  proportion, and with Android's serif in place of the runner's) and on macOS;
+  dispatch it after a change to the fonts or their fallback faces, and record
+  what it prints in `docs/design/direction.md` under "Late fonts". The gate is
+  still `late-fonts.spec.ts`, now at 390, 412 (Lighthouse's phone), 820 and 1440
+  pixels. What is left is one paragraph at a time: a face matches a paragraph's
+  width, not each word's, so one that ends within a word of its line's edge can
+  break at another word, and the browser scores the word's move across the page
+  (0.11 to 0.13 measured). The spec's `REMAINDER` names each page where that
+  was measured, with issue #359; nothing joins it without a figure and the
+  issue, and its limit is never raised.
+- **`formRoom` is refitted by a fit, not by hand.** `calculator.ts roomParts`
+  counts a form's parts; `node scripts/form-room.ts --json FILE` measures every
+  model's card; `ROOM`'s numbers are the least-squares fit of the second on the
+  first, and `CODE_FRAME` is measured. Step 7 refitted both when the form became
+  the kit's.

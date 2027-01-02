@@ -184,6 +184,113 @@ slow connection would then never show the face the design is built on, and becau
 test or a baseline would be drawn in whichever font won a race of a tenth of a
 second. Issue #359 keeps the question open with these numbers.
 
+#### Measured again in Phase 7 Step 7 (2026-12-29 and 30)
+
+Issue #359 asked for the platforms no session had, and issue #409 had found a page
+that moved at a width no check held. `web/scripts/late-font-probe.ts` is the
+instrument. It serves the build, holds every font file at its own server until a
+second and a half after the page is drawn, and opens eight pages (the six above, the
+bond-pricing page of #409 and the regression page of #359's later comment) in
+Chromium and in WebKit, in a desktop's window, a window 820 wide, and under a
+phone's and a tablet's emulation. A row counts only when two test strings drawn in
+the text font were one width before the fonts came and another after: the proof
+that a font was late and did arrive. The workflow `late-fonts.yml` runs it on Linux
+and on macOS.
+
+It prints two figures. One is the browser's own cumulative layout shift, which only
+Chromium reports. The other is worked out from where each element stood before and
+after, so that WebKit has a figure too. The worked-out figure sees a block that
+moved. It does not see a word that went to another line inside a paragraph that
+kept its place, which Chromium counts by how far across the page the word went:
+the terms page below reads 0.117 by Chromium's count and 0.000 worked out.
+
+**What was wrong, and is fixed.**
+
+- **The reading measure was in `ch`.** `ch` is the width of the zero of whichever
+  font is drawn. The fallback faces are scaled to Literata's width over running
+  text, but their figures are not Literata's: Georgia's zero, scaled, is 10.48
+  pixels wide at 16 and Literata's is 9.27, 13% less. A box 68ch wide was 713 pixels
+  until the font arrived and 630 after, and every paragraph, list and heading it
+  bound was set again. That, not the faces' fit, was most of what a late font moved
+  wherever a page was wider than its measure: 0.223 and 0.319 on two model pages in
+  a window 820 wide, on Windows, where the faces had been thought to fit. The
+  measure is the same 68 characters, written in rem (`--measure-reading`), and no
+  width in a stylesheet is in `ch` (`tests/unit/tokens.test.ts`).
+- **The trail from the home page wrapped in one face only** (#409). On a phone 412
+  wide the bond-pricing page's trail took two lines in the fallback face and one in
+  Literata, and the page moved up 24 pixels (0.253). The trail is one line at every
+  width in any font: where it does not fit, the page's own crumb is cut short with
+  an ellipsis, and under 360 pixels the trail starts at its second crumb.
+  `late-fonts.spec.ts` holds that page at Lighthouse's phone (412 wide at a density
+  of 1.75), and reads the trail's height before and after.
+
+**What a late font moves now.** Each cell is the largest figure among the pages
+measured: Chromium's own count where the browser is Chromium, the worked-out figure
+in WebKit. The phone is 412 wide at a density of 1.75 and a Pixel 7 in Chromium, an
+iPhone 15 in WebKit; the tablet in WebKit is an iPad Pro 11.
+
+| Where | A desktop, 1440 wide | About 820 wide | A phone |
+| --- | --- | --- | --- |
+| Windows, Chromium (Georgia), 28 pages | 0.009 | 0.117 | 0.134 |
+| macOS, Chromium (Georgia) | 0.001 | 0.016 | 0.134 |
+| macOS, WebKit (Georgia) | 0.001 | 0.000 | 0.000 |
+| Linux, Chromium (Liberation Serif) | 0.016 | 0.039 | 0.025 |
+| The same, letter widths in proportion to size | 0.022 | 0.013 | 0.012 |
+| Linux, WebKit (Liberation Serif) | 0.003 | 0.010 | 0.038 |
+| Linux, Chromium, Noto Serif the only serif (Android's) | not run | not run | 0.051 |
+
+The Linux desktop at 1440 was the one row over the limit in November (0.228 on the
+privacy policy); it reads 0.016. The Linux and macOS rows are the workflow's run on
+the pull request's last commit that changed the site or the probe, on 2026-12-30.
+Windows was measured by hand on 2026-12-29, and again on 2027-01-01 on the build of
+this branch as it stands on release 1.1.0, after the trail's last change and the
+fix to the pills of `/sources/`: 28 pages in four windows, all 112 rows counted,
+and its row above reads the same. In WebKit on macOS nothing on the eight pages
+moved more than 20 pixels in a desktop's window, and nothing more than 5 under the
+phone's and the tablet's emulation.
+
+Three things the rows do not say:
+
+- **WebKit under a phone's emulation is WebKit with the runner's fonts,** in an
+  iPhone's window at its density. No session had an iPhone. Georgia is the same
+  font on iOS as on macOS, so the macOS row is the nearer stand-in.
+- **Android's row is the face, not the lookup.** The runner was given Noto Serif as
+  its only serif, so that the stack reaches the fallback face fitted to it. Whether
+  Chrome on Android finds Noto Serif by `local()` is still not known, and where it
+  does not, a page is as it was before the faces.
+- **`text-rendering: geometricPrecision`,** which #359 weighed for the Linux
+  desktop, reads the same as turning hinting off (0.022, 0.013, 0.012) and is not
+  adopted: no row is near the limit with it or without it.
+
+**What is left, and whose it is.** A face matches a paragraph, not each word of it.
+Where a paragraph ends within a word of its line's edge, the two faces break it at
+different words, and Chromium counts the word's move across the page. Two cases
+read over 0.1, both in Georgia:
+
+- the privacy policy on a phone, 0.134 on Windows and on macOS: a link in one
+  paragraph moves 175 pixels to the line above;
+- the terms in a window 820 wide, 0.117 on Windows: a word inside a paragraph, with
+  nothing under it moved.
+
+Every other page and size measured reads 0.051 or less. How well the faces fit, as
+the ratio of a text's width in the fallback face to its width in Literata (Windows,
+Georgia; the same at 14 to 24 pixels and at densities of 1, 1.75 and 2.625, so a
+letter's width is in proportion to its size there):
+
+| Text | Regular | Headings |
+| --- | --- | --- |
+| Running prose (what the faces were fitted to) | 1.001 | 1.000 |
+| The privacy policy's first paragraph | 1.003 | 1.002 |
+| Company names and titles, capitalised | 1.011 | 1.012 |
+| Figures (`1,234.56`, a date, a rate) | 1.116 | 1.095 |
+| Figures set lining and of one width (the kit's `type-value`) | 1.036 | 1.074 |
+
+However close the fit, some paragraph ends a word from its line's edge. Nothing
+short of not swapping a late font ends that, which is `font-display: optional`,
+weighed above and not chosen. The remainder stays on issue #359, and the choice is
+the maintainer's; `late-fonts.spec.ts` names the one case it leaves out of its limit
+(`REMAINDER`), so a second one fails the gate.
+
 ## Screenshots
 
 Each image shows a page's first screen at 390, 820 and 1440 wide, light above dark.

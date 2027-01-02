@@ -136,17 +136,21 @@ export function calculatorProps(
 /**
  * What each part of a loaded form adds to its card's height, in pixels, on a
  * phone (one column of fields) and on a wide card (two): fitted in Phase 5
- * Step 18 to all 50 models' measured cards at 390, 820 and 1440 pixels wide
- * (median error about 30 pixels, the largest 140). A list's box grows by a
- * line for each row of a matrix; a description that wraps adds a line.
+ * Step 18 to all 50 models' measured cards, and again in Phase 7 Step 7, when
+ * the form became the kit's (a field is a primary control, 44 pixels tall, and
+ * what it means is set as long text): a least-squares fit of each model's
+ * measured card at 390 and 1440 pixels wide on roomParts' counts (median
+ * error 37 pixels on a phone and 17 on a wide card, the largest 142). A
+ * list's box grows by a line for each row of a matrix; a description that
+ * wraps adds a line.
  * tests/e2e/layout-shift.spec.ts holds the result: a page must not shift as
  * its calculator loads, so a form that outgrows these numbers fails there
  * (`node scripts/form-room.ts` prints each model's measured card against its
  * estimate; refit when the form's layout changes, as round 2 did).
  */
 const ROOM = {
-  narrow: { base: 84, row: 130, array: 214, extraRow: 14, optional: 5, openRow: 231, openArray: 285, examples: 75, profiles: 254, family: 131, anyArray: 110, descLine: 17 },
-  wide: { base: 59, row: 131, array: 199, extraRow: 13, optional: 52, openRow: 228, openArray: 243, examples: 85, profiles: 165, family: 106, anyArray: 114, descLine: 10 },
+  narrow: { base: 90, row: 142, array: 271, extraRow: 20, optional: 34, openRow: 235, openArray: 307, examples: 89, profiles: 238, family: 130, anyArray: 70, descLine: 18 },
+  wide: { base: 73, row: 142, array: 215, extraRow: 13, optional: 74, openRow: 221, openArray: 239, examples: 103, profiles: 159, family: 96, anyArray: 92, descLine: 10 },
 } as const;
 
 /**
@@ -155,9 +159,9 @@ const ROOM = {
  * control, which wrap onto more lines on a phone, and the line that says how
  * to install the package. Measured, not fitted: every model's is the same.
  */
-const CODE_FRAME = { narrow: 302, wide: 164 } as const;
+const CODE_FRAME = { narrow: 378, wide: 206 } as const;
 
-/** A code box's height for a snippet of so many lines: 16 pixels a line and 24 of padding, up to its maximum (max-h-[30rem]). */
+/** A code box's height for a snippet of so many lines: 16 pixels a line and 24 of padding, up to its maximum (`.code-box-tall`, kit.css). */
 function codeBox(lines: number): number {
   return Math.min(480, 24 + 16 * lines);
 }
@@ -177,6 +181,59 @@ export function formRoom(
   profiles: number,
   snippets = true,
 ): { narrow: number; wide: number } {
+  const parts = roomParts(model, profiles, snippets);
+  const estimate = (size: "narrow" | "wide"): number => {
+    const part = size === "narrow" ? ROOM.narrow : ROOM.wide;
+    const perRow = size === "narrow" ? 1 : 2;
+    return Math.round(
+      part.base +
+        part.row * Math.ceil(parts.rows / perRow) +
+        part.array * parts.arrays +
+        part.extraRow * parts.extraRows +
+        part.optional * parts.optional +
+        part.openRow * Math.ceil(parts.openRows / perRow) +
+        part.openArray * parts.openArrays +
+        part.examples * parts.examples +
+        part.profiles * parts.profiles +
+        part.family * parts.family +
+        part.anyArray * parts.anyArray +
+        (part.descLine * parts.descriptionLines) / perRow +
+        (snippets ? (size === "narrow" ? CODE_FRAME.narrow : CODE_FRAME.wide) + codeBox(parts.codeLines) : 0),
+    );
+  };
+  return { narrow: estimate("narrow"), wide: estimate("wide") };
+}
+
+/** What formRoom counts of a model's form: how many of each part ROOM gives a height to. */
+export interface RoomParts {
+  /** The fields a run needs that are not lists. */
+  rows: number;
+  /** The lists among them. */
+  arrays: number;
+  /** The lines a matrix adds to its list's box, beyond two. */
+  extraRows: number;
+  /** Whether the form has optional inputs (1 or 0), and those of them shown open: fields, then lists. */
+  optional: number;
+  openRows: number;
+  openArrays: number;
+  /** Whether it offers more than one example, live data, a choice of calculation, and any list at all (1 or 0 each). */
+  examples: number;
+  profiles: number;
+  family: number;
+  anyArray: number;
+  /** The lines its fields' descriptions run to beyond one each. */
+  descriptionLines: number;
+  /** The lines of the Python snippet it first shows. */
+  codeLines: number;
+}
+
+/**
+ * The parts of a model's loaded form, counted from its schema and first
+ * example: what formRoom multiplies by ROOM's heights. A refit of ROOM, when
+ * the form's layout changes, is a least-squares fit of each model's measured
+ * card (`node scripts/form-room.ts --json FILE`) on these counts.
+ */
+export function roomParts(model: Pick<Model, "id" | "input_schema" | "examples">, profiles: number, snippets = true): RoomParts {
   const schema = model.input_schema as Node;
   const definitions = isNode(schema.$defs) ? schema.$defs : {};
   const inputs = model.examples.at(0)?.inputs ?? {};
@@ -209,26 +266,20 @@ export function formRoom(
   // The Python snippet the form first shows: the example's inputs for its calculation.
   const names = new Set([CALCULATION, ...fields.map(([name]) => name)]);
   const first = Object.fromEntries(Object.entries(inputs).filter(([name]) => names.has(name)));
-  const lines = snippets ? pythonSnippet({ modelId: model.id, inputs: first }).trimEnd().split(/\n/).length : 0;
-  const estimate = (size: "narrow" | "wide"): number => {
-    const part = size === "narrow" ? ROOM.narrow : ROOM.wide;
-    const perRow = size === "narrow" ? 1 : 2;
-    return Math.round(
-      part.base +
-        part.row * Math.ceil((needed.length - arrays.length) / perRow) +
-        part.array * arrays.length +
-        part.extraRow * extraRows +
-        (optional.length > 0 ? part.optional : 0) +
-        (open ? part.openRow * Math.ceil((optional.length - optionalArrays.length) / perRow) + part.openArray * optionalArrays.length : 0) +
-        (model.examples.length > 1 ? part.examples : 0) +
-        (profiles > 0 ? part.profiles : 0) +
-        (Array.isArray(schema.oneOf) ? part.family : 0) +
-        (arrays.length + optionalArrays.length > 0 ? part.anyArray : 0) +
-        (part.descLine * descriptionLines) / perRow +
-        (snippets ? (size === "narrow" ? CODE_FRAME.narrow : CODE_FRAME.wide) + codeBox(lines) : 0),
-    );
+  return {
+    rows: needed.length - arrays.length,
+    arrays: arrays.length,
+    extraRows,
+    optional: optional.length > 0 ? 1 : 0,
+    openRows: open ? optional.length - optionalArrays.length : 0,
+    openArrays: open ? optionalArrays.length : 0,
+    examples: model.examples.length > 1 ? 1 : 0,
+    profiles: profiles > 0 ? 1 : 0,
+    family: Array.isArray(schema.oneOf) ? 1 : 0,
+    anyArray: arrays.length + optionalArrays.length > 0 ? 1 : 0,
+    descriptionLines,
+    codeLines: snippets ? pythonSnippet({ modelId: model.id, inputs: first }).trimEnd().split(/\n/).length : 0,
   };
-  return { narrow: estimate("narrow"), wide: estimate("wide") };
 }
 
 /**

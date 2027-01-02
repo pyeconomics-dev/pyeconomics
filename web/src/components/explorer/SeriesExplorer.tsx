@@ -83,12 +83,9 @@ const DOWNLOADS: readonly { format: Exclude<SeriesFormat, "json">; label: string
   { format: "arrow", label: "Arrow", extension: "arrow" },
 ];
 
-const CONTROL =
-  "rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs focus-visible:border-ring " +
-  "focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none";
 // A select is as wide as its longest option: a field is never wider than its row (320 pixels, finding 32).
-const FIELD = "flex max-w-full flex-col gap-1 text-sm";
-const SMALL_BUTTON = buttonVariants({ variant: "outline", size: "sm" });
+const FIELD = "flex max-w-full flex-col gap-1.5";
+const QUIET_BUTTON = buttonVariants({ variant: "outline" });
 
 type Outcome =
   | { kind: "series"; answer: RunAnswer; document: SeriesDocument }
@@ -188,9 +185,9 @@ function TransformPicker({
   return (
     <div className="flex flex-wrap items-end gap-4">
       <label className={FIELD}>
-        <span className="font-medium">Transform</span>
+        <span className="type-label">Transform</span>
         <select
-          className={CONTROL}
+          className="control"
           value={choice.name}
           onChange={(event) => {
             const name = event.target.value as TransformName | "";
@@ -207,9 +204,9 @@ function TransformPicker({
       </label>
       {(choice.name === "pct_change" || choice.name === "diff" || choice.name === "lag") && (
         <label className={FIELD}>
-          <span className="font-medium">Periods back</span>
+          <span className="type-label">Periods back</span>
           <input
-            className={`${CONTROL} w-28`}
+            className="control w-28"
             type="number"
             min={1}
             max={MAX_PERIODS}
@@ -222,8 +219,8 @@ function TransformPicker({
       {choice.name === "convert" && (
         <>
           <label className={FIELD}>
-            <span className="font-medium">To</span>
-            <select className={CONTROL} value={choice.to} onChange={(event) => onChange({ ...choice, to: event.target.value })}>
+            <span className="type-label">To</span>
+            <select className="control" value={choice.to} onChange={(event) => onChange({ ...choice, to: event.target.value })}>
               {targets.map((target) => (
                 <option key={target} value={target}>
                   {target}
@@ -232,9 +229,9 @@ function TransformPicker({
             </select>
           </label>
           <label className={FIELD}>
-            <span className="font-medium">Method</span>
+            <span className="type-label">Method</span>
             <select
-              className={CONTROL}
+              className="control"
               value={choice.method}
               onChange={(event) => onChange({ ...choice, method: event.target.value as ConvertMethod })}
             >
@@ -401,7 +398,7 @@ function Explorer(props: SeriesExplorerProps) {
       )}
       {offer.kind === "here" && (
         <form
-          className="flex flex-col gap-4 rounded-md border p-4"
+          className="panel flex flex-col gap-4"
           aria-label="Read the series"
           onSubmit={(event) => {
             event.preventDefault();
@@ -410,9 +407,9 @@ function Explorer(props: SeriesExplorerProps) {
         >
           <div className="flex flex-wrap items-end gap-4">
             <label className={FIELD}>
-              <span className="font-medium">From{props.needsWindow ? "" : " (optional)"}</span>
+              <span className="type-label">From{props.needsWindow ? "" : " (optional)"}</span>
               <input
-                className={CONTROL}
+                className="control"
                 type="date"
                 value={range.start}
                 required={props.needsWindow}
@@ -420,9 +417,9 @@ function Explorer(props: SeriesExplorerProps) {
               />
             </label>
             <label className={FIELD}>
-              <span className="font-medium">To{props.needsWindow ? "" : " (optional)"}</span>
+              <span className="type-label">To{props.needsWindow ? "" : " (optional)"}</span>
               <input
-                className={CONTROL}
+                className="control"
                 type="date"
                 value={range.end}
                 required={props.needsWindow}
@@ -461,8 +458,8 @@ function Explorer(props: SeriesExplorerProps) {
         <section className="chart-room flex flex-col gap-4" aria-label="The series" data-series="">
           {outcome.document.frame.type === "table" && (
             <label className={FIELD}>
-              <span className="font-medium">Column</span>
-              <select className={CONTROL} value={column} onChange={(event) => setColumn(Number(event.target.value))}>
+              <span className="type-label">Column</span>
+              <select className="control" value={column} onChange={(event) => setColumn(Number(event.target.value))}>
                 {columnsOf(outcome.document.frame).map((name, index) => (
                   <option key={name} value={index}>
                     {name}
@@ -499,11 +496,11 @@ function Explorer(props: SeriesExplorerProps) {
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="font-medium">Download</h3>
+            <h3 className="type-label">Download</h3>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className={SMALL_BUTTON}
+                className={QUIET_BUTTON}
                 onClick={() => {
                   save(outcome.answer.bytes, filename(props.conceptId, "json"), "application/json");
                   track("download", { format: "json" });
@@ -512,12 +509,12 @@ function Explorer(props: SeriesExplorerProps) {
                 JSON
               </button>
               {DOWNLOADS.map((entry) => (
-                <button key={entry.format} type="button" className={SMALL_BUTTON} onClick={() => void download(entry.format, entry.extension)}>
+                <button key={entry.format} type="button" className={QUIET_BUTTON} onClick={() => void download(entry.format, entry.extension)}>
                   {entry.label}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">Every file carries the data's attributions, notices and source records.</p>
+            <p className="note">Every file carries the data's attributions, notices and source records.</p>
           </div>
           <div className="flex flex-col gap-2">
             <h3 className="font-medium">Sources</h3>

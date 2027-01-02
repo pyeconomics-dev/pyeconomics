@@ -19,14 +19,11 @@ const LABELS: ReadonlyMap<SnippetKind, string> = new Map([
   ["mcp", "MCP"],
 ]);
 
-const TAB =
-  "rounded-md border px-3 py-1.5 text-sm hover:bg-accent aria-pressed:border-primary aria-pressed:bg-primary " +
-  "aria-pressed:text-primary-foreground";
 // The site's one look for a block of code (.code-box, src/styles/global.css).
 // Tall enough for a typical snippet whole, its call included (round 3: at 20rem
 // the run call was below the fold of the box); src/lib/calculator.ts codeBox
 // holds the same limit.
-const PRE = "code-box max-h-[30rem] overflow-auto rounded-md px-4 py-3 text-xs";
+const PRE = "code-box code-box-tall overflow-auto rounded-md px-4 py-3 text-xs";
 
 export interface SnippetsPanelProps {
   run: SnippetRun;
@@ -54,7 +51,7 @@ export default function SnippetsPanel({ run, mcpTool = null, install }: Snippets
             <button
               key={entry}
               type="button"
-              className={TAB}
+              className="tab"
               aria-pressed={entry === kind}
               data-snippet-tab={entry}
               onClick={() => setKind(entry)}
@@ -73,12 +70,12 @@ export default function SnippetsPanel({ run, mcpTool = null, install }: Snippets
           <code>{text}</code>
         </pre>
         {(kind === "python" || kind === "cli") && install && (
-          <p className="text-xs text-muted-foreground" data-install-note="">
+          <p className="note" data-install-note="">
             Install the package first: <code>{install}</code>
           </p>
         )}
         {kind === "mcp" && (
-          <p className="text-xs text-muted-foreground" data-mcp-note="">
+          <p className="note" data-mcp-note="">
             This calls <code>run_model</code>, the MCP server's tool that runs any model by its id.
             {mcpTool ? (
               <>

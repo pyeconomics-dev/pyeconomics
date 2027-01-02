@@ -471,6 +471,13 @@ adds an outcome and its findings, and touches neither median.
     unchanged. `visit.ts` takes its whole pages in the same way.
   - `web/tests/e2e/harness-tiles.spec.ts` holds a page whose two heights have a
     multiple of the window's height between them.
+- 2026-12-29 (Phase 7 Step 7, the design system): the phone menu became the
+  platform's popover, opened by a button, where it had been a disclosure. The
+  task state "the domains menu on a phone" presses whichever the copy under
+  test has (`tasks.spec.ts`: `[data-menu-toggle]`, or the disclosure's summary
+  on a copy released before this step), so the harness still captures a released
+  site. The `visit` tool already finds a button by its name. No persona, task,
+  rubric, severity or page changes.
 - 2026-12-31 (Phase 6 Step 18): the harness waits for the search page's answer. No
   persona, task, rubric, severity, page or width changes.
   - `/search/` now says "Searching…" until the words asked for have their answer

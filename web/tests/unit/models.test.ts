@@ -26,7 +26,11 @@ import {
 } from "@/lib/models";
 import { PROFILE_NAMES, REGIONS, profileLabel, profileName, profileRegion } from "@/lib/profiles";
 import { COST, EVIDENCE, parseModels } from "@/lib/registry-schema";
+import { LAYOUT_NAMES, layoutOf } from "@/lib/layouts";
+import { sitePages } from "@/lib/pages";
 import { conceptData, registryData, sourceData } from "@/lib/site-data";
+
+import { sitePaths } from "../e2e/catalog.ts";
 
 const models = parseModels(registryData);
 
@@ -345,5 +349,38 @@ describe("formula symbols (issue #343)", () => {
         expect(model.formula.some((formula) => formula.includes(symbol.symbol)), `${model.id} ${symbol.symbol}`).toBe(true);
       }
     }
+  });
+});
+
+// Phase 7 Step 7 (ADR-0015 decisions 1 and 10): every page the site generates
+// has a layout, and the list a browser test reads of the site's pages
+// (tests/e2e/catalog.ts sitePaths, for the local app's page-for-page check) is
+// the build's own.
+describe("the site's pages", () => {
+  const site = sitePages("production")
+    .map((page) => page.path)
+    .sort();
+
+  it("are one list, for the build and for a browser test, and the app adds /settings/ alone", () => {
+    expect(sitePaths()).toEqual(site);
+    for (const flavour of ["local", "staging"]) {
+      expect(
+        sitePages(flavour)
+          .map((page) => page.path)
+          .sort(),
+        flavour,
+      ).toEqual(site);
+    }
+    expect(
+      sitePages("app")
+        .map((page) => page.path)
+        .filter((path) => !site.includes(path)),
+    ).toEqual(["/settings/"]);
+  });
+
+  it("each take one of the three layouts, and between them all three", () => {
+    const taken = new Set(sitePages("app").map((page) => layoutOf(page.path)));
+    // The Field Guide's own pages arrive in Step 15; the about, assistants, problem and legal pages read as it does.
+    expect([...taken].sort()).toEqual([...LAYOUT_NAMES].sort());
   });
 });
